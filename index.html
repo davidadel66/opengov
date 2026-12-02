@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenGov: where the money goes</title>
+<style>
+  :root { --bg: #090b0f; --fg: #f4f6f8; --muted: #8c95a3; --faint: #5a6270; --card: #141920; --line: rgba(255, 255, 255, 0.09); --ribbon: 0.5; --center: #f4f6f8; --borrow: #ff5d6c; --shadow: 0 24px 70px rgba(0, 0, 0, 0.55); }
+  [data-theme="light"] { --bg: #f5f6f8; --fg: #0d1117; --muted: #596270; --faint: #9aa2ad; --card: #ffffff; --line: rgba(13, 17, 23, 0.09); --ribbon: 0.42; --center: #0d1117; --borrow: #e5374a; --shadow: 0 24px 60px rgba(20, 30, 50, 0.16); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif; -webkit-font-smoothing: antialiased; transition: background 0.3s, color 0.3s; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  nav { display: flex; align-items: center; gap: 10px; padding: 16px clamp(16px, 3vw, 44px); }
+  .mark { font-weight: 700; font-size: 18px; letter-spacing: -0.02em; margin-right: auto; }
+  .mark span { color: var(--muted); font-weight: 500; }
+  .pill { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 7px 14px; font-size: 14px; }
+  .pill[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button { white-space: nowrap; border: 0; background: none; border-radius: 999px; padding: 5px 13px; font-size: 14px; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+  header { padding: clamp(8px, 2vw, 26px) clamp(16px, 3vw, 44px) 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 40px; }
+  h1 { font-size: clamp(34px, 5.6vw, 84px); line-height: 0.98; letter-spacing: -0.045em; margin: 0; font-weight: 750; flex: 1 1 520px; }
+  h1 em { font-style: normal; color: var(--muted); }
+  .kpis { display: flex; gap: clamp(18px, 3vw, 44px); }
+  .kpi { text-align: left; background: none; border: 0; padding: 0; }
+  .kpi .k { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .kpi .k i { width: 9px; height: 9px; border-radius: 50%; }
+  .kpi .v { font-size: clamp(22px, 2.6vw, 38px); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .kpi:hover .v { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+  #flow, svg.flow { display: block; width: 100%; }
+  .ribbon { opacity: var(--ribbon); transition: opacity 0.2s; }
+  .item { cursor: pointer; outline: none; }
+  .item text { fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-opacity: 0.35; stroke-linejoin: round; }
+  .item .name { font-weight: 600; font-size: 15px; }
+  .item .val { font-weight: 750; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .item .sub { fill: var(--muted); font-size: 13px; }
+  .item .inline { font-weight: 700; font-variant-numeric: tabular-nums; }
+  svg.focus .item:not(.hot) .ribbon { opacity: 0.1; }
+  svg.focus .item:not(.hot) text { opacity: 0.35; }
+  .item.hot .ribbon, .item:focus-visible .ribbon { opacity: 0.85; }
+  .dash { fill: none; stroke: #fff; stroke-opacity: 0.28; stroke-linecap: round; stroke-dasharray: 2 26; animation: flow 1.5s linear infinite; pointer-events: none; }
+  [data-theme="light"] .dash { stroke-opacity: 0.6; }
+  @keyframes flow { to { stroke-dashoffset: -28; } }
+  .item .num { cursor: pointer; }
+  .item .num:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .trail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 16px clamp(16px, 3vw, 44px) 0; min-height: 52px; font-size: 14px; color: var(--muted); }
+  .trail button { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 5px 13px; font-size: 14px; max-width: 46ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trail button:hover { background: var(--line); }
+  .trail .here { color: var(--fg); font-weight: 650; }
+  .trail .sep { color: var(--faint); }
+  .trail .note { flex: 0 0 100%; margin: 4px 0 0; font-size: 13px; }
+  .trail .note span { display: block; max-width: 120ch; }
+  .tip small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .src code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+  .colhead { fill: var(--muted); font-size: 13px; letter-spacing: 0.02em; }
+  .ctotal { fill: var(--fg); font-size: 15px; font-weight: 700; }
+  @media (max-width: 760px) { .item .name { font-size: 12px; } .item .val { font-size: 16px; } .item .sub { display: none; } .kpis { gap: 14px; } nav .mark span { display: none; } nav { gap: 6px; } .seg button { padding: 5px 9px; font-size: 13px; } .pill { padding: 6px 10px; } }
+  @media (prefers-reduced-motion: reduce) { .dash { animation: none; } }
+
+  .years { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 6px 16px 26px; }
+  .years button { border: 0; background: none; border-radius: 999px; padding: 6px 12px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .years button:hover { color: var(--fg); }
+  .years button[aria-current] { background: var(--fg); color: var(--bg); font-weight: 650; }
+
+  section.land { padding: clamp(30px, 6vw, 90px) 0 20px; border-top: 1px solid var(--line); }
+  .land-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 30px; padding: 0 clamp(16px, 3vw, 44px); }
+  .land-head h2 { font-size: clamp(28px, 4vw, 56px); letter-spacing: -0.04em; line-height: 1; margin: 0 0 6px; font-weight: 750; }
+  .land-head p { margin: 0; color: var(--muted); font-size: 17px; max-width: 46ch; }
+  .land-head > div:first-child { flex: 1 1 420px; }
+  .scale { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .scale i { width: 110px; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #17335c, #2f6fd6, #7cc4ff); }
+  [data-theme="light"] .scale i { background: linear-gradient(90deg, #cfe1fb, #5b9bf0, #1552b8); }
+  #mapstage { width: 100%; max-width: 1280px; margin: 0 auto; padding: 10px clamp(8px, 2vw, 32px) 0; }
+  #mapstage svg { display: block; width: 100%; height: auto; }
+  .state { stroke: var(--bg); stroke-width: 1; stroke-linejoin: round; cursor: pointer; outline: none; transition: fill 0.4s; }
+  .state:hover, .state:focus-visible { stroke: var(--fg); stroke-width: 2; paint-order: stroke; }
+  .map-lead { stroke: var(--muted); stroke-width: 0.8; pointer-events: none; }
+  .map-labels { pointer-events: none; }
+  .map-labels text { fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-opacity: 0.55; stroke-linejoin: round; }
+  .map-name { font-size: 10.5px; font-weight: 600; }
+  .map-value { font-size: 14px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .statepanel h3 { font-size: clamp(20px, 2.4vw, 30px); letter-spacing: -0.03em; margin: clamp(28px, 4vw, 54px) clamp(16px, 3vw, 44px) 0; font-weight: 700; }
+  .statepanel .sub-cap { margin: 6px clamp(16px, 3vw, 44px) 0; color: var(--muted); font-size: 15px; max-width: 90ch; }
+  .statepanel .kpis { flex-wrap: wrap; }
+  .statepanel .kpi .v { font-size: clamp(20px, 2.2vw, 30px); }
+  #countystage { width: 100%; max-width: 900px; margin: 0 auto; padding: 14px clamp(8px, 2vw, 32px) 0; }
+  #countystage svg { display: block; width: 100%; height: auto; max-height: 72vh; }
+  #countystage .bars { max-width: 560px; margin: 14px auto 0; }
+  #countystage .bar { cursor: pointer; }
+  .land-note { padding: 0 clamp(16px, 3vw, 44px); color: var(--muted); font-size: 13px; max-width: 110ch; }
+  section.time { padding: clamp(30px, 6vw, 90px) 0 60px; border-top: 1px solid var(--line); }
+  section.time h2 { font-size: clamp(28px, 4vw, 56px); letter-spacing: -0.04em; line-height: 1; margin: 0 clamp(16px, 3vw, 44px) 6px; font-weight: 750; }
+  section.time p { margin: 0 clamp(16px, 3vw, 44px) 10px; color: var(--muted); font-size: 17px; }
+  #trend { display: block; width: 100%; }
+  #trend text { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  #trend .big { fill: var(--fg); font-size: 15px; font-weight: 700; }
+  footer { padding: 26px clamp(16px, 3vw, 44px) 46px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+  footer a { color: inherit; }
+
+  .sheet { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 130%); width: min(760px, calc(100vw - 24px)); background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 22px 24px 20px; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 20; max-height: 76vh; overflow: auto; }
+  .sheet { visibility: hidden; transform: translate(-50%, calc(100% + 60px)); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.35s; }
+  .sheet.open { transform: translate(-50%, 0); visibility: visible; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sheet .x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--line); font-size: 18px; line-height: 1; }
+  .sheet .top { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; padding-right: 40px; }
+  .sheet .top i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .sheet .amount { font-size: clamp(38px, 6vw, 60px); font-weight: 750; letter-spacing: -0.04em; line-height: 1.05; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 550; }
+  .sheet .desc { color: var(--muted); margin: 12px 0 0; max-width: 60ch; }
+  .bars { margin-top: 14px; display: grid; gap: 7px; }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; font-size: 14px; align-items: center; position: relative; padding: 6px 10px; border-radius: 9px; overflow: hidden; }
+  .bar b { font-variant-numeric: tabular-nums; }
+  .bar .fill { position: absolute; inset: 0 auto 0 0; opacity: 0.2; border-radius: 9px; }
+  .bar span, .bar b { position: relative; }
+  .bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .src { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .src a { color: var(--fg); }
+  .tip { position: fixed; pointer-events: none; z-index: 30; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 9px 12px; font-size: 14px; }
+  .tip[hidden] { display: none; }
+  .tip b { font-size: 17px; display: block; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="mark">OpenGov <span>· U.S. federal budget</span></div>
+  <div class="seg" role="group" aria-label="Group spending by"><button data-group="purpose" aria-pressed="true">By purpose</button><button data-group="agency" aria-pressed="false">By agency</button></div>
+</nav>
+<header>
+  <h1 id="title"></h1>
+  <div class="kpis" id="kpis"></div>
+</header>
+<div class="trail" id="trail"></div>
+<div class="stage" id="stage"><svg id="flow" role="group" aria-label="Flow of federal money from where it comes from to where it goes"></svg></div>
+<div class="years" id="years" role="group" aria-label="Fiscal year"></div>
+<section class="time">
+  <h2>The gap, year by year</h2>
+  <p id="timecap"></p>
+  <svg id="trend" role="img" aria-label="Money in and money out by fiscal year"></svg>
+</section>
+<section class="land">
+  <div class="land-head">
+    <div><h2>Where it lands</h2><p id="landcap"></p></div>
+    <div class="scale"><span>Less</span><i></i><span>More</span></div>
+    <div class="seg" role="group" aria-label="Show"><button data-mode="total" aria-pressed="true">Total</button><button data-mode="per_person" aria-pressed="false">Per person</button></div>
+  </div>
+  <div id="mapstage"></div>
+  <p class="land-note" id="landnote"></p>
+</section>
+<section class="land statepanel" id="statepanel" hidden>
+  <div class="land-head">
+    <div><h2 id="st-name"></h2><p id="st-cap"></p></div>
+    <div class="kpis" id="st-kpis"></div>
+    <button class="pill" id="st-close">× All states</button>
+  </div>
+  <div id="st-awards">
+    <h3 id="st-awards-h"></h3>
+    <div class="trail" id="st-trail"></div>
+    <svg id="st-flow" class="flow" role="group" aria-label="What the federal money in this state was for"></svg>
+    <h3 id="st-counties-h"></h3>
+    <div id="countystage"></div>
+    <p class="land-note" id="st-counties-note"></p>
+  </div>
+  <div id="st-budget">
+    <h3 id="st-budget-h"></h3>
+    <p class="sub-cap" id="st-budget-cap"></p>
+    <div class="trail" id="sb-trail"></div>
+    <svg id="sb-flow" class="flow" role="group" aria-label="The state government's own revenue and spending"></svg>
+  </div>
+</section>
+<footer>Sources: U.S. Treasury (Monthly Treasury Statement, Debt to the Penny), USAspending.gov, and the U.S. Census Bureau (state government finances). Click a branch to look inside it, and any number to see where it comes from. Not adjusted for inflation. OpenGov is independent and not affiliated with the U.S. government.</footer>
+<div class="sheet" id="sheet" role="dialog" aria-label="Details"></div>
+<div class="tip" id="tip" hidden></div>
+
+<script type="module">
+import { h, loadIndex, loadYear, loadStates, loadDetail, loadStateDetail, loadCounties, loadBudgets, money, dollars, newest } from './web/lib.js';
+import { C, of100, topView, resolve, printed, headLines, headline, gapCaption, debtMoves, bars, requestLine } from './web/views.js';
+import { awardsView, budgetItem, budgetView, stateSheet, countySheet, landNote, lateAwards, awardsWhen, capNote, countyPlan, countyNote } from './web/state-views.js';
+import { createMap } from './web/map.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const s = (tag, attrs = {}, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) el.setAttribute(k, v); el.append(...kids.flat().filter((k) => k !== null && k !== undefined)); return el; };
+const $ = (id) => document.getElementById(id);
+const state = { fy: null, group: 'purpose' };
+let current = null; // { year, detail, before } being shown; `before` is total debt at the end of the year before
+
+// What each diagram and pop-up shows is built in web/views.js and web/state-views.js; this file draws it.
+
+const tipEl = $('tip');
+const tip = (e, title, value, hint) => { tipEl.replaceChildren(...[h('div', {}, title), h('b', {}, value), hint ? h('small', {}, hint) : null].filter(Boolean)); tipEl.hidden = false; const r = tipEl.getBoundingClientRect(); tipEl.style.left = `${Math.min(innerWidth - r.width - 8, e.clientX + 14)}px`; tipEl.style.top = `${Math.max(8, e.clientY - r.height - 12)}px`; };
+const hideTip = () => (tipEl.hidden = true);
+
+// A pop-up: the amount with its sign, the chips (`ch` is the comparison with a year earlier, already in words),
+// the bars, then where the number comes from and the request that returns it.
+function openSheet({ label, color, value, share = null, shareText, ch = null, desc, list, chips, src, req, reqNote }) {
+  const b = bars(list), r = requestLine({ req, reqNote });
+  const max = b ? Math.max(...b.shown.map((x) => x.value), 1) : 1;
+  $('sheet').replaceChildren(...[
+    h('button', { class: 'x', 'aria-label': 'Close', onclick: closeSheet }, '×'),
+    h('div', { class: 'top' }, h('i', { style: `background:${color}` }), label),
+    h('div', { class: 'amount' }, money(value)),
+    h('div', { class: 'chips' }, chips ? chips.map((c) => h('span', { class: 'chip' }, c)) : [share !== null ? h('span', { class: 'chip' }, shareText ?? of100(share)) : null, ch ? h('span', { class: 'chip' }, ch) : null]),
+    desc ? h('p', { class: 'desc' }, desc) : null,
+    b ? h('div', { class: 'bars' }, b.shown.map((x) => h('div', { class: 'bar' }, x.value > 0 ? h('div', { class: 'fill', style: `width:${(x.value / max) * 100}%;background:${color}` }) : null, h('span', {}, x.label), h('b', {}, money(x.value)))), b.more ? h('div', { class: 'bar' }, h('span', {}, b.more.label), h('b', {}, money(b.more.value))) : null) : null,
+    src ? h('div', { class: 'src' }, ...src) : null,
+    r ? h('div', { class: 'src' }, `${r.label}: `, h('code', {}, r.text), r.after ? ` ${r.after}` : null) : null,
+  ].filter(Boolean));
+  $('sheet').classList.add('open');
+}
+const closeSheet = () => $('sheet').classList.remove('open');
+addEventListener('keydown', (e) => e.key === 'Escape' && closeSheet());
+
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function drawTrail(fx, view) {
+  if (!view.crumbs.length) return $(fx.trail).replaceChildren(...['Click a branch to look inside it. Click a number to see where it comes from.', view.note ? h('p', { class: 'note' }, h('span', {}, view.note)) : null].filter(Boolean));
+  const go = (n) => () => { fx.path = fx.path.slice(0, n); closeSheet(); drawFlow(fx); };
+  const last = view.crumbs.length - 1;
+  $(fx.trail).replaceChildren(...[
+    h('button', { onclick: go(0) }, `← ${fx.root}`),
+    ...view.crumbs.flatMap((c, i) => [h('span', { class: 'sep' }, '/'), i === last ? h('span', { class: 'here' }, c) : h('button', { onclick: go(i + 1), title: c }, c)]),
+    view.note ? h('p', { class: 'note' }, h('span', {}, view.note)) : null,
+  ].filter(Boolean));
+}
+
+// Each diagram on the page is a "flow": { svg, trail, root, top, path, prev }.
+// `path` is the trail of branches opened, as ids from the top level down; `prev` is the last layout, for animating.
+const mainFlow = { svg: 'flow', trail: 'trail', root: 'All spending', path: [], prev: new Map(), top: () => topView(current.year, current.detail, state.group, current.before) };
+
+function drawFlow(fx = mainFlow) {
+  const view = resolve(fx);
+  drawTrail(fx, view);
+  const { L, R, total } = view;
+  const svg = $(fx.svg);
+  const W = Math.max(340, document.documentElement.clientWidth);
+  const narrow = W < 760;
+  const H = Math.round(Math.max(narrow ? 470 : 540, Math.min(innerHeight * 0.72, 860)));
+  // Full bleed: the bars sit at the page margins and the labels ride on the ribbons.
+  const edge = Math.max(14, Math.min(44, W * 0.03));
+  const gutter = edge;
+  const room = (W / 2 - edge) * (narrow ? 0.8 : 0.62);
+  const nodeW = narrow ? 10 : 16, pad = narrow ? 10 : 16, top = 44;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('height', H);
+
+  const k = (H - top - 12 - pad * (Math.max(L.length, R.length) - 1)) / total;
+  const place = (items) => { const colH = items.reduce((t, i) => t + i.value * k, 0) + pad * (items.length - 1); let y = top + (H - top - 12 - colH) / 2; return items.map((it) => { const n = { ...it, y, h: Math.max(2, it.value * k) }; y += n.h + pad; return n; }); };
+  const left = place(L), right = place(R);
+  const cH = total * k, cY = top + (H - top - 12 - cH) / 2;
+  let off = cY; left.forEach((n) => { n.c = off; off += n.h; });
+  off = cY; right.forEach((n) => { n.c = off; off += n.h; });
+  const xL = gutter, xR = W - gutter - nodeW, xC = W / 2 - nodeW / 2;
+  const ribbon = (x0, a0, a1, x1, b0, b1) => { const m = (x0 + x1) / 2; return `M${x0},${a0}C${m},${a0} ${m},${b0} ${x1},${b0}L${x1},${b1}C${m},${b1} ${m},${a1} ${x0},${a1}Z`; };
+  const mid = (x0, a, x1, b) => { const m = (x0 + x1) / 2; return `M${x0},${a}C${m},${a} ${m},${b} ${x1},${b}`; };
+
+  const defs = s('defs');
+  const center = getComputedStyle(document.documentElement).getPropertyValue('--center').trim();
+  const updaters = [];
+  const root = s('g');
+  const build = (n, side) => {
+    const isL = side === 'L';
+    const gid = `g-${fx.svg}-${side}-${n.id.replace(/\W/g, '_')}`;
+    defs.append(s('linearGradient', { id: gid, x1: 0, x2: 1, y1: 0, y2: 0 }, s('stop', { offset: 0, 'stop-color': isL ? n.color : center, 'stop-opacity': isL ? 1 : 0.55 }), s('stop', { offset: 1, 'stop-color': isL ? center : n.color, 'stop-opacity': isL ? 0.55 : 1 })));
+    const path = s('path', { class: 'ribbon', fill: `url(#${gid})` });
+    const dash = s('path', { class: 'dash' });
+    const rect = s('rect', { class: 'node', x: isL ? xL : xR, width: nodeW, rx: nodeW / 2, fill: n.color });
+    const lx = isL ? xL + nodeW + (narrow ? 8 : 16) : xR - (narrow ? 8 : 16);
+    const anchor = isL ? 'start' : 'end';
+    const { share, text: shown, shareText, sheet } = printed(view, n);
+    const canOpen = !isL && Boolean(n.kids);
+    const maxChars = Math.floor(room / (narrow ? 6.6 : 8.8)) - (canOpen ? 2 : 0);
+    const name = (n.short.length > maxChars ? `${n.short.slice(0, maxChars - 1).trimEnd()}…` : n.short) + (canOpen ? ' ›' : '');
+    const num = (cls, text) => { const el = s(cls === 'inline' ? 'tspan' : 'text', cls === 'inline' ? { class: 'inline num' } : { class: 'val num', x: lx, y: 12, 'text-anchor': anchor }, text); el.addEventListener('click', (e) => { e.stopPropagation(); info(); }); return el; };
+    const big = n.h >= (narrow ? 34 : 58);
+    const label = big
+      ? s('g', {}, s('text', { class: 'name', x: lx, y: -12, 'text-anchor': anchor }, name), num('val', shown), n.h >= 78 && shareText ? s('text', { class: 'sub', x: lx, y: 31, 'text-anchor': anchor }, shareText) : null)
+      : s('g', {}, s('text', { class: 'name', x: lx, y: 5, 'text-anchor': anchor }, [`${name.length > maxChars - 7 ? name.slice(0, Math.max(4, maxChars - 8)).trimEnd() + '…' : name}  `, num('inline', shown)]));
+    const g = s('g', { class: 'item', tabindex: 0, role: 'button', 'aria-label': `${n.label}: ${shown}${shareText ? `, ${shareText}` : ''}${canOpen ? '. Press Enter to look inside, I for the source.' : ''}` }, path, dash, rect, label);
+    const from = fx.prev.get(`${side}:${n.id}`) ?? { y: n.y + n.h / 2, h: 0, c: n.c + n.h / 2 };
+    updaters.push((t) => {
+      const y = lerp(from.y, n.y, t), hh = Math.max(0.01, lerp(from.h, n.h, t)), c = lerp(from.c, n.c, t);
+      path.setAttribute('d', isL ? ribbon(xL + nodeW - 2, y, y + hh, xC + 1, c, c + hh) : ribbon(xC + nodeW - 1, c, c + hh, xR + 2, y, y + hh));
+      dash.setAttribute('d', isL ? mid(xL + nodeW, y + hh / 2, xC, c + hh / 2) : mid(xC + nodeW, c + hh / 2, xR, y + hh / 2));
+      dash.setAttribute('stroke-width', Math.min(4, Math.max(1.5, hh * 0.3)));
+      rect.setAttribute('y', y); rect.setAttribute('height', hh);
+      label.setAttribute('transform', `translate(0,${y + hh / 2})`);
+      label.setAttribute('opacity', from.h === 0 ? t : 1);
+    });
+    n._next = { y: n.y, h: n.h, c: n.c };
+    const focus = (on) => { svg.classList.toggle('focus', on); g.classList.toggle('hot', on); };
+    g.addEventListener('pointerenter', () => focus(true));
+    g.addEventListener('pointermove', (e) => tip(e, n.label, shareText ? `${shown} · ${shareText}` : shown, canOpen ? 'Click to look inside · click the number for its source' : n.isParent ? 'Click to go back up' : null));
+    g.addEventListener('pointerleave', () => { focus(false); hideTip(); });
+    const info = () => openSheet({ label: n.label, color: n.color, value: sheet, share: shareText ? share : null, shareText, ch: n.ch, desc: n.desc, list: n.list, src: n.src, req: n.req, reqNote: n.reqNote });
+    // A branch opens the level inside it; the parent on the left goes back up; anything else shows its source.
+    const open = () => {
+      if (canOpen) { fx.path.push(n.id); fx.prev.set(`L:${n.id}`, fx.prev.get(`R:${n.id}`)); }
+      else if (n.isParent) fx.path.pop();
+      else return info();
+      closeSheet(); hideTip(); svg.classList.remove('focus'); drawFlow(fx);
+    };
+    g.addEventListener('click', open);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } else if (e.key === 'i' || e.key === 'I') info(); });
+    root.append(g);
+  };
+  left.forEach((n) => build(n, 'L'));
+  right.forEach((n) => build(n, 'R'));
+  const cRect = s('rect', { class: 'node', x: xC, width: nodeW, rx: nodeW / 2, fill: center });
+  const cFrom = fx.prev.get('center') ?? { y: cY, h: cH };
+  updaters.push((t) => { cRect.setAttribute('y', lerp(cFrom.y, cY, t)); cRect.setAttribute('height', lerp(cFrom.h, cH, t)); });
+  const head = headLines(view.headL, narrow);
+  svg.replaceChildren(defs, root, cRect,
+    s('text', { class: 'colhead', x: xL, y: head.length > 1 ? 14 : 22 }, head.length > 1 ? head.map((line, i) => s('tspan', { x: xL, dy: i ? 15 : 0 }, line)) : head[0]),
+    s('text', { class: 'ctotal', x: W / 2, y: 22, 'text-anchor': 'middle' }, money(view.centerValue)),
+    s('text', { class: 'colhead', x: xR + nodeW, y: 22, 'text-anchor': 'end' }, view.headR));
+
+  fx.prev = new Map([['center', { y: cY, h: cH }], ...left.map((n) => [`L:${n.id}`, n._next]), ...right.map((n) => [`R:${n.id}`, n._next])]);
+  const start = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 750;
+  const tick = (now) => { const t = dur ? Math.min(1, (now - start) / dur) : 1; updaters.forEach((u) => u(ease(t))); if (t < 1) requestAnimationFrame(tick); };
+  tick(start); requestAnimationFrame(tick);
+  // If the tab is in the background and frames are paused, still land on the final picture.
+  setTimeout(() => updaters.forEach((u) => u(1)), dur + 80);
+}
+
+function drawTrend(index, year) {
+  const fy = year.fiscal_year;
+  const rows = index.fiscal_years.filter((y) => y.complete);
+  const debt = debtMoves(rows);
+  const svg = $('trend');
+  const W = Math.max(340, document.documentElement.clientWidth), H = Math.round(Math.min(520, Math.max(300, innerHeight * 0.5)));
+  // The right margin holds the labels at the ends of the lines. A label such as "Out $7.40T" starts 12 pixels right of its point and is about 85 wide; a margin of 92 cut it off.
+  const m = { l: Math.max(16, W * 0.03), r: Math.max(112, W * 0.09), t: 24, b: 34 };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+  const max = Math.max(...rows.map((r) => r.outlays)) * 1.08;
+  const x = (i) => m.l + (i / (rows.length - 1)) * (W - m.l - m.r), y = (v) => m.t + (1 - v / max) * (H - m.t - m.b);
+  const line = (key) => rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(r[key]).toFixed(1)}`).join('');
+  const borrow = getComputedStyle(document.documentElement).getPropertyValue('--borrow').trim();
+  const last = rows.at(-1), li = rows.length - 1;
+  const cross = s('line', { y1: m.t, y2: H - m.b, stroke: 'var(--faint)', 'stroke-width': 1, visibility: 'hidden' });
+  const hit = s('rect', { x: 0, y: 0, width: W, height: H, fill: 'transparent', style: 'cursor:pointer' });
+  const at = (e) => { const b = svg.getBoundingClientRect(); const px = ((e.clientX - b.left) / b.width) * W; return Math.max(0, Math.min(li, Math.round(((px - m.l) / (W - m.l - m.r)) * li))); };
+  hit.addEventListener('pointermove', (e) => { const i = at(e), r = rows[i]; cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible'); tip(e, `${r.fiscal_year}: in ${money(r.receipts)}, out ${money(r.outlays)}`, `${r.balance < 0 ? 'Gap' : 'Surplus'} ${money(Math.abs(r.balance))}`, debt[r.fiscal_year] ? `Total debt ${debt[r.fiscal_year]}` : null); });
+  hit.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
+  hit.addEventListener('click', (e) => { state.fy = rows[at(e)].fiscal_year; render(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  const cur = rows.findIndex((r) => r.fiscal_year === fy);
+  // Whatever is not drawn (a year with no label, the marker when the year on show is still in progress) is left out,
+  // not handed over as nothing: the page would keep it as the word "null".
+  svg.replaceChildren(...[
+    s('path', { d: `${line('outlays')}${[...rows.keys()].reverse().map((i) => `L${x(i).toFixed(1)},${y(rows[i].receipts).toFixed(1)}`).join('')}Z`, fill: borrow, opacity: 0.2 }),
+    s('path', { d: line('outlays'), fill: 'none', stroke: borrow, 'stroke-width': 3, 'stroke-linejoin': 'round' }),
+    s('path', { d: line('receipts'), fill: 'none', stroke: C.blue, 'stroke-width': 3, 'stroke-linejoin': 'round' }),
+    ...rows.map((r, i) => (i % Math.ceil(rows.length / Math.max(3, Math.floor(W / 90))) === (li % Math.ceil(rows.length / Math.max(3, Math.floor(W / 90)))) ? s('text', { x: x(i), y: H - 10, 'text-anchor': 'middle' }, r.fiscal_year) : null)),
+    cur >= 0 ? s('line', { x1: x(cur), x2: x(cur), y1: y(rows[cur].outlays), y2: y(rows[cur].receipts), stroke: 'var(--fg)', 'stroke-width': 2, 'stroke-dasharray': '3 4' }) : null,
+    s('circle', { cx: x(li), cy: y(last.outlays), r: 5, fill: borrow }), s('circle', { cx: x(li), cy: y(last.receipts), r: 5, fill: C.blue }),
+    s('text', { class: 'big', x: x(li) + 12, y: y(last.outlays) + 5 }, `Out ${money(last.outlays)}`),
+    s('text', { class: 'big', x: x(li) + 12, y: y(last.receipts) + 5 }, `In ${money(last.receipts)}`),
+    cross, hit].filter(Boolean));
+  $('timecap').textContent = gapCaption(rows, year);
+}
+
+const mapState = { mode: 'total', map: null, failed: false };
+const mapFormat = (v, mode) => (mode === 'total' ? money(v) : dollars(v));
+
+async function drawMap(index, year, stale) {
+  const info = index.fiscal_years.find((y) => y.fiscal_year === year.fiscal_year);
+  if (!info?.states_file || mapState.failed) return;
+  const data = await loadStates(year.fiscal_year);
+  try {
+    mapState.map ??= await createMap($('mapstage'), {
+      tip, hideTip, format: mapFormat,
+      onPick: (d) => { stateView.name = d.name; stateFlow.path = []; budgetFlow.path = []; closeSheet(); render().then(() => $('statepanel').scrollIntoView({ behavior: 'smooth', block: 'start' })); },
+    });
+  } catch (e) {
+    mapState.failed = true;
+    $('mapstage').replaceChildren(h('p', { style: 'padding:24px;color:var(--muted)' }, 'The map needs an internet connection to load the state outlines.'));
+    return;
+  }
+  if (stale()) return;
+  mapState.fy = year.fiscal_year;
+  mapState.data = data;
+  const { capped } = mapState.map.update(data.states, mapState.mode, document.documentElement.dataset.theme);
+  // Award data for a year that has just ended is still filling in. The year's own file says whether its awards are
+  // settled and the day its figures are from (not Treasury's statement, which only says the fiscal year is over), so the
+  // caption, the note and the state pages read it from there.
+  mapState.late = lateAwards(data);
+  const when = awardsWhen(data).replace(/^ /, ', ');
+  const more = document.documentElement.dataset.theme === 'dark' ? 'Brighter means more.' : 'Darker means more.';
+  $('landcap').textContent = [`${mapState.mode === 'total' ? 'Federal money by state' : 'Federal money per resident'}${when}.`, more, capNote(capped, (v) => mapFormat(v, mapState.mode))].filter(Boolean).join(' ');
+  // The total in the note is the total of what the map shows. The territories, which have no outline, are given beside it.
+  $('landnote').textContent = landNote(data, mapState.map.has, mapState.late).text;
+}
+
+// ---- One state: federal money in it, its counties, and the state government's own budget ----
+const stateView = { name: null, countyMap: null };
+const stateFlow = { svg: 'st-flow', trail: 'st-trail', root: '', path: [], prev: new Map(), top: null };
+const budgetFlow = { svg: 'sb-flow', trail: 'sb-trail', root: '', path: [], prev: new Map(), top: null };
+const clearLayouts = () => [mainFlow, stateFlow, budgetFlow].forEach((fx) => (fx.prev = new Map()));
+
+async function drawCounties(st, fy, prefix, stale) {
+  const data = await loadCounties(fy);
+  if (stale()) return;
+  const rows = Object.entries(data.counties).filter(([id]) => id.startsWith(prefix)).map(([id, c]) => ({ key: id, ...c }));
+  const pick = (d) => openSheet(countySheet(d, st, fy, data, mapState.mode));
+  const key = mapState.mode === 'total' ? 'amount' : 'per_person';
+  if (countyPlan(st, fy, rows) === 'list') {
+    // The state's money is recorded under areas the county data does not return. A map would show next to nothing, so the rows are listed.
+    const listed = rows.filter((r) => typeof r[key] === 'number').sort((a, b) => b[key] - a[key]);
+    const max = Math.max(...listed.map((r) => r[key]), 1);
+    $('countystage').replaceChildren(h('div', { class: 'bars' }, listed.map((r, i) => h('div', { class: 'bar', role: 'button', tabindex: 0, onclick: () => pick({ ...r, value: r[key], rank: i + 1, of: listed.length }), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick({ ...r, value: r[key], rank: i + 1, of: listed.length }); } } },
+      r[key] > 0 ? h('div', { class: 'fill', style: `width:${(r[key] / max) * 100}%;background:${C.blue}` }) : null, h('span', {}, r.name), h('b', {}, mapFormat(r[key], mapState.mode))))));
+    $('st-counties-note').textContent = countyNote(st, fy, rows, (id) => !id.endsWith('000'), { plan: 'list', mode: mapState.mode }).text;
+    return;
+  }
+  try {
+    // The outlines are slow to load the first time. If the page has moved on by then, the map is not put on it.
+    const map = await createMap($('countystage'), { layer: 'counties', prefix, rows, labels: 4, tip, hideTip, format: mapFormat, onPick: pick, stale });
+    if (stale()) return;
+    stateView.countyMap = map;
+    const { capped } = map.update(rows, mapState.mode, document.documentElement.dataset.theme);
+    // Under the map: how much of the state's total the counties drawn add up to, and what the rest is.
+    $('st-counties-note').textContent = countyNote(st, fy, rows, map.has, { mode: mapState.mode, capped, format: (v) => mapFormat(v, mapState.mode) }).text;
+  } catch (e) {
+    $('countystage').replaceChildren(h('p', { style: 'padding:24px;color:var(--muted)' }, 'The county map needs an internet connection to load the county outlines.'));
+    $('st-counties-note').textContent = '';
+  }
+}
+
+async function drawState(index, year, stale) {
+  const panel = $('statepanel');
+  const st = stateView.name && mapState.data?.states.find((x) => x.name === stateView.name);
+  panel.hidden = !st;
+  if (!st) return;
+  const fy = year.fiscal_year;
+  const ranked = mapState.data.states.filter((x) => x.amount > 0 && mapState.map.has(x.name)).sort((a, b) => b.amount - a.amount);
+  // The state government's own budget, for the latest year the Census Bureau has published. Loaded first, so the heading can say whether there is one.
+  const budgetYear = index.state_budget_years.at(-1);
+  const budgets = budgetYear ? await loadBudgets(budgetYear).catch(() => null) : null;
+  const detail = index.state_detail_years.includes(fy) ? await loadStateDetail(fy).catch(() => null) : null;
+  if (stale()) return;
+  const tree = budgets?.states[st.name];
+  $('st-name').textContent = st.name;
+  $('st-cap').textContent = [`Federal money used in ${st.name}, ${fy}${awardsWhen(mapState.data)}${tree ? ', and the state government’s own budget' : ''}.`, mapState.late].filter(Boolean).join(' ');
+  const kpi = (label, value, sheet) => h('button', { class: 'kpi', onclick: () => openSheet(sheet) }, h('div', { class: 'k' }, label), h('div', { class: 'v' }, value));
+  const awardSheet = stateSheet(st, fy, mapState.data, ranked.indexOf(st) + 1, ranked.length);
+  const kpis = [kpi('Federal money', money(st.amount), awardSheet), kpi('Per person', dollars(st.per_person), awardSheet)];
+  if (tree) {
+    const item = (node, label) => ({ label: `${st.name}: ${label}`, color: C.gray, value: node.value, desc: `Published as “${node.label}”.`, src: budgetItem(node, budgets).src });
+    kpis.push(kpi(`State spending, ${budgetYear}`, money(tree.spending.value), item(tree.spending, 'state government spending')), kpi(`State debt, ${budgetYear}`, money(tree.debt.value), item(tree.debt, 'state government debt')));
+  }
+  $('st-kpis').replaceChildren(...kpis);
+
+  // Federal money in the state, by what it was for.
+  const d = detail?.states[st.code];
+  $('st-awards').hidden = !d;
+  if (d) {
+    $('st-awards-h').textContent = `What the federal money in ${st.name} was for`;
+    stateFlow.root = st.name;
+    stateFlow.top = () => awardsView(st, d, detail, fy, mapState.data);
+    drawFlow(stateFlow);
+    $('st-counties-h').textContent = `Where in ${st.name}`;
+  }
+
+  $('st-budget').hidden = !tree;
+  if (tree) {
+    $('st-budget-h').textContent = `${st.name}'s own budget, ${budgetYear}`;
+    $('st-budget-cap').textContent = `What the state government itself took in and spent in its ${budgetYear} fiscal year, the latest the Census Bureau has published. It covers the state government only, not cities, counties, or school districts.${tree.insurance_trust.revenue ? ` Pension and insurance funds are kept apart, as in the Bureau's table: they took in ${money(tree.insurance_trust.revenue.value)} and paid out ${money(tree.insurance_trust.benefits?.value ?? 0)}.` : ''}`;
+    budgetFlow.root = `${st.name}'s budget`;
+    budgetFlow.top = () => budgetView(tree, budgets);
+    drawFlow(budgetFlow);
+  }
+
+  // The counties come last: their outlines are the slowest thing on the page to load.
+  if (d) {
+    $('countystage').replaceChildren();
+    $('st-counties-note').textContent = '';
+    await drawCounties(st, fy, mapState.map.idOf(st.name), stale);
+  }
+}
+
+
+// Only the newest render may draw. One that a later click has overtaken stops at its next step,
+// so a slow answer for an earlier year never lands under the year that is highlighted.
+const render = newest(async (stale) => {
+  const index = await loadIndex();
+  state.fy ??= index.default_fiscal_year;
+  const fy = state.fy;
+  const year = await loadYear(fy);
+  const info = index.fiscal_years.find((y) => y.fiscal_year === fy);
+  const last = index.fiscal_years.find((y) => y.fiscal_year === fy - 1);
+  const detail = info.detail_file ? await loadDetail(fy).catch(() => null) : null;
+  if (stale()) return;
+  current = { year, detail, before: last ? { value: last.debt, date: last.debt_date } : null };
+  const F = year.figures;
+  $('title').replaceChildren(`Where ${money(F['outlays.total'].value).replace('T', ' trillion').replace('B', ' billion')} went`, h('br'), h('em', {}, `${year.fiscal_year}${year.complete ? '' : ', so far'}`));
+  // The three headline numbers. In a year in progress a second small line says how far each one runs: the month of the statement, and the day of the debt figure.
+  $('kpis').replaceChildren(...headline(year, current.before).map((k) => h('button', { class: 'kpi', onclick: () => openSheet({ color: k.color, ...k.sheet }) }, h('div', { class: 'k' }, h('i', { style: `background:${k.color}` }), k.label), k.when ? h('div', { class: 'k' }, k.when) : null, h('div', { class: 'v' }, k.text))));
+  $('years').replaceChildren(...index.fiscal_years.map((y) => h('button', { 'aria-current': y.fiscal_year === fy ? 'true' : null, onclick: () => { state.fy = y.fiscal_year; closeSheet(); render(); } }, y.complete ? y.fiscal_year : `${y.fiscal_year} so far`)));
+  drawFlow();
+  drawTrend(index, year);
+  await drawMap(index, year, stale);
+  if (stale()) return;
+  await drawState(index, year, stale);
+});
+
+document.querySelectorAll('[data-group]').forEach((b) => b.addEventListener('click', () => { state.group = b.dataset.group; mainFlow.path = []; document.querySelectorAll('[data-group]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); closeSheet(); render(); }));
+$('st-close').addEventListener('click', () => { stateView.name = null; closeSheet(); $('statepanel').hidden = true; document.querySelector('section.land').scrollIntoView({ behavior: 'smooth' }); });
+document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { mapState.mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); closeSheet(); render(); }));
+let timer; let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(timer); timer = setTimeout(() => { clearLayouts(); render(); }, 150); });
+render().catch((e) => { document.body.append(h('p', { style: 'padding:24px' }, `Could not load the data: ${e.message}`)); });
+</script>
+</body>
+</html>

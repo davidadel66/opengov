@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenGov demo A: The Atlas</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .stage { background: radial-gradient(ellipse at 50% 40%, #16283a 0%, var(--sea) 75%); transition: right 0.2s; }
+  .stage.with-panel { right: min(404px, 100vw); }
+  svg { width: 100%; height: 100%; display: block; }
+  .hex { stroke: rgba(8, 14, 20, 0.35); stroke-width: 0.04; }
+  .region { cursor: pointer; outline: none; }
+  .region:hover .hex, .region:focus-visible .hex, .region.on .hex { filter: brightness(1.25); }
+  .border { fill: none; stroke: #0a1118; stroke-width: 0.2; stroke-linecap: round; pointer-events: none; }
+  .coast { fill: none; stroke: var(--gold); stroke-width: 0.13; stroke-linecap: round; opacity: 0.75; pointer-events: none; }
+  .label { pointer-events: none; text-anchor: middle; font-family: var(--serif); fill: #fbf3dc; paint-order: stroke; stroke: rgba(8, 14, 20, 0.85); stroke-width: 0.28; stroke-linejoin: round; }
+  .label .val { font-family: var(--sans); font-weight: 600; fill: var(--gold-bright); }
+  .island-title { text-anchor: middle; font-family: var(--serif); fill: var(--gold-bright); letter-spacing: 0.12em; }
+  .island-sub { text-anchor: middle; font-family: var(--sans); fill: var(--ink-dim); }
+  .stage { bottom: 62px; }
+  .dock { left: 12px; right: 12px; bottom: 10px; max-width: none; flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; flex-wrap: wrap; }
+  .dock .title { margin: 0 2px 0 6px; }
+  .dock .note { margin: 0 0 0 auto; max-width: 520px; }
+  .scale[hidden] { display: none; }
+  .scale { min-width: 170px; }
+  .scale { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-dim); }
+  .scale i { flex: 1; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #4a94e8, #56606e, #e0763a); }
+  .seg { display: flex; gap: 4px; }
+  .seg button { flex: 1; text-align: center; }
+</style>
+</head>
+<body>
+<div class="topbar" id="topbar"></div>
+<div class="stage" id="stage"><svg id="map" role="group" aria-label="Map of federal money: where it comes from and where it goes"></svg></div>
+<div class="dock">
+  <div class="title">Lens</div>
+  <button data-lens="territory" aria-pressed="true">Territories</button>
+  <button data-lens="per100">Out of every $100</button>
+  <button data-lens="change">Change from last year</button>
+  <div class="scale" id="scale" hidden><span>−15%</span><i></i><span>+15%</span></div>
+  <div class="title">Group spending by</div>
+  <div class="seg"><button data-group="purpose" aria-pressed="true">Purpose</button><button data-group="agency" aria-pressed="false">Agency</button></div>
+  <div class="note" id="note"></div>
+</div>
+<aside class="panel" id="panel" hidden></aside>
+
+<script type="module">
+import { h, loadIndex, loadYear, money, pct, per100, signedPct, change, HUES, NEUTRAL, BORROWED, tip, hideTip, renderTopbar, sourceBlock, figurePanel, openPanel } from './shared.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const s = (tag, attrs = {}, ...kids) => {
+  const el = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) el.setAttribute(k, v);
+  el.append(...kids.flat().filter((k) => k !== null && k !== undefined));
+  return el;
+};
+
+const state = { fy: null, lens: 'territory', group: 'purpose' };
+const panel = document.getElementById('panel');
+const stage = document.getElementById('stage');
+const COLS = 24;
+const R3 = Math.sqrt(3);
+
+// A colour belongs to the thing, not to its rank, so it stays put from year to year.
+const COLOR = {
+  'receipts.individual_income_taxes': 0, 'receipts.social_insurance_and_retirement_receipts': 2, 'receipts.corporation_income_taxes': 6,
+  'receipts.customs_duties': 1, 'receipts.excise_taxes': 4, 'receipts.miscellaneous_receipts': 5, 'flow.offsetting': 3,
+  'function.social_security': 0, 'function.medicare': 2, 'function.net_interest': 3, 'function.health': 5, 'function.national_defense': 7,
+  'function.income_security': 6, 'function.veterans_benefits_and_services': 4, 'function.transportation': 1,
+  'agency.department_of_health_and_human_services': 5, 'agency.social_security_administration': 0, 'agency.department_of_the_treasury': 3,
+  'agency.department_of_defense_military_programs': 7, 'agency.department_of_veterans_affairs': 4, 'agency.department_of_agriculture': 1,
+  'agency.office_of_personnel_management': 6, 'agency.department_of_transportation': 2,
+};
+const colorOf = (id) => (id === 'flow.deficit' ? BORROWED : COLOR[id] !== undefined ? HUES[COLOR[id]] : NEUTRAL);
+
+function diverging(ch) {
+  if (ch === null) return NEUTRAL;
+  const t = Math.max(-1, Math.min(1, ch / 0.15));
+  const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const mid = [86, 96, 110];
+  const c = t < 0 ? mix(mid, [74, 148, 232], -t) : mix(mid, [224, 118, 58], t);
+  return `rgb(${c.join(',')})`;
+}
+
+/** Squarified treemap: rectangles whose areas are proportional to value. */
+function treemap(items, x, y, w, hgt) {
+  const out = [];
+  let rest = [...items].sort((a, b) => b.value - a.value);
+  let total = rest.reduce((t, i) => t + i.value, 0);
+  while (rest.length) {
+    const tall = w >= hgt;
+    const side = tall ? hgt : w;
+    const k = (w * hgt) / total;
+    let row = [];
+    let sum = 0;
+    let best = Infinity;
+    for (const it of rest) {
+      const s2 = sum + it.value;
+      const thick = (s2 * k) / side;
+      const worst = Math.max(...[...row, it].map((r) => { const len = (r.value * k) / thick; return Math.max(thick / len, len / thick); }));
+      if (row.length && worst > best) break;
+      row.push(it); sum = s2; best = worst;
+    }
+    const thick = (sum * k) / side;
+    let off = 0;
+    for (const it of row) {
+      const len = (it.value * k) / thick;
+      out.push(tall ? { it, x, y: y + off, w: thick, h: len } : { it, x: x + off, y, w: len, h: thick });
+      off += len;
+    }
+    if (tall) { x += thick; w -= thick; } else { y += thick; hgt -= thick; }
+    rest = rest.slice(row.length);
+    total -= sum;
+  }
+  return out;
+}
+
+const NEIGHBORS = {
+  0: [[0, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [-1, -1]], // even row: NE, E, SE, SW, W, NW
+  1: [[1, -1], [1, 0], [1, 1], [0, 1], [-1, 0], [0, -1]],
+};
+const corner = (cx, cy, i) => { const a = ((-90 + 60 * i) * Math.PI) / 180; return [cx + Math.cos(a), cy + Math.sin(a)]; };
+
+/** One island: a block of hex tiles divided into territories. Returns an SVG group in hex-radius units. */
+function island(items, total, rows, pick) {
+  const rects = treemap(items, 0, 0, COLS + 0.5, rows);
+  const cells = new Map();
+  const groups = new Map(items.map((it) => [it, []]));
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const gx = c + 0.5 * (r & 1) + 0.5;
+      const gy = r + 0.5;
+      const rect = rects.find((q) => gx >= q.x && gx < q.x + q.w + 1e-9 && gy >= q.y && gy < q.y + q.h + 1e-9) ?? rects.at(-1);
+      const cell = { c, r, it: rect.it, cx: R3 * (c + 0.5 * (r & 1)) + R3 / 2, cy: 1.5 * r + 1 };
+      cells.set(`${c},${r}`, cell);
+      groups.get(rect.it).push(cell);
+    }
+  }
+  const g = s('g');
+  let borders = '';
+  let coast = '';
+  for (const [it, list] of groups) {
+    if (!list.length) continue;
+    const fill = state.lens === 'change' ? diverging(it.change) : it.color;
+    const reg = s('g', { class: 'region', tabindex: 0, role: 'button', 'aria-label': `${it.label}: ${money(it.value)}, ${pct(it.value / total)} of the total` });
+    for (const cell of list) {
+      const pts = Array.from({ length: 6 }, (_, i) => corner(cell.cx, cell.cy, i).map((v) => v.toFixed(3)).join(',')).join(' ');
+      const shade = 0.86 + (((cell.c * 73856093) ^ (cell.r * 19349663)) >>> 0) % 100 / 714; // a little terrain texture
+      reg.append(s('polygon', { class: 'hex', points: pts, fill: it.hatch && state.lens !== 'change' ? 'url(#hatch)' : fill, 'fill-opacity': shade.toFixed(2) }));
+      NEIGHBORS[cell.r & 1].forEach(([dc, dr], i) => {
+        const nb = cells.get(`${cell.c + dc},${cell.r + dr}`);
+        if (nb && nb.it === it) return;
+        const [a, b] = [corner(cell.cx, cell.cy, i), corner(cell.cx, cell.cy, i + 1)];
+        const seg = `M${a[0].toFixed(3)},${a[1].toFixed(3)}L${b[0].toFixed(3)},${b[1].toFixed(3)}`;
+        if (nb) borders += seg; else coast += seg;
+      });
+    }
+    reg.addEventListener('pointermove', (e) => tip(e, it.label, [`${money(it.value)} · ${pct(it.value / total)} of the total`, it.change === null ? '' : `${signedPct(it.change)} from last year`, `${list.length} tiles`]));
+    reg.addEventListener('pointerleave', hideTip);
+    reg.addEventListener('click', () => pick(it, list.length));
+    reg.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(it, list.length); } });
+    g.append(reg);
+    it._cells = list;
+  }
+  g.append(s('path', { class: 'border', d: borders }), s('path', { class: 'coast', d: coast }));
+
+  // Labels sit on top of everything, at the middle of each territory.
+  for (const [it, list] of groups) {
+    if (list.length < 5) continue;
+    const xs = list.map((c) => c.cx), ys = list.map((c) => c.cy);
+    const cx = xs.reduce((a, b) => a + b) / xs.length, cy = ys.reduce((a, b) => a + b) / ys.length;
+    const width = Math.max(...xs) - Math.min(...xs) + R3;
+    const size = Math.max(1.05, Math.min(2.1, Math.sqrt(list.length) / 5.5));
+    const maxChars = Math.max(6, Math.floor(width / (size * 0.52)));
+    const words = it.short.split(' ');
+    const lines = [''];
+    for (const w of words) {
+      if ((lines.at(-1) + ' ' + w).trim().length > maxChars && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = (lines.at(-1) + ' ' + w).trim();
+    }
+    const shown = lines.slice(0, list.length > 40 ? 3 : 2);
+    if (lines.length > shown.length) shown[shown.length - 1] += '…';
+    const value = state.lens === 'per100' ? per100(it.value / total) : state.lens === 'change' && it.change !== null ? signedPct(it.change) : money(it.value);
+    const lh = size * 1.12;
+    const top = cy - ((shown.length) * lh) / 2 + size * 0.35;
+    const t = s('text', { class: 'label', 'font-size': size.toFixed(2) });
+    shown.forEach((ln, i) => t.append(s('tspan', { x: cx.toFixed(2), y: (top + i * lh).toFixed(2) }, ln)));
+    t.append(s('tspan', { class: 'val', x: cx.toFixed(2), y: (top + shown.length * lh).toFixed(2), 'font-size': (size * 0.82).toFixed(2) }, value));
+    g.append(t);
+  }
+  return g;
+}
+
+async function render() {
+  const index = await loadIndex();
+  state.fy ??= index.default_fiscal_year;
+  const year = await loadYear(state.fy);
+  const F = year.figures;
+  const total = F[year.flow.center].value;
+  const rows = 31;
+  const tileValue = total / (COLS * rows);
+
+  const item = (id, extra = {}) => ({ id, label: F[id].label, short: F[id].label.replace(/ \(.*\)$/, ''), value: F[id].value, change: change(F[id]), color: colorOf(id), fig: F[id], ...extra });
+  const sources = year.flow.sources.map((x) => item(x.id, x.id === 'flow.deficit' ? { short: 'Borrowed', hatch: true } : {}));
+
+  let uses;
+  if (state.group === 'purpose') {
+    uses = year.flow.uses.map((x) => item(x.id));
+  } else {
+    // The eight largest agencies, and everything else as one territory so the island still adds up.
+    const top = year.agencies.filter((a) => F[a.id].value > 0).slice(0, 8);
+    uses = top.map((a) => item(a.id, { children: a.children, short: F[a.id].label.replace(/^Department of (the )?/, '').replace(/ – .*$/, '').replace(/ Administration$/, '') }));
+    const restValue = F['outlays.total'].value - top.reduce((t, a) => t + F[a.id].value, 0);
+    const restPrior = F['outlays.total'].prior === null ? null : F['outlays.total'].prior - top.reduce((t, a) => t + (F[a.id].prior ?? 0), 0);
+    const members = year.agencies.filter((a) => !top.includes(a)).map((a) => F[a.id]);
+    uses.push({ id: 'other_agencies', label: 'All other agencies', short: 'All other agencies', value: restValue * (total / F['outlays.total'].value), change: restPrior ? (restValue - restPrior) / Math.abs(restPrior) : null, color: NEUTRAL, fig: null, members });
+  }
+
+  const pickFigure = (id) => { stage.classList.add('with-panel'); openPanel(panel, figurePanel(F[id], year)); };
+  renderTopbar(document.getElementById('topbar'), { index, year, demo: 'Demo A · The Atlas', onYear: (fy) => { state.fy = fy; panel.hidden = true; stage.classList.remove('with-panel'); render(); }, onPick: pickFigure });
+
+  const pick = (side) => (it, tiles) => {
+    stage.classList.add('with-panel');
+    const share = it.value / total;
+    const list = it.children ? it.children.map((c) => F[c]).filter((f) => f.value !== 0) : it.members ?? (it.fig && it.fig.rows.length > 1 ? it.fig.rows.map(([, name, amount]) => ({ label: name, value: Number(amount) * (it.fig.calc === 'negsum' ? -1 : 1) })) : null);
+    const max = list ? Math.max(...list.map((f) => f.value), 1) : 1;
+    openPanel(panel, [
+      h('p', { class: 'kicker' }, `${side} · fiscal year ${year.fiscal_year}`),
+      h('h2', {}, it.label),
+      h('div', { class: 'big' }, money(it.value)),
+      it.fig?.desc ? h('p', {}, it.fig.desc) : null,
+      h('div', { class: 'facts' },
+        h('div', { class: 'fact' }, h('div', { class: 'k' }, 'Share of the total'), h('div', { class: 'v' }, pct(share))),
+        h('div', { class: 'fact' }, h('div', { class: 'k' }, 'Out of every $100'), h('div', { class: 'v' }, per100(share))),
+        h('div', { class: 'fact' }, h('div', { class: 'k' }, year.complete ? 'From last year' : 'From a year earlier'), h('div', { class: 'v' }, it.change === null ? '—' : signedPct(it.change))),
+        h('div', { class: 'fact' }, h('div', { class: 'k' }, 'On the map'), h('div', { class: 'v' }, `${tiles} tiles`)),
+      ),
+      list ? [h('h3', {}, it.children ? 'Inside this agency' : 'What this includes'), h('table', { class: 'rows' }, list.slice(0, 14).map((f) => h('tr', {}, h('td', {}, f.label, f.value > 0 ? h('div', { class: 'minibar', style: `width:${Math.max(1, (f.value / max) * 100)}%;background:${it.color === BORROWED ? 'var(--gold)' : it.color}` }) : null), h('td', {}, money(f.value)))), list.length > 14 ? h('tr', {}, h('td', { colspan: 2 }, `…and ${list.length - 14} smaller lines`)) : null)] : null,
+      it.children?.some((c) => F[c].value < 0) ? h('p', { class: 'dim', style: 'font-size:12px' }, 'Negative lines are fees and other collections, which Treasury records as negative spending.') : null,
+      it.fig ? [h('h3', {}, 'Where this number comes from'), sourceBlock(it.fig)] : null,
+    ]);
+  };
+
+  // Lay the two islands side by side on wide screens, stacked on tall ones.
+  const iw = R3 * (COLS + 0.5), ih = 1.5 * rows + 0.5, gap = 5, head = 5.2;
+  const box = stage.getBoundingClientRect();
+  const stacked = box.width / box.height < 1.15;
+  const W = stacked ? iw + 2 : iw * 2 + gap + 2;
+  const H = stacked ? (ih + head) * 2 + 2 : ih + head + 1.5;
+  const svg = document.getElementById('map');
+  svg.setAttribute('viewBox', `0 0 ${W.toFixed(2)} ${H.toFixed(2)}`);
+  const place = (g, x, y, title, sub) => {
+    g.setAttribute('transform', `translate(${x},${y + head})`);
+    return [s('text', { class: 'island-title', x: x + iw / 2, y: y + 2.3, 'font-size': 1.7 }, title), s('text', { class: 'island-sub', x: x + iw / 2, y: y + 4.1, 'font-size': 1.05 }, sub), g];
+  };
+  const borrowed = F['flow.deficit'];
+  svg.replaceChildren(
+    s('defs', {}, s('pattern', { id: 'hatch', width: 0.7, height: 0.7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, s('rect', { width: 0.7, height: 0.7, fill: BORROWED }), s('line', { x1: 0, y1: 0, x2: 0, y2: 0.7, stroke: '#7d8796', 'stroke-width': 0.16 }))),
+    ...place(island(sources, total, rows, pick('Where the money comes from')), 1, 0.5, 'WHERE IT COMES FROM', borrowed ? `${money(F['receipts.total'].value)} collected, ${money(borrowed.value)} borrowed` : `${money(F['receipts.total'].value)} collected`),
+    ...place(island(uses, total, rows, pick('Where the money goes')), stacked ? 1 : 1 + iw + gap, stacked ? ih + head + 1.5 : 0.5, 'WHERE IT GOES', `${money(total)} spent, by ${state.group}`),
+  );
+  document.getElementById('note').textContent = `Each tile is about ${money(tileValue)}. The two islands are the same size: everything spent was either collected or borrowed. Click a territory for detail and its Treasury source.`;
+  document.getElementById('scale').hidden = state.lens !== 'change';
+}
+
+document.querySelectorAll('[data-lens]').forEach((b) => b.addEventListener('click', () => { state.lens = b.dataset.lens; document.querySelectorAll('[data-lens]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render(); }));
+document.querySelectorAll('[data-group]').forEach((b) => b.addEventListener('click', () => { state.group = b.dataset.group; document.querySelectorAll('[data-group]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); panel.hidden = true; stage.classList.remove('with-panel'); render(); }));
+new MutationObserver(() => { if (panel.hidden) stage.classList.remove('with-panel'); }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(render, 150); });
+render().catch((e) => { document.getElementById('stage').append(h('p', { style: 'padding:24px' }, `Could not load the data: ${e.message}. Run "npm run build" and serve the repository root.`)); });
+</script>
+</body>
+</html>

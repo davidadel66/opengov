@@ -1,0 +1,91 @@
+/* Shared look for the design demos: a strategy-map atlas. Navy panels, parchment ink, gold rules. */
+:root {
+  color-scheme: dark;
+  --sea: #0c141d;
+  --sea-2: #111c28;
+  --panel: #131e2b;
+  --panel-2: #1b2938;
+  --ink: #efe4c6;
+  --ink-dim: #b3a685;
+  --ink-faint: #7d7765;
+  --gold: #c9a45c;
+  --gold-bright: #ecd08e;
+  --line: rgba(201, 164, 92, 0.5);
+  --line-soft: rgba(201, 164, 92, 0.2);
+  --good: #7fc28a;
+  --bad: #e58b78;
+  --serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: -apple-system, "Segoe UI", system-ui, sans-serif;
+  --topbar-h: 48px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--sea); color: var(--ink); font: 14px/1.45 var(--sans); overflow: hidden; }
+a { color: var(--gold-bright); }
+button { font: inherit; color: inherit; }
+.serif { font-family: var(--serif); }
+.dim { color: var(--ink-dim); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Top bar: the year's ledger at a glance */
+.topbar {
+  height: var(--topbar-h); display: flex; align-items: center; gap: 18px; padding: 0 14px;
+  background: linear-gradient(#182535, #101a26); border-bottom: 1px solid var(--line);
+  position: relative; z-index: 10; white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+}
+.brand { font-family: var(--serif); font-size: 17px; letter-spacing: 0.04em; color: var(--gold-bright); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.brand::before { content: "★"; font-size: 13px; color: var(--gold); }
+.ledger { display: flex; gap: 6px; margin-left: 6px; }
+.ledger .chip { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 1px solid var(--line-soft); border-radius: 999px; background: rgba(0, 0, 0, 0.22); cursor: pointer; }
+.ledger .chip:hover { border-color: var(--line); }
+.ledger .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-dim); }
+.ledger .v { font-family: var(--serif); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ledger .v.neg { color: var(--bad); }
+.ledger .v.pos { color: var(--good); }
+.spacer { flex: 1; }
+.turn { display: flex; align-items: center; gap: 4px; }
+.turn button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; }
+.turn button:disabled { opacity: 0.3; cursor: default; }
+.turn button:not(:disabled):hover { background: #26394d; }
+.turn .year { font-family: var(--serif); font-size: 16px; min-width: 128px; text-align: center; }
+.turn .year small { display: block; font: 10px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); }
+.navlink { font-size: 12px; color: var(--ink-dim); text-decoration: none; border-bottom: 1px dotted var(--ink-faint); }
+
+/* Side panel */
+.panel {
+  position: absolute; top: calc(var(--topbar-h) + 12px); right: 12px; bottom: 12px; width: min(380px, calc(100vw - 24px));
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  overflow-y: auto; padding: 16px 18px 20px; z-index: 8;
+}
+.panel[hidden] { display: none; }
+.panel h2 { font: 22px/1.2 var(--serif); margin: 0 28px 2px 0; color: var(--gold-bright); }
+.panel .kicker { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); margin: 0 0 4px; }
+.panel .big { font: 30px/1.1 var(--serif); margin: 10px 0 2px; font-variant-numeric: tabular-nums; }
+.panel p { margin: 8px 0; }
+.panel h3 { font: 11px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); margin: 18px 0 8px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.panel .close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-soft); background: none; cursor: pointer; font-size: 16px; line-height: 1; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
+.fact { border: 1px solid var(--line-soft); border-radius: 4px; padding: 8px 10px; background: rgba(0, 0, 0, 0.18); }
+.fact .k { font-size: 11px; color: var(--ink-dim); }
+.fact .v { font: 17px/1.3 var(--serif); font-variant-numeric: tabular-nums; }
+.rows { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.rows td { padding: 4px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.rows td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
+.minibar { height: 4px; background: var(--gold); border-radius: 2px; margin-top: 3px; opacity: 0.75; }
+.source { font-size: 12.5px; color: var(--ink-dim); }
+.source code { font-size: 11.5px; color: var(--ink); background: rgba(0, 0, 0, 0.3); padding: 1px 4px; border-radius: 3px; }
+.source .exact { font: 15px/1.3 var(--serif); color: var(--ink); }
+
+/* Tooltip */
+.tip { position: fixed; z-index: 30; pointer-events: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; font-size: 12.5px; max-width: 280px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.tip[hidden] { display: none; }
+.tip b { font: 15px var(--serif); color: var(--gold-bright); display: block; }
+
+/* Dock of lenses / options */
+.dock { position: absolute; left: 12px; bottom: 12px; z-index: 8; display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; max-width: 250px; }
+.dock .title { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 2px; }
+.dock button { text-align: left; padding: 6px 10px; border-radius: 4px; border: 1px solid var(--line-soft); background: none; cursor: pointer; }
+.dock button:hover { border-color: var(--line); }
+.dock button[aria-pressed="true"] { background: var(--gold); color: #16110a; border-color: var(--gold); font-weight: 600; }
+.dock .note { font-size: 11.5px; color: var(--ink-dim); margin-top: 4px; line-height: 1.35; }
+.stage { position: absolute; inset: var(--topbar-h) 0 0 0; }

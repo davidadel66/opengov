@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenGov design demos</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { overflow: auto; }
+  main { max-width: 1080px; margin: 0 auto; padding: 44px 20px 60px; }
+  h1 { font: 34px/1.15 var(--serif); color: var(--gold-bright); margin: 0 0 8px; }
+  .lead { font: 17px/1.5 var(--serif); max-width: 720px; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  a.card { display: block; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 6px; padding: 20px; transition: border-color 0.15s, transform 0.15s; }
+  a.card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .card .k { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); }
+  .card h2 { font: 24px var(--serif); color: var(--gold-bright); margin: 4px 0 8px; }
+  .card p { margin: 0 0 10px; }
+  .card ul { margin: 0; padding-left: 18px; color: var(--ink-dim); font-size: 13px; }
+  .foot { margin-top: 26px; color: var(--ink-dim); font-size: 13px; max-width: 720px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>OpenGov design demos</h1>
+  <p class="lead">Three directions for the federal page. All three read the same real Treasury data, let you step through fiscal years, and trace any number to its source.</p>
+  <div class="grid">
+    <a class="card" href="d-flow.html" style="grid-column:1/-1;border-color:var(--gold)">
+      <div class="k">Demo D · newest</div>
+      <h2>The Flow</h2>
+      <p>No game styling. A full-width Sankey diagram of where the money comes from and where it goes, with large numbers, almost no text, light and dark themes, and an optional 3D tilt.</p>
+    </a>
+    <a class="card" href="a-atlas.html">
+      <div class="k">Demo A</div>
+      <h2>The Atlas</h2>
+      <p>The budget as a map of hex tiles. Each tile is about $10 billion; territories are taxes on one island and purposes on the other.</p>
+      <ul><li>Closest to a strategy-game map</li><li>Lenses: territories, per $100, change from last year</li><li>Regroup spending by purpose or agency</li></ul>
+    </a>
+    <a class="card" href="b-skyline.html">
+      <div class="k">Demo B</div>
+      <h2>The Skyline</h2>
+      <p>A 3D city you can turn and zoom. Each agency is a district, each bureau a building, and each floor is $10 billion.</p>
+      <ul><li>Built with three.js</li><li>The deficit stands beside the city as an outlined tower</li><li>Most visual, least text</li></ul>
+    </a>
+    <a class="card" href="c-briefing.html">
+      <div class="k">Demo C</div>
+      <h2>The Briefing</h2>
+      <p>A year-in-review: every $100 as a grid of coins, five advisors summarising what stands out, and a timeline of years to play through.</p>
+      <ul><li>Most readable for non-gamers</li><li>Sentences are generated from the data</li><li>Works well on a phone</li></ul>
+    </a>
+  </div>
+  <p class="foot">These are sketches to choose a direction from, not finished pages. They read <code>data/export/</code>, which is built by <code>npm run build</code>.</p>
+</main>
+</body>
+</html>

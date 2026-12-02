@@ -1,0 +1,19 @@
+{
+  "name": "opengov",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open, auditable US government fiscal data: every number traced to its published source and cross-checked.",
+  "bin": { "opengov": "bin/opengov.mjs" },
+  "scripts": {
+    "update": "node bin/opengov.mjs update",
+    "fetch": "node bin/opengov.mjs fetch",
+    "build": "node bin/opengov.mjs build",
+    "status": "node bin/opengov.mjs status",
+    "report": "node bin/opengov.mjs report",
+    "sql": "node bin/opengov.mjs sql",
+    "test": "node --test",
+    "serve": "python3 -m http.server 4173"
+  },
+  "engines": { "node": ">=24" }
+}

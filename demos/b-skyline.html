@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenGov demo B: The Skyline</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .stage { background: radial-gradient(ellipse at 50% 30%, #1a2d42 0%, var(--sea) 80%); }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .lbl { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+  .lbl.district { font: 12px var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-dim); }
+  .lbl.tower { font: 14px var(--serif); color: var(--ink); text-align: center; transform: translate(-50%, -100%); }
+  .lbl.tower b { display: block; color: var(--gold-bright); font: 600 12px var(--sans); }
+  .lbl.ghost { color: var(--bad); }
+  .legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-dim); }
+  .legend i { width: 14px; height: 22px; border-radius: 1px; background: repeating-linear-gradient(#d9c08a 0 4px, #6c5c3a 4px 5.5px); }
+  .legend i.wire { background: none; border: 1px dashed var(--bad); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div class="topbar" id="topbar"></div>
+<div class="stage" id="stage"><canvas id="c"></canvas><div id="labels"></div></div>
+<div class="dock">
+  <div class="title">How to read it</div>
+  <div class="legend"><i></i><span>Each building is a bureau or program. Each stripe is $10 billion.</span></div>
+  <div class="legend"><i class="wire"></i><span>The outlined tower is this year's deficit, for scale.</span></div>
+  <button id="spin" aria-pressed="true">Slow rotation</button>
+  <div class="note" id="note">Drag to turn, scroll to zoom, click a building for detail and its Treasury source.</div>
+</div>
+<aside class="panel" id="panel" hidden></aside>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { h, loadIndex, loadYear, money, pct, signedPct, change, HUES, tip, hideTip, renderTopbar, sourceBlock, figurePanel, openPanel } from './shared.js';
+
+const FLOOR = 10e9; // dollars per stripe
+const FLOOR_H = 0.1;
+const CELL = 3;
+const MIN_BUILDING = 2e9;
+const state = { fy: null };
+const panel = document.getElementById('panel');
+const canvas = document.getElementById('c');
+const labelsEl = document.getElementById('labels');
+const stage = document.getElementById('stage');
+
+const AGENCY_HUE = {
+  'agency.department_of_health_and_human_services': 5, 'agency.social_security_administration': 0, 'agency.department_of_the_treasury': 3,
+  'agency.department_of_defense_military_programs': 7, 'agency.department_of_veterans_affairs': 4, 'agency.department_of_agriculture': 1,
+  'agency.office_of_personnel_management': 6, 'agency.department_of_transportation': 2,
+};
+const hueOf = (id) => new THREE.Color(AGENCY_HUE[id] !== undefined ? HUES[AGENCY_HUE[id]] : '#a59f8f');
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+} catch (e) {
+  stage.append(h('p', { style: 'padding:24px' }, 'This demo needs WebGL, which is not available in this browser.'));
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0c141d, 140, 320);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 600);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2.08;
+controls.minDistance = 25;
+controls.maxDistance = 240;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.35;
+scene.add(new THREE.HemisphereLight(0xfff1cf, 0x0c141d, 1.15));
+const sun = new THREE.DirectionalLight(0xffe2ad, 1.9);
+sun.position.set(60, 110, 40);
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x6f9bd6, 0.5);
+fill.position.set(-70, 40, -60);
+scene.add(fill);
+
+// One light band and one dark line per floor; repeated up the building.
+const stripe = (() => {
+  const cv = document.createElement('canvas');
+  cv.width = 8; cv.height = 32;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 8, 32);
+  g.fillStyle = '#8d8d8d'; g.fillRect(0, 26, 8, 6);
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+
+let city = new THREE.Group();
+scene.add(city);
+let pickable = [];
+let labels = [];
+let hovered = null;
+
+function addLabel(cls, position, ...content) {
+  const el = h('div', { class: `lbl ${cls}` }, ...content);
+  labelsEl.append(el);
+  labels.push({ el, position });
+}
+
+function buildCity(year) {
+  scene.remove(city);
+  city.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat().filter(Boolean)) { m.map?.dispose(); m.dispose(); } });
+  city = new THREE.Group();
+  scene.add(city);
+  pickable = [];
+  labels = [];
+  labelsEl.replaceChildren();
+  const F = year.figures;
+
+  const districts = year.agencies.filter((a) => F[a.id].value > 0).map((a) => {
+    const kids = a.children.map((c) => F[c]).filter((f) => f.value > 0);
+    const big = kids.filter((f) => f.value >= MIN_BUILDING);
+    const small = kids.filter((f) => f.value < MIN_BUILDING);
+    const smallSum = small.reduce((t, f) => t + f.value, 0);
+    const buildings = big.map((f) => ({ label: f.label, value: f.value, fig: f }));
+    if (smallSum >= 1e9 || !buildings.length) buildings.push({ label: `${small.length} smaller programs`, value: Math.max(smallSum, 1e8), fig: null, members: small });
+    const n = Math.ceil(Math.sqrt(buildings.length));
+    return { agency: F[a.id], id: a.id, buildings, n, size: n * CELL + 1.6, collections: a.children.map((c) => F[c]).filter((f) => f.value < 0) };
+  });
+
+  // Pack district plots onto shelves, largest first, then centre the whole city.
+  const order = [...districts].sort((a, b) => b.size - a.size || b.agency.value - a.agency.value);
+  const maxW = Math.max(52, Math.sqrt(order.reduce((t, d) => t + (d.size + 1.4) ** 2, 0)) * 1.25);
+  let x = 0, z = 0, shelf = 0, width = 0;
+  for (const d of order) {
+    if (x + d.size > maxW && x > 0) { z += shelf + 1.4; x = 0; shelf = 0; }
+    d.x = x; d.z = z;
+    x += d.size + 1.4;
+    shelf = Math.max(shelf, d.size);
+    width = Math.max(width, x);
+  }
+  const depth = z + shelf;
+  const ox = -width / 2, oz = -depth / 2;
+
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(width + 30, 1, depth + 12), new THREE.MeshStandardMaterial({ color: 0x18222e, roughness: 1 }));
+  ground.position.y = -0.62;
+  city.add(ground);
+
+  let tallest = [];
+  for (const d of order) {
+    const hue = hueOf(d.id);
+    const cx = ox + d.x + d.size / 2, cz = oz + d.z + d.size / 2;
+    const plot = new THREE.Mesh(new THREE.BoxGeometry(d.size, 0.24, d.size), new THREE.MeshStandardMaterial({ color: hue.clone().multiplyScalar(0.28), roughness: 1 }));
+    plot.position.set(cx, 0, cz);
+    city.add(plot);
+    d.buildings.forEach((b, i) => {
+      const floors = b.value / FLOOR;
+      const height = Math.max(0.3, floors * FLOOR_H);
+      const map = stripe.clone();
+      map.repeat.set(1, Math.max(1, floors));
+      map.needsUpdate = true;
+      const mat = new THREE.MeshStandardMaterial({ color: hue.clone().lerp(new THREE.Color(0xffffff), 0.12 + (i % 3) * 0.06), map, roughness: 0.72, metalness: 0.05 });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, height, 2.1), [mat, mat, new THREE.MeshStandardMaterial({ color: hue.clone().lerp(new THREE.Color(0xffffff), 0.35), roughness: 0.6 }), mat, mat, mat]);
+      const bx = cx - d.size / 2 + 0.8 + (i % d.n) * CELL + CELL / 2, bz = cz - d.size / 2 + 0.8 + Math.floor(i / d.n) * CELL + CELL / 2;
+      mesh.position.set(bx, height / 2 + 0.12, bz);
+      mesh.userData = { building: b, district: d, mats: [mat], top: new THREE.Vector3(bx, height + 0.9, bz) };
+      city.add(mesh);
+      pickable.push(mesh);
+      tallest.push(mesh);
+    });
+    if (d.agency.value >= 100e9) addLabel('district', new THREE.Vector3(cx, 0.4, cz + d.size / 2 + 0.9), d.agency.label.replace(/^Department of (the )?/, '').replace(/ – .*$/, ''));
+  }
+  tallest.sort((a, b) => b.userData.building.value - a.userData.building.value).slice(0, 5).forEach((m) => addLabel('tower', m.userData.top, m.userData.building.label.replace(/ \(.*\)$/, '').replace(/^Federal /, ''), h('b', {}, money(m.userData.building.value))));
+
+  // The deficit, drawn as an empty outlined tower beside the city so its size can be compared.
+  const bal = F['balance'];
+  if (bal.value < 0) {
+    const height = (Math.abs(bal.value) / FLOOR) * FLOOR_H;
+    const gx = ox + width + 9, gz = depth * 0.25;
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.1, height, 2.1)), new THREE.LineDashedMaterial({ color: 0xe58b78, dashSize: 0.7, gapSize: 0.45 }));
+    edges.computeLineDistances();
+    edges.position.set(gx, height / 2 + 0.12, gz);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, height, 2.1), new THREE.MeshBasicMaterial({ color: 0xe58b78, transparent: true, opacity: 0.07, depthWrite: false }));
+    body.position.copy(edges.position);
+    body.userData = { ghost: bal, mats: [], top: new THREE.Vector3(gx, height + 0.9, gz) };
+    city.add(edges, body);
+    pickable.push(body);
+    addLabel('tower ghost', body.userData.top, 'The deficit', h('b', {}, money(Math.abs(bal.value))));
+  }
+
+  // Frame the whole city, including its tallest tower.
+  const span = Math.max(width + 14, depth);
+  const peak = Math.max(...pickable.map((m) => m.userData.top.y));
+  controls.target.set(2, peak * 0.3, 0);
+  if (!camera.userData.placed) {
+    const reach = Math.max(span, peak * 1.6);
+    camera.position.set(reach * 0.55, reach * 0.5 + peak * 0.2, reach * 1.0);
+    camera.userData.placed = true;
+  }
+}
+
+function setHover(mesh) {
+  if (hovered === mesh) return;
+  hovered?.userData.mats.forEach((m) => m.emissive.setHex(0x000000));
+  hovered = mesh;
+  hovered?.userData.mats.forEach((m) => m.emissive.setHex(0x4a3a12));
+}
+
+const ray = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+function hit(evt) {
+  const r = canvas.getBoundingClientRect();
+  pointer.set(((evt.clientX - r.left) / r.width) * 2 - 1, -((evt.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(pointer, camera);
+  return ray.intersectObjects(pickable, false)[0]?.object ?? null;
+}
+
+let current;
+async function render() {
+  const index = await loadIndex();
+  state.fy ??= index.default_fiscal_year;
+  const year = await loadYear(state.fy);
+  current = year;
+  renderTopbar(document.getElementById('topbar'), { index, year, demo: 'Demo B · The Skyline', onYear: (fy) => { state.fy = fy; panel.hidden = true; render(); }, onPick: (id) => openPanel(panel, figurePanel(year.figures[id], year)) });
+  buildCity(year);
+}
+
+function openBuilding(mesh) {
+  const year = current;
+  const { building: b, district: d, ghost } = mesh.userData;
+  if (ghost) return openPanel(panel, figurePanel(ghost, year));
+  const total = year.figures['outlays.total'].value;
+  const ch = b.fig ? change(b.fig) : null;
+  openPanel(panel, [
+    h('p', { class: 'kicker' }, `${d.agency.label} · fiscal year ${year.fiscal_year}`),
+    h('h2', {}, b.label),
+    h('div', { class: 'big' }, money(b.value)),
+    h('div', { class: 'facts' },
+      h('div', { class: 'fact' }, h('div', { class: 'k' }, 'Floors ($10B each)'), h('div', { class: 'v' }, (b.value / FLOOR).toFixed(b.value < 100e9 ? 1 : 0))),
+      h('div', { class: 'fact' }, h('div', { class: 'k' }, 'Share of all spending'), h('div', { class: 'v' }, pct(b.value / total))),
+      h('div', { class: 'fact' }, h('div', { class: 'k' }, 'From last year'), h('div', { class: 'v' }, ch === null ? '—' : signedPct(ch))),
+      h('div', { class: 'fact' }, h('div', { class: 'k' }, 'Whole agency, net'), h('div', { class: 'v' }, money(d.agency.value))),
+    ),
+    b.members ? [h('h3', {}, 'What this includes'), h('table', { class: 'rows' }, b.members.slice(0, 12).map((f) => h('tr', {}, h('td', {}, f.label), h('td', {}, money(f.value)))))] : null,
+    d.collections.length ? h('p', { class: 'dim', style: 'font-size:12px' }, `Not drawn: ${d.collections.length} lines of fees and other collections in this agency, totalling ${money(d.collections.reduce((t, f) => t + f.value, 0))}. Treasury records them as negative spending, which is why the buildings add up to more than the agency's net total.`) : null,
+    b.fig ? [h('h3', {}, 'Where this number comes from'), sourceBlock(b.fig)] : null,
+  ]);
+}
+
+let down = null;
+canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; controls.autoRotate = false; document.getElementById('spin').setAttribute('aria-pressed', 'false'); });
+canvas.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const m = hit(e);
+  if (m) openBuilding(m);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (e.buttons) return hideTip();
+  const m = hit(e);
+  setHover(m);
+  if (!m) return hideTip();
+  const u = m.userData;
+  if (u.ghost) tip(e, 'The deficit', [`${money(Math.abs(u.ghost.value))} spent beyond what was collected`]);
+  else tip(e, u.building.label, [`${money(u.building.value)} · ${(u.building.value / FLOOR).toFixed(1)} floors`, u.district.agency.label]);
+});
+canvas.addEventListener('pointerleave', () => { setHover(null); hideTip(); });
+document.getElementById('spin').addEventListener('click', (e) => { controls.autoRotate = !controls.autoRotate; e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate)); });
+
+function frame() {
+  const r = stage.getBoundingClientRect();
+  if (canvas.width !== Math.floor(r.width * renderer.getPixelRatio()) || canvas.height !== Math.floor(r.height * renderer.getPixelRatio())) {
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height;
+    camera.updateProjectionMatrix();
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  const v = new THREE.Vector3();
+  for (const l of labels) {
+    v.copy(l.position).project(camera);
+    const visible = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+    l.el.style.display = visible ? '' : 'none';
+    if (visible) { l.el.style.left = `${((v.x + 1) / 2) * r.width}px`; l.el.style.top = `${((1 - v.y) / 2) * r.height}px`; }
+  }
+  requestAnimationFrame(frame);
+}
+render().then(frame).catch((e) => stage.append(h('p', { style: 'padding:24px' }, `Could not start: ${e.message}`)));
+</script>
+</body>
+</html>

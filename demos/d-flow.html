@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenGov: where the money goes</title>
+<style>
+  :root { --bg: #090b0f; --fg: #f4f6f8; --muted: #8c95a3; --faint: #5a6270; --card: #141920; --line: rgba(255, 255, 255, 0.09); --ribbon: 0.5; --center: #f4f6f8; --borrow: #ff5d6c; --shadow: 0 24px 70px rgba(0, 0, 0, 0.55); }
+  [data-theme="light"] { --bg: #f5f6f8; --fg: #0d1117; --muted: #596270; --faint: #9aa2ad; --card: #ffffff; --line: rgba(13, 17, 23, 0.09); --ribbon: 0.42; --center: #0d1117; --borrow: #e5374a; --shadow: 0 24px 60px rgba(20, 30, 50, 0.16); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif; -webkit-font-smoothing: antialiased; transition: background 0.3s, color 0.3s; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  nav { display: flex; align-items: center; gap: 10px; padding: 16px clamp(16px, 3vw, 44px); }
+  .mark { font-weight: 700; font-size: 18px; letter-spacing: -0.02em; margin-right: auto; }
+  .mark span { color: var(--muted); font-weight: 500; }
+  .pill { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 7px 14px; font-size: 14px; }
+  .pill[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button { white-space: nowrap; border: 0; background: none; border-radius: 999px; padding: 5px 13px; font-size: 14px; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+  header { padding: clamp(8px, 2vw, 26px) clamp(16px, 3vw, 44px) 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 40px; }
+  h1 { font-size: clamp(34px, 5.6vw, 84px); line-height: 0.98; letter-spacing: -0.045em; margin: 0; font-weight: 750; flex: 1 1 520px; }
+  h1 em { font-style: normal; color: var(--muted); }
+  .kpis { display: flex; gap: clamp(18px, 3vw, 44px); }
+  .kpi { text-align: left; background: none; border: 0; padding: 0; }
+  .kpi .k { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .kpi .k i { width: 9px; height: 9px; border-radius: 50%; }
+  .kpi .v { font-size: clamp(22px, 2.6vw, 38px); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .kpi:hover .v { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+  .stage { perspective: 1800px; overflow: hidden; }
+  #flow { display: block; width: 100%; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: 50% 60%; }
+  .tilt #flow { transform: rotateX(46deg) rotateZ(-3deg) scale(0.9); }
+  .tilt .ribbon, .tilt .node { filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.35)) drop-shadow(0 12px 0 rgba(0, 0, 0, 0.2)); }
+  .ribbon { opacity: var(--ribbon); transition: opacity 0.2s; }
+  .item { cursor: pointer; outline: none; }
+  .item text { fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-opacity: 0.35; stroke-linejoin: round; }
+  .item .name { font-weight: 600; font-size: 15px; }
+  .item .val { font-weight: 750; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .item .sub { fill: var(--muted); font-size: 13px; }
+  .item .inline { font-weight: 700; font-variant-numeric: tabular-nums; }
+  svg.focus .item:not(.hot) .ribbon { opacity: 0.1; }
+  svg.focus .item:not(.hot) text { opacity: 0.35; }
+  .item.hot .ribbon, .item:focus-visible .ribbon { opacity: 0.85; }
+  .dash { fill: none; stroke: #fff; stroke-opacity: 0.28; stroke-linecap: round; stroke-dasharray: 2 26; animation: flow 1.5s linear infinite; pointer-events: none; }
+  [data-theme="light"] .dash { stroke-opacity: 0.6; }
+  @keyframes flow { to { stroke-dashoffset: -28; } }
+  .colhead { fill: var(--muted); font-size: 13px; letter-spacing: 0.02em; }
+  .ctotal { fill: var(--fg); font-size: 15px; font-weight: 700; }
+  @media (max-width: 760px) { .item .name { font-size: 12px; } .item .val { font-size: 16px; } .item .sub { display: none; } .kpis { gap: 14px; } nav .mark span { display: none; } nav { gap: 6px; } .seg button { padding: 5px 9px; font-size: 13px; } .pill { padding: 6px 10px; } }
+  @media (prefers-reduced-motion: reduce) { .dash { animation: none; } #flow { transition: none; } }
+
+  .years { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 6px 16px 26px; }
+  .years button { border: 0; background: none; border-radius: 999px; padding: 6px 12px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .years button:hover { color: var(--fg); }
+  .years button[aria-current] { background: var(--fg); color: var(--bg); font-weight: 650; }
+
+  section.time { padding: clamp(30px, 6vw, 90px) 0 60px; border-top: 1px solid var(--line); }
+  section.time h2 { font-size: clamp(28px, 4vw, 56px); letter-spacing: -0.04em; line-height: 1; margin: 0 clamp(16px, 3vw, 44px) 6px; font-weight: 750; }
+  section.time p { margin: 0 clamp(16px, 3vw, 44px) 10px; color: var(--muted); font-size: 17px; }
+  #trend { display: block; width: 100%; }
+  #trend text { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  #trend .big { fill: var(--fg); font-size: 15px; font-weight: 700; }
+  footer { padding: 26px clamp(16px, 3vw, 44px) 46px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+  footer a { color: inherit; }
+
+  .sheet { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 130%); width: min(760px, calc(100vw - 24px)); background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 22px 24px 20px; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 20; max-height: 76vh; overflow: auto; }
+  .sheet { visibility: hidden; transform: translate(-50%, calc(100% + 60px)); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.35s; }
+  .sheet.open { transform: translate(-50%, 0); visibility: visible; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sheet .x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--line); font-size: 18px; line-height: 1; }
+  .sheet .top { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; padding-right: 40px; }
+  .sheet .top i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .sheet .amount { font-size: clamp(38px, 6vw, 60px); font-weight: 750; letter-spacing: -0.04em; line-height: 1.05; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 550; }
+  .sheet .desc { color: var(--muted); margin: 12px 0 0; max-width: 60ch; }
+  .bars { margin-top: 14px; display: grid; gap: 7px; }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; font-size: 14px; align-items: center; position: relative; padding: 6px 10px; border-radius: 9px; overflow: hidden; }
+  .bar b { font-variant-numeric: tabular-nums; }
+  .bar .fill { position: absolute; inset: 0 auto 0 0; opacity: 0.2; border-radius: 9px; }
+  .bar span, .bar b { position: relative; }
+  .bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .src { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .src a { color: var(--fg); }
+  .tip { position: fixed; pointer-events: none; z-index: 30; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 9px 12px; font-size: 14px; }
+  .tip[hidden] { display: none; }
+  .tip b { font-size: 17px; display: block; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="mark">OpenGov <span>· U.S. federal budget</span></div>
+  <div class="seg" role="group" aria-label="Group spending by"><button data-group="purpose" aria-pressed="true">By purpose</button><button data-group="agency" aria-pressed="false">By agency</button></div>
+  <button class="pill" id="tilt" aria-pressed="false">3D</button>
+  <button class="pill" id="theme" aria-label="Switch between light and dark">☀︎</button>
+</nav>
+<header>
+  <h1 id="title"></h1>
+  <div class="kpis" id="kpis"></div>
+</header>
+<div class="stage" id="stage"><svg id="flow" role="group" aria-label="Flow of federal money from where it comes from to where it goes"></svg></div>
+<div class="years" id="years" role="group" aria-label="Fiscal year"></div>
+<section class="time">
+  <h2>The gap, year by year</h2>
+  <p id="timecap"></p>
+  <svg id="trend" role="img" aria-label="Money in and money out by fiscal year"></svg>
+</section>
+<footer>Source: U.S. Treasury, Monthly Treasury Statement and Debt to the Penny. Click any number to see the exact published rows. Not adjusted for inflation. OpenGov is independent and not affiliated with the U.S. government.</footer>
+<div class="sheet" id="sheet" role="dialog" aria-label="Details"></div>
+<div class="tip" id="tip" hidden></div>
+
+<script type="module">
+import { h, loadIndex, loadYear, money, exact, pct, change } from './shared.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const s = (tag, attrs = {}, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) el.setAttribute(k, v); el.append(...kids.flat().filter((k) => k !== null && k !== undefined)); return el; };
+const $ = (id) => document.getElementById(id);
+const state = { fy: null, group: 'purpose' };
+let prev = new Map();
+
+// A colour belongs to the thing, so it stays the same from year to year.
+const C = { blue: '#3b8cff', teal: '#12c2a4', violet: '#9a7bff', orange: '#ff8a3d', amber: '#f5b83d', green: '#3ecf6e', pink: '#ff6fae', red: '#ff5d5d', gray: '#8a93a1' };
+const COLOR = {
+  'receipts.individual_income_taxes': C.blue, 'receipts.social_insurance_and_retirement_receipts': C.teal, 'receipts.corporation_income_taxes': C.violet, 'receipts.customs_duties': C.amber, 'receipts.excise_taxes': C.green, 'flow.offsetting': C.pink,
+  'function.social_security': C.blue, 'function.medicare': C.teal, 'function.health': C.green, 'function.net_interest': C.amber, 'function.national_defense': C.red, 'function.income_security': C.violet, 'function.veterans_benefits_and_services': C.pink, 'function.transportation': C.orange,
+  'agency.department_of_health_and_human_services': C.green, 'agency.social_security_administration': C.blue, 'agency.department_of_the_treasury': C.amber, 'agency.department_of_defense_military_programs': C.red, 'agency.department_of_veterans_affairs': C.pink, 'agency.department_of_agriculture': C.orange, 'agency.office_of_personnel_management': C.violet, 'agency.department_of_transportation': C.teal,
+};
+const colorOf = (id) => (id === 'flow.deficit' ? getComputedStyle(document.documentElement).getPropertyValue('--borrow').trim() : COLOR[id] ?? C.gray);
+const of100 = (share) => { const v = share * 100; return `$${v >= 10 ? Math.round(v) : v >= 1 ? v.toFixed(1).replace(/\.0$/, '') : v.toFixed(2)} of every $100`; };
+const arrow = (ch) => (ch === null ? null : `${ch >= 0 ? '▲' : '▼'} ${pct(Math.abs(ch))} vs last year`);
+const short = (t) => t.replace(/^Department of (the )?/, '').replace(/ – .*$/, '').replace(/ \(.*\)$/, '').replace(/ Administration$/, '');
+
+const tipEl = $('tip');
+const tip = (e, title, value) => { tipEl.replaceChildren(h('div', {}, title), h('b', {}, value)); tipEl.hidden = false; const r = tipEl.getBoundingClientRect(); tipEl.style.left = `${Math.min(innerWidth - r.width - 8, e.clientX + 14)}px`; tipEl.style.top = `${Math.max(8, e.clientY - r.height - 12)}px`; };
+const hideTip = () => (tipEl.hidden = true);
+
+function openSheet({ label, color, value, share, ch, desc, list, fig }) {
+  const max = list ? Math.max(...list.map((x) => x.value), 1) : 1;
+  $('sheet').replaceChildren(...[
+    h('button', { class: 'x', 'aria-label': 'Close', onclick: closeSheet }, '×'),
+    h('div', { class: 'top' }, h('i', { style: `background:${color}` }), label),
+    h('div', { class: 'amount' }, money(Math.abs(value))),
+    h('div', { class: 'chips' }, share !== null ? h('span', { class: 'chip' }, of100(share)) : null, arrow(ch) ? h('span', { class: 'chip' }, arrow(ch)) : null),
+    desc ? h('p', { class: 'desc' }, desc) : null,
+    list?.length ? h('div', { class: 'bars' }, list.slice(0, 7).map((x) => h('div', { class: 'bar' }, x.value > 0 ? h('div', { class: 'fill', style: `width:${(x.value / max) * 100}%;background:${color}` }) : null, h('span', {}, x.label), h('b', {}, money(x.value))))) : null,
+    fig ? h('div', { class: 'src' }, `Exactly ${exact(fig.value)} · U.S. Treasury statement dated ${fig.date} · `, h('a', { href: fig.verify_url, target: '_blank', rel: 'noopener' }, `see the ${fig.rows.length > 1 ? `${fig.rows.length} published rows` : 'published row'} ↗`)) : null,
+  ].filter(Boolean));
+  $('sheet').classList.add('open');
+}
+const closeSheet = () => $('sheet').classList.remove('open');
+addEventListener('keydown', (e) => e.key === 'Escape' && closeSheet());
+
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function drawFlow(year) {
+  const F = year.figures;
+  const total = F[year.flow.center].value;
+  const svg = $('flow');
+  const W = Math.max(340, document.documentElement.clientWidth);
+  const narrow = W < 760;
+  const H = Math.round(Math.max(narrow ? 470 : 540, Math.min(innerHeight * 0.72, 860)));
+  // Full bleed: the bars sit at the page margins and the labels ride on the ribbons.
+  const edge = Math.max(14, Math.min(44, W * 0.03));
+  const gutter = edge;
+  const room = (W / 2 - edge) * (narrow ? 0.8 : 0.62);
+  const nodeW = narrow ? 10 : 16, pad = narrow ? 10 : 16, top = 44;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('height', H);
+
+  const mk = (id, extra = {}) => ({ id, label: F[id].label, short: short(F[id].label), value: F[id].value, ch: change(F[id]), desc: F[id].desc, fig: F[id], color: colorOf(id), ...extra });
+  const L = year.flow.sources.map((x) => mk(x.id, x.id === 'flow.deficit' ? { label: 'Borrowed', short: 'Borrowed', desc: 'Spending not covered by what was collected. The government borrows to cover it; this is the deficit.' } : {}));
+  let R;
+  if (state.group === 'purpose') {
+    R = year.flow.uses.map((x) => {
+      const f = F[x.id];
+      return mk(x.id, f.rows.length > 1 ? { list: f.rows.map(([, name, amt]) => ({ label: name, value: Number(amt) })).sort((a, b) => b.value - a.value) } : {});
+    });
+  } else {
+    const topA = year.agencies.filter((a) => F[a.id].value > 0).slice(0, 8);
+    R = topA.map((a) => mk(a.id, { list: a.children.map((c) => F[c]).filter((f) => f.value > 0) }));
+    const rest = year.agencies.filter((a) => !topA.includes(a)).map((a) => F[a.id]);
+    const restValue = total - topA.reduce((t, a) => t + F[a.id].value, 0);
+    R.push({ id: 'other_agencies', label: 'All other agencies', short: 'All other agencies', value: restValue, ch: null, color: C.gray, fig: null, list: rest.filter((f) => f.value > 0) });
+  }
+
+  const k = (H - top - 12 - pad * (Math.max(L.length, R.length) - 1)) / total;
+  const place = (items) => { const colH = items.reduce((t, i) => t + i.value * k, 0) + pad * (items.length - 1); let y = top + (H - top - 12 - colH) / 2; return items.map((it) => { const n = { ...it, y, h: Math.max(2, it.value * k) }; y += n.h + pad; return n; }); };
+  const left = place(L), right = place(R);
+  const cH = total * k, cY = top + (H - top - 12 - cH) / 2;
+  let off = cY; left.forEach((n) => { n.c = off; off += n.h; });
+  off = cY; right.forEach((n) => { n.c = off; off += n.h; });
+  const xL = gutter, xR = W - gutter - nodeW, xC = W / 2 - nodeW / 2;
+  const ribbon = (x0, a0, a1, x1, b0, b1) => { const m = (x0 + x1) / 2; return `M${x0},${a0}C${m},${a0} ${m},${b0} ${x1},${b0}L${x1},${b1}C${m},${b1} ${m},${a1} ${x0},${a1}Z`; };
+  const mid = (x0, a, x1, b) => { const m = (x0 + x1) / 2; return `M${x0},${a}C${m},${a} ${m},${b} ${x1},${b}`; };
+
+  const defs = s('defs');
+  const center = getComputedStyle(document.documentElement).getPropertyValue('--center').trim();
+  const updaters = [];
+  const root = s('g');
+  const build = (n, side) => {
+    const isL = side === 'L';
+    const gid = `g-${side}-${n.id.replace(/\W/g, '_')}`;
+    defs.append(s('linearGradient', { id: gid, x1: 0, x2: 1, y1: 0, y2: 0 }, s('stop', { offset: 0, 'stop-color': isL ? n.color : center, 'stop-opacity': isL ? 1 : 0.55 }), s('stop', { offset: 1, 'stop-color': isL ? center : n.color, 'stop-opacity': isL ? 0.55 : 1 })));
+    const path = s('path', { class: 'ribbon', fill: `url(#${gid})` });
+    const dash = s('path', { class: 'dash' });
+    const rect = s('rect', { class: 'node', x: isL ? xL : xR, width: nodeW, rx: nodeW / 2, fill: n.color });
+    const lx = isL ? xL + nodeW + (narrow ? 8 : 16) : xR - (narrow ? 8 : 16);
+    const anchor = isL ? 'start' : 'end';
+    const share = n.value / total;
+    const maxChars = Math.floor(room / (narrow ? 6.6 : 8.8));
+    const name = n.short.length > maxChars ? `${n.short.slice(0, maxChars - 1).trimEnd()}…` : n.short;
+    const big = n.h >= (narrow ? 34 : 58);
+    const label = big
+      ? s('g', {}, s('text', { class: 'name', x: lx, y: -12, 'text-anchor': anchor }, name), s('text', { class: 'val', x: lx, y: 12, 'text-anchor': anchor }, money(n.value)), n.h >= 78 ? s('text', { class: 'sub', x: lx, y: 31, 'text-anchor': anchor }, of100(share)) : null)
+      : s('g', {}, s('text', { class: 'name', x: lx, y: 5, 'text-anchor': anchor }, [`${name.length > maxChars - 7 ? name.slice(0, Math.max(4, maxChars - 8)).trimEnd() + '…' : name}  `, s('tspan', { class: 'inline' }, money(n.value))]));
+    const g = s('g', { class: 'item', tabindex: 0, role: 'button', 'aria-label': `${n.label}: ${money(n.value)}, ${of100(share)}` }, path, dash, rect, label);
+    const from = prev.get(`${side}:${n.id}`) ?? { y: n.y + n.h / 2, h: 0, c: n.c + n.h / 2 };
+    updaters.push((t) => {
+      const y = lerp(from.y, n.y, t), hh = Math.max(0.01, lerp(from.h, n.h, t)), c = lerp(from.c, n.c, t);
+      path.setAttribute('d', isL ? ribbon(xL + nodeW - 2, y, y + hh, xC + 1, c, c + hh) : ribbon(xC + nodeW - 1, c, c + hh, xR + 2, y, y + hh));
+      dash.setAttribute('d', isL ? mid(xL + nodeW, y + hh / 2, xC, c + hh / 2) : mid(xC + nodeW, c + hh / 2, xR, y + hh / 2));
+      dash.setAttribute('stroke-width', Math.min(4, Math.max(1.5, hh * 0.3)));
+      rect.setAttribute('y', y); rect.setAttribute('height', hh);
+      label.setAttribute('transform', `translate(0,${y + hh / 2})`);
+      label.setAttribute('opacity', from.h === 0 ? t : 1);
+    });
+    n._next = { y: n.y, h: n.h, c: n.c };
+    const focus = (on) => { svg.classList.toggle('focus', on); g.classList.toggle('hot', on); };
+    g.addEventListener('pointerenter', () => focus(true));
+    g.addEventListener('pointermove', (e) => tip(e, n.label, `${money(n.value)} · ${of100(share)}`));
+    g.addEventListener('pointerleave', () => { focus(false); hideTip(); });
+    const open = () => openSheet({ label: n.label, color: n.color, value: n.value, share, ch: n.ch, desc: n.desc, list: n.list, fig: n.fig });
+    g.addEventListener('click', open);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    root.append(g);
+  };
+  left.forEach((n) => build(n, 'L'));
+  right.forEach((n) => build(n, 'R'));
+  const cRect = s('rect', { class: 'node', x: xC, width: nodeW, rx: nodeW / 2, fill: center });
+  const cFrom = prev.get('center') ?? { y: cY, h: cH };
+  updaters.push((t) => { cRect.setAttribute('y', lerp(cFrom.y, cY, t)); cRect.setAttribute('height', lerp(cFrom.h, cH, t)); });
+  svg.replaceChildren(defs, root, cRect,
+    s('text', { class: 'colhead', x: xL, y: 22 }, 'Where it comes from'),
+    s('text', { class: 'ctotal', x: W / 2, y: 22, 'text-anchor': 'middle' }, money(total)),
+    s('text', { class: 'colhead', x: xR + nodeW, y: 22, 'text-anchor': 'end' }, 'Where it goes'));
+
+  prev = new Map([['center', { y: cY, h: cH }], ...left.map((n) => [`L:${n.id}`, n._next]), ...right.map((n) => [`R:${n.id}`, n._next])]);
+  const start = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 750;
+  const tick = (now) => { const t = dur ? Math.min(1, (now - start) / dur) : 1; updaters.forEach((u) => u(ease(t))); if (t < 1) requestAnimationFrame(tick); };
+  tick(start); requestAnimationFrame(tick);
+  // If the tab is in the background and frames are paused, still land on the final picture.
+  setTimeout(() => updaters.forEach((u) => u(1)), dur + 80);
+}
+
+function drawTrend(index, fy) {
+  const rows = index.fiscal_years.filter((y) => y.complete);
+  const svg = $('trend');
+  const W = Math.max(340, document.documentElement.clientWidth), H = Math.round(Math.min(520, Math.max(300, innerHeight * 0.5)));
+  const m = { l: Math.max(16, W * 0.03), r: Math.max(92, W * 0.09), t: 24, b: 34 };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+  const max = Math.max(...rows.map((r) => r.outlays)) * 1.08;
+  const x = (i) => m.l + (i / (rows.length - 1)) * (W - m.l - m.r), y = (v) => m.t + (1 - v / max) * (H - m.t - m.b);
+  const line = (key) => rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(r[key]).toFixed(1)}`).join('');
+  const borrow = getComputedStyle(document.documentElement).getPropertyValue('--borrow').trim();
+  const last = rows.at(-1), li = rows.length - 1;
+  const cross = s('line', { y1: m.t, y2: H - m.b, stroke: 'var(--faint)', 'stroke-width': 1, visibility: 'hidden' });
+  const hit = s('rect', { x: 0, y: 0, width: W, height: H, fill: 'transparent', style: 'cursor:pointer' });
+  const at = (e) => { const b = svg.getBoundingClientRect(); const px = ((e.clientX - b.left) / b.width) * W; return Math.max(0, Math.min(li, Math.round(((px - m.l) / (W - m.l - m.r)) * li))); };
+  hit.addEventListener('pointermove', (e) => { const i = at(e), r = rows[i]; cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible'); tip(e, `${r.fiscal_year}: in ${money(r.receipts)}, out ${money(r.outlays)}`, `${r.balance < 0 ? 'Borrowed' : 'Surplus'} ${money(Math.abs(r.balance))}`); });
+  hit.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
+  hit.addEventListener('click', (e) => { state.fy = rows[at(e)].fiscal_year; render(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  const cur = rows.findIndex((r) => r.fiscal_year === fy);
+  svg.replaceChildren(
+    s('path', { d: `${line('outlays')}${[...rows.keys()].reverse().map((i) => `L${x(i).toFixed(1)},${y(rows[i].receipts).toFixed(1)}`).join('')}Z`, fill: borrow, opacity: 0.2 }),
+    s('path', { d: line('outlays'), fill: 'none', stroke: borrow, 'stroke-width': 3, 'stroke-linejoin': 'round' }),
+    s('path', { d: line('receipts'), fill: 'none', stroke: C.blue, 'stroke-width': 3, 'stroke-linejoin': 'round' }),
+    ...rows.map((r, i) => (i % Math.ceil(rows.length / Math.max(3, Math.floor(W / 90))) === (li % Math.ceil(rows.length / Math.max(3, Math.floor(W / 90)))) ? s('text', { x: x(i), y: H - 10, 'text-anchor': 'middle' }, r.fiscal_year) : null)),
+    cur >= 0 ? s('line', { x1: x(cur), x2: x(cur), y1: y(rows[cur].outlays), y2: y(rows[cur].receipts), stroke: 'var(--fg)', 'stroke-width': 2, 'stroke-dasharray': '3 4' }) : null,
+    s('circle', { cx: x(li), cy: y(last.outlays), r: 5, fill: borrow }), s('circle', { cx: x(li), cy: y(last.receipts), r: 5, fill: C.blue }),
+    s('text', { class: 'big', x: x(li) + 12, y: y(last.outlays) + 5 }, `Out ${money(last.outlays)}`),
+    s('text', { class: 'big', x: x(li) + 12, y: y(last.receipts) + 5 }, `In ${money(last.receipts)}`),
+    cross, hit);
+  const worst = rows.reduce((a, b) => (b.balance < a.balance ? b : a));
+  $('timecap').textContent = `The shaded area is what was borrowed each year. The widest gap was ${money(Math.abs(worst.balance))} in ${worst.fiscal_year}.`;
+}
+
+async function render() {
+  const index = await loadIndex();
+  state.fy ??= index.default_fiscal_year;
+  const year = await loadYear(state.fy);
+  const F = year.figures;
+  const bal = F['balance'];
+  $('title').replaceChildren(`Where ${money(F['outlays.total'].value).replace('T', ' trillion').replace('B', ' billion')} went`, h('br'), h('em', {}, `${year.fiscal_year}${year.complete ? '' : ', so far'}`));
+  const kpi = (label, id, color, value) => h('button', { class: 'kpi', onclick: () => openSheet({ label: F[id].label, color, value: F[id].value, share: null, ch: change(F[id]), desc: F[id].desc, fig: F[id] }) }, h('div', { class: 'k' }, h('i', { style: `background:${color}` }), label), h('div', { class: 'v' }, value));
+  $('kpis').replaceChildren(kpi('Collected', 'receipts.total', C.blue, money(F['receipts.total'].value)), kpi(bal.value < 0 ? 'Borrowed' : 'Surplus', 'balance', colorOf('flow.deficit'), money(Math.abs(bal.value))), kpi('Total debt', 'debt.total', C.gray, money(F['debt.total'].value)));
+  $('years').replaceChildren(...index.fiscal_years.map((y) => h('button', { 'aria-current': y.fiscal_year === state.fy ? 'true' : null, onclick: () => { state.fy = y.fiscal_year; closeSheet(); render(); } }, y.complete ? y.fiscal_year : `${y.fiscal_year} so far`)));
+  drawFlow(year);
+  drawTrend(index, state.fy);
+}
+
+document.querySelectorAll('[data-group]').forEach((b) => b.addEventListener('click', () => { state.group = b.dataset.group; document.querySelectorAll('[data-group]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); closeSheet(); render(); }));
+$('tilt').addEventListener('click', (e) => { const on = $('stage').classList.toggle('tilt'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
+$('theme').addEventListener('click', () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; prev = new Map(); render(); });
+let timer; let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(timer); timer = setTimeout(() => { prev = new Map(); render(); }, 150); });
+render().catch((e) => { document.body.append(h('p', { style: 'padding:24px' }, `Could not load the data: ${e.message}`)); });
+</script>
+</body>
+</html>

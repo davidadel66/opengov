@@ -1,0 +1,21 @@
+{
+ "source": "debt_to_penny",
+ "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date,debt_held_public_amt,intragov_hold_amt,tot_pub_debt_out_amt,record_fiscal_year&sort=-record_date&page[size]=1",
+ "record_date": null,
+ "labels": {
+  "record_date": "Record Date",
+  "debt_held_public_amt": "Debt Held by the Public",
+  "intragov_hold_amt": "Intragovernmental Holdings",
+  "tot_pub_debt_out_amt": "Total Public Debt Outstanding",
+  "record_fiscal_year": "Fiscal Year"
+ },
+ "rows": [
+  {
+   "record_date": "2026-11-30",
+   "debt_held_public_amt": "33083222601776.69",
+   "intragov_hold_amt": "7822821325750.39",
+   "tot_pub_debt_out_amt": "40906043927527.08",
+   "record_fiscal_year": "2027"
+  }
+ ]
+}

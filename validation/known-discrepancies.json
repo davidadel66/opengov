@@ -1,0 +1,66 @@
+[
+  {
+    "fiscal_year": 1999,
+    "check_id": "cross_dataset.debt_to_penny",
+    "ours": "5656270901615.43",
+    "theirs": "5656270901633.43",
+    "explanation": "Two Treasury datasets disagree by $18.00 about the debt on 1999-09-30: Historical Debt Outstanding reports $5,656,270,901,615.43 and Debt to the Penny reports $5,656,270,901,633.43. OpenGov publishes the Historical Debt Outstanding figure. The cause is not documented by Treasury.",
+    "added": "2026-11-28"
+  },
+  {
+    "fiscal_year": 1986,
+    "check_id": "external.fred_GFDEBTN",
+    "ours": "2125302616658.42",
+    "theirs": "2125304000000.00",
+    "explanation": "FRED reports the debt at the end of September 1986 as 2,125,304 million dollars, $1,383,341.58 above Treasury's Historical Debt Outstanding figure of $2,125,302,616,658.42. FRED publishes whole millions, which accounts for up to $1 million; the rest is not explained by either publisher. No second Treasury dataset covers 1986 (Debt to the Penny begins in 1993). OpenGov publishes Treasury's figure.",
+    "added": "2026-12-01"
+  },
+  {
+    "fiscal_year": 1988,
+    "check_id": "external.fred_GFDEBTN",
+    "ours": "2602337712041.16",
+    "theirs": "2602183000000.00",
+    "explanation": "FRED reports the debt at the end of September 1988 as 2,602,183 million dollars, $154,712,041.16 below Treasury's Historical Debt Outstanding figure of $2,602,337,712,041.16. This is the largest gap between the two series in any year compared, far more than FRED's rounding to whole millions. No second Treasury dataset covers 1988 (Debt to the Penny begins in 1993), so the pipeline cannot tell which is right. OpenGov publishes Treasury's figure. The cause is not documented by either publisher.",
+    "added": "2026-12-01"
+  },
+  {
+    "fiscal_year": 2003,
+    "check_id": "external.fred_GFDEBTN",
+    "ours": "6783231062743.62",
+    "theirs": "6783320000000.00",
+    "explanation": "FRED reports the debt at the end of September 2003 as 6,783,320 million dollars, $88,937,256.38 above Treasury's Historical Debt Outstanding figure of $6,783,231,062,743.62. Treasury's Debt to the Penny for 2003-09-30 agrees with Historical Debt Outstanding to the cent, so FRED's figure is the one that differs. OpenGov publishes Treasury's figure. The cause is not documented by FRED.",
+    "added": "2026-12-01"
+  },
+  {
+    "fiscal_year": 2009,
+    "check_id": "external.fred_GFDEBTN",
+    "ours": "11909829003511.75",
+    "theirs": "11909828000000.00",
+    "explanation": "FRED reports the debt at the end of September 2009 as 11,909,828 million dollars, $1,003,511.75 below Treasury's Historical Debt Outstanding figure of $11,909,829,003,511.75: $3,511.75 more than one unit of FRED's last digit. Treasury's Debt to the Penny for 2009-09-30 agrees with Historical Debt Outstanding to the cent, so FRED's figure is the one that differs. OpenGov publishes Treasury's figure. The cause is not documented by FRED.",
+    "added": "2026-12-01"
+  },
+  {
+    "fiscal_year": 2010,
+    "check_id": "external.fred_GFDEBTN",
+    "ours": "13561623030891.79",
+    "theirs": "13561622000000.00",
+    "explanation": "FRED reports the debt at the end of September 2010 as 13,561,622 million dollars, $1,030,891.79 below Treasury's Historical Debt Outstanding figure of $13,561,623,030,891.79: $30,891.79 more than one unit of FRED's last digit. Treasury's Debt to the Penny for 2010-09-30 agrees with Historical Debt Outstanding to the cent, so FRED's figure is the one that differs. OpenGov publishes Treasury's figure. The cause is not documented by FRED.",
+    "added": "2026-12-01"
+  },
+  {
+    "fiscal_year": 2012,
+    "check_id": "external.fred_GFDEBTN",
+    "ours": "16066241407385.89",
+    "theirs": "16066240000000.00",
+    "explanation": "FRED reports the debt at the end of September 2012 as 16,066,240 million dollars, $1,407,385.89 below Treasury's Historical Debt Outstanding figure of $16,066,241,407,385.89. 30 September 2012 was a Sunday, and Treasury's Debt to the Penny for the Friday before, 2012-09-28, agrees with Historical Debt Outstanding to the cent, so FRED's figure is the one that differs. OpenGov publishes Treasury's figure. The cause is not documented by FRED.",
+    "added": "2026-12-01"
+  },
+  {
+    "fiscal_year": 2013,
+    "check_id": "external.fred_GFDEBTN",
+    "ours": "16738183526697.32",
+    "theirs": "16738180000000.00",
+    "explanation": "FRED reports the debt at the end of September 2013 as 16,738,180 million dollars, $3,526,697.32 below Treasury's Historical Debt Outstanding figure of $16,738,183,526,697.32. Treasury's Debt to the Penny for 2013-09-30 agrees with Historical Debt Outstanding to the cent, so FRED's figure is the one that differs. OpenGov publishes Treasury's figure. The cause is not documented by FRED.",
+    "added": "2026-12-01"
+  }
+]

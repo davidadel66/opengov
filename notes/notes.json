@@ -1,0 +1,29 @@
+[
+  {
+    "id": "outlays-are-net",
+    "figures": ["outlays.total", "function.*", "agency.*", "flow.other_functions"],
+    "title": "Spending figures are net of some collections",
+    "body": "Treasury reports outlays after subtracting certain money the government takes in, such as Medicare premiums, fees, and loan repayments. These are recorded as negative spending instead of as receipts. This is why a few lines are negative, and why an agency's net figure can be much smaller than what it paid out.",
+    "sources": [{ "label": "Monthly Treasury Statement, dataset notes", "url": "https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/" }],
+    "added": "2026-11-28"
+  },
+  {
+    "id": "debt-vs-deficit",
+    "figures": ["debt.total", "debt.history.*", "balance", "flow.deficit"],
+    "title": "The debt does not rise by exactly the deficit",
+    "body": "The deficit is one year's gap between money in and money out. The national debt shown here is total public debt outstanding, which also includes money the government owes to its own trust funds, and it moves with changes in the Treasury's cash balance and federal lending. In most years the debt rises by more than the deficit.",
+    "sources": [
+      { "label": "Treasury, Understanding the National Deficit", "url": "https://fiscaldata.treasury.gov/americas-finance-guide/national-deficit/" },
+      { "label": "Debt to the Penny, dataset notes", "url": "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/" }
+    ],
+    "added": "2026-11-28"
+  },
+  {
+    "id": "not-inflation-adjusted",
+    "figures": ["receipts.total", "outlays.total", "debt.history.*"],
+    "title": "Dollar amounts are not adjusted for inflation",
+    "body": "Every amount on this site is in the dollars of its own year, exactly as Treasury published it. A dollar in 2015 bought more than a dollar today, so comparisons across many years overstate real growth.",
+    "sources": [],
+    "added": "2026-11-28"
+  }
+]

@@ -1,0 +1,515 @@
+{
+ "source": "fred_FYONET",
+ "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FYONET",
+ "record_date": null,
+ "labels": {
+  "observation_date": "Observation date",
+  "value": "Federal Net Outlays, in millions of dollars"
+ },
+ "rows": [
+  {
+   "observation_date": "1901-06-30",
+   "value": "525.0000000000"
+  },
+  {
+   "observation_date": "1902-06-30",
+   "value": "485.0000000000"
+  },
+  {
+   "observation_date": "1903-06-30",
+   "value": "517.0000000000"
+  },
+  {
+   "observation_date": "1904-06-30",
+   "value": "584.0000000000"
+  },
+  {
+   "observation_date": "1905-06-30",
+   "value": "567.0000000000"
+  },
+  {
+   "observation_date": "1906-06-30",
+   "value": "570.0000000000"
+  },
+  {
+   "observation_date": "1907-06-30",
+   "value": "579.0000000000"
+  },
+  {
+   "observation_date": "1908-06-30",
+   "value": "659.0000000000"
+  },
+  {
+   "observation_date": "1909-06-30",
+   "value": "694.0000000000"
+  },
+  {
+   "observation_date": "1910-06-30",
+   "value": "694.0000000000"
+  },
+  {
+   "observation_date": "1911-06-30",
+   "value": "691.0000000000"
+  },
+  {
+   "observation_date": "1912-06-30",
+   "value": "690.0000000000"
+  },
+  {
+   "observation_date": "1913-06-30",
+   "value": "715.0000000000"
+  },
+  {
+   "observation_date": "1914-06-30",
+   "value": "726.0000000000"
+  },
+  {
+   "observation_date": "1915-06-30",
+   "value": "746.0000000000"
+  },
+  {
+   "observation_date": "1916-06-30",
+   "value": "713.0000000000"
+  },
+  {
+   "observation_date": "1917-06-30",
+   "value": "1954.0000000000"
+  },
+  {
+   "observation_date": "1918-06-30",
+   "value": "12677.0000000000"
+  },
+  {
+   "observation_date": "1919-06-30",
+   "value": "18493.0000000000"
+  },
+  {
+   "observation_date": "1920-06-30",
+   "value": "6358.0000000000"
+  },
+  {
+   "observation_date": "1921-06-30",
+   "value": "5062.0000000000"
+  },
+  {
+   "observation_date": "1922-06-30",
+   "value": "3289.0000000000"
+  },
+  {
+   "observation_date": "1923-06-30",
+   "value": "3140.0000000000"
+  },
+  {
+   "observation_date": "1924-06-30",
+   "value": "2908.0000000000"
+  },
+  {
+   "observation_date": "1925-06-30",
+   "value": "2924.0000000000"
+  },
+  {
+   "observation_date": "1926-06-30",
+   "value": "2930.0000000000"
+  },
+  {
+   "observation_date": "1927-06-30",
+   "value": "2857.0000000000"
+  },
+  {
+   "observation_date": "1928-06-30",
+   "value": "2961.0000000000"
+  },
+  {
+   "observation_date": "1929-06-30",
+   "value": "3127.0000000000"
+  },
+  {
+   "observation_date": "1930-06-30",
+   "value": "3320.0000000000"
+  },
+  {
+   "observation_date": "1931-06-30",
+   "value": "3577.0000000000"
+  },
+  {
+   "observation_date": "1932-06-30",
+   "value": "4659.0000000000"
+  },
+  {
+   "observation_date": "1933-06-30",
+   "value": "4598.0000000000"
+  },
+  {
+   "observation_date": "1934-06-30",
+   "value": "6541.0000000000"
+  },
+  {
+   "observation_date": "1935-06-30",
+   "value": "6412.0000000000"
+  },
+  {
+   "observation_date": "1936-06-30",
+   "value": "8228.0000000000"
+  },
+  {
+   "observation_date": "1937-06-30",
+   "value": "7580.0000000000"
+  },
+  {
+   "observation_date": "1938-06-30",
+   "value": "6840.0000000000"
+  },
+  {
+   "observation_date": "1939-06-30",
+   "value": "9141.0000000000"
+  },
+  {
+   "observation_date": "1940-06-30",
+   "value": "9468.0000000000"
+  },
+  {
+   "observation_date": "1941-06-30",
+   "value": "13653.0000000000"
+  },
+  {
+   "observation_date": "1942-06-30",
+   "value": "35137.0000000000"
+  },
+  {
+   "observation_date": "1943-06-30",
+   "value": "78555.0000000000"
+  },
+  {
+   "observation_date": "1944-06-30",
+   "value": "91304.0000000000"
+  },
+  {
+   "observation_date": "1945-06-30",
+   "value": "92712.0000000000"
+  },
+  {
+   "observation_date": "1946-06-30",
+   "value": "55232.0000000000"
+  },
+  {
+   "observation_date": "1947-06-30",
+   "value": "34496.0000000000"
+  },
+  {
+   "observation_date": "1948-06-30",
+   "value": "29764.0000000000"
+  },
+  {
+   "observation_date": "1949-06-30",
+   "value": "38835.0000000000"
+  },
+  {
+   "observation_date": "1950-06-30",
+   "value": "42562.0000000000"
+  },
+  {
+   "observation_date": "1951-06-30",
+   "value": "45514.0000000000"
+  },
+  {
+   "observation_date": "1952-06-30",
+   "value": "67686.0000000000"
+  },
+  {
+   "observation_date": "1953-06-30",
+   "value": "76101.0000000000"
+  },
+  {
+   "observation_date": "1954-06-30",
+   "value": "70855.0000000000"
+  },
+  {
+   "observation_date": "1955-06-30",
+   "value": "68444.0000000000"
+  },
+  {
+   "observation_date": "1956-06-30",
+   "value": "70640.0000000000"
+  },
+  {
+   "observation_date": "1957-06-30",
+   "value": "76578.0000000000"
+  },
+  {
+   "observation_date": "1958-06-30",
+   "value": "82405.0000000000"
+  },
+  {
+   "observation_date": "1959-06-30",
+   "value": "92098.0000000000"
+  },
+  {
+   "observation_date": "1960-06-30",
+   "value": "92191.0000000000"
+  },
+  {
+   "observation_date": "1961-06-30",
+   "value": "97723.0000000000"
+  },
+  {
+   "observation_date": "1962-06-30",
+   "value": "106821.0000000000"
+  },
+  {
+   "observation_date": "1963-06-30",
+   "value": "111316.0000000000"
+  },
+  {
+   "observation_date": "1964-06-30",
+   "value": "118528.0000000000"
+  },
+  {
+   "observation_date": "1965-06-30",
+   "value": "118228.0000000000"
+  },
+  {
+   "observation_date": "1966-06-30",
+   "value": "134532.0000000000"
+  },
+  {
+   "observation_date": "1967-06-30",
+   "value": "157464.0000000000"
+  },
+  {
+   "observation_date": "1968-06-30",
+   "value": "178134.0000000000"
+  },
+  {
+   "observation_date": "1969-06-30",
+   "value": "183640.0000000000"
+  },
+  {
+   "observation_date": "1970-06-30",
+   "value": "195649.0000000000"
+  },
+  {
+   "observation_date": "1971-06-30",
+   "value": "210172.0000000000"
+  },
+  {
+   "observation_date": "1972-06-30",
+   "value": "230681.0000000000"
+  },
+  {
+   "observation_date": "1973-06-30",
+   "value": "245707.0000000000"
+  },
+  {
+   "observation_date": "1974-06-30",
+   "value": "269359.0000000000"
+  },
+  {
+   "observation_date": "1975-06-30",
+   "value": "332332.0000000000"
+  },
+  {
+   "observation_date": "1976-06-30",
+   "value": "371792.0000000000"
+  },
+  {
+   "observation_date": "1977-09-30",
+   "value": "409218.0000000000"
+  },
+  {
+   "observation_date": "1978-09-30",
+   "value": "458746.0000000000"
+  },
+  {
+   "observation_date": "1979-09-30",
+   "value": "504028.0000000000"
+  },
+  {
+   "observation_date": "1980-09-30",
+   "value": "590941.0000000000"
+  },
+  {
+   "observation_date": "1981-09-30",
+   "value": "678241.0000000000"
+  },
+  {
+   "observation_date": "1982-09-30",
+   "value": "745743.0000000000"
+  },
+  {
+   "observation_date": "1983-09-30",
+   "value": "808364.0000000000"
+  },
+  {
+   "observation_date": "1984-09-30",
+   "value": "851805.0000000000"
+  },
+  {
+   "observation_date": "1985-09-30",
+   "value": "946344.0000000000"
+  },
+  {
+   "observation_date": "1986-09-30",
+   "value": "990382.0000000000"
+  },
+  {
+   "observation_date": "1987-09-30",
+   "value": "1004017.0000000000"
+  },
+  {
+   "observation_date": "1988-09-30",
+   "value": "1064416.0000000000"
+  },
+  {
+   "observation_date": "1989-09-30",
+   "value": "1143743.0000000000"
+  },
+  {
+   "observation_date": "1990-09-30",
+   "value": "1252993.0000000000"
+  },
+  {
+   "observation_date": "1991-09-30",
+   "value": "1324226.0000000000"
+  },
+  {
+   "observation_date": "1992-09-30",
+   "value": "1381529.0000000000"
+  },
+  {
+   "observation_date": "1993-09-30",
+   "value": "1409386.0000000000"
+  },
+  {
+   "observation_date": "1994-09-30",
+   "value": "1461752.0000000000"
+  },
+  {
+   "observation_date": "1995-09-30",
+   "value": "1515742.0000000000"
+  },
+  {
+   "observation_date": "1996-09-30",
+   "value": "1560484.0000000000"
+  },
+  {
+   "observation_date": "1997-09-30",
+   "value": "1601116.0000000000"
+  },
+  {
+   "observation_date": "1998-09-30",
+   "value": "1652458.0000000000"
+  },
+  {
+   "observation_date": "1999-09-30",
+   "value": "1701842.0000000000"
+  },
+  {
+   "observation_date": "2000-09-30",
+   "value": "1788950.0000000000"
+  },
+  {
+   "observation_date": "2001-09-30",
+   "value": "1862846.0000000000"
+  },
+  {
+   "observation_date": "2002-09-30",
+   "value": "2010894.0000000000"
+  },
+  {
+   "observation_date": "2003-09-30",
+   "value": "2159899.0000000000"
+  },
+  {
+   "observation_date": "2004-09-30",
+   "value": "2292841.0000000000"
+  },
+  {
+   "observation_date": "2005-09-30",
+   "value": "2471957.0000000000"
+  },
+  {
+   "observation_date": "2006-09-30",
+   "value": "2655050.0000000000"
+  },
+  {
+   "observation_date": "2007-09-30",
+   "value": "2728686.0000000000"
+  },
+  {
+   "observation_date": "2008-09-30",
+   "value": "2982544.0000000000"
+  },
+  {
+   "observation_date": "2009-09-30",
+   "value": "3517677.0000000000"
+  },
+  {
+   "observation_date": "2010-09-30",
+   "value": "3457079.0000000000"
+  },
+  {
+   "observation_date": "2011-09-30",
+   "value": "3603065.0000000000"
+  },
+  {
+   "observation_date": "2012-09-30",
+   "value": "3526563.0000000000"
+  },
+  {
+   "observation_date": "2013-09-30",
+   "value": "3454881.0000000000"
+  },
+  {
+   "observation_date": "2014-09-30",
+   "value": "3506284.0000000000"
+  },
+  {
+   "observation_date": "2015-09-30",
+   "value": "3687622.0590384402"
+  },
+  {
+   "observation_date": "2016-09-30",
+   "value": "3854100.1406096495"
+  },
+  {
+   "observation_date": "2017-09-30",
+   "value": "3980605.4175864402"
+  },
+  {
+   "observation_date": "2018-09-30",
+   "value": "4107741.4965843102"
+  },
+  {
+   "observation_date": "2019-09-30",
+   "value": "4446583.6364805801"
+  },
+  {
+   "observation_date": "2020-09-30",
+   "value": "6551872.2546536401"
+  },
+  {
+   "observation_date": "2021-09-30",
+   "value": "6818157.6470168298"
+  },
+  {
+   "observation_date": "2022-09-30",
+   "value": "6271507.5968760001"
+  },
+  {
+   "observation_date": "2023-09-30",
+   "value": "6134432.0404513096"
+  },
+  {
+   "observation_date": "2024-09-30",
+   "value": "6751551.6338122897"
+  },
+  {
+   "observation_date": "2025-09-30",
+   "value": "7009973.6670492999"
+  },
+  {
+   "observation_date": "2026-09-30",
+   "value": "7395799.9833132317"
+  }
+ ]
+}

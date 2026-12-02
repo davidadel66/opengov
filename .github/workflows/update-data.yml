@@ -1,0 +1,89 @@
+# Pulls the latest data every day, rebuilds the database, validates it, and commits what changed.
+#
+# Treasury publishes the debt every business day and the Monthly Treasury Statement
+# on the 8th business day of each month, so a daily run picks both up within a day.
+#
+# If a validation fails, Treasury has data this run could not save, data the site shows could
+# not be downloaded and has no saved copy, Treasury's own statements, debt history, or list of
+# published months come back short, or a source's answer for the same file is refused in two runs
+# running, the job fails and nothing is committed. GitHub then notifies the repository's watchers.
+
+name: Update data
+
+on:
+  schedule:
+    - cron: '17 22 * * *' # 22:17 UTC daily, after Treasury's afternoon releases
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    # Most runs are short: Treasury, 13 years of state totals, one older year of each kind of
+    # USAspending detail compared with the source (about 22 requests), and up to about four minutes
+    # asking again for four recipient lists USAspending did not return. The long ones are the weekly
+    # download of the two newest years of detail, and a day on which an older year is found changed
+    # and is downloaded again: a year of the Spending Explorer is about 570 requests, two at a time,
+    # and every recipient list USAspending fails on costs three tries of a minute each. When the saved
+    # years were first downloaded (28 November 2026, four requests at a time) a year took 6 to 16
+    # minutes. No run has been timed since the downloader went to two at a time, so the estimate for a
+    # long run is 30 to 45 minutes, and the limit is twice that. A run cut off here commits nothing and
+    # does the same work again the next day, so too low a limit would fail every day. Too high a one
+    # costs little: a request that hangs is given up on. Every request to USAspending, those for
+    # state totals included, is given up on after two minutes, and one to the Census Bureau after one
+    # minute; each is then tried again (three tries in all for USAspending's award search, up to five
+    # for the Spending Explorer, four for the Census Bureau). Requests to Treasury and FRED have no
+    # limit of their own and fall under Node's default of five minutes.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Download, build, validate, check freshness
+        run: npm run update
+
+      - name: Test the built database
+        run: npm test
+
+      - name: Validation report
+        if: always()
+        run: npm run report >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Keep the database as a download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opengov-sqlite
+          path: data/opengov.sqlite
+          if-no-files-found: ignore
+
+      - name: Commit changed data
+        run: |
+          git config user.name "opengov-bot"
+          git config user.email "opengov-bot@users.noreply.github.com"
+          git add data/raw data/export
+          # Commit exactly when data changed. A saved download is rewritten only when its contents
+          # differ, and data/export/ carries no time that moves on its own (the date beside a year's
+          # award figures is the download that last returned different figures). The manifest's times
+          # change on every run, so the manifest alone is not a reason to commit: it is put back, and
+          # the next run then compares the same older year and asks for the same recipient lists again.
+          # (The manifest also carries which answers the last run refused. An answer refused again fails
+          # the next run only when the manifest that recorded the first refusal was committed, which it
+          # is on any day the data changed.)
+          if git diff --cached --quiet -- data/raw ':!data/raw/manifest.json' data/export; then
+            echo "No data changes."
+            git reset -q
+            git checkout -- data/raw/manifest.json 2>/dev/null || true
+          else
+            git commit -m "Update data ($(date -u +%Y-%m-%d))"
+            git push
+          fi

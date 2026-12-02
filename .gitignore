@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+*.log
+
+# Rebuilt from data/raw/ by `npm run build`
+data/opengov.sqlite
+data/opengov.sqlite.tmp
+
+# Left beside a saved download if an update is killed while writing it
+data/raw/**/*.tmp

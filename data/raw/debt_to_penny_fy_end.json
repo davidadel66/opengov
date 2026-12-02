@@ -1,0 +1,252 @@
+{
+ "source": "debt_to_penny_fy_end",
+ "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?filter=record_date:in:(1993-09-30,1994-09-30,1995-09-29,1996-09-30,1997-09-30,1998-09-30,1999-09-30,2000-09-29,2000-09-30,2001-09-28,2001-09-30,2002-09-30,2003-09-30,2004-09-30,2005-09-30,2006-09-29,2006-09-30,2007-09-28,2007-09-30,2008-09-30,2009-09-30,2010-09-30,2011-09-30,2012-09-28,2012-09-30,2013-09-30,2014-09-30,2015-09-30,2016-09-30,2017-09-29,2017-09-30,2018-09-28,2018-09-30,2019-09-30,2020-09-30,2021-09-30,2022-09-30,2023-09-29,2023-09-30,2024-09-30,2025-09-30,2026-09-30)&fields=record_date,debt_held_public_amt,intragov_hold_amt,tot_pub_debt_out_amt,record_fiscal_year&sort=record_date",
+ "record_date": null,
+ "labels": {
+  "record_date": "Record Date",
+  "debt_held_public_amt": "Debt Held by the Public",
+  "intragov_hold_amt": "Intragovernmental Holdings",
+  "tot_pub_debt_out_amt": "Total Public Debt Outstanding",
+  "record_fiscal_year": "Fiscal Year"
+ },
+ "rows": [
+  {
+   "record_date": "1993-09-30",
+   "debt_held_public_amt": "null",
+   "intragov_hold_amt": "null",
+   "tot_pub_debt_out_amt": "4411488883139.38",
+   "record_fiscal_year": "1993"
+  },
+  {
+   "record_date": "1994-09-30",
+   "debt_held_public_amt": "null",
+   "intragov_hold_amt": "null",
+   "tot_pub_debt_out_amt": "4692749910013.32",
+   "record_fiscal_year": "1994"
+  },
+  {
+   "record_date": "1995-09-29",
+   "debt_held_public_amt": "null",
+   "intragov_hold_amt": "null",
+   "tot_pub_debt_out_amt": "4973982900709.39",
+   "record_fiscal_year": "1995"
+  },
+  {
+   "record_date": "1996-09-30",
+   "debt_held_public_amt": "null",
+   "intragov_hold_amt": "null",
+   "tot_pub_debt_out_amt": "5224810939135.73",
+   "record_fiscal_year": "1996"
+  },
+  {
+   "record_date": "1997-09-30",
+   "debt_held_public_amt": "3789667546849.60",
+   "intragov_hold_amt": "1623478464547.74",
+   "tot_pub_debt_out_amt": "5413146011397.34",
+   "record_fiscal_year": "1997"
+  },
+  {
+   "record_date": "1998-09-30",
+   "debt_held_public_amt": "3733864472163.53",
+   "intragov_hold_amt": "1792328536734.09",
+   "tot_pub_debt_out_amt": "5526193008897.62",
+   "record_fiscal_year": "1998"
+  },
+  {
+   "record_date": "1999-09-30",
+   "debt_held_public_amt": "3636104594501.81",
+   "intragov_hold_amt": "2020166307131.62",
+   "tot_pub_debt_out_amt": "5656270901633.43",
+   "record_fiscal_year": "1999"
+  },
+  {
+   "record_date": "2000-09-29",
+   "debt_held_public_amt": "3405303490221.20",
+   "intragov_hold_amt": "2268874719665.66",
+   "tot_pub_debt_out_amt": "5674178209886.86",
+   "record_fiscal_year": "2000"
+  },
+  {
+   "record_date": "2001-09-28",
+   "debt_held_public_amt": "3339310176094.74",
+   "intragov_hold_amt": "2468153236105.32",
+   "tot_pub_debt_out_amt": "5807463412200.06",
+   "record_fiscal_year": "2001"
+  },
+  {
+   "record_date": "2002-09-30",
+   "debt_held_public_amt": "3553180247874.74",
+   "intragov_hold_amt": "2675055717722.42",
+   "tot_pub_debt_out_amt": "6228235965597.16",
+   "record_fiscal_year": "2002"
+  },
+  {
+   "record_date": "2003-09-30",
+   "debt_held_public_amt": "3924090106880.88",
+   "intragov_hold_amt": "2859140955862.74",
+   "tot_pub_debt_out_amt": "6783231062743.62",
+   "record_fiscal_year": "2003"
+  },
+  {
+   "record_date": "2004-09-30",
+   "debt_held_public_amt": "4307344596908.92",
+   "intragov_hold_amt": "3071708099421.40",
+   "tot_pub_debt_out_amt": "7379052696330.32",
+   "record_fiscal_year": "2004"
+  },
+  {
+   "record_date": "2005-09-30",
+   "debt_held_public_amt": "4601238726062.04",
+   "intragov_hold_amt": "3331470935661.46",
+   "tot_pub_debt_out_amt": "7932709661723.50",
+   "record_fiscal_year": "2005"
+  },
+  {
+   "record_date": "2006-09-29",
+   "debt_held_public_amt": "4843120736192.43",
+   "intragov_hold_amt": "3663853163022.80",
+   "tot_pub_debt_out_amt": "8506973899215.23",
+   "record_fiscal_year": "2006"
+  },
+  {
+   "record_date": "2007-09-28",
+   "debt_held_public_amt": "5049305502926.48",
+   "intragov_hold_amt": "3958347869336.00",
+   "tot_pub_debt_out_amt": "9007653372262.48",
+   "record_fiscal_year": "2007"
+  },
+  {
+   "record_date": "2008-09-30",
+   "debt_held_public_amt": "5808691665403.71",
+   "intragov_hold_amt": "4216033231508.78",
+   "tot_pub_debt_out_amt": "10024724896912.49",
+   "record_fiscal_year": "2008"
+  },
+  {
+   "record_date": "2009-09-30",
+   "debt_held_public_amt": "7551861558736.77",
+   "intragov_hold_amt": "4357967444774.98",
+   "tot_pub_debt_out_amt": "11909829003511.75",
+   "record_fiscal_year": "2009"
+  },
+  {
+   "record_date": "2010-09-30",
+   "debt_held_public_amt": "9022808423453.08",
+   "intragov_hold_amt": "4538814607438.71",
+   "tot_pub_debt_out_amt": "13561623030891.79",
+   "record_fiscal_year": "2010"
+  },
+  {
+   "record_date": "2011-09-30",
+   "debt_held_public_amt": "10127031384654.10",
+   "intragov_hold_amt": "4663308943903.05",
+   "tot_pub_debt_out_amt": "14790340328557.15",
+   "record_fiscal_year": "2011"
+  },
+  {
+   "record_date": "2012-09-28",
+   "debt_held_public_amt": "11269585800039.32",
+   "intragov_hold_amt": "4796655607346.57",
+   "tot_pub_debt_out_amt": "16066241407385.89",
+   "record_fiscal_year": "2012"
+  },
+  {
+   "record_date": "2013-09-30",
+   "debt_held_public_amt": "11976279236073.83",
+   "intragov_hold_amt": "4761904290623.49",
+   "tot_pub_debt_out_amt": "16738183526697.32",
+   "record_fiscal_year": "2013"
+  },
+  {
+   "record_date": "2014-09-30",
+   "debt_held_public_amt": "12784971238978.02",
+   "intragov_hold_amt": "5039100141755.80",
+   "tot_pub_debt_out_amt": "17824071380733.82",
+   "record_fiscal_year": "2014"
+  },
+  {
+   "record_date": "2015-09-30",
+   "debt_held_public_amt": "13123847198347.81",
+   "intragov_hold_amt": "5026770468136.52",
+   "tot_pub_debt_out_amt": "18150617666484.33",
+   "record_fiscal_year": "2015"
+  },
+  {
+   "record_date": "2016-09-30",
+   "debt_held_public_amt": "14173423516895.82",
+   "intragov_hold_amt": "5400021197040.97",
+   "tot_pub_debt_out_amt": "19573444713936.79",
+   "record_fiscal_year": "2016"
+  },
+  {
+   "record_date": "2017-09-29",
+   "debt_held_public_amt": "14673428663140.94",
+   "intragov_hold_amt": "5571471352912.57",
+   "tot_pub_debt_out_amt": "20244900016053.51",
+   "record_fiscal_year": "2017"
+  },
+  {
+   "record_date": "2018-09-28",
+   "debt_held_public_amt": "15761154524132.45",
+   "intragov_hold_amt": "5754903659047.78",
+   "tot_pub_debt_out_amt": "21516058183180.23",
+   "record_fiscal_year": "2018"
+  },
+  {
+   "record_date": "2019-09-30",
+   "debt_held_public_amt": "16809092325171.80",
+   "intragov_hold_amt": "5910309428261.98",
+   "tot_pub_debt_out_amt": "22719401753433.78",
+   "record_fiscal_year": "2019"
+  },
+  {
+   "record_date": "2020-09-30",
+   "debt_held_public_amt": "21018952080385.63",
+   "intragov_hold_amt": "5926439114229.52",
+   "tot_pub_debt_out_amt": "26945391194615.15",
+   "record_fiscal_year": "2020"
+  },
+  {
+   "record_date": "2021-09-30",
+   "debt_held_public_amt": "22282900363084.77",
+   "intragov_hold_amt": "6146018206963.91",
+   "tot_pub_debt_out_amt": "28428918570048.68",
+   "record_fiscal_year": "2021"
+  },
+  {
+   "record_date": "2022-09-30",
+   "debt_held_public_amt": "24299192620158.51",
+   "intragov_hold_amt": "6629718993148.22",
+   "tot_pub_debt_out_amt": "30928911613306.73",
+   "record_fiscal_year": "2022"
+  },
+  {
+   "record_date": "2023-09-29",
+   "debt_held_public_amt": "26330142473191.94",
+   "intragov_hold_amt": "6837191571531.22",
+   "tot_pub_debt_out_amt": "33167334044723.16",
+   "record_fiscal_year": "2023"
+  },
+  {
+   "record_date": "2024-09-30",
+   "debt_held_public_amt": "28307312290783.00",
+   "intragov_hold_amt": "7157361638388.69",
+   "tot_pub_debt_out_amt": "35464673929171.69",
+   "record_fiscal_year": "2024"
+  },
+  {
+   "record_date": "2025-09-30",
+   "debt_held_public_amt": "30277766440770.58",
+   "intragov_hold_amt": "7359787054165.03",
+   "tot_pub_debt_out_amt": "37637553494935.61",
+   "record_fiscal_year": "2025"
+  },
+  {
+   "record_date": "2026-09-30",
+   "debt_held_public_amt": "32425012546390.57",
+   "intragov_hold_amt": "7746812554949.74",
+   "tot_pub_debt_out_amt": "40171825101340.31",
+   "record_fiscal_year": "2026"
+  }
+ ]
+}

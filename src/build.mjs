@@ -1,0 +1,615 @@
+// Rebuilds the database and the JSON export from data/raw/.
+// Runs offline. Same raw files in, same output out.
+
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { existsSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { join } from 'node:path';
+import { API, SOURCES, rawFile, verifyUrl, downloadedAt, checkedAt, numberToCents, unitsToCents, toDollars, withCents } from './sources.mjs';
+import { buildYear, debtFigure, debtFiscalYear, fiscalYearSpan } from './transform.mjs';
+import { validate, summarize, skippedReasons, latestRestatement } from './validate.mjs';
+import { worksheetRows } from './census.mjs';
+
+export const DB_PATH = 'data/opengov.sqlite';
+
+function kindOf(id) {
+  if (id.endsWith('_latest')) return ['latest_total', null];
+  if (id === 'balance') return ['balance', null];
+  if (id === 'debt.total') return ['debt', null];
+  if (id.startsWith('flow.')) return ['flow', null];
+  if (id.startsWith('receipts.')) return [id === 'receipts.total' ? 'total' : 'receipt', null];
+  if (id.startsWith('outlays.')) return ['total', null];
+  if (id.startsWith('function.')) return ['function', null];
+  const parts = id.split('.');
+  // agency.x is an agency, agency.x.y a bureau, and anything deeper a line inside its parent.
+  return parts.length === 2 ? ['agency', null] : [parts.length === 3 ? 'bureau' : 'line', parts.slice(0, -1).join('.')];
+}
+
+/**
+ * Read every saved download the manifest lists, and stop unless each one is exactly the file that was
+ * downloaded: present, and with the SHA-256 the manifest recorded for it. An edited, damaged, or
+ * half-updated file is refused here, before any number is taken from it.
+ * Returns { files: Map(path -> parsed file), unlisted: paths under data/raw/ the manifest does not list }.
+ * An unlisted file has no checksum to hold it to, so it is never read.
+ */
+export async function readRawFiles(root, manifest) {
+  const files = new Map();
+  const wrong = [];
+  for (const f of manifest.files) {
+    let bytes;
+    try {
+      bytes = await readFile(join(root, f.path));
+    } catch {
+      wrong.push(`${f.path} is listed in the manifest but is not there`);
+      continue;
+    }
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    if (sha256 !== f.sha256) wrong.push(`${f.path} is not the file that was downloaded: its SHA-256 is ${sha256.slice(0, 16)}..., the manifest recorded ${String(f.sha256).slice(0, 16)}...`);
+    else files.set(f.path, JSON.parse(bytes.toString('utf8')));
+  }
+  if (wrong.length) throw new Error(`Nothing was built: ${wrong.length} saved download(s) do not match data/raw/manifest.json.\n  ${wrong.join('\n  ')}\nRun "opengov update" to download them again, or restore them from version control.`);
+  const listed = new Set(manifest.files.map((f) => f.path));
+  const onDisk = (await readdir(join(root, 'data/raw'), { recursive: true })).map((p) => `data/raw/${p.split('\\').join('/')}`).filter((p) => p.endsWith('.json') && p !== 'data/raw/manifest.json');
+  return { files, unlisted: onDisk.filter((p) => !listed.has(p)).sort() };
+}
+
+/** Read data/raw/ and compute everything. No writing. */
+export async function compute(root) {
+  const read = async (p) => JSON.parse(await readFile(join(root, p), 'utf8'));
+  const readIf = async (p) => (existsSync(join(root, p)) ? read(p) : null);
+
+  const manifest = await read('data/raw/manifest.json');
+  // Only files the manifest lists are used, each checked against its checksum first.
+  const { files: raw, unlisted } = await readRawFiles(root, manifest);
+  const saved = (src, date) => raw.get(rawFile(src, date)) ?? null;
+  const need = (src, date) => {
+    const file = saved(src, date);
+    if (!file) throw new Error(`data/raw/manifest.json does not list ${rawFile(src, date)}, which the build cannot do without. Run "opengov update".`);
+    return file;
+  };
+  const listed = (src) => manifest.files.filter((f) => f.source === src).map((f) => f.record_date).sort();
+  const entries = new Map(manifest.files.map((f) => [f.path, f]));
+  // When the figures in a saved file were downloaded. It moves only when a download returns different
+  // figures, so the export, which carries it, does not change on a run in which no source has changed.
+  const downloaded = (src, date) => downloadedAt(manifest, entries.get(rawFile(src, date)));
+
+  const debtRaw = need('debt_outstanding');
+  const penny = need('debt_to_penny');
+  // Every published row is the closing debt of one fiscal year. Two rows for one year would mean one is dropped.
+  const debtByFy = new Map();
+  for (const r of debtRaw.rows) {
+    const fy = debtFiscalYear(r);
+    if (debtByFy.has(fy)) throw new Error(`Historical Debt Outstanding: the rows dated ${debtByFy.get(fy).record_date} and ${r.record_date} both fall in fiscal year ${fy}. Has Treasury changed the dataset?`);
+    debtByFy.set(fy, r);
+  }
+
+  const years = [];
+  const table1 = new Map();
+  for (const date of listed('mts_table_9')) {
+    const t9 = need('mts_table_9', date);
+    const t5 = need('mts_table_5', date);
+    const fy = Number(t9.rows[0].record_fiscal_year);
+    const twice = years.find((y) => y.fiscal_year === fy);
+    if (twice) throw new Error(`The manifest lists two statements for fiscal year ${fy}, dated ${twice.record_date} and ${date}. Only each September and the newest month are kept.`);
+    const complete = date.slice(5, 7) === '09';
+    const asDebt = (row) => (row ? { src: 'debt_outstanding', field: 'debt_outstanding_amt', row } : null);
+    years.push(
+      buildYear({
+        t9: t9.rows,
+        t5: t5.rows,
+        debt: complete ? asDebt(debtByFy.get(fy)) : { src: 'debt_to_penny', field: 'tot_pub_debt_out_amt', row: penny.rows[0] },
+        debtPrior: complete ? asDebt(debtByFy.get(fy - 1)) : null,
+      }),
+    );
+  }
+  // Every Table 1 the manifest lists is read, not only those of the statements built above. When a new
+  // month's Table 1 could not be downloaded, last month's is still listed (see fetch.mjs), without its
+  // Tables 9 and 5, and it is still the newest thing saved about the year before: that year's totals
+  // "as last revised" and their checks go on using it until the new month's is saved.
+  for (const date of listed('mts_table_1')) table1.set(date, need('mts_table_1', date).rows);
+
+  // Treasury keeps revising a finished year in later statements. Publish those newer totals
+  // alongside the September ones, so a reader can use whichever they need.
+  const LATEST = [
+    ['receipts.total_latest', 'Money in, as last revised', 'current_month_gross_rcpt_amt', 'receipts', 'row'],
+    ['outlays.total_latest', 'Money out, as last revised', 'current_month_gross_outly_amt', 'outlays', 'row'],
+    ['balance_latest', 'Surplus or deficit, as last revised', 'current_month_dfct_sur_amt', 'balance', 'neg'],
+  ];
+  for (const y of years.filter((y) => y.complete)) {
+    const re = latestRestatement(table1, y.fiscal_year, y.record_date);
+    if (!re) continue;
+    for (const [id, label, field, key, calc] of LATEST) {
+      const figure = {
+        id,
+        label,
+        desc: `Treasury's most recent figure for this fiscal year, from the statement dated ${re.date}. It can differ from the September statement, which is the only one with the full category breakdown.${calc === 'neg' ? ' Table 1 publishes a deficit as a positive number; here, as everywhere else in OpenGov, a deficit is negative.' : ''}`,
+        value: toDollars(re.totals.cents[key]),
+        prior: null,
+        src: 'mts_table_1',
+        date: re.date,
+        field,
+        rows: [[re.totals.row.src_line_nbr, `FY ${y.fiscal_year} ${re.totals.row.classification_desc}`, re.totals.row[field]]],
+        calc,
+      };
+      y.figures[id] = withCents(figure, { value: re.totals.cents[key], prior: null });
+    }
+  }
+
+  // Years before the Monthly Treasury Statement data begins only have the year-end debt.
+  // `prior` is the closing debt of the fiscal year before, however long that year was (see fiscalYearSpan).
+  const withStatement = new Set(years.map((y) => y.fiscal_year));
+  const debtOnly = [...debtByFy.keys()].filter((fy) => !withStatement.has(fy)).sort((a, b) => a - b).map((fy) => ({ fiscal_year: fy, ...fiscalYearSpan(fy), figure: debtFigure(debtByFy.get(fy), debtByFy.get(fy - 1)) }));
+
+  // Federal award money by state (a different measure from the budget totals; see sources.mjs).
+  const states = [];
+  for (const y of years) {
+    const file = saved('usaspending_states', String(y.fiscal_year));
+    if (!file) continue;
+    states.push({
+      fiscal_year: y.fiscal_year,
+      complete: y.complete,
+      ...awardsPeriod(y.fiscal_year, file.request.filters.time_period, downloaded('usaspending_states', String(y.fiscal_year))),
+      source: 'usaspending_states',
+      url: file.url,
+      request: file.request,
+      raw_path: rawFile('usaspending_states', String(y.fiscal_year)),
+      states: file.rows.map((r) => ({ code: r.shape_code, name: r.display_name, amount: r.aggregated_amount, population: r.population, per_person: r.per_capita })),
+    });
+  }
+
+  // The detail beneath each purpose, from USAspending's Spending Explorer (obligations; see explorer.mjs).
+  const detail = [];
+  for (const y of years) {
+    const file = saved('usaspending_explorer', String(y.fiscal_year));
+    if (file) detail.push(buildDetail(y, file, downloaded('usaspending_explorer', String(y.fiscal_year))));
+  }
+
+  // What the award money in each state was for, and county totals.
+  const stateDetail = [];
+  for (const y of years) {
+    const file = saved('usaspending_state_detail', String(y.fiscal_year));
+    if (file) stateDetail.push({ fiscal_year: y.fiscal_year, complete: y.complete, ...awardsPeriod(y.fiscal_year, file.request.time_period, downloaded('usaspending_state_detail', String(y.fiscal_year))), source: 'usaspending_state_detail', url: file.url, request: file.request, raw_path: rawFile('usaspending_state_detail', String(y.fiscal_year)), rows: file.rows.map((r, i) => ({ ...r, position: i + 1 })) });
+  }
+
+  // Each state government's own budget, from the Census Bureau.
+  const budgets = listed('census_state_finances').map((year) => buildBudgets(Number(year), saved('census_state_finances', year)));
+
+  const fred = {};
+  for (const [id, s] of Object.entries(SOURCES).filter(([, s]) => s.series)) {
+    const file = saved(id);
+    if (file) fred[s.series] = file.rows;
+  }
+  const validations = validate({
+    years,
+    table1,
+    debt: [...debtByFy].map(([fy, r]) => ({ fiscal_year: fy, record_date: r.record_date, amount: r.debt_outstanding_amt })),
+    pennyFyEnd: saved('debt_to_penny_fy_end')?.rows ?? null,
+    fred,
+    known: (await readIf('validation/known-discrepancies.json')) ?? [],
+    awards: { states, detail, stateDetail },
+  });
+
+  return { manifest, raw, unlisted, years, debtOnly, validations, states, detail, stateDetail, budgets };
+}
+
+// The Census table is in thousands of dollars. "X" is its mark for a cell with no figure.
+const thousands = (v) => (v === null || v === undefined || v === 'X' ? null : Number(v) * 1000);
+const thousandsToCents = (v) => (v === null || v === undefined || v === 'X' ? null : unitsToCents(v, 3));
+
+/**
+ * One state's budget as two trees built from the published table's outline.
+ * Each node is { line, label, value, children }. `line` is the row in the published workbook.
+ * `value` is dollars; null is the workbook's "X", which its footnote explains as "Not available".
+ */
+export function budgetTree(rows, state) {
+  const node = (r) => ({ line: r.line, label: r.name, value: thousands(r.values[state]), children: [] });
+  // Nest rows by indent, starting a new tree at each grand total.
+  const tops = [];
+  const stack = [];
+  for (const r of rows) {
+    const n = node(r);
+    n.indent = r.indent;
+    while (stack.length && stack.at(-1).indent >= r.indent) stack.pop();
+    if (stack.length) stack.at(-1).children.push(n);
+    else tops.push(n);
+    stack.push(n);
+  }
+  const strip = (n) => ({ line: n.line, label: n.label, value: n.value, children: n.children.map(strip) });
+  const find = (list, label, nth = 0) => list.filter((n) => n.label === label)[nth];
+  const revenue = find(tops, 'Total revenue');
+  // The table gives total spending twice: first by type of payment, then by what it was for.
+  const byFunction = find(tops, 'Total expenditure', 1);
+  if (!revenue || !byFunction) throw new Error('Census state finance table: could not find the revenue and spending totals');
+  const general = find(byFunction.children, 'General expenditure');
+  // Under "General expenditure" the table first splits the total two ways (to other governments, and
+  // direct), then lists it again by function. The "by function" heading has no amounts of its own.
+  const split = ['Intergovernmental expenditure', 'Direct expenditure'];
+  const functions = general?.children.filter((n) => !split.includes(n.label)) ?? [];
+  if (!general || functions.length < 5) throw new Error('Census state finance table: could not find spending by function');
+  const others = byFunction.children.filter((n) => n !== general);
+  // Pension and other insurance trust funds are listed in the table but are not part of its
+  // "Total revenue" or "Total expenditure", so they are kept apart here too.
+  const trust = (n) => n.label.startsWith('Insurance trust');
+  const fundIncome = revenue.children.find(trust), fundBenefits = others.find(trust);
+  revenue.children = revenue.children.filter((n) => !trust(n));
+  return {
+    insurance_trust: { revenue: fundIncome ? strip(fundIncome) : null, benefits: fundBenefits ? strip(fundBenefits) : null },
+    revenue: strip(revenue),
+    spending: { line: byFunction.line, label: byFunction.label, value: byFunction.value, children: [...functions, ...others.filter((n) => !trust(n))].map(strip) },
+    debt: strip(find(tops, 'Debt at end of fiscal year') ?? { line: null, label: 'Debt', value: null, children: [] }),
+    holdings: strip(find(tops, 'Cash and security holdings') ?? { line: null, label: 'Holdings', value: null, children: [] }),
+  };
+}
+
+/** The workbook's national column. It is the Bureau's own total, not a state, so it is kept out of the per-state data. */
+const NATIONAL = 'United States';
+
+function buildBudgets(year, file) {
+  const rows = worksheetRows(file);
+  const names = Object.keys(rows[0].values).filter((n) => n !== NATIONAL);
+  // A cell is a whole number of thousands of dollars, or the table's "X". Anything else (a blank, a
+  // number with separators, a note) is not turned into "not available" quietly: it stops the build.
+  for (const r of rows) {
+    for (const [column, v] of Object.entries(r.values)) {
+      if (v !== 'X' && !(typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v))) throw new Error(`${rawFile('census_state_finances', String(year))}: worksheet row ${r.line} "${r.name}", column "${column}" holds ${JSON.stringify(v)}, which is neither a number nor the table's "X". Has the Census Bureau changed the workbook?`);
+    }
+  }
+  return {
+    year,
+    source: 'census_state_finances',
+    url: file.url,
+    title: file.request.title,
+    last_revised: file.request.last_revised,
+    raw_path: rawFile('census_state_finances', String(year)),
+    states: Object.fromEntries(names.map((n) => [n, budgetTree(rows, n)])),
+    names,
+    rows,
+  };
+}
+
+/** How many programs per purpose the site's file lists individually; the rest are summed. */
+const PROGRAMS_LISTED = 40;
+
+/**
+ * USAspending's budget function code -> the id of Treasury's figure for the same purpose.
+ * USAspending gives each purpose a code and a name. Treasury's Table 9 gives only a name, and a figure's
+ * id is made from that name. Pairing by USAspending's code means a reworded name on its side changes
+ * nothing, and a reworded name on Treasury's side stops the build instead of quietly dropping that
+ * purpose's programs from the site. Treasury's "Undistributed Offsetting Receipts" (code 950) has no
+ * counterpart in USAspending's list.
+ */
+export const PURPOSE_FIGURES = {
+  '050': 'function.national_defense',
+  '150': 'function.international_affairs',
+  '250': 'function.general_science_space_and_technology',
+  '270': 'function.energy',
+  '300': 'function.natural_resources_and_environment',
+  '350': 'function.agriculture',
+  '370': 'function.commerce_and_housing_credit',
+  '400': 'function.transportation',
+  '450': 'function.community_and_regional_development',
+  '500': 'function.education_training_employment_and_social_services',
+  '550': 'function.health',
+  '570': 'function.medicare',
+  '600': 'function.income_security',
+  '650': 'function.social_security',
+  '700': 'function.veterans_benefits_and_services',
+  '750': 'function.administration_of_justice',
+  '800': 'function.general_government',
+  '900': 'function.net_interest',
+  // USAspending's "Governmental Receipts": always $0, and not a spending purpose in Treasury's table.
+  '000': null,
+};
+
+/**
+ * How many months after a fiscal year ends its award figures are still taken to be arriving.
+ * USAspending goes on receiving a year's award records after the year is over, and Defense contracts
+ * reach it months late: on 1 December 2026 it had $2.0 billion of Defense contracts for August and
+ * September 2026, against $146.7 billion for the same two months a year earlier. Its records thinned
+ * out at the start of August, four months back ($36.5 billion for July, $1.9 billion for August).
+ * Six months leaves a margin over that. It is a rule of thumb drawn from that one observation, not
+ * something USAspending publishes.
+ */
+export const AWARDS_SETTLE_MONTHS = 6;
+
+/**
+ * What a saved file of awards for one fiscal year covers, when its figures were downloaded, and whether
+ * it can be read as the whole year. `complete` on the same file says only that the fiscal year is over
+ * (Treasury's September statement exists). `awards_settled` is true when the figures were downloaded at
+ * least AWARDS_SETTLE_MONTHS after the year ended. Until then the year's figures are still rising,
+ * contracts most of all, and a year that is `complete` but not `awards_settled` must not be shown as final.
+ * `downloaded_at` is the download that last returned different figures (see sources.mjs), not the last
+ * time USAspending was asked. So figures USAspending has left unchanged since before the six months were
+ * up stay "not settled" until it next changes one of them. That errs on the side of the caveat.
+ * @param timePeriod  the time_period the file was asked for, as saved with it
+ * @param downloaded  when the figures in the file were downloaded (ISO time)
+ */
+export function awardsPeriod(fy, timePeriod, downloaded) {
+  const span = timePeriod?.[0];
+  if (span?.start_date !== `${fy - 1}-10-01` || span?.end_date !== `${fy}-09-30`) throw new Error(`USAspending awards, fiscal year ${fy}: the saved file was asked for ${JSON.stringify(timePeriod)}, not 1 October ${fy - 1} to 30 September ${fy}`);
+  if (!/^\d{4}-\d\d-\d\dT/.test(String(downloaded))) throw new Error(`USAspending awards, fiscal year ${fy}: the manifest does not say when the saved file was downloaded`);
+  // The year ends with 30 September, so the first day counted as settled is 1 April of the next year.
+  const settledFrom = new Date(Date.UTC(fy, 9 + AWARDS_SETTLE_MONTHS, 1)).toISOString().slice(0, 10);
+  return { fiscal_year_end: span.end_date, downloaded_at: downloaded, awards_settled: downloaded.slice(0, 10) >= settledFrom };
+}
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/**
+ * The months a saved Spending Explorer file covers. USAspending is asked for a fiscal quarter, and the
+ * amounts are cumulative from 1 October through the end of that quarter: quarter 4 is the whole year,
+ * anything else is a year in progress and must never be shown as a full year.
+ */
+export function detailPeriod(fy, request) {
+  const quarter = Number(request.filters.quarter);
+  const through = String(request.end_date).slice(0, 10);
+  if (![1, 2, 3, 4].includes(quarter) || !/^\d{4}-\d\d-\d\d$/.test(through)) throw new Error(`USAspending fiscal year ${fy}: the saved file does not say which quarter it covers or when that quarter ends`);
+  const complete = quarter === 4;
+  if (complete !== (through === `${fy}-09-30`)) throw new Error(`USAspending fiscal year ${fy}: the saved file is for quarter ${quarter} but ends on ${through}. A full year ends on ${fy}-09-30.`);
+  const [y, m] = through.split('-').map(Number);
+  return { quarter, through, months: quarter * 3, complete, period: `October ${fy - 1} to ${MONTH_NAMES[m - 1]} ${y}` };
+}
+
+/**
+ * Nest the flat explorer rows as purpose -> programs -> what it buys -> recipients, keyed by Treasury's figure id.
+ * `downloaded` is when the figures in the file were downloaded. A recipient list downloaded at another
+ * time (kept from an earlier copy because USAspending failed on it, or obtained later) carries its own `downloaded_at`.
+ */
+export function buildDetail(year, file, downloaded = null) {
+  const fy = year.fiscal_year;
+  const rows = file.rows.map((r, i) => ({ ...r, position: i + 1 }));
+  const at = (level, match) => rows.filter((r) => r.level === level && Object.entries(match).every(([k, v]) => r[k] === v));
+  // Added up in whole cents, so a sum of many published amounts carries no floating-point residue.
+  const total = (list) => toDollars(list.reduce((t, a) => t + numberToCents(a.amount), 0n));
+  const functions = {};
+  for (const f of at('budget_function', {})) {
+    f.figure_id = null;
+    // "Unreported Data" has no code and no purpose in Treasury's table.
+    if (!f.id) continue;
+    if (!Object.hasOwn(PURPOSE_FIGURES, f.id)) throw new Error(`USAspending fiscal year ${fy}: the purpose "${f.name}" has the code ${f.id}, which PURPOSE_FIGURES in src/build.mjs does not pair with a Treasury purpose. Add it there.`);
+    const figureId = PURPOSE_FIGURES[f.id];
+    if (figureId === null) {
+      if (f.amount !== 0) throw new Error(`USAspending fiscal year ${fy}: "${f.name}" (code ${f.id}) has an amount, ${f.amount}, but no Treasury purpose to sit beneath.`);
+      continue;
+    }
+    if (!year.figures[figureId]) throw new Error(`Fiscal year ${fy}: Treasury's Table 9 has no purpose with the id ${figureId}, which USAspending's "${f.name}" (code ${f.id}) belongs beneath. Has Treasury renamed it? Its programs would vanish from the site, so nothing was built.`);
+    f.figure_id = figureId;
+    const accounts = at('federal_account', { budget_function: f.id });
+    const positive = accounts.filter((a) => a.amount > 0);
+    const programs = positive.slice(0, PROGRAMS_LISTED).map((a) => {
+      const classes = at('object_class', { budget_function: f.id, federal_account: a.id });
+      return {
+        id: a.id,
+        account_number: a.account_number,
+        name: a.name,
+        amount: a.amount,
+        buys: classes.length
+          ? classes.map((c) => {
+              const where = { budget_function: f.id, federal_account: a.id, object_class: c.id };
+              const summary = at('recipient_summary', where)[0];
+              return {
+                id: c.id,
+                name: c.name,
+                amount: c.amount,
+                recipients: summary ? { count: summary.recipient_count, total: summary.amount, largest: at('recipient', where).map((r) => ({ name: r.name, amount: r.amount })), ...(summary.downloaded_at ? { downloaded_at: summary.downloaded_at } : {}) } : null,
+                recipients_unavailable: at('recipient_unavailable', where).length > 0,
+              };
+            })
+          : null,
+      };
+    });
+    const rest = positive.slice(PROGRAMS_LISTED);
+    functions[figureId] = {
+      code: f.id,
+      name: f.name,
+      amount: f.amount,
+      treasury_net_outlays: year.figures[figureId].value,
+      programs,
+      other_programs: { count: rest.length, amount: total(rest) },
+      // Below zero only: an account at exactly $0 is neither listed nor counted as below zero.
+      negative_programs: { count: accounts.filter((a) => a.amount < 0).length, amount: total(accounts.filter((a) => a.amount < 0)) },
+    };
+  }
+  const span = detailPeriod(fy, file.request);
+  return {
+    fiscal_year: fy,
+    source: 'usaspending_explorer',
+    measure: 'obligations',
+    url: file.url,
+    request: file.request,
+    // What these amounts cover, and what the Treasury figures set beside them cover. They are the same
+    // months only when `same_period` is true; a year in progress usually is not.
+    ...span,
+    treasury: { through: year.record_date, months: year.months, complete: year.complete, period: year.period },
+    same_period: span.months === year.months,
+    downloaded_at: downloaded,
+    raw_path: rawFile('usaspending_explorer', String(fy)),
+    functions,
+    rows,
+  };
+}
+
+export async function writeDatabase(root, { manifest, raw, years, debtOnly, validations, states, detail, stateDetail, budgets }) {
+  const read = async (p) => JSON.parse(await readFile(join(root, p), 'utf8'));
+  const tmp = join(root, `${DB_PATH}.tmp`);
+  rmSync(tmp, { force: true });
+  const db = new DatabaseSync(tmp);
+  db.exec(await readFile(join(root, 'db/schema.sql'), 'utf8'));
+  db.exec('BEGIN');
+  const ins = (table, cols) => {
+    const st = db.prepare(`INSERT INTO ${table} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`);
+    return (...v) => st.run(...v.map((x) => (x === undefined ? null : typeof x === 'boolean' ? Number(x) : x)));
+  };
+
+  const meta = ins('meta', ['key', 'value']);
+  meta('fetched_at', manifest.fetched_at);
+  meta('latest_statement', manifest.latest_statement ?? years.at(-1).record_date);
+  meta('default_fiscal_year', String(years.filter((y) => y.complete).at(-1)?.fiscal_year ?? years.at(-1).fiscal_year));
+  meta('fetch_problems', JSON.stringify(manifest.problems ?? []));
+
+  const source = ins('sources', ['id', 'role', 'title', 'subtitle', 'publisher', 'dataset_page', 'api_url', 'cadence', 'used_for']);
+  for (const [id, s] of Object.entries(SOURCES)) source(id, s.role, s.title, s.subtitle, s.publisher, s.dataset_page, s.url ?? `${API}${s.endpoint}`, s.cadence, s.used_for);
+
+  const rawFileRow = ins('raw_files', ['path', 'source_id', 'record_date', 'url', 'row_count', 'sha256', 'changed_at', 'downloaded_at', 'checked_at']);
+  const rawRow = db.prepare('INSERT OR REPLACE INTO raw_rows (source_id, record_date, line, description, data) VALUES (?,?,?,?,?)');
+  for (const f of manifest.files) {
+    rawFileRow(f.path, f.source, f.record_date, f.url, f.rows, f.sha256, f.changed_at, downloadedAt(manifest, f), checkedAt(manifest, f));
+    // The rows come from the copy compute() read and checked against this checksum, not from a second read of the disk.
+    if (!raw?.has(f.path)) throw new Error(`${f.path} was not read and checked against its checksum, so its rows cannot be stored`);
+    raw.get(f.path).rows.forEach((r, i) => {
+      rawRow.run(f.source, r.record_date ?? r.observation_date ?? f.record_date, Number(r.src_line_nbr ?? i + 1), typeof r.name === 'string' ? r.name : (r.classification_desc ?? r.display_name ?? null), JSON.stringify(r));
+    });
+  }
+
+  const fyRow = ins('fiscal_years', ['fiscal_year', 'has_statement', 'record_date', 'months', 'complete', 'period']);
+  const figRow = ins('figures', ['fiscal_year', 'id', 'kind', 'parent_id', 'rank', 'label', 'description', 'value_cents', 'prior_cents', 'source_id', 'record_date', 'field', 'calc', 'verify_url', 'raw_path']);
+  const figRowRow = ins('figure_rows', ['fiscal_year', 'figure_id', 'position', 'line', 'description', 'amount']);
+  const flowRow = ins('flow', ['fiscal_year', 'side', 'position', 'figure_id', 'kind']);
+  const addFigure = (fy, f, rank = null) => {
+    const [kind, parent] = kindOf(f.id);
+    // The stored amount is the whole cents added up from the published text, never the dollar value turned back into cents.
+    if (!f.cents) throw new Error(`FY${fy} ${f.id}: the figure has no exact amount in cents`);
+    figRow(fy, f.id, kind, parent, rank, f.label, f.desc, f.cents.value, f.cents.prior, f.src, f.date, f.field, f.calc, verifyUrl(f), rawFile(f.src, f.date));
+    f.rows.forEach(([line, desc, amount], i) => figRowRow(fy, f.id, i + 1, line === null ? null : Number(line), desc, amount));
+  };
+
+  for (const d of debtOnly) {
+    // A year Treasury gives a closing debt for is over, so it is complete. Its length and months come from fiscalYearSpan.
+    fyRow(d.fiscal_year, false, d.figure.date, d.months, true, d.period);
+    addFigure(d.fiscal_year, d.figure);
+  }
+  for (const y of years) {
+    fyRow(y.fiscal_year, true, y.record_date, y.months, y.complete, y.period);
+    const rank = new Map();
+    [y.receipts, y.functions, y.agencies.map((a) => a.id), ...Object.values(y.children)].forEach((list) => list.forEach((id, i) => rank.set(id, i + 1)));
+    for (const f of Object.values(y.figures)) addFigure(y.fiscal_year, f, rank.get(f.id) ?? null);
+    y.flow.sources.forEach((x, i) => flowRow(y.fiscal_year, 'source', i + 1, x.id, x.kind));
+    y.flow.uses.forEach((x, i) => flowRow(y.fiscal_year, 'use', i + 1, x.id, x.kind));
+    flowRow(y.fiscal_year, 'center', 1, y.flow.center, null);
+  }
+
+  const stateRow = ins('state_awards', ['fiscal_year', 'state_code', 'state_name', 'amount_cents', 'population', 'per_person_cents', 'raw_path']);
+  for (const s of states) for (const r of s.states) stateRow(s.fiscal_year, r.code, r.name, numberToCents(r.amount), r.population, numberToCents(r.per_person), s.raw_path);
+
+  const awardYear = ins('award_years', ['fiscal_year', 'source_id', 'fiscal_year_end', 'downloaded_at', 'settled', 'raw_path']);
+  for (const a of [...states, ...stateDetail]) awardYear(a.fiscal_year, a.source, a.fiscal_year_end, a.downloaded_at, a.awards_settled, a.raw_path);
+
+  const detailYear = ins('spending_detail_years', ['fiscal_year', 'quarter', 'through', 'months', 'complete', 'period', 'raw_path']);
+  for (const d of detail) detailYear(d.fiscal_year, d.quarter, d.through, d.months, d.complete, d.period, d.raw_path);
+
+  const detailRow = ins('spending_detail', ['fiscal_year', 'position', 'level', 'function_code', 'account_id', 'object_class', 'item_id', 'account_number', 'name', 'amount_cents', 'recipient_count', 'figure_id', 'downloaded_at', 'raw_path']);
+  for (const d of detail) {
+    for (const r of d.rows) {
+      const fn = r.level === 'budget_function' ? r.id : r.budget_function;
+      const account = r.level === 'federal_account' ? r.id : r.federal_account;
+      const cls = r.level === 'object_class' ? r.id : r.object_class;
+      detailRow(d.fiscal_year, r.position, r.level, fn, account, cls, r.id == null ? null : String(r.id), r.account_number, r.name, numberToCents(r.amount), r.recipient_count, r.figure_id, r.downloaded_at, d.raw_path);
+    }
+  }
+
+  const sdRow = ins('state_detail', ['fiscal_year', 'position', 'level', 'place', 'code', 'name', 'amount_cents', 'population', 'per_person_cents', 'raw_path']);
+  for (const d of stateDetail) for (const r of d.rows) sdRow(d.fiscal_year, r.position, r.level, r.fips ?? r.state, r.code, r.name, numberToCents(r.amount), r.population, numberToCents(r.per_capita), d.raw_path);
+
+  const budgetRow = ins('state_budgets', ['year', 'state', 'line', 'indent', 'name', 'amount_cents', 'raw_path']);
+  // One row per state. The workbook's "United States" column is left out, as it is in the export: stored
+  // as if it were a state it would double every sum over states. It stays in raw_rows.
+  for (const b of budgets) for (const r of b.rows) for (const state of b.names) budgetRow(b.year, state, r.line, r.indent, r.name, thousandsToCents(r.values[state]), b.raw_path);
+
+  const val = ins('validations', ['fiscal_year', 'check_id', 'kind', 'name', 'ours_cents', 'theirs_cents', 'diff_cents', 'tolerance_cents', 'status', 'compared_with', 'detail']);
+  // ours, theirs, and their difference are the exact cents that were compared. The tolerance is OpenGov's own threshold, not a published amount.
+  for (const v of validations) val(v.fiscal_year, v.check_id, v.kind, v.name, v.cents.ours, v.cents.theirs, v.cents.diff, v.tolerance === null ? null : BigInt(Math.round(v.tolerance * 100)), v.status, v.compared_with, v.detail);
+
+  const note = ins('notes', ['id', 'title', 'body', 'sources', 'added', 'author']);
+  const noteFig = ins('note_figures', ['note_id', 'pattern']);
+  for (const n of await read('notes/notes.json')) {
+    note(n.id, n.title, n.body, JSON.stringify(n.sources ?? []), n.added, n.author);
+    n.figures.forEach((p) => noteFig(n.id, p));
+  }
+
+  db.exec('COMMIT');
+  db.exec('VACUUM');
+  db.close();
+  await rename(tmp, join(root, DB_PATH));
+}
+
+/** Plain JSON copies of the same data, for a static site that cannot open a database. */
+export async function writeExport(root, { manifest, years, debtOnly, validations, states, detail, stateDetail, budgets }) {
+  const dir = join(root, 'data/export');
+  await mkdir(join(dir, 'fiscal-years'), { recursive: true });
+  const write = (p, obj) => writeFile(join(dir, p), JSON.stringify(obj) + '\n');
+  const withLinks = (f) => ({ ...f, verify_url: verifyUrl(f), raw_path: rawFile(f.src, f.date) });
+
+  for (const y of years) {
+    const figures = Object.fromEntries(Object.entries(y.figures).map(([id, f]) => [id, withLinks(f)]));
+    const { checks, ...rest } = y;
+    await write(`fiscal-years/${y.fiscal_year}.json`, { ...rest, figures, validations: validations.filter((v) => v.fiscal_year === y.fiscal_year) });
+  }
+  const debt = [...debtOnly.map((d) => ({ fiscal_year: d.fiscal_year, ...withLinks(d.figure) })), ...years.filter((y) => y.figures['debt.total']).map((y) => ({ fiscal_year: y.fiscal_year, ...withLinks(y.figures['debt.total']) }))];
+  await write('debt.json', debt);
+  await mkdir(join(dir, 'states'), { recursive: true });
+  for (const s of states) await write(`states/${s.fiscal_year}.json`, s);
+  await mkdir(join(dir, 'detail'), { recursive: true });
+  for (const { rows, ...d } of detail) await write(`detail/${d.fiscal_year}.json`, d);
+  // Per fiscal year: what each state's award money was for, and every county's total.
+  await mkdir(join(dir, 'state-detail'), { recursive: true });
+  await mkdir(join(dir, 'counties'), { recursive: true });
+  for (const { rows, ...d } of stateDetail) {
+    const byState = {};
+    const of = (code) => (byState[code] ??= { contracts: null, programs: [], contract_agencies: [], contract_recipients: [] });
+    for (const r of rows) {
+      if (r.level === 'contracts_total') of(r.state).contracts = r.amount;
+      else if (r.level === 'program') of(r.state).programs.push({ code: r.code, name: r.name, amount: r.amount });
+      else if (r.level === 'contract_agency') of(r.state).contract_agencies.push({ name: r.name, amount: r.amount });
+      else if (r.level === 'contract_recipient') of(r.state).contract_recipients.push({ name: r.name, amount: r.amount });
+    }
+    await write(`state-detail/${d.fiscal_year}.json`, { ...d, states: byState });
+    await write(`counties/${d.fiscal_year}.json`, { ...d, counties: Object.fromEntries(rows.filter((r) => r.level === 'county').map((r) => [r.fips, { name: r.name, amount: r.amount, population: r.population, per_person: r.per_capita }])) });
+  }
+  await mkdir(join(dir, 'state-budgets'), { recursive: true });
+  for (const { rows, names, ...b } of budgets) await write(`state-budgets/${b.year}.json`, b);
+  await write('validations.json', validations);
+  await write('index.json', {
+    // When the saved government data last changed (not when it was last checked), so this file only changes when data does.
+    data_changed_at: manifest.files.map((f) => f.changed_at).sort().at(-1),
+    default_fiscal_year: years.filter((y) => y.complete).at(-1)?.fiscal_year ?? years.at(-1).fiscal_year,
+    fiscal_years: years.map((y) => ({
+      fiscal_year: y.fiscal_year,
+      record_date: y.record_date,
+      months: y.months,
+      complete: y.complete,
+      period: y.period,
+      receipts: y.figures['receipts.total'].value,
+      outlays: y.figures['outlays.total'].value,
+      balance: y.figures['balance'].value,
+      debt: y.figures['debt.total']?.value ?? null,
+      // The debt has its own date. For the year in progress it is the newest daily figure, later than record_date.
+      debt_date: y.figures['debt.total']?.date ?? null,
+      file: `fiscal-years/${y.fiscal_year}.json`,
+      states_file: states.some((s) => s.fiscal_year === y.fiscal_year) ? `states/${y.fiscal_year}.json` : null,
+      detail_file: detail.some((d) => d.fiscal_year === y.fiscal_year) ? `detail/${y.fiscal_year}.json` : null,
+    })),
+    state_detail_years: stateDetail.map((d) => d.fiscal_year),
+    state_budget_years: budgets.map((b) => b.year),
+    validation_summary: summarize(validations),
+    sources: SOURCES,
+  });
+}
+
+export async function build(root, log = console.log) {
+  const data = await compute(root);
+  await writeDatabase(root, data);
+  await writeExport(root, data);
+  const counts = summarize(data.validations);
+  const figures = data.years.reduce((n, y) => n + Object.keys(y.figures).length, 0) + data.debtOnly.length;
+  log(`Built ${DB_PATH}: ${data.years.length} fiscal years with statements, ${data.debtOnly.length} earlier years of debt, ${figures} figures`);
+  log(`Read ${data.manifest.files.length} saved downloads; each matches the checksum recorded when it was downloaded`);
+  if (data.unlisted.length) log(`  not used: ${data.unlisted.length} file(s) under data/raw/ that the manifest does not list: ${data.unlisted.join(', ')}`);
+  log(`Validation: ${counts.pass} pass, ${counts.fail} fail, ${counts.revised} revised by Treasury, ${counts.known} known discrepancies, ${counts.skipped} not run`);
+  for (const v of data.validations.filter((v) => v.status === 'fail')) {
+    log(`  FAIL  FY${v.fiscal_year} ${v.name}: ${v.ours === null ? '' : `ours ${v.ours} vs ${v.theirs} `}(${v.compared_with})${v.detail ? `\n        ${v.detail}` : ''}`);
+  }
+  // Say what was not checked, and why, instead of leaving it to a count.
+  for (const s of skippedReasons(data.validations)) log(`  not run: ${s.count} ${s.kind} check(s). ${s.detail}`);
+  return { ...data, counts };
+}
