@@ -2506,25 +2506,25 @@
    "level": "county",
    "fips": "09001",
    "name": "Fairfield County",
-   "amount": 7456994326.72,
+   "amount": 7459873546.48,
    "population": 957419,
-   "per_capita": 7788.64
+   "per_capita": 7791.65
   },
   {
    "level": "county",
    "fips": "09003",
    "name": "Hartford County",
-   "amount": 38164811573.67,
+   "amount": 38165040767.67,
    "population": 899498,
-   "per_capita": 42429.01
+   "per_capita": 42429.27
   },
   {
    "level": "county",
    "fips": "09005",
    "name": "Litchfield County",
-   "amount": 899135764.35,
+   "amount": 899145514.35,
    "population": 185186,
-   "per_capita": 4855.31
+   "per_capita": 4855.36
   },
   {
    "level": "county",
@@ -2538,17 +2538,17 @@
    "level": "county",
    "fips": "09009",
    "name": "New Haven County",
-   "amount": 4718221775.46,
+   "amount": 4718245045.46,
    "population": 864835,
-   "per_capita": 5455.63
+   "per_capita": 5455.66
   },
   {
    "level": "county",
    "fips": "09011",
    "name": "New London County",
-   "amount": 7010108611.51,
+   "amount": 7010916483.51,
    "population": 268555,
-   "per_capita": 26103.06
+   "per_capita": 26106.07
   },
   {
    "level": "county",
@@ -2562,9 +2562,9 @@
    "level": "county",
    "fips": "09015",
    "name": "Windham County",
-   "amount": 521053410.13,
+   "amount": 521100910.13,
    "population": 116418,
-   "per_capita": 4475.71
+   "per_capita": 4476.12
   },
   {
    "level": "county",
@@ -14850,7 +14850,7 @@
    "level": "county",
    "fips": "36047",
    "name": "Kings County",
-   "amount": 7442516969.56,
+   "amount": 7442506567,
    "population": 2736074,
    "per_capita": 2720.14
   },
@@ -25370,9 +25370,9 @@
    "level": "county",
    "fips": "72033",
    "name": "Cataño Municipio",
-   "amount": 78343920.55,
+   "amount": 78389964.55,
    "population": 23155,
-   "per_capita": 3383.46
+   "per_capita": 3385.44
   },
   {
    "level": "county",
@@ -25490,9 +25490,9 @@
    "level": "county",
    "fips": "72061",
    "name": "Guaynabo Municipio",
-   "amount": 1264917782,
+   "amount": 1264871738,
    "population": 89780,
-   "per_capita": 14089.08
+   "per_capita": 14088.57
   },
   {
    "level": "county",
@@ -26112,7 +26112,7 @@
    "level": "contracts_total",
    "state": "NY",
    "name": "New York",
-   "amount": 11551110397.32
+   "amount": 11551099994.76
   },
   {
    "level": "contracts_total",
@@ -41515,7 +41515,7 @@
    "state": "NY",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 6726230335.98
+   "amount": 6726219933.42
   },
   {
    "level": "contract_agency",

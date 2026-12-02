@@ -53,9 +53,9 @@
   {
    "shape_code": "AZ",
    "display_name": "Arizona",
-   "aggregated_amount": 100109196550.1,
+   "aggregated_amount": 100109156527.1,
    "population": 7151502,
-   "per_capita": 13998.35
+   "per_capita": 13998.34
   },
   {
    "shape_code": "CA",
@@ -81,7 +81,7 @@
   {
    "shape_code": "DC",
    "display_name": "District Of Columbia",
-   "aggregated_amount": 61361773389.01,
+   "aggregated_amount": 61361773199.03,
    "population": 689545,
    "per_capita": 88988.79
   },
@@ -165,9 +165,9 @@
   {
    "shape_code": "LA",
    "display_name": "Louisiana",
-   "aggregated_amount": 56384678213.4,
+   "aggregated_amount": 56384709909.55,
    "population": 4657757,
-   "per_capita": 12105.54
+   "per_capita": 12105.55
   },
   {
    "shape_code": "MA",

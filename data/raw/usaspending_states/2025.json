@@ -60,9 +60,9 @@
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 486875855990.37,
+   "aggregated_amount": 486904367069.34,
    "population": 39538223,
-   "per_capita": 12314.06
+   "per_capita": 12314.78
   },
   {
    "shape_code": "CO",
@@ -165,9 +165,9 @@
   {
    "shape_code": "LA",
    "display_name": "Louisiana",
-   "aggregated_amount": 60054037813.69,
+   "aggregated_amount": 60054011912.34,
    "population": 4657757,
-   "per_capita": 12893.34
+   "per_capita": 12893.33
   },
   {
    "shape_code": "MA",
@@ -179,9 +179,9 @@
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 106670598805.18,
+   "aggregated_amount": 106672349531.82,
    "population": 6177224,
-   "per_capita": 17268.37
+   "per_capita": 17268.65
   },
   {
    "shape_code": "ME",
@@ -354,16 +354,16 @@
   {
    "shape_code": "TX",
    "display_name": "Texas",
-   "aggregated_amount": 314114906336.35,
+   "aggregated_amount": 314114901619.34,
    "population": 29145505,
    "per_capita": 10777.47
   },
   {
    "shape_code": "UT",
    "display_name": "Utah",
-   "aggregated_amount": 29197983123.15,
+   "aggregated_amount": 29198096911.95,
    "population": 3271616,
-   "per_capita": 8924.64
+   "per_capita": 8924.67
   },
   {
    "shape_code": "VA",
@@ -410,7 +410,7 @@
   {
    "shape_code": "WY",
    "display_name": "Wyoming",
-   "aggregated_amount": 6993338515.41,
+   "aggregated_amount": 6993337091.25,
    "population": 576851,
    "per_capita": 12123.3
   }
