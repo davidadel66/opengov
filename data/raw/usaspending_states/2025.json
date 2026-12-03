@@ -60,16 +60,16 @@
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 486904367069.34,
+   "aggregated_amount": 486904367359.83,
    "population": 39538223,
    "per_capita": 12314.78
   },
   {
    "shape_code": "CO",
    "display_name": "Colorado",
-   "aggregated_amount": 70156251914.84,
+   "aggregated_amount": 70157727083.72,
    "population": 5773714,
-   "per_capita": 12150.97
+   "per_capita": 12151.23
   },
   {
    "shape_code": "CT",
@@ -95,16 +95,16 @@
   {
    "shape_code": "FL",
    "display_name": "Florida",
-   "aggregated_amount": 326675446352.73,
+   "aggregated_amount": 326675878754.73,
    "population": 21538187,
-   "per_capita": 15167.27
+   "per_capita": 15167.29
   },
   {
    "shape_code": "GA",
    "display_name": "Georgia",
-   "aggregated_amount": 106251462854.43,
+   "aggregated_amount": 106251475915.98,
    "population": 10711908,
-   "per_capita": 9919
+   "per_capita": 9919.01
   },
   {
    "shape_code": "GU",
@@ -116,7 +116,7 @@
   {
    "shape_code": "HI",
    "display_name": "Hawaii",
-   "aggregated_amount": 22680090482,
+   "aggregated_amount": 22680090202,
    "population": 1455271,
    "per_capita": 15584.79
   },
@@ -179,9 +179,9 @@
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 106672349531.82,
+   "aggregated_amount": 106673649531.82,
    "population": 6177224,
-   "per_capita": 17268.65
+   "per_capita": 17268.87
   },
   {
    "shape_code": "ME",
@@ -193,9 +193,9 @@
   {
    "shape_code": "MI",
    "display_name": "Michigan",
-   "aggregated_amount": 128640317958.77,
+   "aggregated_amount": 128639316100.77,
    "population": 10077331,
-   "per_capita": 12765.32
+   "per_capita": 12765.22
   },
   {
    "shape_code": "MN",
@@ -263,9 +263,9 @@
   {
    "shape_code": "NJ",
    "display_name": "New Jersey",
-   "aggregated_amount": 96823565006.21,
+   "aggregated_amount": 96823604025.79,
    "population": 9288994,
-   "per_capita": 10423.47
+   "per_capita": 10423.48
   },
   {
    "shape_code": "NM",
@@ -284,7 +284,7 @@
   {
    "shape_code": "NY",
    "display_name": "New York",
-   "aggregated_amount": 263912122371.62,
+   "aggregated_amount": 263912152371.62,
    "population": 20201249,
    "per_capita": 13064.15
   },

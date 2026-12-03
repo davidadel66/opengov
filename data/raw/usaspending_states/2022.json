@@ -74,9 +74,9 @@
   {
    "shape_code": "CT",
    "display_name": "Connecticut",
-   "aggregated_amount": 112738384295.82,
+   "aggregated_amount": 112738473452.82,
    "population": 3605944,
-   "per_capita": 31264.6
+   "per_capita": 31264.62
   },
   {
    "shape_code": "DC",
@@ -347,7 +347,7 @@
   {
    "shape_code": "TN",
    "display_name": "Tennessee",
-   "aggregated_amount": 96336345307.82,
+   "aggregated_amount": 96336338072.42,
    "population": 6910840,
    "per_capita": 13939.89
   },

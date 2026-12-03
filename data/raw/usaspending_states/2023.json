@@ -60,7 +60,7 @@
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 425840153580.32,
+   "aggregated_amount": 425840134106.32,
    "population": 39538223,
    "per_capita": 10770.34
   },
@@ -263,7 +263,7 @@
   {
    "shape_code": "NJ",
    "display_name": "New Jersey",
-   "aggregated_amount": 86661495231.03,
+   "aggregated_amount": 86661492215.03,
    "population": 9288994,
    "per_capita": 9329.48
   },
@@ -284,7 +284,7 @@
   {
    "shape_code": "NY",
    "display_name": "New York",
-   "aggregated_amount": 242402995560.37,
+   "aggregated_amount": 242402995560.35,
    "population": 20201249,
    "per_capita": 11999.41
   },

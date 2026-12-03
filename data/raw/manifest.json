@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-02T14:19:41.669Z",
+ "fetched_at": "2026-12-03T21:35:16.388Z",
  "latest_statement": "2026-10-31",
  "files": [
   {
@@ -11,7 +11,7 @@
    "sha256": "f6f4e1f94c17f15c6de22ae6bc51a8848d1ff2fc3b545a9b13660c20049879c9",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2015-09-30.json",
@@ -22,7 +22,7 @@
    "sha256": "7313191446310d20e5b1a3e3b1db0f2001767e2ddbc0edcd4cfbe1667fdedef8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2015-09-30.json",
@@ -33,7 +33,7 @@
    "sha256": "5924f31c828ae05d67a45bef16ddad2a80ee0b0a8c722dd749fb8830214fbbc0",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2016-09-30.json",
@@ -44,7 +44,7 @@
    "sha256": "04f3d2fb6d8a3210bc3078dde8f6b4818c98818cdabf3446960d5f0a6245ab3b",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2016-09-30.json",
@@ -55,7 +55,7 @@
    "sha256": "7a360bb4ff77536423cb4211b6c1d1b65a6bc0f47830105432f70c608c8ef099",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2016-09-30.json",
@@ -66,7 +66,7 @@
    "sha256": "032a8fdbe453f5047d2b2fefa52c3408d85fa977b3534b92a4edf50d5a5b5b04",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2017-09-30.json",
@@ -77,7 +77,7 @@
    "sha256": "fdcc6326c0f525768cfcf46fa48b2b624cee99899565131e8961a488106053ce",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2017-09-30.json",
@@ -88,7 +88,7 @@
    "sha256": "8be62aacb3fbf3c178a2a9d52a2551fc91ee30a09279367dd1632ebdb6f3a660",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2017-09-30.json",
@@ -99,7 +99,7 @@
    "sha256": "3670143c91c6b517b1770ed0c79a7cca4fd235abd4bd4a6ed894f3b4759b7db9",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2018-09-30.json",
@@ -110,7 +110,7 @@
    "sha256": "e442aaa64c51a00c7a316200cd7caffe84a645f84a73eeeac87accc0c9a1a834",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2018-09-30.json",
@@ -121,7 +121,7 @@
    "sha256": "2fdf883bbfb76931c28e4eee4f2084f191e489a9af48d8873bdedde2cb637bfb",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2018-09-30.json",
@@ -132,7 +132,7 @@
    "sha256": "d7397cfd273740d53ce9ba9f884bdd1d6a4b0c1ed63720ae559d9e3f10480beb",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2019-09-30.json",
@@ -143,7 +143,7 @@
    "sha256": "0c130e0adf6e3eaa03c46b044db88e080992a97982c7e4e2e089da2483f09284",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2019-09-30.json",
@@ -154,7 +154,7 @@
    "sha256": "9d4ce7b638a9ed070b09b04c9ebc387139324016e96b31b398891d045120ecec",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2019-09-30.json",
@@ -165,7 +165,7 @@
    "sha256": "22eebee42fa8355984835878000c76b9735696b47bdb6f3d3a3dcd09fc82d659",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2020-09-30.json",
@@ -176,7 +176,7 @@
    "sha256": "649cb94a271d25e329ba4c15705ce6694403a6f6c92d416b3b73fd09e09e6327",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2020-09-30.json",
@@ -187,7 +187,7 @@
    "sha256": "50815741309302f0878ed5bba93267d76442933aefc4b9e81606d707569afad8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2020-09-30.json",
@@ -198,7 +198,7 @@
    "sha256": "e9cc84cd8230c0dbf7bc800ac136007ef19883a088a0d0264e4fad30f31d3e42",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2021-09-30.json",
@@ -209,7 +209,7 @@
    "sha256": "3c063462d751e93a96d46f7f5b963345a04b9f666271dfa470463641c5ba0a6e",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2021-09-30.json",
@@ -220,7 +220,7 @@
    "sha256": "0a2d5e0d5d73a9ecadf8f05effc36f15a01be29c9211c91929c408ad871da89e",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2021-09-30.json",
@@ -231,7 +231,7 @@
    "sha256": "d8255b16db63866274e67abcd3116cc908eb3f2aee755db9eeb2f0bfcfedc0fd",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2022-09-30.json",
@@ -242,7 +242,7 @@
    "sha256": "39f74ee1dd9e37fb969fadd50e11364c9bf7051268a80d0c3c9754c4652ff8d4",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2022-09-30.json",
@@ -253,7 +253,7 @@
    "sha256": "1f2a57fc886c817a750b220424c4765a0272a558d70d7eb79429a5d09c08ad70",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2022-09-30.json",
@@ -264,7 +264,7 @@
    "sha256": "66e5f45f60b8eb60e9a8b091d3473a060397de85afb3713ed730fac80baf4714",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2023-09-30.json",
@@ -275,7 +275,7 @@
    "sha256": "e3fb89572615adbb015547675cbefc2b653d77c72827c36d35f6df09c9b8b681",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2023-09-30.json",
@@ -286,7 +286,7 @@
    "sha256": "27fea13d486cb2d545065cec41a0a779a5dac46a4db2f13c66e658ecb94fe661",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2023-09-30.json",
@@ -297,7 +297,7 @@
    "sha256": "4c6b679119c2a1b38651fe862a47926f522afc2fa967dc95bbcf7ce0f7c034b9",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2024-09-30.json",
@@ -308,7 +308,7 @@
    "sha256": "bbadef965736efabe59612984f14dde5843d10db6b2d0b448dbb456e9978b20a",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2024-09-30.json",
@@ -319,7 +319,7 @@
    "sha256": "4747a608c6b2538b5b422ce603d10d474cc14831b9eb56685a688e46ae37ac25",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2024-09-30.json",
@@ -330,7 +330,7 @@
    "sha256": "7e499239274f97d020eeb7e9a299435bfef3d997bc6a5819f9698dcd3b5188c6",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2025-09-30.json",
@@ -341,7 +341,7 @@
    "sha256": "71d8541ba499672a2241cc8d2417e9d12d179ab5e1856b8d8eee804c9abd9597",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2025-09-30.json",
@@ -352,7 +352,7 @@
    "sha256": "9449fbf9c3da6e53b1a04e13bce7a53898e5ecaf8cbc03c98ab55ccbddc49fd8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2025-09-30.json",
@@ -363,7 +363,7 @@
    "sha256": "bf017c168c6c81e5066d91d0ecd0bae9ea797204fd2c484cbb6275e1d01009eb",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2026-09-30.json",
@@ -374,7 +374,7 @@
    "sha256": "b94887b0e48f1772dc2ed74c629eef3d22abf73b8a2e5451109b7772e51560ff",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2026-09-30.json",
@@ -385,7 +385,7 @@
    "sha256": "5f4b5e653882e28a4ebd58344ba072797988808a55d94b6d10a8e60621318f38",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2026-09-30.json",
@@ -396,7 +396,7 @@
    "sha256": "84daff5d231ae04bc6a529ca5db7d9760ce8a77c8eee6b6b9742b80c813c604a",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_9/2026-10-31.json",
@@ -407,7 +407,7 @@
    "sha256": "d5ade301db65fbe1c9854651e09fe7bea23a47e3a655cb4a4139442412e0bc41",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_5/2026-10-31.json",
@@ -418,7 +418,7 @@
    "sha256": "60fafbf05485589a244cd33cfb7b95df26cbb82f032c5be12679185fb57f81de",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/mts_table_1/2026-10-31.json",
@@ -429,7 +429,7 @@
    "sha256": "8841ab37036ffd1fec3c54915c6f40aafeb8d2a1181cc9b2c0a07d415663a5b4",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2015.json",
@@ -440,7 +440,7 @@
    "sha256": "13ec36e056cf8e6278a5ee58d0c7c12e15ad623d76d32962a055f5692d1a3d3f",
    "changed_at": "2026-11-28T15:38:01.009Z",
    "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2016.json",
@@ -448,10 +448,10 @@
    "record_date": "2016",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "94b589299bd38be00c67bfe669dba1392b276c6fded33890183b81c573d06074",
-   "changed_at": "2026-11-28T15:38:01.009Z",
-   "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "2d7f624ec199193dd841d0b56877358a1067c311f786de43971b8dcc68522196",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2017.json",
@@ -459,10 +459,10 @@
    "record_date": "2017",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "a2d8628bf27e166147ddaa997bfc3e80a24775a21e4bb6fd76ea9f8373814e63",
-   "changed_at": "2026-11-28T15:38:01.009Z",
-   "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "415fe54410d75545cbf451bd112405e84c73e7203352ebc24c6f08391054dc3a",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2018.json",
@@ -470,10 +470,10 @@
    "record_date": "2018",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "38bfd5350f8a0cafa7c276f1801ae5be08586837e63ed93196117499a596fb7c",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "6054aec2d9fe33fa80816f7a219da79ac524caa2acafed304c2513d7ad6d4a9f",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2019.json",
@@ -481,10 +481,10 @@
    "record_date": "2019",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "1f6ede8c7e1eb03ba24a166536dd4250e56b823f4d29959fbcc45c58af71c1f1",
-   "changed_at": "2026-11-28T15:38:01.009Z",
-   "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "85c81ec5a5da044ff8d62a7dc10fbf928ffc94ad3efdc0b34ef7b06bf179685f",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2020.json",
@@ -495,7 +495,7 @@
    "sha256": "b097841debcce2749bd5a2130d8d6ab79069641a0da453cc6476143365ca40bd",
    "changed_at": "2026-11-28T15:38:01.009Z",
    "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2021.json",
@@ -503,10 +503,10 @@
    "record_date": "2021",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "a1c2be67b008c719a2635ee4f583090fc8fbe94fda2c450534766c4286fb99a1",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "2412bf95037d5933d6d584c7794489fccd4a35dabbeff07b5911ef38ed9d3222",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2022.json",
@@ -514,10 +514,10 @@
    "record_date": "2022",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "3c9e83e3165da0610d8b20bcc3992fa9538cee66138a90680dd313bb678a144d",
-   "changed_at": "2026-11-28T15:38:01.009Z",
-   "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "19e712ff2d19da3fab26aba505a2fbab14465668cb047e107a060da9d703a1ba",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2023.json",
@@ -525,10 +525,10 @@
    "record_date": "2023",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "18a7612e66daee3af25185bc4dacacaedee7034018090287125b4454a3b1546b",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "9ea42833240ca861da2a750e4de60f16bf54de80c5ccf014c29dfc090650404d",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2024.json",
@@ -536,10 +536,10 @@
    "record_date": "2024",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "84c1a47f207663c66596685e28c845b5f0f3b9dfead2eed739e83d2ca3f772fb",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "7433647c642e1ac408caf73d1fddf9d2cd1be869c8f30aa6f2dc25216a24375c",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2025.json",
@@ -547,10 +547,10 @@
    "record_date": "2025",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "1c34fb23aaa3fbcceb5cb642cdd253b2259a795170078bb1fd8c01fd9f90f82b",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "d643a3c8188852038855897353549349f93fc57eea9e7f9374faa6e5fdc62fad",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2026.json",
@@ -558,10 +558,10 @@
    "record_date": "2026",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "c342b7a06e164e0b4a0aa79245c14ca34a236d4e225d3e7391ce68d53f37282c",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "5eb1e07b746dde854b0dae9ca660a7c51334feb8ccd1108ed1a0690693fb34f7",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_states/2027.json",
@@ -569,10 +569,10 @@
    "record_date": "2027",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "4f8e7ed7bf3271e1d87b411ca080be336aecdb6716fd521ccb70a74df282c83a",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "59f185c326917f9fc2ea2b03358ee1b1d19b3b5eb77b753bbe80f09cf34cd2f4",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2017.json",
@@ -800,10 +800,10 @@
    "record_date": "2017",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6705,
-   "sha256": "8c37015be9da208e74546e266a57d513f14bc7fa907a682f7894a27c162e7dcb",
-   "changed_at": "2026-11-29T02:28:22.682Z",
-   "checked_at": "2026-11-29T02:28:22.682Z",
-   "downloaded_at": "2026-11-29T02:28:22.682Z"
+   "sha256": "159523487bfeaa1355ebe4935d1cd9463c45a999793ce62436d889affa90c03a",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/usaspending_state_detail/2016.json",
@@ -836,7 +836,7 @@
    "sha256": "acd1bdc0ad5c9b66a7fe8e36323a1d0bdb29858b9c54c923ed3368ac12c02295",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/census_state_finances/2023.json",
@@ -847,7 +847,7 @@
    "sha256": "a04cf9a630cdd02fd8186799e41ee0dd19aa40e3882beb9ffa7ed5a8fed6b4c0",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/debt_outstanding.json",
@@ -858,7 +858,7 @@
    "sha256": "3728b3e5331ac5df3ca40650c98fd86b182b650a180ce9a617929b9cd11b5705",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/debt_to_penny.json",
@@ -866,10 +866,10 @@
    "record_date": null,
    "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date,debt_held_public_amt,intragov_hold_amt,tot_pub_debt_out_amt,record_fiscal_year&sort=-record_date&page[size]=1",
    "rows": 1,
-   "sha256": "722013f3b189db5e3809e418281292d4b5d83e15f121971d580bf10f9dc2c87b",
-   "changed_at": "2026-12-02T07:02:37.603Z",
-   "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "3b7cfc9479dd963dfda131d36c0c928f75285b78c83c9c6464d314e5b8f6362f",
+   "changed_at": "2026-12-03T21:35:16.388Z",
+   "downloaded_at": "2026-12-03T21:35:16.388Z",
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/debt_to_penny_fy_end.json",
@@ -880,7 +880,7 @@
    "sha256": "18796d42c1d4ebe983746f30f9dc564a2bf8571bcea234b1d8f15ac9c6c93128",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/fred_FYFR.json",
@@ -891,7 +891,7 @@
    "sha256": "0efdead6dbf2910ce7c05e1d4ad3574c37c554804a684944e8410452b2b5a0f9",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/fred_FYONET.json",
@@ -902,7 +902,7 @@
    "sha256": "0edb6493dd36ca6b10b3d9502cf6baf16ad1163b61b7a4200962f6e8753de604",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/fred_FYFSD.json",
@@ -913,7 +913,7 @@
    "sha256": "fd1794940f265020f33e83e9839270182eb7bceef00f808288e4eb6f3763389f",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   },
   {
    "path": "data/raw/fred_GFDEBTN.json",
@@ -924,9 +924,9 @@
    "sha256": "38ed09349e8f28a194858df0ab485a1e6b5a07d87ed7ddd9f6b4d002a7cb47e1",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-03T21:35:16.388Z"
   }
  ],
  "problems": [],
- "recipient_lists_tried_through": "2020/370/6335/40"
+ "recipient_lists_tried_through": "2021/350/3573/40"
 }

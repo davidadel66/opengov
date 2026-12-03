@@ -2506,25 +2506,25 @@
    "level": "county",
    "fips": "09001",
    "name": "Fairfield County",
-   "amount": 8371398693.39,
+   "amount": 8402407309.37,
    "population": 957419,
-   "per_capita": 8743.71
+   "per_capita": 8776.1
   },
   {
    "level": "county",
    "fips": "09003",
    "name": "Hartford County",
-   "amount": 38544873291.3,
+   "amount": 38549234120.3,
    "population": 899498,
-   "per_capita": 42851.54
+   "per_capita": 42856.39
   },
   {
    "level": "county",
    "fips": "09005",
    "name": "Litchfield County",
-   "amount": 866291385.78,
+   "amount": 866302385.78,
    "population": 185186,
-   "per_capita": 4677.95
+   "per_capita": 4678.01
   },
   {
    "level": "county",
@@ -2538,17 +2538,17 @@
    "level": "county",
    "fips": "09009",
    "name": "New Haven County",
-   "amount": 4614911098.08,
+   "amount": 4615011030.08,
    "population": 864835,
-   "per_capita": 5336.18
+   "per_capita": 5336.29
   },
   {
    "level": "county",
    "fips": "09011",
    "name": "New London County",
-   "amount": 6551001820.04,
+   "amount": 6551931715.19,
    "population": 268555,
-   "per_capita": 24393.52
+   "per_capita": 24396.98
   },
   {
    "level": "county",
@@ -9722,9 +9722,9 @@
    "level": "county",
    "fips": "24037",
    "name": "St. Mary'S County",
-   "amount": 2956463554.67,
+   "amount": 2961731641.59,
    "population": 113777,
-   "per_capita": 25984.72
+   "per_capita": 26031.02
   },
   {
    "level": "county",
@@ -26022,7 +26022,7 @@
    "level": "contracts_total",
    "state": "MD",
    "name": "Maryland",
-   "amount": 31056903762.53
+   "amount": 31062171849.45
   },
   {
    "level": "contracts_total",
@@ -35887,7 +35887,7 @@
    "state": "MD",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 13369952544.13
+   "amount": 13375220631.05
   },
   {
    "level": "contract_agency",

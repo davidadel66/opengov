@@ -179,9 +179,9 @@
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 76336216052.82,
+   "aggregated_amount": 76337087233.2,
    "population": 6177224,
-   "per_capita": 12357.69
+   "per_capita": 12357.83
   },
   {
    "shape_code": "ME",
@@ -284,7 +284,7 @@
   {
    "shape_code": "NY",
    "display_name": "New York",
-   "aggregated_amount": 182805195078.3,
+   "aggregated_amount": 182805170531.55,
    "population": 20201249,
    "per_capita": 9049.2
   },

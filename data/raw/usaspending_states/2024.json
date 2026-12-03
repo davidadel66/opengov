@@ -60,16 +60,16 @@
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 446469665627.55,
+   "aggregated_amount": 446469785147.55,
    "population": 39538223,
-   "per_capita": 11292.1
+   "per_capita": 11292.11
   },
   {
    "shape_code": "CO",
    "display_name": "Colorado",
-   "aggregated_amount": 64119143703.49,
+   "aggregated_amount": 64119255520.39,
    "population": 5773714,
-   "per_capita": 11105.36
+   "per_capita": 11105.37
   },
   {
    "shape_code": "CT",
@@ -95,16 +95,16 @@
   {
    "shape_code": "FL",
    "display_name": "Florida",
-   "aggregated_amount": 288805146285.9,
+   "aggregated_amount": 288805217497.44,
    "population": 21538187,
    "per_capita": 13408.98
   },
   {
    "shape_code": "GA",
    "display_name": "Georgia",
-   "aggregated_amount": 94204327502.09,
+   "aggregated_amount": 94204732582.09,
    "population": 10711908,
-   "per_capita": 8794.36
+   "per_capita": 8794.39
   },
   {
    "shape_code": "GU",
@@ -116,9 +116,9 @@
   {
    "shape_code": "HI",
    "display_name": "Hawaii",
-   "aggregated_amount": 22021409501.62,
+   "aggregated_amount": 22021427068.16,
    "population": 1455271,
-   "per_capita": 15132.17
+   "per_capita": 15132.18
   },
   {
    "shape_code": "IA",
@@ -284,14 +284,14 @@
   {
    "shape_code": "NY",
    "display_name": "New York",
-   "aggregated_amount": 255125440576.38,
+   "aggregated_amount": 255125440576.37,
    "population": 20201249,
    "per_capita": 12629.19
   },
   {
    "shape_code": "OH",
    "display_name": "Ohio",
-   "aggregated_amount": 116881282077.67,
+   "aggregated_amount": 116881297077.67,
    "population": 11799448,
    "per_capita": 9905.66
   },
@@ -319,9 +319,9 @@
   {
    "shape_code": "PR",
    "display_name": "Puerto Rico",
-   "aggregated_amount": 40452799786.38,
+   "aggregated_amount": 40452811527.38,
    "population": 3285874,
-   "per_capita": 12311.12
+   "per_capita": 12311.13
   },
   {
    "shape_code": "RI",
@@ -333,7 +333,7 @@
   {
    "shape_code": "SC",
    "display_name": "South Carolina",
-   "aggregated_amount": 130401671548.01,
+   "aggregated_amount": 130401667371.15,
    "population": 5118425,
    "per_capita": 25476.91
   },
