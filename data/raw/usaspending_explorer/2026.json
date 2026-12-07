@@ -18,7 +18,7 @@
    "classes_per_account": 3,
    "class_min_share": 0.01,
    "recipients_kept": 15,
-   "concurrency": 4
+   "concurrency": 2
   },
   "end_date": "2026-09-30T00:00:00Z"
  },
@@ -28,7 +28,8 @@
   "amount": "Obligations, fiscal year 2026 through 2026-09-30",
   "budget_function": "Parent budget function code",
   "federal_account": "Parent federal account id",
-  "object_class": "Parent object class code"
+  "object_class": "Parent object class code",
+  "downloaded_at": "On a recipient_summary row: when that one list was downloaded, where that was not with the rest of the file"
  },
  "rows": [
   {
@@ -19884,7 +19885,8 @@
    "name": "All recipients",
    "amount": 11523900252.23,
    "recipient_count": 6001,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -20241,7 +20243,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1299068354.21,
-   "recipient_count": 2769,
+   "recipient_count": 2770,
    "recipients_kept": 15
   },
   {
@@ -20850,7 +20852,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 819028468.28,
-   "recipient_count": 1298,
+   "recipient_count": 1297,
    "recipients_kept": 15
   },
   {
@@ -21914,7 +21916,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 964587757.17,
-   "recipient_count": 1681,
+   "recipient_count": 1683,
    "recipients_kept": 15
   },
   {
@@ -24392,7 +24394,8 @@
    "name": "All recipients",
    "amount": 18171620216.07,
    "recipient_count": 15890,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -24557,7 +24560,8 @@
    "name": "All recipients",
    "amount": 24145856188.49,
    "recipient_count": 1853,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -31420,7 +31424,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 41101442175.61,
-   "recipient_count": 4869,
+   "recipient_count": 4868,
    "recipients_kept": 15
   },
   {
@@ -31828,7 +31832,7 @@
    "federal_account": "5551",
    "object_class": "40",
    "id": "b1e5f238-e503-649a-22fd-bb9d116fb721",
-   "name": "EPISCOPAL CHILDRENS SERVICES INC",
+   "name": "EPISCOPAL CHILDREN'S SERVICES, INC.",
    "amount": 63280840
   },
   {
@@ -32049,7 +32053,7 @@
    "object_class": "40",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 525951249
+   "amount": 425023072
   },
   {
    "level": "recipient",
@@ -32175,7 +32179,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 7202403233.63,
-   "recipient_count": 921,
+   "recipient_count": 987,
    "recipients_kept": 15
   },
   {
@@ -34055,7 +34059,8 @@
    "name": "All recipients",
    "amount": 6618154162.1,
    "recipient_count": 3595,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -34819,7 +34824,8 @@
    "name": "All recipients",
    "amount": 3681843999.25,
    "recipient_count": 21355,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -36199,7 +36205,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 58249432.01,
-   "recipient_count": 4000,
+   "recipient_count": 3999,
    "recipients_kept": 15
   },
   {
@@ -36237,7 +36243,7 @@
    "object_class": "40",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 3409253120
+   "amount": 3345462120
   },
   {
    "level": "recipient",
@@ -36372,7 +36378,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 9818192811.18,
-   "recipient_count": 1160,
+   "recipient_count": 1196,
    "recipients_kept": 15
   },
   {
@@ -38337,7 +38343,8 @@
    "name": "All recipients",
    "amount": 8626338069.47,
    "recipient_count": 111,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -38646,7 +38653,8 @@
    "name": "All recipients",
    "amount": 8951305722.73,
    "recipient_count": 23,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -38973,7 +38981,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 17590009.35
+   "amount": 17586196.64
   },
   {
    "level": "recipient",
@@ -39090,7 +39098,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 549302812.61,
-   "recipient_count": 1172,
+   "recipient_count": 1173,
    "recipients_kept": 15
   },
   {
@@ -39108,18 +39116,18 @@
    "budget_function": "350",
    "federal_account": "3486",
    "object_class": "40",
-   "id": "dff5ea13-87ef-1d23-7ba0-fbf570ef2475",
-   "name": "AUBURN UNIVERSITY",
-   "amount": 18587280.95
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 19155201
   },
   {
    "level": "recipient",
    "budget_function": "350",
    "federal_account": "3486",
    "object_class": "40",
-   "id": "None",
-   "name": "Blank Recipient",
-   "amount": 18509767.2
+   "id": "dff5ea13-87ef-1d23-7ba0-fbf570ef2475",
+   "name": "AUBURN UNIVERSITY",
+   "amount": 18587280.95
   },
   {
    "level": "recipient",
@@ -39245,7 +39253,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 206647843.88,
-   "recipient_count": 141,
+   "recipient_count": 140,
    "recipients_kept": 15
   },
   {
@@ -40050,7 +40058,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 1059284903.04
+   "amount": 1059268666.99
   },
   {
    "level": "recipient",
@@ -40920,7 +40928,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 843398923.49
+   "amount": 843368060.67
   },
   {
    "level": "recipient",
@@ -40983,7 +40991,7 @@
    "object_class": "20",
    "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
    "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 32874465.73
+   "amount": 32904087.83
   },
   {
    "level": "recipient",
@@ -41210,7 +41218,7 @@
    "object_class": "30",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 32920759.53
+   "amount": 32888605.2
   },
   {
    "level": "recipient",
@@ -43058,9 +43066,9 @@
    "budget_function": "150",
    "federal_account": "4252",
    "object_class": "40",
-   "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
-   "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 55536713.57
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 55621235.88
   },
   {
    "level": "recipient",
@@ -43696,7 +43704,8 @@
    "name": "All recipients",
    "amount": 10308947933.99,
    "recipient_count": 8168,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
