@@ -11,10 +11,10 @@
  },
  "rows": [
   {
-   "record_date": "2026-12-04",
-   "debt_held_public_amt": "33053363393257.58",
-   "intragov_hold_amt": "7754331832292.92",
-   "tot_pub_debt_out_amt": "40807695225550.50",
+   "record_date": "2026-12-07",
+   "debt_held_public_amt": "33054156790911.22",
+   "intragov_hold_amt": "7772682459942.54",
+   "tot_pub_debt_out_amt": "40826839250853.76",
    "record_fiscal_year": "2027"
   }
  ]
