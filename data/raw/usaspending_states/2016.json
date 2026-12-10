@@ -312,7 +312,7 @@
   {
    "shape_code": "PA",
    "display_name": "Pennsylvania",
-   "aggregated_amount": 197533383062.8,
+   "aggregated_amount": 197533399567.55,
    "population": 13002700,
    "per_capita": 15191.72
   },
@@ -347,7 +347,7 @@
   {
    "shape_code": "TN",
    "display_name": "Tennessee",
-   "aggregated_amount": 77293858219.62,
+   "aggregated_amount": 77293857902.87,
    "population": 6910840,
    "per_capita": 11184.44
   },
