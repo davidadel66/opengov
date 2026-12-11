@@ -1,7 +1,7 @@
 {
  "source": "mts_table_1",
- "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_1?filter=record_date:eq:2026-10-31&fields=record_date,parent_id,classification_id,classification_desc,current_month_gross_rcpt_amt,current_month_gross_outly_amt,current_month_dfct_sur_amt,src_line_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
- "record_date": "2026-10-31",
+ "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_1?filter=record_date:eq:2026-11-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_gross_rcpt_amt,current_month_gross_outly_amt,current_month_dfct_sur_amt,src_line_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+ "record_date": "2026-11-30",
  "labels": {
   "record_date": "Record Date",
   "parent_id": "Parent ID",
@@ -20,9 +20,9 @@
  },
  "rows": [
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "parent_id": "null",
-   "classification_id": "59758419",
+   "classification_id": "59899398",
    "classification_desc": "FY 2026",
    "current_month_gross_rcpt_amt": "null",
    "current_month_gross_outly_amt": "null",
@@ -33,12 +33,12 @@
    "sequence_level_nbr": "1",
    "sequence_number_cd": "1",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758424",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899404",
    "classification_desc": "October",
    "current_month_gross_rcpt_amt": "404371348973.70",
    "current_month_gross_outly_amt": "688704092972.07",
@@ -49,12 +49,12 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.1",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758431",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899408",
    "classification_desc": "November",
    "current_month_gross_rcpt_amt": "336001720156.98",
    "current_month_gross_outly_amt": "509278895279.90",
@@ -65,12 +65,12 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.2",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758435",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899413",
    "classification_desc": "December",
    "current_month_gross_rcpt_amt": "484384015539.25",
    "current_month_gross_outly_amt": "629136126305.68",
@@ -81,12 +81,12 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.3",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758438",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899417",
    "classification_desc": "January",
    "current_month_gross_rcpt_amt": "560051900583.17",
    "current_month_gross_outly_amt": "654667062952.38",
@@ -97,12 +97,12 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.4",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758441",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899424",
    "classification_desc": "February",
    "current_month_gross_rcpt_amt": "313121685246.84",
    "current_month_gross_outly_amt": "620623118673.01",
@@ -113,12 +113,12 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.5",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758445",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899430",
    "classification_desc": "March",
    "current_month_gross_rcpt_amt": "384862602035.79",
    "current_month_gross_outly_amt": "548962915853.65",
@@ -129,12 +129,12 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.6",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758448",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899432",
    "classification_desc": "April",
    "current_month_gross_rcpt_amt": "837342690993.51",
    "current_month_gross_outly_amt": "622318555795.74",
@@ -145,12 +145,12 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.7",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758451",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899438",
    "classification_desc": "May",
    "current_month_gross_rcpt_amt": "335512183227.42",
    "current_month_gross_outly_amt": "628160440569.41",
@@ -161,12 +161,12 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.8",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758455",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899441",
    "classification_desc": "June",
    "current_month_gross_rcpt_amt": "495761481568.70",
    "current_month_gross_outly_amt": "616066757155.07",
@@ -177,12 +177,12 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.9",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758458",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899446",
    "classification_desc": "July",
    "current_month_gross_rcpt_amt": "334009875555.79",
    "current_month_gross_outly_amt": "766295603520.39",
@@ -193,12 +193,12 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.10",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758463",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899451",
    "classification_desc": "August",
    "current_month_gross_rcpt_amt": "360032735841.42",
    "current_month_gross_outly_amt": "526811547895.67",
@@ -209,44 +209,44 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.11",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758466",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899453",
    "classification_desc": "September",
    "current_month_gross_rcpt_amt": "557875665871.01",
-   "current_month_gross_outly_amt": "584871754305.96",
-   "current_month_dfct_sur_amt": "26996088434.95",
+   "current_month_gross_outly_amt": "580628560692.96",
+   "current_month_dfct_sur_amt": "22752894821.95",
    "src_line_nbr": "13",
    "data_type_cd": "D",
    "record_type_cd": "MTH",
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.12",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758419",
-   "classification_id": "59758471",
+   "record_date": "2026-11-30",
+   "parent_id": "59899398",
+   "classification_id": "59899458",
    "classification_desc": "Year-to-Date",
    "current_month_gross_rcpt_amt": "5403327905593.58",
-   "current_month_gross_outly_amt": "7395896871278.93",
-   "current_month_dfct_sur_amt": "1992568965685.35",
+   "current_month_gross_outly_amt": "7391653677665.93",
+   "current_month_dfct_sur_amt": "1988325772072.35",
    "src_line_nbr": "14",
    "data_type_cd": "T",
    "record_type_cd": "SL",
    "sequence_level_nbr": "2",
    "sequence_number_cd": "1.13",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "parent_id": "null",
-   "classification_id": "59758478",
+   "classification_id": "59899466",
    "classification_desc": "FY 2027",
    "current_month_gross_rcpt_amt": "null",
    "current_month_gross_outly_amt": "null",
@@ -257,12 +257,12 @@
    "sequence_level_nbr": "1",
    "sequence_number_cd": "2",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758478",
-   "classification_id": "59758485",
+   "record_date": "2026-11-30",
+   "parent_id": "59899466",
+   "classification_id": "59899475",
    "classification_desc": "October",
    "current_month_gross_rcpt_amt": "368940118602.77",
    "current_month_gross_outly_amt": "773003666480.36",
@@ -273,23 +273,39 @@
    "sequence_level_nbr": "2",
    "sequence_number_cd": "2.1",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
-   "parent_id": "59758478",
-   "classification_id": "59758489",
-   "classification_desc": "Year-to-Date",
-   "current_month_gross_rcpt_amt": "368940118602.77",
-   "current_month_gross_outly_amt": "773003666480.36",
-   "current_month_dfct_sur_amt": "404063547877.59",
+   "record_date": "2026-11-30",
+   "parent_id": "59899466",
+   "classification_id": "59899480",
+   "classification_desc": "November",
+   "current_month_gross_rcpt_amt": "357099467245.91",
+   "current_month_gross_outly_amt": "539677165722.83",
+   "current_month_dfct_sur_amt": "182577698476.92",
    "src_line_nbr": "17",
-   "data_type_cd": "T",
-   "record_type_cd": "SL",
+   "data_type_cd": "D",
+   "record_type_cd": "MTH",
    "sequence_level_nbr": "2",
    "sequence_number_cd": "2.2",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
+  },
+  {
+   "record_date": "2026-11-30",
+   "parent_id": "59899466",
+   "classification_id": "59899484",
+   "classification_desc": "Year-to-Date",
+   "current_month_gross_rcpt_amt": "726039585848.68",
+   "current_month_gross_outly_amt": "1312680832203.19",
+   "current_month_dfct_sur_amt": "586641246354.51",
+   "src_line_nbr": "18",
+   "data_type_cd": "T",
+   "record_type_cd": "SL",
+   "sequence_level_nbr": "2",
+   "sequence_number_cd": "2.3",
+   "record_fiscal_year": "2027",
+   "record_calendar_month": "11"
   }
  ]
 }
