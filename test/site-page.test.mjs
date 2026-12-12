@@ -370,7 +370,8 @@ const defaultYear = index.default_fiscal_year;
  * Everything on the page, element by element. A branch slides to its place from where the last diagram had it, and
  * that sum leaves a different last digit depending on where it started, so positions are compared to six decimals.
  */
-const snapshot = () => [...byId].map(([id, el]) => `#${id} ${print(el).replace(/\d+\.\d{7,}/g, (n) => Number(n).toFixed(6))}`);
+// Every decimal is rounded the same way, so float noise (123.99999999999999 against an exact 124) prints alike.
+const snapshot = () => [...byId].map(([id, el]) => `#${id} ${print(el).replace(/\d+\.\d+/g, (n) => String(Number(Number(n).toFixed(6))))}`);
 const firstDifference = (a, b) => { const i = a.findIndex((line, k) => line !== b[k]); if (i < 0) return null; let j = 0; while (a[i][j] === b[i][j]) j++; return `${a[i].slice(0, a[i].indexOf(' '))}: …${a[i].slice(Math.max(0, j - 80), j + 120)}… should be …${b[i].slice(Math.max(0, j - 80), j + 120)}…`; };
 /**
  * The reader asks for one page (`older`), and while the file ending `slow` is still on its way asks for
