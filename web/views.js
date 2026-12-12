@@ -4,6 +4,7 @@
 // The state diagrams are built in web/state-views.js; they share trim(), resolve() and printed().
 
 import { h, money, exact, part, versus, day, month } from './lib.js';
+import { accountsLevel, offerOf } from './accounts-views.js';
 
 // A colour belongs to the thing, so it stays the same from year to year.
 export const C = { blue: '#3b8cff', teal: '#12c2a4', violet: '#9a7bff', orange: '#ff8a3d', amber: '#f5b83d', green: '#3ecf6e', pink: '#ff6fae', red: '#ff5d5d', gray: '#8a93a1' };
@@ -55,17 +56,93 @@ const periodOf = (year) => year.period ?? `fiscal year ${year.fiscal_year}`;
 /** What "a year earlier" means on a chip. A year in progress is compared with the same months of the year before. */
 const vsPeriod = (year) => (year.complete ? 'last year' : 'the same period last year');
 const treasuryBasis = (year, f) => [`U.S. Treasury, money paid out, ${periodOf(year)} · statement dated ${f.date} · `, saved(f.raw_path)];
-/** Where a Treasury figure comes from: the measure, the period, the statement, and the published rows behind it. */
-function treasurySrc(year, f) {
+/** How OpenGov made a Treasury figure from its published rows, in words, or null when it is one row as published. */
+const madeOf = (f, n = f.rows.length) => {
+  const added = n > 1 ? `${n} published rows added together` : 'one published row';
+  return f.calc === 'sum' ? added : f.calc === 'negsum' ? `${added}, with the sign changed` : null;
+};
+
+// ---- What Treasury says about a finished year later -------------------------------------------
+// Treasury keeps adjusting a fiscal year after it ends. The diagram keeps the September statement's figures, because
+// they add up with everything beneath them. Where a later statement gives a different amount, the pop-up says so:
+//   - a part (receipts.*, function.*, a top-level agency) carries `restated`: the same rows in the prior-year column of
+//     the next September statement;
+//   - a total has a figure of its own "as last revised" (`*_latest`), from the newest statement that gives one.
+const LATEST = { 'receipts.total': 'receipts.total_latest', 'outlays.total': 'outlays.total_latest', balance: 'balance_latest' };
+
+/**
+ * The later amount for figure `f` of `year`, or null when no later statement gives a different one:
+ * { value, date, verify_url, rows (how many published rows it is read from), calc (as the figure's own) }.
+ * `id` names the figure whose later amount is wanted, where the pop-up shows it under another id (the deficit is `balance`).
+ */
+export function laterAmount(year, f, id = f.id) {
+  if (f.restated) return cents(f.restated.value) === cents(f.value) ? null : { value: f.restated.value, date: f.restated.date, verify_url: f.restated.verify_url, rows: f.rows.length, calc: f.calc };
+  const own = year.figures?.[id], l = year.figures?.[LATEST[id]];
+  if (!own || !l || l.date <= own.date || cents(l.value) === cents(own.value)) return null;
+  return { value: l.value, date: l.date, verify_url: l.verify_url, rows: l.rows.length, calc: l.calc };
+}
+
+/**
+ * The sentence that gives the later amount beside the one shown, as one part of a source line: both amounts, the later
+ * statement's month, and a link to the rows it was read from. `shown` and `later.value` are measured the same way (the
+ * deficit is handed in above zero). When the two round to the same short figure, both are given in full, as is the difference.
+ */
+export function restatedLine(year, f, shown, later) {
+  if (!later) return null;
+  const diff = (cents(later.value) - cents(shown)) / 100;
+  const show = money(later.value) === money(shown) ? exact : money;
+  const sept = month(f.date);
+  // An amount added up from several rows is OpenGov's sum in the later statement too.
+  const made = ['sum', 'negsum'].includes(later.calc) ? ` (calculated by OpenGov: the same ${later.rows > 1 ? `${later.rows} rows of that statement added together` : 'row of that statement'}${later.calc === 'negsum' ? ', with the sign changed' : ''})` : '';
+  const words = `Treasury's statement of ${month(later.date)} restates this as ${show(later.value)}${made} for fiscal year ${year.fiscal_year}, ${show(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the ${sept} statement shown here. The diagram keeps the ${sept} figures because they add up with everything beneath them. `;
+  return h('span', { class: 'later' }, words, link(later.verify_url, `See ${later.rows > 1 ? `the ${later.rows} rows` : 'the row'} in that statement ↗`));
+}
+
+// The debt figures other than the total, and Table 6's figures, are neither money collected nor money paid out: each is a
+// balance on a day or a change over the months the statement covers, from the dataset it names.
+const DATASET = { debt_to_penny: 'Debt to the Penny', debt_to_penny_fy_end: 'Debt to the Penny', mts_table_6: 'Monthly Treasury Statement, Table 6' };
+function debtSrc(year, f, rows) {
+  const how = madeOf(f);
+  // One published row is named by its line; a sum names its lines in the "calculated" part.
+  const line = !how && f.rows[0]?.[0] ? `line ${f.rows[0][0]} (${f.rows[0][1]}), ` : '';
+  const what = f.field === 'debt_held_public_amt' ? `debt held by the public on ${f.date}`
+    : f.field === 'intragov_hold_amt' ? `intragovernmental holdings (owed to the government's own accounts) on ${f.date}`
+      : f.field === 'close_month_acct_bal_amt' ? `${line}balance at the close of ${month(f.date)} · statement dated ${f.date}`
+        : `${line}change over ${periodOf(year)} · statement dated ${f.date}`;
+  return [`Exactly ${exact(f.value)} · ${how ? `calculated by OpenGov: ${how}${f.formula ? ` (${f.formula})` : ''} · ` : ''}U.S. Treasury, ${DATASET[f.src] ?? f.src}, ${what} · `, rows];
+}
+
+// Table 8's figures (trust.*) are a trust fund's receipts and outlays over the months the statement covers, and the
+// difference between them, or what it held in Treasury securities ("investments held") on a day. None is money the
+// government collected or paid out as the diagram counts it, so each says which column of Table 8 it is.
+const TABLE8 = {
+  fytd_rcpt_amt: (year) => `receipts over ${periodOf(year)}`,
+  fytd_outly_amt: (year) => `outlays over ${periodOf(year)}`,
+  fytd_excess_amt: (year) => `receipts minus outlays (the excess) over ${periodOf(year)}`,
+  begin_year_acct_bal_amt: () => 'investments held at the start of the fiscal year',
+  close_month_acct_bal_amt: (year, f) => `investments held at the close of ${month(f.date)}`,
+};
+function trustSrc(year, f, rows) {
+  const how = madeOf(f);
+  const line = !how && f.rows[0]?.[0] ? `line ${f.rows[0][0]} (${f.rows[0][1]}), ` : '';
+  return [`Exactly ${exact(f.value)} · ${how ? `calculated by OpenGov: ${how} · ` : ''}U.S. Treasury, Monthly Treasury Statement, Table 8, ${line}${TABLE8[f.field]?.(year, f) ?? f.field} · statement dated ${f.date} · `, rows, ' · ', saved(f.raw_path)];
+}
+
+/** Where a Treasury figure comes from: the measure, the period, the statement, and the published rows behind it, then what a later statement says. */
+function treasurySrc(year, f, later = laterAmount(year, f), shown = f.value) {
   const n = f.rows.length;
   const rows = link(f.verify_url, `see the ${n > 1 ? `${n} published rows` : 'published row'} ↗`);
-  if (f.id.startsWith('debt.')) return [`Exactly ${exact(f.value)} · U.S. Treasury, total debt outstanding on ${f.date} · `, rows];
-  const added = n > 1 ? `${n} published rows added together` : 'one published row';
-  const how = f.calc === 'sum' ? added : f.calc === 'negsum' ? `${added}, with the sign changed` : null;
+  // Only total debt is "total debt outstanding". Its two parts, and the budget's measure of the debt, say what they are.
+  if (f.id === 'debt.total') return [`Exactly ${exact(f.value)} · U.S. Treasury, total debt outstanding on ${f.date} · `, rows];
+  if (/^(debt|financing)\./.test(f.id)) return debtSrc(year, f, rows);
+  if (/^trust\./.test(f.id)) return trustSrc(year, f, rows);
+  const how = madeOf(f);
   // The deficit is published as a negative number and shown here as a positive one.
   const flipped = f.calc === 'abs' && Number(f.rows[0][2]) < 0 ? ' (printed there as a negative number)' : null;
-  return [`Exactly ${exact(f.value)} · ${how ? `calculated by OpenGov: ${how} · ` : ''}U.S. Treasury, ${measureOf(f.id)}, ${periodOf(year)} · statement dated ${f.date} · `, rows, flipped].filter(Boolean);
+  return [`Exactly ${exact(f.value)} · ${how ? `calculated by OpenGov: ${how} · ` : ''}U.S. Treasury, ${measureOf(f.id)}, ${periodOf(year)} · statement dated ${f.date} · `, rows, flipped, restatedLine(year, f, shown, later)].filter(Boolean);
 }
+/** The source line of any figure of a year's file, as its pop-up gives it. */
+export const sourceOf = (year, f) => treasurySrc(year, f);
 
 // ---- What is inside each branch -------------------------------------------------------------
 // An item may have `kids`: a function returning the level beneath it,
@@ -81,6 +158,8 @@ function treasurySrc(year, f) {
 //   basis   the source, measure and period of the items, for the pop-up of a group made from them.
 //           A `rest` item says what it is `made` of. `listReq` is the request that returns the whole list.
 //   group   (lumped, rest) => the name of a group of smaller items, where "N smaller <noun>" would not be true of it.
+//   groupNote  the note inside a group of the level's smaller items, where `note` gives the level's own amount, which is
+//           not the group's.
 // Treasury levels are parts of Treasury's own figure (money paid out). USAspending levels are a
 // different measure (money committed), and say so in `note`.
 
@@ -92,14 +171,22 @@ function treasuryItem(year, id, color) {
   return item;
 }
 
-function purposeItem(year, detail, id, color = colorOf(id)) {
+// Inside a purpose there are two measures (`program`, from web/accounts-views.js programOf): money paid out, account by
+// account, from OMB's database, and money committed, by program, from USAspending.gov. The purpose opens on the one the
+// reader chose where the year has it, else on the other; its level says which (`program`), and what the other would say
+// where it cannot be chosen. Without OMB's accounts (`program` null) a purpose opens on USAspending.gov's programs.
+function purposeItem(year, detail, id, color = colorOf(id), program = null) {
   const F = year.figures, f = F[id];
   const item = { id, label: f.label, short: short(f.label), value: f.value, ch: versus(f.value, f.prior, vsPeriod(year)), desc: f.desc, fig: f, src: treasurySrc(year, f), color };
   if (f.rows.length > 1) item.list = f.rows.map(([, name, amt]) => ({ label: name, value: Number(amt) })).sort((a, b) => b.value - a.value);
   const fn = detail?.functions[id];
   if (id === 'flow.other_functions') {
     const ids = year.functions.filter((x) => f.rows.some((r) => r[0] === F[x].rows[0][0]));
-    if (hasPositive(ids.map((x) => F[x]))) item.kids = () => ({ head: 'Smaller purposes', noun: 'purposes', one: 'purpose', source: 'treasury', basis: treasuryBasis(year, f), items: ids.map((x) => purposeItem(year, detail, x, COLOR[x])) });
+    if (hasPositive(ids.map((x) => F[x]))) item.kids = () => ({ head: 'Smaller purposes', noun: 'purposes', one: 'purpose', source: 'treasury', basis: treasuryBasis(year, f), items: ids.map((x) => purposeItem(year, detail, x, COLOR[x], program)) });
+  } else if (program) {
+    const offer = offerOf(program, year, detail, id);
+    const level = offer.measure === 'paid' ? () => accountsLevel(program.accounts, id, item, { year, edition: program.edition, inherit }) : offer.measure === 'committed' ? () => programLevel(detail, fn, item) : null;
+    if (level) item.kids = () => ({ ...level(), program: { id, ...offer } });
   } else if (fn && hasPositive(fn.programs)) item.kids = () => programLevel(detail, fn, item);
   return item;
 }
@@ -232,7 +319,7 @@ export function trim(level, max = 9) {
     if (level.basis) other.src = calcSrc(other.value, made, level.basis);
     if (level.listReq) Object.assign(other, { req: level.listReq, reqNote: LIST_REQUEST });
     // Inside the group, the heading is the group's own sum, so what belongs to the whole level is left behind.
-    if (lumped.length) other.kids = () => ({ ...level, amount: undefined, self: undefined, more: undefined, gaps: undefined, items: [...lumped, ...rest] });
+    if (lumped.length) other.kids = () => ({ ...level, note: level.groupNote ?? level.note, amount: undefined, self: undefined, more: undefined, gaps: undefined, items: [...lumped, ...rest] });
     out = [...keep, other];
   }
   out = [...out, ...pinned];
@@ -248,8 +335,31 @@ export function trim(level, max = 9) {
 // gap gives both. `before` is total debt at the end of the year before, { value, date }: a finished
 // year carries it in its own file, the year in progress needs it handed in.
 const between = (from, to) => Math.abs(cents(to) - cents(from)) / 100;
-const moved = (from, to, show = money) => `${to >= from ? 'rose' : 'fell'} by ${show(between(from, to))}`;
+/** How an amount moved from one figure to the next, in words: "rose by $2.53T". */
+export const moved = (from, to, show = money) => `${to >= from ? 'rose' : 'fell'} by ${show(between(from, to))}`;
 const WHY_DEBT_DIFFERS = 'Total debt also counts what the government owes its own trust funds, and it moves with the Treasury’s cash balance and federal lending.';
+
+// Table 6 of the statement leads from the deficit to borrowing from the public (line 16): the deficit, plus three
+// amounts, minus two. Each is [figure id, +1 or -1]. web/debt-views.js draws it; the pop-up behind "Borrowed" quotes it.
+export const BRIDGE = [['financing.deficit', 1], ['financing.direct_loans', 1], ['financing.guaranteed_loans', 1], ['financing.cash_and_other_assets', 1], ['financing.other_liabilities', -1], ['financing.not_applied', -1]];
+export const BRIDGE_END = 'financing.borrowing_from_public';
+export const hasBridge = (year) => [...BRIDGE.map(([id]) => id), BRIDGE_END].every((id) => year.figures?.[id]);
+const WHY = { 'financing.direct_loans': 'loans made through federal programs', 'financing.guaranteed_loans': 'loan guarantees', 'financing.cash_and_other_assets': "the change in Treasury's cash and other assets", 'financing.other_liabilities': 'interest owed but not yet paid, and other liabilities', 'financing.not_applied': "transactions not counted in this year's deficit", 'financing.intragov': "debt owed to the government's own accounts" };
+// Below zero, net lending was repaid: named for what happened, as the debt section's step is.
+const WHY_BELOW = { 'financing.direct_loans': 'repayments on federal loans, more than was lent' };
+/**
+ * Why total debt moved by a different amount from the deficit, from Table 6 of the same statement: the two largest of
+ * its amounts besides the deficit (the steps to line 16, and the change in what the government owes its own accounts),
+ * each with the sign of what it did to the debt, and a link to the debt section. Null for a year without Table 6, and
+ * for a year in progress, whose total debt is for a later day than the statement runs to.
+ */
+function tableSix(year) {
+  const F = year.figures;
+  if (!year.complete || !hasBridge(year) || !F['financing.intragov'] || !F['debt.public']) return null;
+  const [a, b] = [...BRIDGE.slice(1), ['financing.intragov', 1]].map(([id, sign]) => ({ id, value: F[id].value, effect: sign * F[id].value })).sort((x, y) => Math.abs(y.effect) - Math.abs(x.effect));
+  const words = (p) => `${(p.value < 0 && WHY_BELOW[p.id]) || WHY[p.id]} (${p.effect < 0 ? '−' : '+'}${money(Math.abs(p.effect))})`;
+  return [`Table 6 of the same statement shows why: besides the ${F.balance.value < 0 ? 'deficit' : 'surplus'}, the largest amounts were ${words(a)} and ${words(b)}. See `, h('a', { href: '#debt' }, 'The debt'), ' below.'];
+}
 
 /** The pop-up behind "Borrowed" (or "Surplus"), the same from the headline number and from the diagram. */
 export function gapSheet(year, before) {
@@ -261,16 +371,22 @@ export function gapSheet(year, before) {
   // If the two round to the same short figure, give the debt in full so the difference can be seen.
   const show = debt && start !== null && money(between(start, debt.value)) === money(Math.abs(bal.value)) ? exact : money;
   let debtWords = '';
-  if (debt && start !== null && year.complete) debtWords = ` Total debt ${moved(start, debt.value, show).replace(' by ', ' by a different amount, ')}, in the same year. ${WHY_DEBT_DIFFERS}`;
-  else if (debt && start !== null) debtWords = ` Total debt is counted to a different date: on ${day(debt.date)} it was ${show(between(start, debt.value))} ${debt.value >= start ? 'higher' : 'lower'} than at the end of fiscal year ${year.fiscal_year - 1}. ${WHY_DEBT_DIFFERS}`;
-  else if (debt) debtWords = ` Total debt moves by a different amount. ${WHY_DEBT_DIFFERS}`;
-  const desc = deficit
+  if (debt && start !== null && year.complete) debtWords = ` Total debt ${moved(start, debt.value, show).replace(' by ', ' by a different amount, ')}, in the same year.`;
+  else if (debt && start !== null) debtWords = ` Total debt is counted to a different date: on ${day(debt.date)} it was ${show(between(start, debt.value))} ${debt.value >= start ? 'higher' : 'lower'} than at the end of fiscal year ${year.fiscal_year - 1}.`;
+  else if (debt) debtWords = ' Total debt moves by a different amount.';
+  const said = deficit
     ? `What the government spent ${when}, minus what it collected. This is the deficit, and borrowing covers it.${debtWords}`
     : `What the government collected ${when}, minus what it spent. This is a surplus.${debtWords}`;
+  // Why the two differ: Table 6 of the same statement where the year has it (with a link to the debt section), else in general words.
+  const why = debt ? (tableSix(year) ?? WHY_DEBT_DIFFERS) : null;
+  const desc = why === null ? said : typeof why === 'string' ? `${said} ${why}` : [`${said} `, ...why];
   // The amount is shown above zero, so the change is measured the same way, and only against a year that also had a deficit (or also a surplus).
   const same = bal.prior !== null && bal.prior !== undefined && Math.sign(bal.prior) === Math.sign(bal.value);
   const label = deficit ? 'Borrowed' : 'Surplus';
-  return { label, short: label, value: Math.abs(bal.value), ch: versus(Math.abs(bal.value), same ? Math.abs(bal.prior) : null, vsPeriod(year)), desc, fig: f, src: treasurySrc(year, f) };
+  // The balance as last revised, measured as the pop-up measures it: a deficit above zero.
+  const later = laterAmount(year, bal, 'balance');
+  if (later && deficit) later.value = -later.value;
+  return { label, short: label, value: Math.abs(bal.value), ch: versus(Math.abs(bal.value), same ? Math.abs(bal.prior) : null, vsPeriod(year)), desc, fig: f, src: treasurySrc(year, f, later, Math.abs(bal.value)) };
 }
 
 /**
@@ -293,28 +409,64 @@ export function headline(year, before) {
   return [
     { label: 'Collected', when, color: C.blue, text: money(F['receipts.total'].value), sheet: sheet(F['receipts.total']) },
     { label: gap.label, when, color: colorOf('flow.deficit'), text: money(gap.value), sheet: gap },
-    { label: 'Total debt', when: year.complete ? null : `on ${day(debt.date, true)}`, color: C.gray, text: money(debt.value), sheet: sheet(debt, latest) },
+    // Total debt is a balance on a day (`on`), not money over the year: a conversion uses that day's month.
+    { label: 'Total debt', when: year.complete ? null : `on ${day(debt.date, true)}`, color: C.gray, text: money(debt.value), sheet: sheet(debt, latest), on: debt.date },
   ];
 }
 
 /** How total debt moved in each finished year, for the chart of the gap: { fiscal year: "rose by $2.53T" }. The first year has nothing before it. */
 export const debtMoves = (rows) => Object.fromEntries(rows.slice(1).map((r, i) => [r.fiscal_year, moved(rows[i].debt, r.debt)]));
 
-/** The caption of "The gap, year by year": what the shaded area is, and that total debt moved by a different amount. */
-export function gapCaption(rows, year) {
-  const worst = rows.reduce((a, b) => (b.balance < a.balance ? b : a));
-  const text = `The shaded area is the gap between what was spent and what was collected each year: the deficit. The widest gap was ${money(Math.abs(worst.balance))} in ${worst.fiscal_year}.`;
-  // Give the debt beside the gap for the year on show, or for the last finished year while a year is in progress.
+/**
+ * The sentence that total debt moved by a different amount from the gap, in dollars: for the year on show, or for the
+ * last finished year while a year is in progress. Null where there is no debt figure to compare.
+ */
+export function gapDebt(rows, year) {
   const i = year.complete ? rows.findIndex((r) => r.fiscal_year === year.fiscal_year) : rows.length - 1;
   const row = rows[i], start = year.complete ? year.figures['debt.total']?.prior : rows[i - 1]?.debt;
-  if (!row || start === null || start === undefined) return text;
+  if (!row || start === null || start === undefined) return null;
   // As in the pop-up: if the two round to the same short figure, both are given in full.
   const show = money(between(start, row.debt)) === money(Math.abs(row.balance)) ? exact : money;
-  return `${text} Total debt does not move by the same amount: in ${row.fiscal_year} the gap was ${show(Math.abs(row.balance))} and total debt ${moved(start, row.debt, show)}.`;
+  return `Total debt does not move by the same amount: in ${row.fiscal_year} the gap was ${show(Math.abs(row.balance))} and total debt ${moved(start, row.debt, show)}.`;
 }
 
-/** The top level of the main diagram: where federal money comes from and where it goes. */
-export function topView(year, detail, group, before) {
+/**
+ * The sentence that the year on show had the widest gap since an earlier year of the series shown, or null. `gaps` is the
+ * series in order, as [{ fy, gap, text }]: `gap` is the gap as shown (above zero for a deficit, below for a surplus; null
+ * where the year is not drawn), `text` the words for it. Nothing is said for a surplus, for a year the gap of the year
+ * before was as wide as, or for the widest year of all (the sentence before says so).
+ */
+export function widestSince(gaps, fy) {
+  const i = gaps.findIndex((g) => g.fy === fy), own = gaps[i];
+  if (!own || own.gap === null || !(own.gap > 0)) return null;
+  const before = gaps.slice(0, i).filter((g) => g.gap !== null);
+  if (!before.length) return null;
+  const wider = before.filter((g) => g.gap >= own.gap).at(-1);
+  if (wider) return fy - wider.fy >= 2 ? `In ${fy} the gap, ${own.text}, was the widest since ${wider.fy}.` : null;
+  return gaps.some((g) => g.gap !== null && g.gap > own.gap) ? `In ${fy} the gap, ${own.text}, was wider than in any earlier year shown.` : null;
+}
+
+/**
+ * The caption of "The gap, year by year": what the shaded area is, where the amounts come from (`intro`, when the years
+ * shown come from more than one compiler), the widest gap and the gap of the year on show against the years before it,
+ * and that total debt moved by a different amount.
+ */
+export function gapCaption(rows, year, { intro = null } = {}) {
+  const worst = rows.reduce((a, b) => (b.balance < a.balance ? b : a));
+  const gaps = rows.map((r) => ({ fy: r.fiscal_year, gap: -cents(r.balance), text: money(Math.abs(r.balance)) }));
+  return [
+    'The shaded area is the gap between what was spent and what was collected each year: the deficit.', intro,
+    `The widest gap was ${money(Math.abs(worst.balance))} in ${worst.fiscal_year}.`,
+    year.complete ? widestSince(gaps, year.fiscal_year) : null,
+    gapDebt(rows, year),
+  ].filter(Boolean).join(' ');
+}
+
+/**
+ * The top level of the main diagram: where federal money comes from and where it goes. `program` (web/accounts-views.js
+ * programOf) says what a purpose opens on: OMB's accounts or USAspending.gov's programs.
+ */
+export function topView(year, detail, group, before, program = null) {
   const F = year.figures;
   // The centre is always Treasury's published total, the same figure as the page title.
   const net = F['outlays.total'].value;
@@ -323,7 +475,7 @@ export function topView(year, detail, group, before) {
   let R, total = net;
   const gaps = [];
   if (group === 'purpose') {
-    R = year.flow.uses.map((x) => purposeItem(year, detail, x.id));
+    R = year.flow.uses.map((x) => purposeItem(year, detail, x.id, colorOf(x.id), program));
     // Early in a year the purposes below zero are drawn on the left as money coming in, so each side is larger than the total.
     total = F[year.flow.center].value;
     if (cents(total) !== cents(net)) gaps.push({ value: (cents(net) - cents(total)) / 100, text: `Each side adds up to ${money(total)}, not the ${money(net)} total. The other ${money(total - net)} is collections: purposes that took in more in fees and payments than they spent. Treasury counts those as spending below zero. Here they are drawn on the left, as money coming in. “Of every $100” is measured against the ${money(net)}.` });
@@ -353,6 +505,7 @@ export function topView(year, detail, group, before) {
 // In `exact` levels the parts below zero are collections and transfers that net out to the parent's figure.
 const SOURCE = {
   treasury: { head: 'U.S. Treasury · paid out', exact: true },
+  omb: { head: 'OMB · paid out', exact: true },
   census: { head: 'U.S. Census Bureau', exact: true },
   usa: { head: 'USAspending.gov · committed' },
   awards: { head: 'USAspending.gov · awards' },
@@ -379,7 +532,10 @@ export function account(level, t, own) {
   return { gaps, note, even: cents(t.total) === cents(own) };
 }
 
-/** The diagram to draw for one flow: its top level, or the level reached by following fx.path. */
+/**
+ * The diagram to draw for one flow: its top level, or the level reached by following fx.path. Inside a purpose the view
+ * carries `program`: the purpose, how deep it is on the path (`depth`), the measure drawn and what each measure offers.
+ */
 export function resolve(fx) {
   let view = fx.top();
   const path = [];
@@ -401,6 +557,8 @@ export function resolve(fx) {
       R: t.items, total: t.total, centerValue: own, gaps,
       headL: from.head, headR: level.head,
       crumbs: [...view.crumbs, parent.label], note,
+      // The purpose a measure was chosen for; the levels beneath it keep it (a group of smaller items repeats its level's).
+      program: view.program ?? (level.program ? { ...level.program, depth: path.length - 1 } : null),
       // A share is of the parent when the parts drawn add up to it. Otherwise it is of what is drawn, and says so.
       base: even ? own : t.total,
       share: (x) => `${part(x)} of ${even ? name : `the ${money(t.total)} shown`}`,

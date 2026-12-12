@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-02T14:19:41.669Z",
+ "fetched_at": "2026-12-04T20:14:27.226Z",
  "latest_statement": "2026-10-31",
  "files": [
   {
@@ -11,7 +11,7 @@
    "sha256": "f6f4e1f94c17f15c6de22ae6bc51a8848d1ff2fc3b545a9b13660c20049879c9",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2015-09-30.json",
@@ -22,7 +22,7 @@
    "sha256": "7313191446310d20e5b1a3e3b1db0f2001767e2ddbc0edcd4cfbe1667fdedef8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2015-09-30.json",
@@ -33,7 +33,51 @@
    "sha256": "5924f31c828ae05d67a45bef16ddad2a80ee0b0a8c722dd749fb8830214fbbc0",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2015-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2015-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2015-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "b3688935560aeb5c36845b28b1a9b9a0731d33d32adfc3eda174db3fb6ef0825",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2015-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2015-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2015-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 94,
+   "sha256": "3ea4c82c38064da7b5ac5f01fc6751a744a45f908f740f16f4d48da4df240b4d",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2015-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2015-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2015-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "cc42ab94199ce5dfce44558da0d55937598c900b8576f50cc9dc1db2552f9bfa",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2015-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2015-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2015-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "8b0ffbbdc38f1ec1e545d145a47a64ef586ff205289acc703e7edba8da1ed6a8",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2016-09-30.json",
@@ -44,7 +88,7 @@
    "sha256": "04f3d2fb6d8a3210bc3078dde8f6b4818c98818cdabf3446960d5f0a6245ab3b",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2016-09-30.json",
@@ -55,7 +99,7 @@
    "sha256": "7a360bb4ff77536423cb4211b6c1d1b65a6bc0f47830105432f70c608c8ef099",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2016-09-30.json",
@@ -66,7 +110,51 @@
    "sha256": "032a8fdbe453f5047d2b2fefa52c3408d85fa977b3534b92a4edf50d5a5b5b04",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2016-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2016-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2016-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "cf3ae09ca619e9eff5a072f2e30b147c265d1e9f06c03b145d9fd1b65d5f5f6f",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2016-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2016-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2016-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 98,
+   "sha256": "29e47cdf2bb47afb1c57a51b2c05310e9413f31ca41c3fa5ed9b9b7463e04294",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2016-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2016-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2016-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "14f1b111b81eccd7ed5d8fc8f4b6b35921e9f90d0a1dd089fefd8b8754224d7c",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2016-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2016-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2016-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "4efcd35ac1328c42afe2bf029fb8985d49ff04679c10e030f54acb16265593f2",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2017-09-30.json",
@@ -77,7 +165,7 @@
    "sha256": "fdcc6326c0f525768cfcf46fa48b2b624cee99899565131e8961a488106053ce",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2017-09-30.json",
@@ -88,7 +176,7 @@
    "sha256": "8be62aacb3fbf3c178a2a9d52a2551fc91ee30a09279367dd1632ebdb6f3a660",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2017-09-30.json",
@@ -99,7 +187,51 @@
    "sha256": "3670143c91c6b517b1770ed0c79a7cca4fd235abd4bd4a6ed894f3b4759b7db9",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2017-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2017-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2017-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "c94240b1b0333a4d10fa72c486866b3f2ab328499bde1e6099af9f87ed4172a0",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2017-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2017-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2017-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 99,
+   "sha256": "9f97645469cee606b65c315ce63faf04782f6eb7162ddcba3593c036189b7704",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2017-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2017-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2017-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "7666539f0ddfdec805b2638af6436db9d5a8c5ebc467675028e39bdca9c6fbad",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2017-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2017-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2017-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "d74cb233e9d2e8f6e06bd6bdade4b01c6f4a64d5ab3d7124f136aa2118519b6a",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2018-09-30.json",
@@ -110,7 +242,7 @@
    "sha256": "e442aaa64c51a00c7a316200cd7caffe84a645f84a73eeeac87accc0c9a1a834",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2018-09-30.json",
@@ -121,7 +253,7 @@
    "sha256": "2fdf883bbfb76931c28e4eee4f2084f191e489a9af48d8873bdedde2cb637bfb",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2018-09-30.json",
@@ -132,7 +264,51 @@
    "sha256": "d7397cfd273740d53ce9ba9f884bdd1d6a4b0c1ed63720ae559d9e3f10480beb",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2018-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2018-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2018-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "1e3672c8fb459e1a0a71b7d6ef31f12170df2ec6cbac2dbc263b7da3437788e7",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2018-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2018-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2018-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 100,
+   "sha256": "1f9691c374fc326c6e14f1fa6dd1ff04a9210aab103fb82fdeebcbef9b2f1fb8",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2018-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2018-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2018-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "6720455ae9d88a22e814270b3fbbd1052b93cbcfcdb7b5bca219c612e1465974",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2018-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2018-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2018-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "29e9a27fd8ef42711929664471a7bc6b7e9b0b6c0be6aa162cc090acc2a6522e",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2019-09-30.json",
@@ -143,7 +319,7 @@
    "sha256": "0c130e0adf6e3eaa03c46b044db88e080992a97982c7e4e2e089da2483f09284",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2019-09-30.json",
@@ -154,7 +330,7 @@
    "sha256": "9d4ce7b638a9ed070b09b04c9ebc387139324016e96b31b398891d045120ecec",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2019-09-30.json",
@@ -165,7 +341,51 @@
    "sha256": "22eebee42fa8355984835878000c76b9735696b47bdb6f3d3a3dcd09fc82d659",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2019-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2019-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2019-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "a77edfd8ff3224699c5e622115671c41798de2a2b5f835103e4a1bfaee1a4bda",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2019-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2019-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2019-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 100,
+   "sha256": "658de5afcac3acc621392fb964687a18a6f06a8757231eb4b03207b0a3392ac9",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2019-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2019-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2019-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "1d0263f15a7d29971b92824556a4388d457edff65eda0dab16f57e2e36b069bd",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2019-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2019-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2019-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "fcccb3a894aabc14b50f8b5b54f7713c94ce900b6edb3210c4154685414c5669",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2020-09-30.json",
@@ -176,7 +396,7 @@
    "sha256": "649cb94a271d25e329ba4c15705ce6694403a6f6c92d416b3b73fd09e09e6327",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2020-09-30.json",
@@ -187,7 +407,7 @@
    "sha256": "50815741309302f0878ed5bba93267d76442933aefc4b9e81606d707569afad8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2020-09-30.json",
@@ -198,7 +418,51 @@
    "sha256": "e9cc84cd8230c0dbf7bc800ac136007ef19883a088a0d0264e4fad30f31d3e42",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2020-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2020-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2020-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "8276c802d8d04ea93e66945bea0280c00eb9c121af3bd85f1396f332e45513e1",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2020-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2020-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2020-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 99,
+   "sha256": "667d560069fdc9f66d826bd497e7663f7951b8ab0b61ff05d75a19ef3a725390",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2020-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2020-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2020-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "10dde78189529f16de6ce55e76a9c0f3470ad91f32202f3b2d4940c829802b6c",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2020-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2020-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2020-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "d8165a1fee31c524aa70e93c8cb30c7399d33b9a6d8be40112b931585769600a",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2021-09-30.json",
@@ -209,7 +473,7 @@
    "sha256": "3c063462d751e93a96d46f7f5b963345a04b9f666271dfa470463641c5ba0a6e",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2021-09-30.json",
@@ -220,7 +484,7 @@
    "sha256": "0a2d5e0d5d73a9ecadf8f05effc36f15a01be29c9211c91929c408ad871da89e",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2021-09-30.json",
@@ -231,7 +495,51 @@
    "sha256": "d8255b16db63866274e67abcd3116cc908eb3f2aee755db9eeb2f0bfcfedc0fd",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2021-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2021-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2021-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "71cd5b77b45758ac3912384135656ccf9ea5533c014de9efa739ab53ad45510f",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2021-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2021-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2021-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 100,
+   "sha256": "14b5fe5b0d5ce06c04e977b2dd771c715d59fbbf9ccdaeb32c82778497379ec4",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2021-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2021-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2021-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "9c20eeaaa5521180c770ee3c2cf8dacdbd79e5469cc5edeef46e8d1c8da8c67a",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2021-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2021-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2021-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "ab44205665cb3dd19d684165d900b2a2da63701c0186023b17e4443d0f67f9fd",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2022-09-30.json",
@@ -242,7 +550,7 @@
    "sha256": "39f74ee1dd9e37fb969fadd50e11364c9bf7051268a80d0c3c9754c4652ff8d4",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2022-09-30.json",
@@ -253,7 +561,7 @@
    "sha256": "1f2a57fc886c817a750b220424c4765a0272a558d70d7eb79429a5d09c08ad70",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2022-09-30.json",
@@ -264,7 +572,51 @@
    "sha256": "66e5f45f60b8eb60e9a8b091d3473a060397de85afb3713ed730fac80baf4714",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2022-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2022-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2022-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "d2f7525620bb8562d8e58c6e01ae835b511f01dffff4b31187a58c7408732f37",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2022-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2022-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2022-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 99,
+   "sha256": "3ad1f071e3a0ad37cd34d9686e7182ffebf21d8dac3ad23616a1f0b19e386641",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2022-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2022-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2022-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "2b56089b71f1d3fb6a99f4e91d1210a6e7b3f6aab9108c4ae69bc20fe23c2601",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2022-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2022-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2022-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "d9bc1e06447811fc94841f9ad8f471b9362a1d6405e201a292f2f45ac7895644",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2023-09-30.json",
@@ -275,7 +627,7 @@
    "sha256": "e3fb89572615adbb015547675cbefc2b653d77c72827c36d35f6df09c9b8b681",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2023-09-30.json",
@@ -286,7 +638,7 @@
    "sha256": "27fea13d486cb2d545065cec41a0a779a5dac46a4db2f13c66e658ecb94fe661",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2023-09-30.json",
@@ -297,7 +649,51 @@
    "sha256": "4c6b679119c2a1b38651fe862a47926f522afc2fa967dc95bbcf7ce0f7c034b9",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2023-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2023-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2023-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "552b4668567edf0e3cebae8eae081ad5077f5e297250d5c50f70415c22f66e29",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2023-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2023-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2023-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 101,
+   "sha256": "56e11db7055886ed448b78952c435951758bf4f3bab4e348bc44923cd4e50b01",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2023-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2023-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2023-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "66e79aeaed75575763a078ed4b745caf4e3e81014212f52ecb69b5561c462087",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2023-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2023-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2023-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "dc444ababcfc4f89e5b7e3d72351e92456d204296c40bb87a306d9f3288b9ce8",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2024-09-30.json",
@@ -308,7 +704,7 @@
    "sha256": "bbadef965736efabe59612984f14dde5843d10db6b2d0b448dbb456e9978b20a",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2024-09-30.json",
@@ -319,7 +715,7 @@
    "sha256": "4747a608c6b2538b5b422ce603d10d474cc14831b9eb56685a688e46ae37ac25",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2024-09-30.json",
@@ -330,7 +726,51 @@
    "sha256": "7e499239274f97d020eeb7e9a299435bfef3d997bc6a5819f9698dcd3b5188c6",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2024-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2024-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2024-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "b3d1dafb7b3aa9a589c5882a617ea5fd405f117ac9155d5e725ad87f0aef2cfa",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2024-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2024-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2024-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 99,
+   "sha256": "de87ffaaaff2ec156f497ccc22fc304132843a46bf60446f7a3a77fa9b433a00",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2024-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2024-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2024-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "31cce0972b4ceac2647cbcf600f1771974f238a457c00d6515f03f9a59773400",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2024-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2024-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2024-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "0a69ba161c4c7c95a4e09b586403a0f0329d7950c15fe3bc0a05d231f24ab20a",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2025-09-30.json",
@@ -341,7 +781,7 @@
    "sha256": "71d8541ba499672a2241cc8d2417e9d12d179ab5e1856b8d8eee804c9abd9597",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2025-09-30.json",
@@ -352,7 +792,7 @@
    "sha256": "9449fbf9c3da6e53b1a04e13bce7a53898e5ecaf8cbc03c98ab55ccbddc49fd8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2025-09-30.json",
@@ -363,7 +803,51 @@
    "sha256": "bf017c168c6c81e5066d91d0ecd0bae9ea797204fd2c484cbb6275e1d01009eb",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2025-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2025-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2025-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "6ee55d9ba6cd39b97b4c4099ce68f0e7abff62fc4043d39b6875bf862cc8375b",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2025-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2025-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2025-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 99,
+   "sha256": "aab0598d8b1532c152ea57575463dc63ea54033666d268e31cccdb119e643df9",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2025-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2025-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2025-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "68acac866a3528ad909dea699df50a9bbe46d3a276a70f90fbf664372c757814",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2025-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2025-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2025-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "18c7a821a49beebeb367f8759aa96bb6039010cdde4dbd8939f75a888205a28b",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2026-09-30.json",
@@ -374,7 +858,7 @@
    "sha256": "b94887b0e48f1772dc2ed74c629eef3d22abf73b8a2e5451109b7772e51560ff",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2026-09-30.json",
@@ -385,7 +869,7 @@
    "sha256": "5f4b5e653882e28a4ebd58344ba072797988808a55d94b6d10a8e60621318f38",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2026-09-30.json",
@@ -396,7 +880,51 @@
    "sha256": "84daff5d231ae04bc6a529ca5db7d9760ce8a77c8eee6b6b9742b80c813c604a",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2026-09-30.json",
+   "source": "mts_table_6",
+   "record_date": "2026-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2026-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "05a095099d2450a7089a3b821ff0a6bdb66c0f62862b8e42840986da461c0782",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2026-09-30.json",
+   "source": "mts_table_6d",
+   "record_date": "2026-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2026-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 99,
+   "sha256": "16ae7300ea1633e241a11dcf8a1c71d7370d5af3cf050fb36b0be77af7828a14",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2026-09-30.json",
+   "source": "mts_table_8",
+   "record_date": "2026-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2026-09-30&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "3c37f46a5ca9a0cde1521a2e0eda028cc632ffea6526e870b343fab61ee405e0",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2026-09-30.json",
+   "source": "interest_expense",
+   "record_date": "2026-09-30",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2026-09-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "692999488e51f82b4d4620432df01e809764d670bad2e3f6a5543f3fbf6a7908",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_9/2026-10-31.json",
@@ -407,7 +935,7 @@
    "sha256": "d5ade301db65fbe1c9854651e09fe7bea23a47e3a655cb4a4139442412e0bc41",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_5/2026-10-31.json",
@@ -418,7 +946,7 @@
    "sha256": "60fafbf05485589a244cd33cfb7b95df26cbb82f032c5be12679185fb57f81de",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/mts_table_1/2026-10-31.json",
@@ -429,7 +957,51 @@
    "sha256": "8841ab37036ffd1fec3c54915c6f40aafeb8d2a1181cc9b2c0a07d415663a5b4",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6/2026-10-31.json",
+   "source": "mts_table_6",
+   "record_date": "2026-10-31",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6?filter=record_date:eq:2026-10-31&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 49,
+   "sha256": "6612616e4115384ef085480aba2db03131190477dabd8846c0f2d2f54f948500",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_6d/2026-10-31.json",
+   "source": "mts_table_6d",
+   "record_date": "2026-10-31",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_6d?filter=record_date:eq:2026-10-31&fields=record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 98,
+   "sha256": "cb851f15a819e552ef9778596e0876775359c6c28474adfdb9b7edc1b038973c",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/mts_table_8/2026-10-31.json",
+   "source": "mts_table_8",
+   "record_date": "2026-10-31",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_8?filter=record_date:eq:2026-10-31&fields=record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month",
+   "rows": 24,
+   "sha256": "495902ab0e1936663268b34191594ee61513808706f6c4f6a4b8ecc1f7ad6977",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-12-02T17:37:36.453Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/interest_expense/2026-10-31.json",
+   "source": "interest_expense",
+   "record_date": "2026-10-31",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2026-10-31&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+   "rows": 38,
+   "sha256": "b05293b49c344f8b3518a94a89f5c7d84829392522fc26e089087ae2d448602e",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2015.json",
@@ -440,7 +1012,7 @@
    "sha256": "13ec36e056cf8e6278a5ee58d0c7c12e15ad623d76d32962a055f5692d1a3d3f",
    "changed_at": "2026-11-28T15:38:01.009Z",
    "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2016.json",
@@ -448,10 +1020,10 @@
    "record_date": "2016",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "94b589299bd38be00c67bfe669dba1392b276c6fded33890183b81c573d06074",
-   "changed_at": "2026-11-28T15:38:01.009Z",
-   "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "2be25e64b59a191ab93d56126441b2b2bcad85dcf79cdb92ff8e29b35f913cae",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2017.json",
@@ -459,10 +1031,10 @@
    "record_date": "2017",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "a2d8628bf27e166147ddaa997bfc3e80a24775a21e4bb6fd76ea9f8373814e63",
-   "changed_at": "2026-11-28T15:38:01.009Z",
-   "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "a5a7317c12a336a17905cef7dde77c2fa3978399bff41eff9769d48547124238",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2018.json",
@@ -470,10 +1042,10 @@
    "record_date": "2018",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "38bfd5350f8a0cafa7c276f1801ae5be08586837e63ed93196117499a596fb7c",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "501484b7c026ebf36b57195ceac51a727e3cd0e231747711cc50ff6db90c5029",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2019.json",
@@ -481,10 +1053,10 @@
    "record_date": "2019",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "1f6ede8c7e1eb03ba24a166536dd4250e56b823f4d29959fbcc45c58af71c1f1",
-   "changed_at": "2026-11-28T15:38:01.009Z",
-   "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "5bf4d9fcc30f1e91c142a5032bfe5398362608f7ed0579e77722f4b12afc7d7a",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2020.json",
@@ -492,10 +1064,10 @@
    "record_date": "2020",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "b097841debcce2749bd5a2130d8d6ab79069641a0da453cc6476143365ca40bd",
-   "changed_at": "2026-11-28T15:38:01.009Z",
-   "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "a43fd5f4357406ed6cd107a290f0771ea17c8a65c4be8004f4ca615cd9c85007",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2021.json",
@@ -503,10 +1075,10 @@
    "record_date": "2021",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "a1c2be67b008c719a2635ee4f583090fc8fbe94fda2c450534766c4286fb99a1",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "98cffd78946198f4c0f6f09da96dc0197531842515fb1d6fc504edb4042648c7",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2022.json",
@@ -514,10 +1086,10 @@
    "record_date": "2022",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "3c9e83e3165da0610d8b20bcc3992fa9538cee66138a90680dd313bb678a144d",
-   "changed_at": "2026-11-28T15:38:01.009Z",
-   "downloaded_at": "2026-11-28T15:38:01.009Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "47a7d0f6e41b42bab6a592b33c8c1efd3bad45f2a83f77b1f8d581d87c4794f7",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2023.json",
@@ -525,10 +1097,10 @@
    "record_date": "2023",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "18a7612e66daee3af25185bc4dacacaedee7034018090287125b4454a3b1546b",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "52b562cdee610b4bdf8979cd22547055dd0e47eb8bc6eec98c732a21ac3766a5",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2024.json",
@@ -536,10 +1108,10 @@
    "record_date": "2024",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "84c1a47f207663c66596685e28c845b5f0f3b9dfead2eed739e83d2ca3f772fb",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "eb9ea02dcd2cb799d0916d8f81e64bd538999842d8b9a981b1a72e4c4c5fb11f",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2025.json",
@@ -547,10 +1119,10 @@
    "record_date": "2025",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "1c34fb23aaa3fbcceb5cb642cdd253b2259a795170078bb1fd8c01fd9f90f82b",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "58b8cd83f3e53b75b53ddd211efe3403411e8051b761fd007bfbd73e62ad7a00",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2026.json",
@@ -558,10 +1130,10 @@
    "record_date": "2026",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "c342b7a06e164e0b4a0aa79245c14ca34a236d4e225d3e7391ce68d53f37282c",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "61f1977705e9abc0f4faeb9ef9a128063f5e0e8fe8ecad4a9ebe752ae155a4ec",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_states/2027.json",
@@ -569,10 +1141,10 @@
    "record_date": "2027",
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
-   "sha256": "4f8e7ed7bf3271e1d87b411ca080be336aecdb6716fd521ccb70a74df282c83a",
-   "changed_at": "2026-12-02T14:19:41.669Z",
-   "downloaded_at": "2026-12-02T14:19:41.669Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "a7f9a8887a85c1ab1c1219eb92e013de67f5ac24af2d94a66bdc2ca0fadf565a",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2017.json",
@@ -623,11 +1195,11 @@
    "source": "usaspending_explorer",
    "record_date": "2021",
    "url": "https://api.usaspending.gov/api/v2/spending/",
-   "rows": 5529,
-   "sha256": "369e150fb4bb743d1638065142ba2837cd5bc74cb3f167f4bac3a4b664c3c11c",
-   "changed_at": "2026-11-28T21:23:40.662Z",
-   "checked_at": "2026-11-28T21:23:40.662Z",
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "rows": 5544,
+   "sha256": "43447923b72c7048a2200e612657b4610bef00b562d414410c7a0b9b39d761c4",
+   "changed_at": "2026-12-02T17:37:36.453Z",
+   "downloaded_at": "2026-11-28T21:23:40.662Z",
+   "checked_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2022.json",
@@ -800,10 +1372,10 @@
    "record_date": "2017",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6705,
-   "sha256": "8c37015be9da208e74546e266a57d513f14bc7fa907a682f7894a27c162e7dcb",
-   "changed_at": "2026-11-29T02:28:22.682Z",
-   "checked_at": "2026-11-29T02:28:22.682Z",
-   "downloaded_at": "2026-11-29T02:28:22.682Z"
+   "sha256": "a585bda5ababf6fe8c2b95c3000c96339992e7386ee35709184e0214c2e071f5",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T16:09:05.726Z"
   },
   {
    "path": "data/raw/usaspending_state_detail/2016.json",
@@ -836,7 +1408,7 @@
    "sha256": "acd1bdc0ad5c9b66a7fe8e36323a1d0bdb29858b9c54c923ed3368ac12c02295",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/census_state_finances/2023.json",
@@ -847,7 +1419,7 @@
    "sha256": "a04cf9a630cdd02fd8186799e41ee0dd19aa40e3882beb9ffa7ed5a8fed6b4c0",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/debt_outstanding.json",
@@ -858,7 +1430,7 @@
    "sha256": "3728b3e5331ac5df3ca40650c98fd86b182b650a180ce9a617929b9cd11b5705",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/debt_to_penny.json",
@@ -866,10 +1438,10 @@
    "record_date": null,
    "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date,debt_held_public_amt,intragov_hold_amt,tot_pub_debt_out_amt,record_fiscal_year&sort=-record_date&page[size]=1",
    "rows": 1,
-   "sha256": "722013f3b189db5e3809e418281292d4b5d83e15f121971d580bf10f9dc2c87b",
-   "changed_at": "2026-12-02T07:02:37.603Z",
-   "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "sha256": "3b7cfc9479dd963dfda131d36c0c928f75285b78c83c9c6464d314e5b8f6362f",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/debt_to_penny_fy_end.json",
@@ -880,7 +1452,29 @@
    "sha256": "18796d42c1d4ebe983746f30f9dc564a2bf8571bcea234b1d8f15ac9c6c93128",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/avg_interest_rates.json",
+   "source": "avg_interest_rates",
+   "record_date": null,
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?fields=record_date,security_type_desc,security_desc,avg_interest_rate_amt,src_line_nbr&sort=record_date,src_line_nbr",
+   "rows": 5057,
+   "sha256": "9922ecfd7d42e949ddbe8395ddb91fc87c72e197782d29b33f4ca3c4657c1a91",
+   "changed_at": "2026-12-04T20:14:27.226Z",
+   "downloaded_at": "2026-12-04T20:14:27.226Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/ofs2_ownership.json",
+   "source": "ofs2_ownership",
+   "record_date": null,
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/tb/ofs2_estimated_ownership_treasury_securities?fields=record_date,end_of_month,securities_owner,securities_bil_amt&sort=end_of_month,securities_owner",
+   "rows": 804,
+   "sha256": "60a3b090c5b52fd6950c1f742752b8d0fec7e5e79d93c97a01b0e536d50ae0f4",
+   "changed_at": "2026-12-02T23:30:39.897Z",
+   "downloaded_at": "2026-12-02T23:30:39.897Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/fred_FYFR.json",
@@ -891,7 +1485,7 @@
    "sha256": "0efdead6dbf2910ce7c05e1d4ad3574c37c554804a684944e8410452b2b5a0f9",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/fred_FYONET.json",
@@ -902,7 +1496,7 @@
    "sha256": "0edb6493dd36ca6b10b3d9502cf6baf16ad1163b61b7a4200962f6e8753de604",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/fred_FYFSD.json",
@@ -913,7 +1507,7 @@
    "sha256": "fd1794940f265020f33e83e9839270182eb7bceef00f808288e4eb6f3763389f",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
   },
   {
    "path": "data/raw/fred_GFDEBTN.json",
@@ -924,9 +1518,252 @@
    "sha256": "38ed09349e8f28a194858df0ab485a1e6b5a07d87ed7ddd9f6b4d002a7cb47e1",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-02T14:19:41.669Z"
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/fred_CPIAUCNS.json",
+   "source": "fred_CPIAUCNS",
+   "record_date": null,
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS",
+   "rows": 1366,
+   "sha256": "9101155c0b37daab0bd9bbb614dce3a0f20e3b348f9d098b96ad3fa665eeec61",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/bea_nipa/2026-11-25.json",
+   "source": "bea_nipa",
+   "record_date": "2026-11-25",
+   "url": "https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt",
+   "rows": 319,
+   "sha256": "417644f82f3ce58dca33db32861c0d26ed59382899db3620f1e7bed70b3ceb74",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z",
+   "http_last_modified": "Wed, 25 Nov 2026 13:30:03 GMT"
+  },
+  {
+   "path": "data/raw/bls_cpi/2020.json",
+   "source": "bls_cpi",
+   "record_date": "2020",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 82,
+   "sha256": "b7e772d4d1d317e971c484da48e2438c12cbb873660e337772598c2af30e0d59",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/census_population/1900-1999.json",
+   "source": "census_population",
+   "record_date": "1900-1999",
+   "url": "https://www2.census.gov/programs-surveys/popest/tables/1900-1980/national/totals/popclockest.txt",
+   "rows": 100,
+   "sha256": "bcd8a26a8312b0a69c4d5d7ee53b00d21c5857a83e66700269ea89501a61a2dd",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T16:09:05.726Z"
+  },
+  {
+   "path": "data/raw/census_population/2000-2010.json",
+   "source": "census_population",
+   "record_date": "2000-2010",
+   "url": "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/national/us-est00int-tot.csv",
+   "rows": 11,
+   "sha256": "bb8312ac09722ad0c181c8eed98ecec3408402eaa9c053f9bfb9d4f91eba65fb",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T16:09:05.726Z"
+  },
+  {
+   "path": "data/raw/census_population/v2020.json",
+   "source": "census_population",
+   "record_date": "v2020",
+   "url": "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/state/totals/nst-est2020-alldata.csv",
+   "rows": 583,
+   "sha256": "48e0044d434f883b6898072cff4e22317c8c7d1cf962197c57859f2e69904ff7",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T16:09:05.726Z"
+  },
+  {
+   "path": "data/raw/census_population/v2025.json",
+   "source": "census_population",
+   "record_date": "v2025",
+   "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv",
+   "rows": 318,
+   "sha256": "c081c2fae243ce5a93905ea4f7c9effb63ae6adcf6664060f18ea9b910f43f96",
+   "changed_at": "2026-12-04T16:09:05.726Z",
+   "downloaded_at": "2026-12-04T16:09:05.726Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/omb_historical_tables/2027-1.1.json",
+   "source": "omb_historical_tables",
+   "record_date": "2027-1.1",
+   "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-TAB/xls/BUDGET-2027-TAB-2-1.xlsx",
+   "rows": 134,
+   "sha256": "191b031d7e6a8479e07e8ae56d39b655cc677f293a9d7a6821a0e3bc432de746",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_historical_tables/2027-1.2.json",
+   "source": "omb_historical_tables",
+   "record_date": "2027-1.2",
+   "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-TAB/xls/BUDGET-2027-TAB-2-2.xlsx",
+   "rows": 102,
+   "sha256": "4fac936a35eb6fc7f5405730a79be6fc4aee97a93f0e6fbfa708c0debe3cc4c8",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_historical_tables/2027-2.1.json",
+   "source": "omb_historical_tables",
+   "record_date": "2027-2.1",
+   "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-TAB/xls/BUDGET-2027-TAB-3-1.xlsx",
+   "rows": 106,
+   "sha256": "81399a53480365687dcc216a6825f0425ebe1305f9cbad4f2d2a0ba45f23b766",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_historical_tables/2027-2.5.json",
+   "source": "omb_historical_tables",
+   "record_date": "2027-2.5",
+   "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-TAB/xls/BUDGET-2027-TAB-3-5.xlsx",
+   "rows": 98,
+   "sha256": "f8b583acb9037e86d66e8c3e88f3c68cbc5eb2752f8f7f35e2617d0447bb4fd8",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_historical_tables/2027-3.1.json",
+   "source": "omb_historical_tables",
+   "record_date": "2027-3.1",
+   "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-TAB/xls/BUDGET-2027-TAB-4-1.xlsx",
+   "rows": 58,
+   "sha256": "754616ab35f0fdfdf7fd50a0b5a08b2234aba98baac8d9ebc101f4215c4121a8",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_historical_tables/2027-3.2.json",
+   "source": "omb_historical_tables",
+   "record_date": "2027-3.2",
+   "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-TAB/xls/BUDGET-2027-TAB-4-2.xlsx",
+   "rows": 144,
+   "sha256": "25ad97873f2b1ecbf4cf2dbf9dcdc6359ad33e61a0bb182d36e0b3a1fbdf3b8e",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_historical_tables/2027-5.1.json",
+   "source": "omb_historical_tables",
+   "record_date": "2027-5.1",
+   "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-TAB/xls/BUDGET-2027-TAB-6-1.xlsx",
+   "rows": 144,
+   "sha256": "3223c8fb073613ce3835d8b15c22cb0d3e0b5d8588a6dac438234e5d6017d538",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_historical_tables/2027-7.1.json",
+   "source": "omb_historical_tables",
+   "record_date": "2027-7.1",
+   "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-TAB/xls/BUDGET-2027-TAB-8-1.xlsx",
+   "rows": 92,
+   "sha256": "0eabdb07b5da4e7d026d5098e475a45f1a4f2fc8eec7f59ebe83c91811bcccc5",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_historical_tables/2027-10.1.json",
+   "source": "omb_historical_tables",
+   "record_date": "2027-10.1",
+   "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-TAB/xls/BUDGET-2027-TAB-11-1.xlsx",
+   "rows": 99,
+   "sha256": "82358e614b73bffa2a99ef4a07b3db6cf6102c62c4d445c74f3ed9eaf1efc20a",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_budget_database/2027-outlays.json",
+   "source": "omb_budget_database",
+   "record_date": "2027-outlays",
+   "url": "https://www.whitehouse.gov/wp-content/uploads/2026/04/outlays_fy2027.xlsx",
+   "rows": 5761,
+   "sha256": "5e584818a10283d59c821be83e38552586c80b359dc99950a5edfbadc08ed628",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_budget_database/2027-budauth.json",
+   "source": "omb_budget_database",
+   "record_date": "2027-budauth",
+   "url": "https://www.whitehouse.gov/wp-content/uploads/2026/04/budauth_fy2027.xlsx",
+   "rows": 5129,
+   "sha256": "22e08e64a59065882b544cf884a825398d7474bde7c89a78b876d0c18c7238c1",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/omb_budget_database/2027-receipts.json",
+   "source": "omb_budget_database",
+   "record_date": "2027-receipts",
+   "url": "https://www.whitehouse.gov/wp-content/uploads/2026/04/receipts_fy2027.xlsx",
+   "rows": 260,
+   "sha256": "2935807fdbb3348efbe1b5fa99df4823590f7799853fd820702f2c9d55970255",
+   "changed_at": "2026-12-04T18:59:19.991Z",
+   "downloaded_at": "2026-12-04T18:59:19.991Z",
+   "checked_at": "2026-12-04T18:59:19.991Z"
+  },
+  {
+   "path": "data/raw/cbo_baseline/2024-06.json",
+   "source": "cbo_baseline",
+   "record_date": "2024-06",
+   "url": "https://raw.githubusercontent.com/US-CBO/cbo-data/c22d416f24055a05cbdf0b49dde4b99f66be66e2/data/budget/ten_year_budget/annual_fy_2024-06.csv",
+   "rows": 2874,
+   "sha256": "448265ed4bebcca91b20e0d56ce6bd848773dec0e439e1691401b5812c0ef506",
+   "changed_at": "2026-12-04T20:14:27.226Z",
+   "downloaded_at": "2026-12-04T20:14:27.226Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/cbo_baseline/2025-01.json",
+   "source": "cbo_baseline",
+   "record_date": "2025-01",
+   "url": "https://raw.githubusercontent.com/US-CBO/cbo-data/c22d416f24055a05cbdf0b49dde4b99f66be66e2/data/budget/ten_year_budget/annual_fy_2025-01.csv",
+   "rows": 2177,
+   "sha256": "750e7ef6436e25cbed11a343ee855fb1a2cb81b6f25eda25cdbe1fac4af409ce",
+   "changed_at": "2026-12-04T20:14:27.226Z",
+   "downloaded_at": "2026-12-04T20:14:27.226Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
+  },
+  {
+   "path": "data/raw/cbo_baseline/2026-02.json",
+   "source": "cbo_baseline",
+   "record_date": "2026-02",
+   "url": "https://raw.githubusercontent.com/US-CBO/cbo-data/c22d416f24055a05cbdf0b49dde4b99f66be66e2/data/budget/ten_year_budget/annual_fy_2026-02.csv",
+   "rows": 3333,
+   "sha256": "2748501ce84979d25c9d84735073dbbddd67de6e46ee6a1bd9a3835ef6a367b8",
+   "changed_at": "2026-12-04T20:14:27.226Z",
+   "downloaded_at": "2026-12-04T20:14:27.226Z",
+   "checked_at": "2026-12-04T20:14:27.226Z"
   }
  ],
  "problems": [],
- "recipient_lists_tried_through": "2020/370/6335/40"
+ "recipient_lists_tried_through": "2024/800/4730/20"
 }

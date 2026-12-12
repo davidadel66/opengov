@@ -28,7 +28,8 @@
   "amount": "Obligations, fiscal year 2021 through 2021-09-30",
   "budget_function": "Parent budget function code",
   "federal_account": "Parent federal account id",
-  "object_class": "Parent object class code"
+  "object_class": "Parent object class code",
+  "downloaded_at": "On a recipient_summary row: when that one list was downloaded, where that was not with the rest of the file"
  },
  "rows": [
   {
@@ -45430,11 +45431,150 @@
    "recipients_kept": 15
   },
   {
-   "level": "recipient_unavailable",
+   "level": "recipient",
    "budget_function": "350",
    "federal_account": "3573",
    "object_class": "40",
-   "name": "USAspending.gov did not return this list"
+   "id": "6e4362a8-7dd7-8d86-d2ff-8faa5eefe0aa",
+   "name": "REDACTED DUE TO PII",
+   "amount": 1403453278.73
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 124409984.28
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "37a7370b-2adb-7b89-e3bf-744f2f431c53",
+   "name": "PARKDALE AMERICA, LLC",
+   "amount": 8813152.66
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "33f204eb-d649-8440-b1b1-2d23b208f308",
+   "name": "GILDAN YARNS LLC",
+   "amount": 7084877.76
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "e238ba50-054f-0e88-0746-52eacdc6d784",
+   "name": "FRONTIER YARNS INC",
+   "amount": 3877082.85
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "08d8eeb9-4cd9-c7b7-72bd-6a7044939160",
+   "name": "PARKDALE MILLS, INCORPORATED",
+   "amount": 2681771.92
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "c94301c3-0fe8-1ce8-e16b-36678b94e4ee",
+   "name": "KEER AMERICA CORPORATION",
+   "amount": 1002113.98
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "5fad8064-aa85-9363-0b48-bd5533b6b8bf",
+   "name": "LOUIS DREYFUS CO COTTON LLC",
+   "amount": 806995.46
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "75e6d03f-d5b5-31e0-4a27-4558284cfd8c",
+   "name": "EWR, INC.",
+   "amount": 764134.44
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "5544d0cc-a041-5ecb-05e5-3422f9a34fe2",
+   "name": "JESS SMITH & SONS COTTON, LLC",
+   "amount": 601730.51
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "e3146e3b-764c-fc65-cbf3-b10a45c6adb5",
+   "name": "J. G. BOSWELL COMPANY",
+   "amount": 466926.15
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "b87e3bcc-775e-7fda-a236-8a26653142ed",
+   "name": "BARNHARDT MANUFACTURING COMPANY",
+   "amount": 408692.63
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "7f4c8b5d-21eb-54c8-38cc-c8c67bc2bb97",
+   "name": "U.S. COTTON, LLC",
+   "amount": 398201.91
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "9b1ffd96-3944-d2e5-5291-dce43816b503",
+   "name": "MILLIKEN & COMPANY",
+   "amount": 299093.34
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "id": "6f6b218f-c729-ed8c-ba76-8b28395c7fb2",
+   "name": "CALCOT LTD",
+   "amount": 270959.81
+  },
+  {
+   "level": "recipient_summary",
+   "budget_function": "350",
+   "federal_account": "3573",
+   "object_class": "40",
+   "name": "All recipients",
+   "amount": 1556997295.39,
+   "recipient_count": 64,
+   "recipients_kept": 15,
+   "downloaded_at": "2026-12-02T17:37:36.453Z"
   },
   {
    "level": "recipient",

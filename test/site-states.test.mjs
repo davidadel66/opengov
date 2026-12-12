@@ -14,7 +14,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve, printed, requestLine } from '../web/views.js';
-import { awardsView, budgetView, stateSheet, countySheet, placeKey, landNote, lateAwards, awardsWhen, countyPlan, countyCoverage, countyNote, outlinesToUse, scaleTop, capNote, POPULATION } from '../web/state-views.js';
+import { awardsView, budgetView, stateSheet, countySheet, placeKey, landNote, lateAwards, awardsWhen, countyPlan, countyCoverage, countyNote, outlinesToUse, scaleTop, capNote, POPULATION, COUNTY_POPULATION, populationNote, statePerPerson, mapRows } from '../web/state-views.js';
 import { drawMap } from '../web/map-draw.js';
 import { exact, money, dollars, part, day } from '../web/lib.js';
 
@@ -501,7 +501,11 @@ test('the note under the national map: its total is the total of what is drawn, 
     if (off.length) assert.ok(note.text.includes(` ${off.length === 1 ? 'One territory is' : `The ${off.length} territories are`} not drawn. ${off.length === 1 ? 'It adds' : 'Together they add'} another ${money(note.rest)}: `), `${fy}: ${note.text}`);
     else assert.doesNotMatch(note.text, /not drawn/, `${fy}`);
     for (const t of off) assert.ok(note.text.includes(`${t.name} ${money(t.amount)}`), `${fy}: ${t.name} is not given with its amount`);
-    assert.ok(note.text.includes(POPULATION), `${fy}: the note does not say which population per-person figures use`);
+    // Which population the map's per-person figures divide by: the Census Bureau's estimate, its day and its vintage.
+    const e = states.population_estimates;
+    assert.ok(note.text.includes(populationNote(states)), `${fy}: the note does not say which population per-person figures use`);
+    if (e) assert.ok(note.text.includes(`Per-person figures divide by the Census Bureau's estimate of each state's population on ${day(e.date)} (Vintage ${e.vintage})${e.substitute ? ', the newest it had published when OpenGov last downloaded its estimates' : ''}.`), `${fy}: ${note.text}`);
+    else assert.ok(note.text.includes(POPULATION), `${fy}: ${note.text}`);
   }
   // Made-up rows: two states, the District and one territory; then no territory at all.
   const rows = [{ code: 'OH', name: 'Ohio', amount: 700 }, { code: 'TX', name: 'Texas', amount: 200 }, { code: 'DC', name: 'District Of Columbia', amount: 90 }, { code: 'GU', name: 'Guam', amount: 10 }];
@@ -510,7 +514,7 @@ test('the note under the national map: its total is the total of what is drawn, 
   assert.ok(landNote({ states: rows.slice(0, 2) }, onMap, 'Not final.').text.includes(' Not final. '));
 });
 
-test('per-person figures: the population is the same in every year\'s file, and each place that shows one says it is the 2020 count', () => {
+test('per-person figures: a state divides by the Census Bureau\'s estimate in the year\'s file, and says its day and vintage; a county by the 2020 count, which is the same in every year\'s file, and says so beside the state\'s', () => {
   const seen = new Map();
   for (const { fy, states, counties } of countyYears) {
     for (const [key, population] of [...states.states.map((x) => [x.code, x.population]), ...Object.entries(counties.counties).map(([k, c]) => [k, c.population])]) {
@@ -524,14 +528,49 @@ test('per-person figures: the population is the same in every year\'s file, and 
   // should: the sentence on the page would then be untrue.
   assert.equal(seen.get('DC'), 689545);
   assert.match(POPULATION, /2020 Census population/);
-  // Any state will do: the first in the newest file that has counties.
-  const { fy, states, counties } = countyYears.at(-1);
-  const st = states.states.find((x) => FIPS[x.code] && countyRows(counties, x.code).length);
-  assert.match(stateSheet(st, fy, states, 2, 51).desc, new RegExp(`Per person divides by the 2020 Census population \\(${st.population.toLocaleString('en-US')}\\), which USAspending\\.gov uses for every year\\.$`));
-  const row = countyRows(counties, st.code)[0];
-  assert.match(countySheet({ ...row, rank: 1, of: 2 }, st, fy, counties, 'total').desc, new RegExp(`Per person divides by the 2020 Census population \\(${row.population.toLocaleString('en-US')}\\), which USAspending\\.gov uses for every year\\.$`));
-  assert.ok(countyNote(st, fy, countyRows(counties, st.code), drawn, { mode: 'per_person' }).text.endsWith(POPULATION));
-  assert.ok(!countyNote(st, fy, countyRows(counties, st.code), drawn, { mode: 'total' }).text.includes(POPULATION));
+  assert.match(COUNTY_POPULATION, /^Per-person figures for counties divide by the 2020 Census population/);
+  let checked = 0;
+  for (const { fy, states, counties } of countyYears) {
+    const e = states.population_estimates, rows = mapRows(states);
+    for (const st of states.states) {
+      // Worked out here: the amount over the estimate, or no figure where the file gives none. A file without estimates keeps USAspending.gov's.
+      const want = e ? (st.population_estimate > 0 ? st.amount / st.population_estimate : null) : st.per_person;
+      const each = statePerPerson(st, states), row = rows.find((r) => r.code === st.code);
+      assert.equal(row.per_person, want, `${fy} ${st.code}: the map's per-person figure`);
+      assert.equal(each?.value ?? null, want, `${fy} ${st.code}`);
+      const sheet = stateSheet(st, fy, states, 1, 51);
+      if (want === null) { assert.ok(!sheet.chips.some((c) => /per person/.test(c)) && !/Per person/.test(sheet.desc), `${fy} ${st.code}: a per-person figure with no population`); continue; }
+      assert.equal(sheet.chips[0], `${dollars(want)} per person`, `${fy} ${st.code}`);
+      // The pop-up names what it divides by: the estimate, its day and its vintage (and that it is the newest when it stands in for the year's own).
+      if (e) assert.ok(sheet.desc.endsWith(`Per person divides by the Census Bureau's estimate of ${st.name}'s population on ${day(e.date)} (${st.population_estimate.toLocaleString('en-US')}; Vintage ${e.vintage}${e.substitute ? ', the newest it had published when OpenGov last downloaded its estimates' : ''}).`), `${fy} ${st.code}: ${sheet.desc}`);
+      else assert.match(sheet.desc, /2020 Census population/);
+      checked++;
+    }
+    // A substitute is the year's own July 1 that is not published yet: the file's day is before the fiscal year's July.
+    if (e) assert.equal(e.substitute, e.date < `${fy}-07-01`, `${fy}: the estimate for ${e.date} ${e.substitute ? 'is' : 'is not'} called the newest`);
+    // A county: the 2020 count, and, where its state has an estimate, the state's own figure beside it.
+    const st = states.states.find((x) => FIPS[x.code] && countyRows(counties, x.code).length && x.population_estimate > 0);
+    const row = countyRows(counties, st.code)[0];
+    const beside = e ? ` ${st.name}'s own per-person figure divides by the Census Bureau's estimate of its population on ${day(e.date)} (${st.population_estimate.toLocaleString('en-US')}).` : '';
+    assert.ok(countySheet({ ...row, rank: 1, of: 2 }, st, fy, counties, 'total', states).desc.endsWith(`Per person divides by the 2020 Census population (${row.population.toLocaleString('en-US')}), which USAspending.gov uses for every year.${beside}`), `${fy} ${st.code}`);
+    assert.ok(countyNote(st, fy, countyRows(counties, st.code), drawn, { mode: 'per_person', states }).text.endsWith(`${COUNTY_POPULATION}${beside}`), `${fy} ${st.code}`);
+    assert.ok(!/population/.test(countyNote(st, fy, countyRows(counties, st.code), drawn, { mode: 'total', states }).text), `${fy} ${st.code}: the note in total names a population`);
+    // The same under a state's list of counties (a state whose county data does not hold its areas).
+    for (const x of states.states.filter((s) => FIPS[s.code] && countyPlan(s, fy, countyRows(counties, s.code)) === 'list')) {
+      const besideX = e && x.population_estimate > 0 ? ` ${x.name}'s own per-person figure divides by the Census Bureau's estimate of its population on ${day(e.date)} (${x.population_estimate.toLocaleString('en-US')}).` : '';
+      assert.ok(countyNote(x, fy, countyRows(counties, x.code), drawn, { plan: 'list', mode: 'per_person', states }).text.endsWith(`${COUNTY_POPULATION}${besideX}`), `${fy} ${x.code}: the note under the list`);
+    }
+  }
+  assert.ok(checked > 0, 'no state was checked');
+  // Made up: a state shown as a list, in a file with estimates, so the rule holds whether or not the saved data has one.
+  const zz = { code: 'ZZ', name: 'Zed', amount: 100, population_estimate: 50 };
+  assert.ok(countyNote(zz, 2030, [], drawn, { plan: 'list', mode: 'per_person', states: { population_estimates: { date: '2029-07-01', vintage: 2029 } } }).text.endsWith(`${COUNTY_POPULATION} Zed's own per-person figure divides by the Census Bureau's estimate of its population on July 1, 2029 (50).`));
+  // Made up: a file with no estimates keeps USAspending.gov's figure and its sentence; one with them, a substitute, is called the newest.
+  const zed = { code: 'ZZ', name: 'Zed', amount: 1000, population: 50, per_person: 20, population_estimate: 40 };
+  assert.deepEqual([statePerPerson(zed, { states: [zed] }).value, populationNote({ states: [zed] })], [20, POPULATION]);
+  const est = { population_estimates: { date: '2029-07-01', vintage: 2029, substitute: true }, states: [zed] };
+  assert.deepEqual([statePerPerson(zed, est).value, populationNote(est)], [25, "Per-person figures divide by the Census Bureau's estimate of each state's population on July 1, 2029 (Vintage 2029), the newest it had published when OpenGov last downloaded its estimates."]);
+  assert.equal(statePerPerson({ ...zed, population_estimate: null }, est), null);
 });
 
 test('the written-out ids are right: each state\'s counties hold exactly the state\'s population', () => {

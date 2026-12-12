@@ -22,8 +22,16 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
 import { setTimeout as sleep, setImmediate as turn } from 'node:timers/promises';
-import { money, dollars } from '../web/lib.js';
-import { topView, resolve, printed, bars, requestLine, headLines, headline, gapCaption, debtMoves, of100 } from '../web/views.js';
+import { money, dollars, fileOf } from '../web/lib.js';
+import { topView, resolve, printed, bars, requestLine, headLines, headline, of100 } from '../web/views.js';
+import { programOf, MEASURES, MEASURE_WORDS } from '../web/accounts-views.js';
+import { kpisIn, modeNote, nodeConv, dollarsOnly } from '../web/perspective.js';
+import { debtView, debtChartModel, sheetsIn } from '../web/debt-views.js';
+import { interestView, interestChartModel, rateChart, sheetsIn as sheetsOfInterest, TRUST } from '../web/interest-views.js';
+import { historyModel, hasHistory, cardYears, firstTreasury, yearCard, cardSheets, sinceChart } from '../web/history-views.js';
+import { trustView, holdingsChart, sheetsIn as sheetsOfTrust } from '../web/trust-views.js';
+import { path as pathOf, textWidth } from '../web/chart-draw.js';
+import { outlookView, lastFinished, sheetsIn as sheetsOfOutlook, NOT_CONVERTED } from '../web/outlook-views.js';
 import { awardsView, budgetView, budgetItem, stateSheet, countySheet, landNote, lateAwards, awardsWhen, capNote, countyPlan, countyNote, outlinesToUse, placeKey, scaleTop } from '../web/state-views.js';
 import { drawMap } from '../web/map-draw.js';
 
@@ -110,7 +118,7 @@ function paint(el) { settle(el); const inside = (x) => x === el || (x.parent ? i
 const print = (n) => (n instanceof Text ? JSON.stringify(n.data)
   : `<${n.tag}${Object.entries(n.attrs).map(([k, v]) => ` ${k}=${JSON.stringify(v)}`).join('')}${Object.entries(n.style).map(([k, v]) => ` style.${k}=${v}`).join('')}${n.classes.size ? ` classes=${[...n.classes].sort()}` : ''}${n.hidden ? ' hidden' : ''}>${n.children.map(print).join('')}</${n.tag}>`);
 
-// The elements index.html itself has: those with an id, and the buttons that switch grouping and measure.
+// The elements index.html itself has: those with an id, and the buttons that switch grouping, measure and how amounts are shown.
 const scriptAt = /<script type="module">\n([\s\S]*?)<\/script>/.exec(html);
 const markup = html.slice(html.indexOf('<body>'), scriptAt.index);
 const byId = new Map(), switches = [];
@@ -121,7 +129,7 @@ function lay() {
     const attrs = Object.fromEntries([...rest.matchAll(/([a-z-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? '']));
     const el = new Node(tag, attrs);
     if (attrs.id) byId.set(attrs.id, el);
-    if ('data-group' in attrs || 'data-mode' in attrs) switches.push(el);
+    if ('data-group' in attrs || 'data-mode' in attrs || 'data-show' in attrs || 'data-range' in attrs) switches.push(el);
   }
 }
 lay();
@@ -199,6 +207,7 @@ function countyOutlines() {
 // ---- Loading the page ---------------------------------------------------------------------------
 
 const requested = []; // every address the page has asked for, in order
+const fakes = new Map(); // a file of data/export/ that a test makes up, by its path there: the page is handed it in place of the file on disk
 const delays = new Map(); // end of an address -> milliseconds to keep the page waiting for it
 let reach = () => true; // which addresses outside the site's own files can be reached: the outline files come from a CDN
 const answer = (value) => ({ ok: true, status: 200, json: async () => value });
@@ -211,6 +220,7 @@ globalThis.fetch = async (address) => {
   if (url.endsWith('/states-albers-10m.json')) return answer({ objects: { states: { features: stateOutlines() } } });
   if (url.endsWith('/counties-albers-10m.json')) return answer({ objects: { counties: { features: countyOutlines() } } });
   assert.ok(url.startsWith(root.href), `the page asked for ${url}, which is neither one of its own files nor an outline file`);
+  if (url.startsWith(EXPORT) && fakes.has(url.slice(EXPORT.length))) return answer(fakes.get(url.slice(EXPORT.length)));
   try { return answer(url.startsWith(EXPORT) ? file(url.slice(EXPORT.length)) : JSON.parse(readFileSync(new URL(url), 'utf8'))); } catch { return { ok: false, status: 404, json: async () => { throw new Error('not found'); } }; }
 };
 
@@ -222,7 +232,7 @@ globalThis.fetch = async (address) => {
 // A second tab (inNewTab, below) is the same page under an address ending ?tab=<name>. It gets its own copy of
 // web/map.js, the one module of the site that keeps what it has downloaded, so the tab starts with no outlines.
 const PAGE = new URL('index.html', root).href, LOADER = new URL('web/map.js', root).href;
-const REACH = 'state, render, drawFlow, openSheet, closeSheet, tip, mainFlow, stateFlow, budgetFlow, mapState, stateView';
+const REACH = 'state, render, drawFlow, openSheet, closeSheet, tip, mainFlow, stateFlow, budgetFlow, mapState, stateView, SECTIONS, uses, flowUses, trendRanges, persp, hist, proj';
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (!/^https?:/.test(specifier)) {
@@ -264,32 +274,37 @@ async function inNewTab(name, work) {
 // ---- Reading the page back ------------------------------------------------------------------------
 
 const textOf = (parts) => (parts ?? []).map((x) => (typeof x === 'string' ? x : x.textContent)).join('');
-const hrefsOf = (parts) => (parts ?? []).filter((x) => typeof x !== 'string').map((x) => x.attrs.href);
+/** The links in a source line, in order, including one inside a part of it (the sentence on what a later statement says). */
+const hrefsOf = (parts) => (parts ?? []).filter((x) => typeof x !== 'string').flatMap((x) => (x.tag === 'a' ? [x.attrs.href] : x.find(tag('a')).map((a) => a.attrs.href)));
 const withClass = (name) => (el) => el.cls.split(' ').includes(name);
 const tag = (name) => (el) => el.tag === name;
 
-/** The pop-up as a reader sees it. */
+/** The pop-up as a reader sees it. `converted` is the line on how its amount was converted ("Show amounts as"), or why it was not. */
 function readSheet() {
   const sheet = $('sheet'), part = (name) => sheet.children.filter(withClass(name));
-  const lines = part('src'), isRequest = (el) => el.find(tag('code')).length > 0;
+  const lines = part('src'), isRequest = (el) => el.find(tag('code')).length > 0, isConv = withClass('conv');
   const list = part('bars')[0];
   return {
-    open: sheet.classList.contains('open'),
+    open: sheet.classList.contains('open'), back: text(part('back')[0]), banner: text(part('banner')[0]),
     label: text(part('top')[0]), amount: text(part('amount')[0]), chips: part('chips')[0].children.map(text), desc: text(part('desc')[0]),
+    groups: part('group').map((g) => [g.find(tag('h4'))[0].children.map(text), g.find(withClass('bar')).map((row) => [text(row.find(tag('span'))[0]), text(row.find(tag('b'))[0])]), text(g.find(withClass('note'))[0])]),
     bars: list ? list.children.map((row) => [text(row.find(tag('span'))[0]), text(row.find(tag('b'))[0])]) : null,
-    source: text(lines.find((el) => !isRequest(el))), links: lines.filter((el) => !isRequest(el)).flatMap((el) => el.find(tag('a')).map((a) => a.attrs.href)),
+    source: text(lines.find((el) => !isRequest(el) && !isConv(el))), links: lines.filter((el) => !isRequest(el) && !isConv(el)).flatMap((el) => el.find(tag('a')).map((a) => a.attrs.href)),
+    converted: text(lines.find(isConv)), convertedLinks: lines.filter(isConv).flatMap((el) => el.find(tag('a')).map((a) => a.attrs.href)),
     request: text(lines.find(isRequest)),
   };
 }
 /** What the pop-up must show for what it is handed: openSheet's arguments, taken field by field. */
-function sheetFor({ label, value, share = null, shareText, ch = null, desc, list, chips, src, req, reqNote }) {
-  const b = bars(list), r = requestLine({ req, reqNote });
+function sheetFor({ banner = null, label, value, amountText = null, share = null, shareText, ch = null, desc, list, chips, src, req, reqNote, conv = null, groups = null, back = null }) {
+  const b = bars(list), r = requestLine({ req, reqNote }), made = conv ? conv.made ?? [conv.reason] : null;
   return {
-    open: true, label, amount: money(value),
-    chips: chips ?? [share !== null ? shareText ?? of100(share) : null, ch].filter(Boolean),
-    desc: desc || null,
+    open: true, back: back?.label ?? null, banner, label, amount: amountText ?? money(value),
+    groups: (groups ?? []).map((g) => [[g.title, g.when, g.head].filter(Boolean), g.items.map((x) => [x.label, x.text]), g.note ?? null]),
+    chips: [...(chips ?? [share !== null ? shareText ?? of100(share) : null, ch].filter(Boolean)), ...(conv?.text ? [conv.text] : [])],
+    desc: desc ? (typeof desc === 'string' ? desc : textOf(desc)) : null,
     bars: b ? [...b.shown.map((x) => [x.label, money(x.value)]), ...(b.more ? [[b.more.label, money(b.more.value)]] : [])] : null,
     source: src ? textOf(src) : null, links: hrefsOf(src),
+    converted: made ? textOf(made) : null, convertedLinks: hrefsOf(made),
     request: r ? `${r.label}: ${r.text}${r.after ? ` ${r.after}` : ''}` : null,
   };
 }
@@ -317,10 +332,12 @@ async function show({ fy = page.state.fy, group = page.state.group, mode = page.
  * compared with the view of the saved data, which `top` builds here, apart from the page, with the
  * site's view code. Returns how many levels were checked.
  */
-function checkFlow(fx, top, where, problems, path = []) {
+function checkFlow(fx, top, where, problems, path = [], deep = true) {
   fx.path = [...path];
   page.drawFlow(fx);
   const view = resolve({ top, path: [...path] });
+  // The main diagram, while "Show amounts as" converts: the note also says the diagram stays in dollars, and a pop-up gives the amount converted.
+  const main = fx === page.mainFlow ? inMode() : null;
   const at = `${where} / ${view.crumbs.join(' / ') || 'top'}`;
   const svg = $(fx.svg), narrow = Math.max(340, screen.width) < 760;
   // The heading: the source on the left, the amount the level breaks down in the middle, what the parts are on the right.
@@ -330,9 +347,12 @@ function checkFlow(fx, top, where, problems, path = []) {
   same(problems, at, 'the right heading', text(heads[1]), view.headR);
   if (!view.headL || !view.headR) problems.push(`${at}: a column has no heading`);
   // Above the diagram: where the reader is, and the note.
-  same(problems, at, 'the note', text($(fx.trail).find(withClass('note'))[0]), view.note ?? null);
+  same(problems, at, 'the note', text($(fx.trail).find(withClass('note'))[0]), [view.note, main?.note].filter(Boolean).join(' ') || null);
   same(problems, at, 'the trail', $(fx.trail).find(withClass('here')).map(text), view.crumbs.slice(-1));
-  same(problems, at, 'the buttons of the trail', $(fx.trail).find(tag('button')).map(text), view.crumbs.length ? [`← ${fx.root}`, ...view.crumbs.slice(0, -1)] : []);
+  // Inside a purpose of the main diagram, a row of its own holds the measure toggle; the trail's own buttons are the levels above.
+  const row = $(fx.trail).find(withClass('measure'))[0] ?? null, toggle = new Set(row ? row.find(tag('button')) : []);
+  same(problems, at, 'the buttons of the trail', $(fx.trail).find(tag('button')).filter((b) => !toggle.has(b)).map(text), view.crumbs.length ? [`← ${fx.root}`, ...view.crumbs.slice(0, -1)] : []);
+  same(problems, at, 'the measure toggle', readMeasure(fx), measureFor(fx === page.mainFlow ? view.program : null, narrow));
   const drawn = svg.find(withClass('item')), nodes = [...view.L.map((n) => [n, false]), ...view.R.map((n) => [n, true])];
   if (drawn.length !== nodes.length) { problems.push(`${at}: ${drawn.length} branches are drawn, the view has ${nodes.length}`); return 1; }
   nodes.forEach(([n, right], i) => {
@@ -352,15 +372,34 @@ function checkFlow(fx, top, where, problems, path = []) {
     // The pop-up behind the number: the amount with its sign, then the chips, the list, the source and the request.
     page.closeSheet();
     number.fire('click');
-    same(problems, here, 'the pop-up', readSheet(), sheetFor({ label: n.label, value: p.sheet, share: p.shareText ? p.share : null, shareText: p.shareText, ch: n.ch, desc: n.desc, list: n.list, src: n.src, req: n.req, reqNote: n.reqNote }));
+    same(problems, here, 'the pop-up', readSheet(), sheetFor({ label: n.label, value: p.sheet, share: p.shareText ? p.share : null, shareText: p.shareText, ch: n.ch, desc: n.desc, list: n.list, src: n.src, req: n.req, reqNote: n.reqNote, conv: main ? nodeConv(view, p.sheet, main.year, main.detail, main.mode, main.P) : null }));
     page.closeSheet();
   });
   for (const bad of [...slips(svg), ...slips($(fx.trail))]) problems.push(`${at}: the page prints “${bad}”`);
   let levels = 1;
-  for (const n of view.R) if (n.kids) levels += checkFlow(fx, top, where, problems, [...path, n.id]);
+  if (deep) for (const n of view.R) if (n.kids) levels += checkFlow(fx, top, where, problems, [...path, n.id]);
   fx.path = [];
   return levels;
 }
+/** The measure toggle in a trail as a reader finds it: each button (its measure, words, whether pressed, whether it can be pressed, its words for a screen reader), and the sentence beside it. */
+function readMeasure(fx) {
+  const row = $(fx.trail).find(withClass('measure'))[0];
+  if (!row) return null;
+  return { id: row.attrs.id, buttons: row.find(tag('button')).map((b) => [b.attrs['data-measure'], text(b), b.attrs['aria-pressed'], 'disabled' in b.attrs, b.attrs['aria-label']]), why: text(row.find(withClass('why'))[0] ?? null) };
+}
+/** What the toggle must show for a view's `program` (null: no toggle): both measures, the one drawn pressed, one the year or purpose lacks disabled with its sentence; shorter words on a phone. */
+const measureFor = (p, narrow) => (p ? { id: 'measure', buttons: MEASURES.map((m) => [m, MEASURE_WORDS[m][narrow ? 1 : 0], String(p.measure === m), !p[m].on, MEASURE_WORDS[m][2]]), why: MEASURES.map((m) => p[m].why).filter(Boolean).join(' ') || null } : null);
+/**
+ * The way the page shows amounts now (`page.state.show`), with what the views give for the year on show in that way:
+ * its headline numbers, the note over the main diagram, and the chart of the gap. The perspective data is the page's own.
+ */
+function inMode(fy = page.state.fy) {
+  const year = file(`fiscal-years/${fy}.json`), info = index.fiscal_years.find((y) => y.fiscal_year === fy), mode = page.state.show, P = page.persp.P;
+  const kpis = kpisIn(headline(year, debtBefore(fy)), year, mode, P);
+  return { year, detail: info.detail_file ? file(info.detail_file) : null, mode, P, kpis, note: modeNote(mode, year, P, kpis), trend: historyModel(index, page.hist.H, year, mode, P, page.state.range, page.proj.Pr) };
+}
+/** What the charts of the debt and of interest are handed for CBO's projections: the page's projections.json and the newest finished year. */
+const cboOf = () => (page.proj.Pr ? { Pr: page.proj.Pr, after: lastFinished(index) } : null);
 
 // ---- 1. A render that has been overtaken ----------------------------------------------------------
 // These come first: a file can only be made to arrive late the first time the page asks for it.
@@ -370,7 +409,8 @@ const defaultYear = index.default_fiscal_year;
  * Everything on the page, element by element. A branch slides to its place from where the last diagram had it, and
  * that sum leaves a different last digit depending on where it started, so positions are compared to six decimals.
  */
-const snapshot = () => [...byId].map(([id, el]) => `#${id} ${print(el).replace(/\d+\.\d{7,}/g, (n) => Number(n).toFixed(6))}`);
+// Every decimal is rounded the same way, so float noise (123.99999999999999 against an exact 124) prints alike.
+const snapshot = () => [...byId].map(([id, el]) => `#${id} ${print(el).replace(/\d+\.\d+/g, (n) => String(Number(Number(n).toFixed(6))))}`);
 const firstDifference = (a, b) => { const i = a.findIndex((line, k) => line !== b[k]); if (i < 0) return null; let j = 0; while (a[i][j] === b[i][j]) j++; return `${a[i].slice(0, a[i].indexOf(' '))}: …${a[i].slice(Math.max(0, j - 80), j + 120)}… should be …${b[i].slice(Math.max(0, j - 80), j + 120)}…`; };
 /**
  * The reader asks for one page (`older`), and while the file ending `slow` is still on its way asks for
@@ -461,65 +501,177 @@ test('a slow answer never lands on a newer page: a state\'s county figures', asy
 /** Total debt at the end of the year before, as the page hands it to the views. */
 const debtBefore = (fy) => { const last = index.fiscal_years.find((y) => y.fiscal_year === fy - 1); return last ? { value: last.debt, date: last.debt_date } : null; };
 /** The federal diagram of one year, built from the saved files: the year, its programs and recipients where they are saved, and last year's debt. */
-const federal = (fy, group) => { const info = index.fiscal_years.find((y) => y.fiscal_year === fy); return () => topView(file(`fiscal-years/${fy}.json`), info.detail_file ? file(info.detail_file) : null, group, debtBefore(fy)); };
+/**
+ * The federal diagram of one year, built from the saved files: the year, its programs and recipients and OMB's accounts where
+ * they are saved, and last year's debt. Inside a purpose it opens on `measure` where the year has it (the page's own choice by default).
+ */
+const federal = (fy, group, measure = page.state.measure) => {
+  const info = index.fiscal_years.find((y) => y.fiscal_year === fy);
+  return () => topView(file(`fiscal-years/${fy}.json`), info.detail_file ? file(info.detail_file) : null, group, debtBefore(fy), programOf(index, fy, info.accounts_file ? file(info.accounts_file) : null, measure));
+};
 const finished = index.fiscal_years.filter((y) => y.complete);
+/** How many years the line of money out is drawn through, as the view gives them: the chart's own, then CBO's projected years. */
+const outDrawn = () => inMode().trend.points.filter((p) => p.outlays !== null).length;
+const projectedDrawn = () => { const T = inMode().trend; return T.points.filter((p, i) => p.outlays !== null && T.projected(i)).length; };
 
-/** The two lines of the chart of the gap as drawn, money out and money in: for each, the place of every finished year's point, oldest first. */
+/**
+ * The two lines of the chart of the gap as drawn, money out and money in: for each, the place of every finished year's
+ * point drawn, oldest first. A line with a year that has no value is drawn in pieces; `pieces` says how many.
+ */
 function chartLines() {
-  const points = (path) => [...path.attrs.d.matchAll(/[ML]([\d.]+),([\d.]+)/g)].map(([, x, y]) => ({ x: Number(x), y: Number(y) }));
+  const pts = (path) => [...path.attrs.d.matchAll(/[ML]([\d.]+),([\d.]+)/g)].map(([, x, y]) => ({ x: Number(x), y: Number(y) }));
+  // A line is drawn in runs, and a projection is a run of its own (dashed) that starts at the point the run before ends on: that point is one year, counted once.
+  const points = (paths) => paths.reduce((all, path) => { const q = pts(path); if (all.length && q.length && all.at(-1).x === q[0].x && all.at(-1).y === q[0].y) q.shift(); return all.concat(q); }, []);
   const lines = $('trend').find((el) => el.tag === 'path' && el.attrs.fill === 'none');
   // Money out is drawn in the colour of borrowing, as the headline number "Borrowed" is; money in is the other line.
-  const out = lines.find((el) => el.attrs.stroke === THEME[document.documentElement.dataset.theme]['--borrow']);
-  return { out: out ? points(out) : [], in: points(lines.find((el) => el !== out) ?? { attrs: { d: '' } }) };
+  const borrow = THEME[document.documentElement.dataset.theme]['--borrow'], out = lines.filter((el) => el.attrs.stroke === borrow), into = lines.filter((el) => el.attrs.stroke !== borrow);
+  const solid = (path) => !('stroke-dasharray' in path.attrs);
+  const runs = (paths) => paths.map((path) => ({ dashed: !solid(path), faint: path.attrs['stroke-opacity'] ?? null, points: pts(path) }));
+  return { out: points(out), in: points(into), pieces: [out.filter(solid).length, into.filter(solid).length], runs: { out: runs(out), in: runs(into) } };
 }
+/** The year a tooltip of the chart of the gap is for: the start of its first line, or of its second for a projected year (whose first line says what it is). */
+const tipYear = (tip) => (/^CBO projection \(/.test(tip?.[0] ?? '') ? tip[1] : tip?.[0])?.split(':')[0];
 // Node cannot measure text. In Chrome on macOS the ten characters of "Out $7.40T" are 84.3 pixels wide at the size the
 // stylesheet gives them, 0.56 of the font size each (2 December 2026). Other system fonts are wider, so a label is
 // allowed 0.63 of the font size for each character.
 const LABEL_SIZE = Number(/#trend \.big \{[^}]*font-size: (\d+)px/.exec(css)[1]), widthOf = (words) => words.length * 0.63 * LABEL_SIZE;
+const YEAR_SIZE = Number(/#trend text \{[^}]*font-size: (\d+)px/.exec(css)[1]), yearWidth = (words) => words.length * 0.63 * YEAR_SIZE;
 
 /**
  * The chart of the gap, as drawn at the width of the screen: its two lines, the labels at their ends, the years under
- * it, and what pointing at it gives. Everything is read from the chart itself, so the test does not repeat its layout.
+ * it, and what pointing at it gives, in the way the page shows amounts (web/perspective.js trendIn). Everything is read
+ * from the chart itself, so the test does not repeat its layout. After the newest finished year, where the view has CBO's
+ * projection: its years dashed and fainter (and the step into them, and nothing else), on a band of its own that starts
+ * between the newest finished year and the first projected one, and a click on a projected year opens its pop-up.
  */
 function checkChart(where, problems, fy = page.state.fy) {
-  const chart = $('trend'), hit = chart.children.at(-1), lines = chartLines(), moves = debtMoves(finished), last = finished.at(-1);
+  const chart = $('trend'), hit = chart.children.at(-1), lines = chartLines(), T = inMode(fy).trend;
   const wide = Number(chart.attrs.viewBox.split(' ')[2]);
-  // One point for each finished year on each line, oldest on the left, and never lower on the chart for a larger amount.
+  const projected = (i) => Boolean(T.projected?.(i));
+  // Each line has a point for every year drawn on it: money in can stop before money out where CBO gives fewer shares of GDP.
+  const drawnOf = (key) => T.rows.map((row, i) => ({ row, p: T.points[i], i })).filter((x) => x.p[key] !== null);
+  const drawn = { out: drawnOf('outlays'), in: drawnOf('receipts') };
   for (const [name, key] of [['out', 'outlays'], ['in', 'receipts']]) {
-    const line = lines[name];
-    if (line.length !== finished.length) { problems.push(`${where}: the line of money ${name} has ${line.length} points for ${finished.length} finished years`); return; }
-    line.forEach((p, i) => { if (i && p.x <= line[i - 1].x) problems.push(`${where}: on the line of money ${name}, ${finished[i].fiscal_year} is not to the right of the year before`); });
-    const byAmount = finished.map((row, i) => [row[key], line[i].y, row.fiscal_year]).sort((a, b) => a[0] - b[0]);
-    byAmount.forEach(([, y, fy], i) => { if (i && y > byAmount[i - 1][1]) problems.push(`${where}: on the line of money ${name}, ${fy} is drawn lower than ${byAmount[i - 1][2]}, which was less`); });
+    const line = lines[name], d = drawn[name];
+    if (line.length !== d.length) { problems.push(`${where}: the line of money ${name} has ${line.length} points for ${d.length} years drawn`); return; }
+    line.forEach((p, i) => { if (i && p.x <= line[i - 1].x) problems.push(`${where}: on the line of money ${name}, ${d[i].row.fiscal_year} is not to the right of the year before`); });
+    const byAmount = d.map((x, i) => [x.p[key], line[i].y, x.row.fiscal_year]).sort((a, b) => a[0] - b[0]);
+    byAmount.forEach(([, y, year], i) => { if (i && y > byAmount[i - 1][1]) problems.push(`${where}: on the line of money ${name}, ${year} is drawn lower than ${byAmount[i - 1][2]}, which was less`); });
+    // Dashed and fainter exactly over the projected years and the step into them: a stretch between two neighbouring years drawn is dashed when either is projected.
+    const xs = new Map(d.map((x, k) => [line[k].x, x.i]));
+    for (const run of lines.runs[name]) {
+      const at = run.points.map((p) => xs.get(p.x));
+      at.slice(1).forEach((i, k) => {
+        const want = projected(i) || projected(at[k]);
+        if (run.dashed !== want) problems.push(`${where}: on the line of money ${name}, ${T.rows[at[k]]?.fiscal_year} to ${T.rows[i]?.fiscal_year} is ${run.dashed ? '' : 'not '}dashed`);
+      });
+      if (run.dashed && run.faint !== '0.6') problems.push(`${where}: a dashed run of money ${name} is not fainter`);
+    }
   }
-  finished.forEach((row, i) => {
+  // Paths are drawn to a tenth of a pixel: where the gap is less than that on the chart's scale, the two points may meet.
+  const plotBox = chart.find((el) => el.tag === 'line' && el.attrs.stroke === 'var(--faint)' && !withClass('seam')(el))[0];
+  const top = Math.max(...T.points.flatMap((x) => [x.outlays, x.receipts]).filter((v) => typeof v === 'number')) * 1.08, tall = Number(plotBox.attrs.y2) - Number(plotBox.attrs.y1);
+  const both = drawn.out.filter((x) => x.p.receipts !== null);
+  both.forEach(({ row, p, i }) => {
+    const o = lines.out[drawn.out.findIndex((x) => x.i === i)], n = lines.in[drawn.in.findIndex((x) => x.i === i)];
     // The two lines share one scale and one place for each year: the line of money out is the higher one in a year with a gap.
-    if (lines.out[i].x !== lines.in[i].x || (lines.out[i].y < lines.in[i].y) !== (row.outlays > row.receipts)) problems.push(`${where}: in ${row.fiscal_year} the two lines do not show ${money(row.outlays)} out against ${money(row.receipts)} in`);
-    // Pointing at a year gives that year's money in and out, its gap, and how total debt moved.
-    hit.fire('pointermove', { clientX: lines.out[i].x, clientY: 100 });
-    same(problems, `${where} / chart at ${row.fiscal_year}`, 'the tooltip', readTip(), [`${row.fiscal_year}: in ${money(row.receipts)}, out ${money(row.outlays)}`, `${row.balance < 0 ? 'Gap' : 'Surplus'} ${money(Math.abs(row.balance))}`, ...(moves[row.fiscal_year] ? [`Total debt ${moves[row.fiscal_year]}`] : [])]);
+    const fine = (Math.abs(p.outlays - p.receipts) / top) * tall < 0.1 && o.y === n.y;
+    if (o.x !== n.x || (!fine && (o.y < n.y) !== (p.outlays > p.receipts))) problems.push(`${where}: in ${row.fiscal_year} the two lines do not show ${money(row.outlays)} out against ${money(row.receipts)} in`);
+  });
+  // Pointing at a year gives that year's money in and out and its gap, as shown, and how total debt moved or what they were converted with; a projected year says first what it is.
+  drawn.out.forEach(({ row, i }, k) => {
+    hit.fire('pointermove', { clientX: lines.out[k].x, clientY: 100 });
+    same(problems, `${where} / chart at ${row.fiscal_year}`, 'the tooltip', readTip(), T.tip(i).filter((x) => x !== null && x !== undefined));
+    if (projected(i) && !(/^CBO projection \(/.test(readTip()?.[0]) && readTip()?.[0].includes('not money spent'))) problems.push(`${where}: the tooltip of ${row.fiscal_year}, projected, does not begin by saying it is CBO's projection, not money spent`);
   });
   // The year on show is marked by a dashed line across its gap, from its point on one line to its point on the other. A year in progress is not on the chart and has no mark.
-  const marks = chart.find((el) => el.tag === 'line' && 'stroke-dasharray' in el.attrs).map((el) => ['x1', 'x2', 'y1', 'y2'].map((k) => Number(Number(el.attrs[k]).toFixed(1)))), on = finished.findIndex((row) => row.fiscal_year === fy);
-  same(problems, where, `the mark of the year on show, ${fy}`, marks, on < 0 ? [] : [[lines.out[on].x, lines.out[on].x, lines.out[on].y, lines.in[on].y]]);
-  // The years under the chart: each stands under its own year's point, so pointing at the chart above it gives that year. The newest finished year has one.
-  const yearLabels = chart.find((el) => el.tag === 'text' && !withClass('big')(el));
+  const marks = chart.find((el) => el.tag === 'line' && 'stroke-dasharray' in el.attrs).map((el) => ['x1', 'x2', 'y1', 'y2'].map((k) => Number(Number(el.attrs[k]).toFixed(1)))), on = drawn.out.findIndex((x) => x.row.fiscal_year === fy && !projected(x.i));
+  same(problems, where, `the mark of the year on show, ${fy}`, marks, on < 0 ? [] : [[lines.out[on].x, lines.out[on].x, lines.out[on].y, lines.in[drawn.in.findIndex((x) => x.i === drawn.out[on].i)].y]]);
+  // The years under the chart: each stands under its own year's point, so pointing at the chart above it gives that year. The newest year drawn has one.
+  const yearLabels = chart.find((el) => el.tag === 'text' && !withClass('big')(el) && !withClass('unit')(el) && !withClass('seam')(el));
   for (const label of yearLabels) {
     hit.fire('pointermove', { clientX: Number(label.attrs.x), clientY: 100 });
-    same(problems, `${where} / chart`, `the year the chart gives above the label “${text(label)}”`, readTip()?.[0].split(':')[0], text(label));
+    same(problems, `${where} / chart`, `the year the chart gives above the label “${text(label)}”`, tipYear(readTip()), text(label));
   }
-  if (!yearLabels.some((label) => text(label) === String(last.fiscal_year))) problems.push(`${where}: the newest finished year, ${last.fiscal_year}, has no label under the chart`);
+  if (!yearLabels.some((label) => text(label) === String(T.rows.at(-1).fiscal_year))) problems.push(`${where}: the newest year drawn, ${T.rows.at(-1).fiscal_year}, has no label under the chart`);
+  // The years under the chart are centred on their points and never overlap one another.
+  const placed = yearLabels.map((label) => [Number(label.attrs.x), text(label)]).sort((a, b) => a[0] - b[0]);
+  placed.forEach(([x, words], i) => { if (i && x - placed[i - 1][0] < yearWidth(words) / 2 + yearWidth(placed[i - 1][1]) / 2 + 4) problems.push(`${where}: the year labels “${placed[i - 1][1]}” and “${words}” overlap`); });
+  // Every point lies inside the plot: across the chart, and between the top and the bottom of the line that follows the pointer.
+  const plot = plotBox;
+  for (const [name, line] of [['out', lines.out], ['in', lines.in]]) line.forEach((p, i) => { if (!(p.x >= 0 && p.x <= wide && p.y >= Number(plot.attrs.y1) && p.y <= Number(plot.attrs.y2))) problems.push(`${where}: the point of money ${name} in ${drawn[name][i].row.fiscal_year} is outside the plot`); });
+  checkSeams(chart, T.seams, drawn.out.map((d, k) => [d.row.fiscal_year, lines.out[k].x]), Number(plot.attrs.y1), where, problems);
+  // The band behind CBO's years: from between the newest finished year and the first projected one to the end of the plot, its whole height. None without a projection.
+  const bands = chart.find((el) => el.tag === 'rect' && withClass('band')(el)), first = T.rows.findIndex((r, i) => projected(i));
+  if (bands.length !== (first > 0 ? 1 : 0)) problems.push(`${where}: ${bands.length} bands behind a projection are drawn`);
+  else if (first > 0) {
+    const b = bands[0], x = Number(b.attrs.x), xOf = (i) => lines.out[drawn.out.findIndex((d) => d.i === i)]?.x;
+    const [a, c] = [xOf(first - 1), xOf(first)], end = lines.out.at(-1).x;
+    if (!(a < x && x < c)) problems.push(`${where}: the band starts at ${x}, not between ${T.rows[first - 1].fiscal_year} and ${T.rows[first].fiscal_year} (${a}, ${c})`);
+    if (Math.abs(x + Number(b.attrs.width) - end) > 0.05 || Math.abs(Number(b.attrs.y) - Number(plot.attrs.y1)) > 1e-9 || Math.abs(Number(b.attrs.y) + Number(b.attrs.height) - Number(plot.attrs.y2)) > 1e-9) problems.push(`${where}: the band does not cover the plot to ${T.rows.at(-1).fiscal_year}`);
+  }
   hit.fire('pointerleave');
   same(problems, where, 'the tooltip once the pointer has left the chart', readTip(), null);
-  // At the right-hand end: what the newest finished year paid out and took in, each beside the end of its own line, and all of it on the page.
-  const ends = chart.find(withClass('big'));
-  same(problems, where, 'the labels at the end of the chart', ends.map(text), [`Out ${money(last.outlays)}`, `In ${money(last.receipts)}`]);
-  ends.forEach((label, i) => {
+  // A click on a projected year opens its pop-up, which begins by saying what it is. The first and the last are tried.
+  const proj = drawn.out.filter((d) => projected(d.i));
+  for (const d of [proj[0], proj.at(-1)].filter(Boolean)) {
+    page.closeSheet();
+    hit.fire('click', { clientX: lines.out[drawn.out.indexOf(d)].x, clientY: 100 });
+    same(problems, `${where} / click on ${d.row.fiscal_year}`, 'the pop-up', readSheet(), sheetFor(T.sheet(d.i)));
+    if (!/^CBO projection \(.*not money spent/.test(readSheet().banner ?? '')) problems.push(`${where}: the pop-up of ${d.row.fiscal_year} does not begin by saying it is CBO's projection, not money spent`);
+    page.closeSheet();
+  }
+  // At the right-hand end of each line: what its last year drawn paid out or took in, beside the end of that line, and all
+  // of it on the page. In a converted mode, or at the end of CBO's projection, a second, smaller line says what it is.
+  const ends = chart.find(withClass('big')), units = chart.find(withClass('unit'));
+  same(problems, where, 'the labels at the end of the chart', [ends.map(text), units.map(text)], [[T.ends.out[0], T.ends.in[0]], [T.ends.out[1], T.ends.in[1]].filter(Boolean)]);
+  const boxes = ends.map((label, i) => {
     const own = lines[i ? 'in' : 'out'].at(-1), other = lines[i ? 'out' : 'in'].at(-1), y = Number(label.attrs.y), x = Number(label.attrs.x);
-    if (Math.abs(y - own.y) > Math.abs(y - other.y) && own.y !== other.y) problems.push(`${where}: the label “${text(label)}” is beside the end of the other line`);
-    if (x < own.x) problems.push(`${where}: the label “${text(label)}” starts left of the end of its line`);
+    if (own.x === other.x && Math.abs(y - own.y) > Math.abs(y - other.y) && own.y !== other.y) problems.push(`${where}: the label “${text(label)}” is beside the end of the other line`);
+    if (x < own.x || x > own.x + 12.1) problems.push(`${where}: the label “${text(label)}” does not start at the end of its line`);
     if (x + widthOf(text(label)) > wide) problems.push(`${where}: the label “${text(label)}” starts ${(wide - x).toFixed(1)} pixels from the right edge of a chart ${wide} wide, and needs about ${widthOf(text(label)).toFixed(1)}`);
+    const unit = units.find((u) => Number(u.attrs.x) === x && Number(u.attrs.y) > y && Number(u.attrs.y) - y < 20) ?? null;
+    if ([T.ends.out[1], T.ends.in[1]][i] && !unit) problems.push(`${where}: the words under “${text(label)}” are not under it`);
+    if (unit && x + yearWidth(text(unit)) > wide) problems.push(`${where}: the words “${text(unit)}” run off the right edge`);
+    return { x, right: x + Math.max(widthOf(text(label)), unit ? yearWidth(text(unit)) : 0), y, lines: unit ? 2 : 1, words: text(label) };
   });
+  // Two labels whose words would meet across are far enough apart up and down not to sit on one another.
+  if (boxes.length === 2) {
+    const [a, b] = boxes;
+    const need = Math.max(a.lines, b.lines) === 2 ? LABEL_SIZE + YEAR_SIZE + 4 : LABEL_SIZE + 3;
+    if (a.x < b.right + 4 && b.x < a.right + 4 && Math.abs(a.y - b.y) < need) problems.push(`${where}: the labels “${a.words}” and “${b.words}” are ${Math.abs(a.y - b.y).toFixed(1)} pixels apart`);
+  }
+}
+
+/**
+ * Where a chart marks a change of source (`seams`, from the view): a hairline between the two years' points (`xs`, [fiscal
+ * year, x] of each year drawn), and the words for each side, shorter on a narrow chart. Each word is on the chart, over the
+ * plot (above `top`), and none sits on another.
+ */
+function checkSeams(chart, seams, xs, top, where, problems) {
+  const wide = Number(chart.attrs.viewBox.split(' ')[2]), size = Number(new RegExp(`${chart.tag === 'svg' && withClass('sincechart')(chart) ? '\\.sincechart' : '#trend'} text \\{[^}]*font-size: (\\d+)px`).exec(css)[1]);
+  const lines = chart.find((el) => el.tag === 'line' && withClass('seam')(el)), words = chart.find((el) => el.tag === 'text' && withClass('seam')(el));
+  same(problems, where, 'how many changes of source are marked', lines.length, seams.length);
+  // The longer words where both fit on the chart beside the hairline, else the shorter ones that fit.
+  const fits = (x, w, side) => !w || (side < 0 ? x - 5 - w.length * 0.63 * size >= 0 : x + 5 + w.length * 0.63 * size <= wide);
+  const want = [];
+  seams.forEach((sm, k) => {
+    const x = Number(lines[k]?.attrs.x1), [a, b] = sm.at.map((fy) => xs.find(([y]) => y === fy)?.[1]);
+    if (a !== undefined && b !== undefined && !(a < x && x < b)) problems.push(`${where}: the hairline between ${sm.at.join(' and ')} is at ${x}, not between their points (${a}, ${b})`);
+    if (lines[k] && lines[k].attrs.stroke !== 'var(--faint)') problems.push(`${where}: the hairline between ${sm.at.join(' and ')} is not faint`);
+    const words = fits(x, sm.left, -1) && fits(x, sm.right, 1) ? [sm.left, sm.right] : sm.short.map((w, j) => (fits(x, w, j ? 1 : -1) ? w : null));
+    // Each side that has words is named: one side alone would leave the other unexplained.
+    words.forEach((w, j) => { if (!w && (j ? sm.right : sm.left)) problems.push(`${where}: the change between ${sm.at.join(' and ')} has no words on its ${j ? 'right' : 'left'}`); });
+    want.push(...words.filter(Boolean));
+  });
+  same(problems, where, 'the words at the changes of source', words.map(text), want);
+  const boxes = words.map((t) => { const w = text(t).length * 0.63 * size, x = Number(t.attrs.x), left = t.attrs['text-anchor'] === 'end' ? x - w : x; return { left, right: left + w, y: Number(t.attrs.y), words: text(t) }; });
+  for (const bx of boxes) {
+    if (bx.left < 0 || bx.right > wide) problems.push(`${where}: “${bx.words}” runs off a chart ${wide} wide (${bx.left.toFixed(1)} to ${bx.right.toFixed(1)})`);
+    if (bx.y > top) problems.push(`${where}: “${bx.words}” is inside the plot`);
+  }
+  // A line of text is about 1.2 times its size high in Chrome (a 13-pixel line, 15.5): rows closer than that touch.
+  boxes.forEach((p, i) => boxes.slice(i + 1).forEach((q) => { if (Math.abs(p.y - q.y) < size * 1.2 && p.left < q.right + 4 && q.left < p.right + 4) problems.push(`${where}: “${p.words}” and “${q.words}” overlap`); }));
 }
 
 /** The top of the page for the year on show: title, headline numbers and their pop-ups, the year buttons, and the chart of the gap. */
@@ -527,31 +679,92 @@ function checkTop(year, where, problems) {
   const fy = year.fiscal_year, spent = year.figures['outlays.total'].value;
   // The title is the amount in the middle of the diagram, with its unit written out.
   same(problems, where, 'the title', $('title').children.map(text), [`Where ${money(spent).replace('T', ' trillion').replace('B', ' billion')} went`, '', `${fy}${year.complete ? '' : ', so far'}`]);
-  const kpis = headline(year, debtBefore(fy));
-  same(problems, where, 'the headline numbers', $('kpis').children.map((b) => b.children.map(text)), kpis.map((k) => [k.label, ...(k.when ? [k.when] : []), k.text]));
+  // In the way the page shows amounts: converted, with what they are in on a line under each, or in dollars.
+  const M = inMode(fy), kpis = M.kpis;
+  same(problems, where, 'the headline numbers', $('kpis').children.map((b) => b.children.map(text)), kpis.map((k) => [k.label, ...(k.when ? [k.when] : []), k.text, ...(k.unit ? [k.unit] : [])]));
   $('kpis').children.forEach((button, i) => {
     button.fire('click');
-    same(problems, `${where} / ${kpis[i].label}`, 'the pop-up', readSheet(), sheetFor(kpis[i].sheet));
+    same(problems, `${where} / ${kpis[i].label}`, 'the pop-up', readSheet(), sheetFor({ ...kpis[i].sheet, conv: kpis[i].conv }));
     page.closeSheet();
   });
   same(problems, where, 'the year buttons', $('years').children.map((b) => [text(b), b.attrs['aria-current'] ?? null]), index.fiscal_years.map((y) => [y.complete ? String(y.fiscal_year) : `${y.fiscal_year} so far`, y.fiscal_year === fy ? 'true' : null]));
-  same(problems, where, 'the sentence over the chart of the gap', text($('timecap')), gapCaption(finished, year));
+  same(problems, where, 'the sentence over the chart of the gap', text($('timecap')), M.trend.caption);
   checkChart(where, problems, fy);
   for (const id of ['title', 'kpis', 'years', 'trend', 'timecap']) for (const bad of slips($(id))) problems.push(`${where}: #${id} prints “${bad}”`);
 }
 
-test('every federal diagram, in every year and both groupings: the page prints the heading, numbers, tooltips and pop-ups the view gives, at every level', async () => {
+test('every federal diagram, in every year and both groupings, and inside a purpose in both measures: the page prints the heading, numbers, tooltips and pop-ups the view gives, at every level', async () => {
   const problems = [];
   let levels = 0;
-  for (const fy of years) for (const group of ['purpose', 'agency']) {
-    await show({ fy, group });
-    checkTop(file(`fiscal-years/${fy}.json`), `${fy} by ${group}`, problems);
-    const n = checkFlow(page.mainFlow, federal(fy, group), `${fy} by ${group}`, problems);
-    assert.ok(n >= 1 + (group === 'agency' ? 1 : 0), `${fy} by ${group}: only ${n} levels were drawn`);
-    levels += n;
-  }
+  try {
+    for (const fy of years) for (const group of ['purpose', 'agency']) {
+      page.state.measure = 'paid';
+      await show({ fy, group });
+      checkTop(file(`fiscal-years/${fy}.json`), `${fy} by ${group}`, problems);
+      const n = checkFlow(page.mainFlow, federal(fy, group), `${fy} by ${group}`, problems);
+      assert.ok(n >= 1 + (group === 'agency' ? 1 : 0), `${fy} by ${group}: only ${n} levels were drawn`);
+      levels += n;
+    }
+    // Money committed, in each year that has both measures: with one measure only, a purpose opens on it whatever is chosen, and that was walked above.
+    for (const fy of index.fiscal_years.filter((y) => y.detail_file && y.accounts_file).map((y) => y.fiscal_year)) {
+      page.state.measure = 'committed';
+      await show({ fy, group: 'purpose' });
+      levels += checkFlow(page.mainFlow, federal(fy, 'purpose'), `${fy} by purpose, committed`, problems);
+    }
+  } finally { page.state.measure = 'paid'; await show({ fy: defaultYear, group: 'purpose' }); }
   assert.ok(levels > years.length * 2, 'no level below the top was reached');
   none(problems, 'the page does not print what the view gives');
+});
+
+test('in every way of showing amounts and every year: the headline numbers and their pop-ups, the note over the diagram, the pop-ups of its branches, the chart of the gap and its sentence, the sections that stay in dollars, and the footer; "of every $100" does not change', async () => {
+  const problems = [];
+  // The saved perspective data, or a made-up one where none is saved, so the page is always checked converting.
+  const run = async () => {
+    const modes = ['share', 'real', 'per_person'].filter((m) => page.persp.on[m]);
+    assert.ok(modes.length, 'no way of showing amounts other than dollars converts anything');
+    const shares = () => $('flow').find(withClass('item')).map((g) => [g.attrs['aria-label'], text(g.find(withClass('sub'))[0] ?? null)]);
+    for (const fy of years) {
+      page.state.show = 'dollars';
+      await show({ fy, group: 'purpose' });
+      const inDollars = shares();
+      for (const id of ['debt', 'interest', 'trust-funds']) if ($(`${id}-body`).find(withClass('kept')).length) problems.push(`${fy}: #${id} says it stays in dollars in dollars`);
+      for (const mode of modes) {
+        page.state.show = mode;
+        await show({ fy, group: 'purpose' });
+        const where = `${fy} ${mode}`, year = file(`fiscal-years/${fy}.json`);
+        checkTop(year, where, problems);
+        // The diagram stays in dollars: its top level is the view's, every pop-up gives the amount converted, and the shares do not move.
+        checkFlow(page.mainFlow, federal(fy, 'purpose'), where, problems, [], false);
+        same(problems, where, 'the branches and their shares', shares(), inDollars);
+        // The sections that stay in dollars say so at their top.
+        const charted = { debt: Boolean(debtChartModel(page.hist.H, year, mode, page.persp.P, cboOf())), interest: Boolean(interestChartModel(page.hist.H, year, mode, page.persp.P, cboOf())) };
+        for (const id of ['debt', 'interest', 'trust-funds']) if (!$(id).hidden) same(problems, where, `the first line of #${id}`, text($(`${id}-body`).find(withClass('kept'))[0] ?? null), dollarsOnly(id, mode, { chart: charted[id] ?? false }));
+        // The charts since 1940 at the end of the debt and interest sections follow the switch.
+        for (const [id, make] of [['debt', debtChartModel], ['interest', interestChartModel]]) if (!$(id).hidden) await checkSince($(`${id}-body`), make(page.hist.H, year, mode, page.persp.P, cboOf()), `${where} #${id}`, problems);
+        // The outlook: CBO's own shares of GDP, or in dollars where CBO publishes none, and the line that says which.
+        await checkOutlook(fy, `${where} #outlook`, problems, { sheets: false });
+        // The footer names the source the amounts are converted with.
+        const footer = text($('footer'));
+        for (const [m, name] of [['share', 'Bureau of Economic Analysis'], ['real', 'Bureau of Labor Statistics'], ['per_person', 'population estimates']]) if (footer.includes(name) !== (m === mode)) problems.push(`${where}: the footer ${footer.includes(name) ? 'names' : 'does not name'} ${name}`);
+        if (!/ Amounts are in dollars of each year unless Show amounts as says otherwise\. /.test(footer)) problems.push(`${where}: the footer says ${footer}`);
+      }
+    }
+    // Every level of the default year, in both groupings, in one way of showing amounts.
+    page.state.show = modes[0];
+    for (const group of ['purpose', 'agency']) { await show({ fy: defaultYear, group }); checkFlow(page.mainFlow, federal(defaultYear, group), `${defaultYear} by ${group} ${modes[0]}`, problems); }
+    // Inside each purpose of the newest year with OMB's accounts, in money paid out: OMB's pop-ups give the amount converted too.
+    const paidYear = Math.max(...index.fiscal_years.filter((y) => y.accounts_file).map((y) => y.fiscal_year));
+    if (Number.isFinite(paidYear)) {
+      page.state.measure = 'paid';
+      await show({ fy: paidYear, group: 'purpose' });
+      for (const n of resolve({ top: page.mainFlow.top, path: [] }).R.filter((x) => x.kids && x.id !== 'flow.other_functions')) checkFlow(page.mainFlow, federal(paidYear, 'purpose', 'paid'), `${paidYear} paid out ${modes[0]}`, problems, [n.id], false);
+    }
+  };
+  try {
+    if (fileOf(index, 'perspective')) await run();
+    else await withPerspective(madeUpPerspective(), run);
+  } finally { page.state.show = 'dollars'; await show({ fy: defaultYear, group: 'purpose' }); }
+  none(problems, 'the page does not show amounts as the switch says');
 });
 
 test('made-up diagram: the heading is the published amount, not the height of the bars, and an amount below zero keeps its sign in the pop-up', () => {
@@ -643,10 +856,12 @@ test('the page\'s own controls: year, grouping, measure, opening a branch and go
     switches.find((el) => el.dataset.mode === mode).fire('click');
     await turn();
     assert.deepEqual(pressed('mode'), [['total', String(mode === 'total')], ['per_person', String(mode === 'per_person')]]);
-    const rows = file(`states/${defaultYear}.json`).states.filter((st) => outlineId(st.name)), problems = [];
+    const rows = nationalRows(file(`states/${defaultYear}.json`)).filter((st) => outlineId(st.name)), problems = [];
     checkMap($('mapstage'), rows, [], mode, `after pressing ${mode}`, problems);
     none(problems, 'the map does not show the measure its button names');
     assert.ok(text($('landcap')).startsWith(mode === 'total' ? 'Federal money by state' : 'Federal money per resident'), text($('landcap')));
+    // Per person, the map divides by the Census Bureau's estimates, and the footer names them.
+    assert.equal(text($('footer')).includes('population estimates'), mode === 'per_person', `the footer with the map ${mode}`);
     // Pointing at a state gives its figure in the measure on show, and the tooltip goes when the pointer leaves.
     const pointed = rows.find((st) => typeof st[measure(mode)] === 'number'), shape = shapesOf($('mapstage')).get(pointed.name)[0];
     shape.fire('pointermove', { clientX: 300, clientY: 300 });
@@ -731,6 +946,1239 @@ test('the page\'s own controls: year, grouping, measure, opening a branch and go
   } finally { setScreen(1440); await show({ fy: defaultYear, group: 'purpose' }); }
 });
 
+test('inside a purpose, the measure toggle: paid out first where the year has both, a press draws the other measure at the purpose and closes a pop-up, the choice is kept from year to year, a measure that cannot be chosen says why and does nothing, an account opens its pop-up, and on a phone the toggle fits', async (t) => {
+  const both = index.fiscal_years.filter((y) => y.accounts_file && y.detail_file).map((y) => y.fiscal_year);
+  if (!both.length) return t.skip('no year has both OMB\'s accounts and USAspending.gov\'s programs');
+  const toggleButton = (m) => $('trail').find(withClass('measure'))[0]?.find(tag('button')).find((b) => b.attrs['data-measure'] === m);
+  const pressed = () => readMeasure(page.mainFlow)?.buttons.map(([m, , on, off]) => [m, on, off]) ?? null;
+  const heading = () => text($('flow').find(withClass('colhead'))[0].find(tag('tspan'))[0] ?? $('flow').find(withClass('colhead'))[0]);
+  const item = (label) => $('flow').find(withClass('item')).find((g) => g.attrs['aria-label'].startsWith(`${label}:`));
+  const problems = [];
+  try {
+    page.state.measure = 'paid';
+    const fy = both.at(-1);
+    await show({ fy, group: 'purpose' });
+    assert.equal(readMeasure(page.mainFlow), null, 'the toggle is shown at the top of the diagram');
+    // A purpose opens on money paid out, OMB's accounts, and the footer names OMB while they are on show.
+    const top = resolve({ top: page.mainFlow.top, path: [] });
+    const purpose = top.R.find((n) => n.kids && n.id !== 'flow.other_functions');
+    item(purpose.label).fire('click');
+    assert.deepEqual([page.mainFlow.path, pressed(), heading()], [[purpose.id], [['paid', 'true', false], ['committed', 'false', false]], 'OMB · paid out']);
+    assert.ok(page.flowUses.has('omb') && text($('footer')).includes('Office of Management and Budget'), 'the footer does not name OMB beside its accounts');
+    checkFlow(page.mainFlow, federal(fy, 'purpose', 'paid'), `${fy} paid`, problems, [purpose.id], false);
+    const back = () => { page.mainFlow.path = [purpose.id]; page.drawFlow(page.mainFlow); }; // checkFlow leaves the diagram's path at the top
+    back();
+    // Committed: a pop-up left open closes, the purpose is drawn in USAspending.gov's measure, and the choice is the page's.
+    $('kpis').children[0].fire('click');
+    toggleButton('committed').fire('click');
+    assert.deepEqual([readSheet().open, page.state.measure, page.mainFlow.path, pressed(), heading(), page.flowUses.has('omb')], [false, 'committed', [purpose.id], [['paid', 'false', false], ['committed', 'true', false]], 'USAspending.gov · committed', false]);
+    checkFlow(page.mainFlow, federal(fy, 'purpose', 'committed'), `${fy} committed`, problems, [purpose.id], false);
+    back();
+    // From a program inside it, paid out goes back to the purpose itself, drawn in OMB's measure.
+    const program = resolve({ top: page.mainFlow.top, path: [purpose.id] }).R.find((n) => n.kids);
+    if (program) {
+      item(program.label).fire('click');
+      assert.equal(page.mainFlow.path.length, 2);
+      assert.deepEqual(readMeasure(page.mainFlow).buttons.map((b) => b[2]), ['false', 'true'], 'the toggle is not kept beneath the purpose');
+      toggleButton('paid').fire('click');
+      assert.deepEqual([page.mainFlow.path, heading()], [[purpose.id], 'OMB · paid out']);
+      toggleButton('committed').fire('click');
+    }
+    // From inside a group of smaller ones, which both measures have under one name, a press goes back to the purpose
+    // itself, not into the other measure's group.
+    const grouped = top.R.filter((n) => n.kids && n.id !== 'flow.other_functions').find((n) => MEASURES.every((m) => resolve({ top: federal(fy, 'purpose', m), path: [n.id] }).R.some((x) => x.id === 'other' && x.kids)));
+    assert.ok(grouped, `${fy}: no purpose has a group of smaller ones in both measures`);
+    for (const [from, to] of [['committed', 'paid'], ['paid', 'committed']]) {
+      page.state.measure = from;
+      page.mainFlow.path = [grouped.id, 'other'];
+      page.drawFlow(page.mainFlow);
+      assert.deepEqual(page.mainFlow.path, [grouped.id, 'other']);
+      toggleButton(to).fire('click');
+      assert.deepEqual([page.mainFlow.path, pressed().find(([m]) => m === to)[1]], [[grouped.id], 'true'], `pressing ${to} inside a group of ${from}`);
+    }
+    toggleButton('committed').fire('click');
+    page.mainFlow.path = [purpose.id];
+    page.drawFlow(page.mainFlow);
+    // The choice is kept when the year changes, in a year that has both.
+    const other = both.find((y) => y !== fy);
+    if (other) {
+      await show({ fy: other, group: 'purpose', path: [purpose.id] });
+      assert.deepEqual([pressed()?.map((b) => b[1]), heading()], [['false', 'true'], 'USAspending.gov · committed'], `${other}: the reader's choice was not kept`);
+    }
+    // Back to paid out, then into a subfunction, and an account there: a click opens its pop-up, as the view gives it.
+    page.state.measure = 'paid';
+    const split = top.R.flatMap((n) => (n.id === 'flow.other_functions' ? [] : [n])).find((n) => n.kids && resolve({ top: federal(fy, 'purpose', 'paid'), path: [n.id] }).headR === 'Subfunctions');
+    const path = split ? [split.id, resolve({ top: federal(fy, 'purpose', 'paid'), path: [split.id] }).R.find((n) => n.kids).id] : [purpose.id];
+    await show({ fy, group: 'purpose', path });
+    const level = resolve({ top: federal(fy, 'purpose', 'paid'), path: [...path] }), account = level.R.find((n) => /^a/.test(n.id));
+    assert.ok(account, `${fy}: no account is drawn at ${path.join(' / ')}`);
+    item(account.label).fire('click');
+    const p = printed(level, account);
+    same(problems, `${fy} ${path.join(' / ')} / ${account.label}`, 'the pop-up of an account', readSheet(), sheetFor({ label: account.label, value: p.sheet, share: p.shareText ? p.share : null, shareText: p.shareText, ch: account.ch, desc: account.desc, list: account.list, src: account.src, req: account.req, reqNote: account.reqNote }));
+    assert.match(readSheet().source, /^Exactly \$[\d,.]+ (\(published in thousands: -?\d+\)|· calculated by OpenGov: \d+ published rows added together) · OMB, Public Budget Database, /);
+    page.closeSheet();
+    // A year with one measure only: the other is disabled and says why, and pressing it changes nothing.
+    for (const [y, off] of [[index.fiscal_years.find((x) => !x.accounts_file && x.detail_file), 'paid'], [index.fiscal_years.find((x) => x.accounts_file && !x.detail_file), 'committed']]) {
+      if (!y) continue;
+      await show({ fy: y.fiscal_year, group: 'purpose' });
+      const opens = resolve({ top: page.mainFlow.top, path: [] }).R.find((n) => n.kids && n.id !== 'flow.other_functions');
+      item(opens.label).fire('click');
+      const view = resolve({ top: page.mainFlow.top, path: [opens.id] }), before = readMeasure(page.mainFlow);
+      assert.deepEqual(pressed().find(([m]) => m === off), [off, 'false', true], `${y.fiscal_year}: ${off} can be pressed`);
+      assert.equal(before.why, view.program[off].why);
+      assert.ok(before.why, `${y.fiscal_year}: ${off} does not say why it cannot be chosen`);
+      toggleButton(off).fire('click');
+      assert.deepEqual([readMeasure(page.mainFlow), page.mainFlow.path, page.state.measure], [before, [opens.id], 'paid'], `${y.fiscal_year}: pressing ${off} changed the page`);
+    }
+    // Without history.json and the President's request nothing else on the page is OMB's: the footer names OMB while its accounts are on show, and only then.
+    const files = index.files;
+    try {
+      index.files = { ...files, history: null, request: null };
+      await show({ fy, group: 'purpose' });
+      assert.ok(!text($('footer')).includes('Office of Management and Budget'), 'the footer names OMB at the top of the diagram');
+      item(purpose.label).fire('click');
+      assert.ok(text($('footer')).includes('Office of Management and Budget'), 'the footer does not name OMB beside its accounts');
+      toggleButton('committed').fire('click');
+      assert.ok(!text($('footer')).includes('Office of Management and Budget'), 'the footer names OMB beside USAspending.gov\'s programs');
+      page.state.measure = 'paid';
+    } finally { index.files = files; }
+    // On a phone: shorter words, and the toggle fits on one line inside the page's margins.
+    setScreen(390);
+    await show({ fy, group: 'purpose', path: [purpose.id] });
+    const narrowSeg = /@media \(max-width: 760px\) \{[^\n]*\.seg button \{ padding: 5px (\d+)px; font-size: (\d+)px; \}/.exec(css);
+    const row = readMeasure(page.mainFlow).buttons.reduce((w, [, words]) => w + words.length * 0.63 * Number(narrowSeg[2]) + 2 * Number(narrowSeg[1]), 6);
+    assert.deepEqual(readMeasure(page.mainFlow).buttons.map((b) => b[1]), MEASURES.map((m) => MEASURE_WORDS[m][1]));
+    assert.ok(row <= 390 - 2 * 16, `the toggle needs about ${row.toFixed(0)} pixels`);
+    checkFlow(page.mainFlow, federal(fy, 'purpose', 'paid'), `390 wide, ${fy} paid`, problems, [purpose.id], false);
+  } finally { setScreen(1440); page.state.measure = 'paid'; await show({ fy: defaultYear, group: 'purpose' }); }
+  none(problems, 'the program level does not show what the view gives');
+});
+
+test('thin branches: two neighbouring one-line labels never touch, on a phone or a wide screen, at the top of the diagram and inside every purpose in both measures', async () => {
+  // A one-line label is centred on its branch (the label's group is moved to the branch's middle). A line of text is about
+  // 1.2 times its size high in Chrome, so two such labels closer than that touch. The sizes are the stylesheet's.
+  const size = (narrow) => Number((narrow ? /@media \(max-width: 760px\) \{[^\n]*\.item \.name \{ font-size: (\d+)px; \}/ : /\n\s*\.item \.name \{[^}]*font-size: (\d+)px;/).exec(css)[1]);
+  const problems = [];
+  const fys = [defaultYear, Math.max(...index.fiscal_years.filter((y) => y.accounts_file && y.detail_file).map((y) => y.fiscal_year))].filter(Number.isFinite);
+  try {
+    for (const width of [390, 1440]) {
+      setScreen(width);
+      const line = size(width < 760) * 1.2;
+      for (const fy of fys) for (const measure of MEASURES) {
+        page.state.measure = measure;
+        await show({ fy, group: 'purpose' });
+        const top = resolve({ top: page.mainFlow.top, path: [] });
+        for (const path of [[], ...top.R.filter((n) => n.kids && n.id !== 'flow.other_functions').map((n) => [n.id])]) {
+          page.mainFlow.path = [...path];
+          page.drawFlow(page.mainFlow);
+          // The branches on the right, top to bottom: where each label sits, and whether it is one line (no number of its own under the name).
+          const right = $('flow').find(withClass('item')).slice(resolve({ top: page.mainFlow.top, path: [...path] }).L.length).map((g) => {
+            const label = g.children.at(-1);
+            return { y: Number(/translate\(0,([-\d.e]+)\)/.exec(label.attrs.transform)[1]), one: !label.find(withClass('val')).length, words: g.attrs['aria-label'] };
+          });
+          right.forEach((b, i) => { const a = right[i - 1]; if (a && a.one && b.one && b.y - a.y < line) problems.push(`${width} wide, ${fy} ${measure} / ${path.join(' / ') || 'top'}: “${a.words}” and “${b.words}” are ${(b.y - a.y).toFixed(1)} pixels apart`); });
+        }
+      }
+    }
+  } finally { setScreen(1440); page.state.measure = 'paid'; await show({ fy: defaultYear, group: 'purpose' }); }
+  none(problems, 'the labels of thin branches touch');
+});
+
+// ---- 2b. The page around the diagrams: its order, the jump row, the switch and the footer ------------
+
+/** The heading a section has in the page's markup. */
+const headingOf = (id) => new RegExp(`<section[^>]* id="${id}"[^>]*>\\s*<h2[^>]*>([^<]*)</h2>`).exec(markup)?.[1] ?? null;
+/** The page's links to its sections, as [href, words], in the order shown. */
+const jumpLinks = () => $('jumps').children.map((a) => [a.attrs.href, text(a)]);
+const SECTION_IDS = ['debt', 'interest', 'trust-funds', 'outlook'];
+
+test('the page in order: the diagram, the year buttons, the gap, the debt, interest, the trust funds, the outlook, then the states', () => {
+  const at = (id) => markup.indexOf(` id="${id}"`);
+  const order = ['title', 'kpis', 'show', 'jumps', 'trail', 'stage', 'years', 'history', ...SECTION_IDS, 'states', 'statepanel', 'footer'];
+  for (const id of order) assert.ok(at(id) >= 0, `the page has no #${id}`);
+  assert.deepEqual([...order].sort((a, b) => at(a) - at(b)), order);
+  assert.deepEqual(['history', ...SECTION_IDS].map(headingOf), ['The gap, year by year', 'The debt', 'Interest on the debt', 'Social Security and Medicare trust funds', 'Where it is heading']);
+  // The map's section keeps its class, and gets the id the jump row links to.
+  assert.match(markup, /<section class="land" id="states">/);
+  // A section the page has no drawing for yet is hidden as the page opens, and so are the switch and the jump row.
+  for (const id of [...SECTION_IDS, 'show', 'jumps']) assert.ok(new RegExp(`id="${id}"[^>]* hidden`).test(markup), `#${id} is not hidden as the page opens`);
+});
+
+test('the jump row: a link to each section that is drawn, in the order of the page, and none to a section that is not', async () => {
+  const check = (where) => {
+    const links = jumpLinks();
+    for (const [href] of links) assert.ok($(href.slice(1)) && !$(href.slice(1)).hidden, `${where}: the jump row links ${href}, which is not drawn`);
+    // Each section that is drawn has its link. "Since 1940" goes to the gap chart, and only once the chart can start in 1940.
+    for (const id of [...SECTION_IDS, 'states']) assert.equal(links.some(([href]) => href === `#${id}`), !$(id).hidden, `${where}: #${id} is ${$(id).hidden ? 'hidden' : 'drawn'}`);
+    assert.equal(links.some(([href]) => href === '#history'), page.trendRanges.since1940, `${where}: the link to the chart from 1940`);
+    assert.equal($('jumps').hidden, links.length === 0, `${where}: the jump row`);
+    for (const bad of slips($('jumps'))) assert.fail(`${where}: the jump row prints “${bad}”`);
+  };
+  await show({ fy: defaultYear, group: 'purpose' });
+  check('as the data stands');
+  for (const fy of years) { await show({ fy }); check(`${fy}`); }
+  // Made up: a section with a drawing. It is drawn, and linked, only when its data exists and the drawing says it drew.
+  const debtPart = page.SECTIONS.debt, kept = { ...debtPart };
+  try {
+    Object.assign(debtPart, { has: () => true, draw: async () => true });
+    page.trendRanges.since1940 = true;
+    await show({ fy: defaultYear });
+    assert.equal($('debt').hidden, false);
+    check('with a drawing for the debt');
+    assert.deepEqual(jumpLinks().filter(([href]) => ['#debt', '#history', '#states'].includes(href)), [['#debt', 'The debt'], ['#history', 'Since 1940'], ['#states', 'States']]);
+    for (const made of [{ has: () => false }, { has: () => true, draw: async () => false }]) {
+      Object.assign(debtPart, made);
+      await show({ fy: defaultYear });
+      assert.equal($('debt').hidden, true, 'a section is drawn without its data or its drawing');
+      check('without its data or its drawing');
+    }
+  } finally {
+    Object.assign(debtPart, kept);
+    page.trendRanges.since1940 = false;
+    await show({ fy: defaultYear });
+  }
+  check('as the data stands, again');
+});
+
+/**
+ * A made-up perspective.json for every year of the index and one more year to be the real-terms base (2031, which no
+ * saved file has, so its name on a button can only come from here). `gdp`, `cpi` and `pop` say whether the years have
+ * what each way of showing amounts needs: four quarters of GDP, every month's price index, a population.
+ */
+function madeUpPerspective({ gdp: all = true, cpi = true, pop = true, base = 2031, without = [] } = {}) {
+  const year = (fy, gdp = all && !without.includes(fy)) => ({
+    fiscal_year: fy, period: `October ${fy - 1} to September ${fy}`, months: 12,
+    gdp: gdp ? 25e12 : null, gdp_complete: gdp, gdp_source: gdp ? 'bea_nipa' : null, gdp_quarters: gdp ? [`${fy - 1}Q4`, `${fy}Q1`, `${fy}Q2`, `${fy}Q3`].map((q) => [q, '25,000,000']) : without.includes(fy) ? [[`${fy - 1}Q4`, '25,000,000']] : [], gdp_release: '2031-01-01', gdp_previous: null, gdp_cell: null,
+    cpi: cpi ? 300 : null, cpi_months: cpi ? Array.from({ length: 12 }, (_, i) => [`${fy - (i < 3 ? 1 : 0)}-${String(((i + 9) % 12) + 1).padStart(2, '0')}`, '300.000']) : [], cpi_never: [], cpi_complete: cpi, cpi_debt_month: cpi ? [`${fy}-09`, '300.000'] : null,
+    population: pop ? 340e6 : null, population_date: pop ? `${fy}-07-01` : null, population_file: pop ? 'v2031' : null, population_basis: pop ? 'resident population' : null, population_substitute: false,
+  });
+  return {
+    base: { fiscal_year: base, cpi: 300, months_used: 12, never_published: [] },
+    sources: { gdp: { url: 'https://example.invalid/gdp.txt', raw_path: 'data/raw/made-up/gdp.json', alfred: 'https://example.invalid/alfred?vintage_date=' }, gdp_early: null, cpi: { url: 'https://example.invalid/cpi.csv', raw_path: 'data/raw/made-up/cpi.json', bls_page: 'https://example.invalid/bls' }, population: [{ file: 'v2031', title: 'Made-up estimates', url: 'https://example.invalid/pop.csv', raw_path: 'data/raw/made-up/pop.json', years: [2015, 2031] }] },
+    years: [...years, base].map((fy) => year(fy)),
+  };
+}
+/**
+ * The page with a made-up perspective.json in place of the saved one (or none, for `null`), while `work` runs. The page
+ * keeps a file it has loaded, by its address, so each made-up file has an address of its own; `swap(P)` puts another
+ * made-up file in its place, as a new download would.
+ */
+let madeUpFiles = 0;
+const swapPerspective = (P) => { const path = `made-up/perspective-${++madeUpFiles}.json`; fakes.set(path, P); index.files = { ...index.files, perspective: path }; };
+async function withPerspective(P, work) {
+  const files = index.files;
+  try {
+    if (P === null) index.files = { ...files, perspective: null };
+    else swapPerspective(P);
+    await work();
+  } finally {
+    index.files = files;
+    page.state.show = 'dollars';
+    setScreen(1440);
+    await show({ fy: defaultYear });
+  }
+}
+
+test('the switch "Show amounts as": offered only when a way of showing amounts other than dollars converts something; a way that converts nothing cannot be pressed; the pressed one is the reader\'s, with shorter words on a narrow screen', async () => {
+  const buttons = () => switches.filter((el) => 'show' in el.dataset);
+  const read = () => buttons().map((b) => [b.dataset.show, text(b), b.attrs['aria-label'] ?? null, b.attrs['aria-pressed'], Boolean(b.disabled)]);
+  const footer = () => text($('footer'));
+  const press = async (i) => { buttons()[i].fire('click'); await turn(); };
+  await show({ fy: defaultYear });
+  // It is its own switch: the map's Total and Per person keep their own attribute and state.
+  assert.deepEqual(buttons().map((b) => b.dataset.show), ['dollars', 'share', 'real', 'per_person']);
+  assert.ok(buttons().every((b) => !('mode' in b.dataset)), 'the switch reuses the map\'s data-mode');
+  // As the data stands: offered exactly when the saved perspective data converts something, each button pressable exactly when its way converts something.
+  const saved = fileOf(index, 'perspective') ? file(fileOf(index, 'perspective')) : null;
+  const can = (P) => ({ dollars: true, share: P.years.some((y) => years.includes(y.fiscal_year) && y.gdp_complete && y.gdp > 0), real: P.base?.cpi > 0 && P.years.some((y) => y.fiscal_year === P.base.fiscal_year) && P.years.some((y) => years.includes(y.fiscal_year) && y.cpi_complete && y.cpi > 0), per_person: P.years.some((y) => years.includes(y.fiscal_year) && y.population > 0) });
+  if (saved) {
+    const on = can(saved), offered = on.share || on.real || on.per_person;
+    assert.equal($('show').hidden, !offered);
+    if (offered) assert.deepEqual(read().map((b) => b[4]), ['dollars', 'share', 'real', 'per_person'].map((m) => !on[m]));
+  } else assert.equal($('show').hidden, true);
+  // No perspective data: hidden, and the footer says amounts are not adjusted for inflation.
+  await withPerspective(null, async () => {
+    await show({ fy: defaultYear });
+    assert.equal($('show').hidden, true, 'the switch is shown without perspective data');
+    assert.match(footer(), / Amounts are in dollars of each year, not adjusted for inflation\. /);
+  });
+  // Perspective data that converts nothing: hidden too. Its buttons would change nothing.
+  await withPerspective(madeUpPerspective({ gdp: false, cpi: false, pop: false }), async () => {
+    await show({ fy: defaultYear });
+    assert.equal($('show').hidden, true, 'the switch is shown although no way of showing amounts converts anything');
+    assert.equal(page.state.show, 'dollars');
+  });
+  // Data for a share of GDP only: offered, with the two ways that convert nothing not pressable. Pressing one changes nothing.
+  await withPerspective(madeUpPerspective({ cpi: false, pop: false }), async () => {
+    await show({ fy: defaultYear });
+    assert.equal($('show').hidden, false);
+    assert.deepEqual(read(), [['dollars', 'Dollars', 'Dollars', 'true', false], ['share', '% of GDP', 'Percent of GDP', 'false', false], ['real', '2031 dollars', '2031 dollars', 'false', true], ['per_person', 'Per person', 'Per person', 'false', true]]);
+    for (const i of [2, 3]) { await press(i); assert.equal(page.state.show, 'dollars', `${buttons()[i].dataset.show} could be pressed`); }
+    assert.deepEqual(read().map((b) => b[3]), ['true', 'false', 'false', 'false']);
+    assert.match(footer(), / Amounts are in dollars of each year unless Show amounts as says otherwise\. /);
+  });
+  // Everything converts: a press moves the switch and is kept; the map's own switch does not move; an open pop-up closes.
+  await withPerspective(madeUpPerspective(), async () => {
+    await show({ fy: defaultYear });
+    assert.deepEqual(read(), [['dollars', 'Dollars', 'Dollars', 'true', false], ['share', '% of GDP', 'Percent of GDP', 'false', false], ['real', '2031 dollars', '2031 dollars', 'false', false], ['per_person', 'Per person', 'Per person', 'false', false]]);
+    const mapBefore = switches.filter((el) => 'mode' in el.dataset).map((el) => el.attrs['aria-pressed']);
+    $('kpis').children[0].fire('click');
+    await press(2);
+    assert.equal(page.state.show, 'real');
+    assert.equal(readSheet().open, false, 'a pop-up stayed open when the switch was pressed');
+    assert.deepEqual(read().map((b) => b[3]), ['false', 'false', 'true', 'false']);
+    assert.deepEqual(switches.filter((el) => 'mode' in el.dataset).map((el) => el.attrs['aria-pressed']), mapBefore);
+    await show({ fy: years.find((fy) => fy !== defaultYear) });
+    assert.deepEqual(read().map((b) => b[3]), ['false', 'false', 'true', 'false'], 'the choice was lost when the year changed');
+    // Under 760 pixels the words are shorter, and a screen reader is still given the full words.
+    setScreen(390);
+    await show({ fy: defaultYear });
+    assert.deepEqual(read().map((b) => b.slice(1, 3)), [['Dollars', 'Dollars'], ['% GDP', 'Percent of GDP'], ['2031 $', '2031 dollars'], ['Per person', 'Per person']]);
+  });
+  // The reader's choice stops converting (here the data no longer has a price index): the page goes back to dollars.
+  await withPerspective(madeUpPerspective(), async () => {
+    await show({ fy: defaultYear });
+    await press(2);
+    swapPerspective(madeUpPerspective({ cpi: false }));
+    await show({ fy: defaultYear });
+    assert.deepEqual([page.state.show, read().map((b) => b[3])], ['dollars', ['true', 'false', 'false', 'false']]);
+  });
+  // Perspective data that cannot be read leaves the switch hidden, and the page still loads.
+  const files = index.files;
+  try {
+    index.files = { ...files, perspective: 'made-up/missing.json' };
+    await show({ fy: defaultYear });
+    assert.equal($('show').hidden, true);
+    assert.deepEqual(document.body.children.map(text), [], 'the page says it could not load its data');
+  } finally { index.files = files; await show({ fy: defaultYear }); }
+  assert.equal(page.state.show, 'dollars');
+});
+
+test('the chart of the gap with a year that cannot be converted, and with its two lines ending close together: the lines break at that year and the sentence over the chart says why; the labels of two lines each move apart', async () => {
+  const gap = finished[Math.floor(finished.length / 2)].fiscal_year, last = finished.at(-1), receipts = last.receipts;
+  await withPerspective(madeUpPerspective({ without: [gap] }), async () => {
+    const files = index.files;
+    try {
+      // Without CBO's projection both lines end on the newest finished year, where their labels must move apart.
+      index.files = { ...index.files, projections: null };
+      last.receipts = last.outlays * 0.995; // money in ends almost where money out does
+      page.state.show = 'share';
+      await show({ fy: defaultYear });
+      const lines = chartLines();
+      assert.deepEqual([lines.pieces, lines.out.length - projectedDrawn()], [[2, 2], finished.length - 1], `the lines are not broken at ${gap}`);
+      assert.ok(text($('timecap')).includes(` ${gap} is not drawn: a share of GDP is given once BEA has published all four quarters of the fiscal year. For ${gap} it has published 1 of 4.`), text($('timecap')));
+      // Pointing at the year left out gives it in dollars, and why.
+      $('trend').children.at(-1).fire('pointermove', { clientX: Number($('trend').find((el) => el.tag === 'text' && text(el) === String(gap))[0]?.attrs.x ?? 0), clientY: 100 });
+      const problems = [];
+      checkChart('made up, a year left out and the ends close', problems);
+      none(problems, 'the chart of the gap');
+      const ends = $('trend').find(withClass('big')).map((el) => Number(el.attrs.y));
+      assert.ok(Math.abs(ends[1] - ends[0]) >= 34 - 1e-9, `the labels at the end are ${Math.abs(ends[1] - ends[0])} pixels apart`);
+    } finally { last.receipts = receipts; index.files = files; }
+  });
+});
+
+test('the footer names the sources of what the page shows, and no source the page does not draw on', async () => {
+  const USES = { bulletin: 'Treasury Bulletin', rates: 'Average Interest Rates', census_population: 'population estimates', bea: 'Bureau of Economic Analysis', bls: 'Bureau of Labor Statistics', omb: 'Office of Management and Budget', cbo: 'Congressional Budget Office' };
+  const check = (where) => {
+    const words = text($('footer'));
+    assert.match(words, /^Sources: the U\.S\. Treasury \(Monthly Treasury Statement, Debt to the Penny(, Treasury Bulletin)?(, Average Interest Rates on U\.S\. Treasury Securities)?\), USAspending\.gov, (and )?the U\.S\. Census Bureau \(state government finances( and population estimates)?\)/, where);
+    for (const [key, name] of Object.entries(USES)) assert.equal(words.includes(name), page.uses.has(key) || page.flowUses.has(key), `${where}: the footer ${words.includes(name) ? 'names' : 'does not name'} ${name}`);
+    assert.match(words, /OpenGov is independent and not affiliated with the U\.S\. government\.$/, where);
+    assert.deepEqual(slips($('footer')), [], where);
+  };
+  await show({ fy: defaultYear });
+  check('as the data stands');
+  const debtPart = page.SECTIONS.debt, kept = { ...debtPart };
+  try {
+    // Made up: a section that draws on OMB's tables and CBO's projections.
+    Object.assign(debtPart, { has: () => true, draw: async () => { page.uses.add('omb'); page.uses.add('cbo'); return true; } });
+    await show({ fy: defaultYear });
+    check('with a section that draws on OMB and CBO');
+    assert.match(text($('footer')), /the Office of Management and Budget \(the Budget and its Historical Tables\), and the Congressional Budget Office \(projections\)\./);
+    // The Census Bureau is named once, with both of the things it supplies.
+    Object.assign(debtPart, { draw: async () => { page.uses.add('census_population'); return true; } });
+    await show({ fy: defaultYear });
+    check('with a section that divides by population');
+    assert.match(text($('footer')), /the U\.S\. Census Bureau \(state government finances and population estimates\)(\. |, )/);
+    assert.equal(text($('footer')).split('Census Bureau').length, 2, 'the Census Bureau is named twice');
+  } finally { Object.assign(debtPart, kept); await show({ fy: defaultYear }); }
+  check('as the data stands, again');
+});
+
+// ---- 2b''. Since 1940: the range of the chart of the gap, the list of years before 2015, and their cards -----------
+
+const historyFile = () => (fileOf(index, 'history') ? file(fileOf(index, 'history')) : null);
+const rangeButtons = () => switches.filter((el) => 'range' in el.dataset);
+const pressedRange = () => rangeButtons().map((b) => [b.dataset.range, text(b), b.attrs['aria-pressed']]);
+/** The card the page should open for a year before 2015, in the way it shows amounts now. */
+const cardOf = (fy) => yearCard(page.hist.H, fy, { mode: page.state.show, P: page.persp.P, debt: file('debt.json') });
+/** A card as opened: the card itself, then every bar in it, each of which opens its own pop-up that leads back to the card. */
+async function checkCard(fy, where, problems) {
+  const card = cardOf(fy);
+  same(problems, where, 'the card', readSheet(), sheetFor(card));
+  const bars = $('sheet').find(withClass('group')).flatMap((g) => g.find(withClass('bar'))), sheets = cardSheets(card);
+  if (bars.length !== sheets.length) { problems.push(`${where}: ${bars.length} bars open a pop-up, the card has ${sheets.length}`); return; }
+  for (let i = 0; i < sheets.length; i++) {
+    $('sheet').find(withClass('group')).flatMap((g) => g.find(withClass('bar')))[i].fire('click');
+    same(problems, `${where} / ${sheets[i].label}`, 'the pop-up of a bar', readSheet(), sheetFor(sheets[i]));
+    if ($('sheet').find(withClass('group')).length) problems.push(`${where} / ${sheets[i].label}: something opens below it`);
+    // Back to the card.
+    $('sheet').children.find(withClass('back')).fire('click');
+    if (readSheet().label !== card.label) { problems.push(`${where} / ${sheets[i].label}: the way back does not lead to the card`); return; }
+  }
+  for (const bad of slips($('sheet'))) problems.push(`${where}: the card prints “${bad}”`);
+}
+
+test('the chart of the gap since 1940, in every way of showing amounts and at every width: every year drawn once, the changes of source marked over the plot, each tooltip the view\'s, and the sentence over it the view\'s', async (t) => {
+  if (!hasHistory(historyFile())) return t.skip('there is no history.json with years before Treasury\'s');
+  const problems = [];
+  try {
+    page.state.range = '1940';
+    const modes = ['dollars', 'share', 'real', 'per_person'].filter((m) => page.persp.on[m]);
+    for (const fy of [defaultYear, years.at(-1)]) for (const mode of modes) {
+      page.state.show = mode;
+      await show({ fy });
+      checkTop(file(`fiscal-years/${fy}.json`), `since 1940, ${fy} ${mode}`, problems);
+      // Every year of history.json, once.
+      // Every year of history.json, once, then CBO's projected years after the newest finished one, where the mode shows them.
+      const T = inMode(fy).trend, own = T.rows.filter((r, i) => !T.projected(i));
+      same(problems, `since 1940, ${fy} ${mode}`, 'the years of the chart', own.map((r) => r.fiscal_year), historyFile().years.map((y) => y.fiscal_year));
+      if (T.rows.some((r, i) => T.projected(i) && (i < own.length || r.fiscal_year <= own.at(-1).fiscal_year))) problems.push(`since 1940, ${fy} ${mode}: a projected year is not after the chart's own`);
+    }
+    for (const width of [340, 390, 760, 1280]) for (const mode of modes) {
+      setScreen(width);
+      page.state.show = mode;
+      await show({ fy: defaultYear });
+      checkChart(`since 1940 at ${width}, ${mode}`, problems);
+    }
+  } finally { setScreen(1440); page.state.range = '2015'; page.state.show = 'dollars'; await show({ fy: defaultYear }); }
+  none(problems, 'the chart since 1940 does not draw what the view gives');
+});
+
+test('the two ranges and the list of years before 2015: offered with history.json; a press draws the range, says which is pressed and is kept when the year changes; the list gives every year before 2015, newest first, and opens its card; a click on the chart opens the card of a year before 2015 and shows a later year', async (t) => {
+  const H = historyFile();
+  if (!hasHistory(H)) return t.skip('there is no history.json with years before Treasury\'s');
+  const first = firstTreasury(H), problems = [];
+  try {
+    await show({ fy: defaultYear });
+    assert.equal($('history-controls').hidden, false);
+    assert.deepEqual(pressedRange(), [['2015', 'Since 2015', 'true'], ['1940', 'Since 1940', 'false']]);
+    assert.equal(text($('history-year-k')), `Look at a year before ${first}`);
+    // Every year before Treasury's statements, newest first, after a first line that chooses nothing: each reachable by keyboard.
+    assert.deepEqual($('history-year').children.map((o) => [o.attrs.value, text(o)]), [['', 'Choose a year'], ...cardYears(H).reverse().map((fy) => [String(fy), String(fy)])]);
+    // A press on Since 1940 draws every year since 1940, and is kept when the year changes; an open pop-up closes.
+    $('kpis').children[0].fire('click');
+    rangeButtons()[1].fire('click');
+    await turn();
+    assert.equal(readSheet().open, false, 'a pop-up stayed open when the range was changed');
+    assert.deepEqual([page.state.range, pressedRange().map((b) => b[2])], ['1940', ['false', 'true']]);
+    assert.equal(chartLines().out.length - projectedDrawn(), H.years.length);
+    await show({ fy: years.find((fy) => fy !== defaultYear) });
+    assert.deepEqual(pressedRange().map((b) => b[2]), ['false', 'true'], 'the range was lost when the year changed');
+    // Pointing at a year before 2015 and clicking opens its card; at 2015 or later it shows that year, at the top of the page.
+    const at = (fy) => chartLines().out[H.years.findIndex((y) => y.fiscal_year === fy)].x;
+    const early = cardYears(H)[Math.floor(cardYears(H).length / 2)];
+    $('trend').children.at(-1).fire('click', { clientX: at(early) });
+    await turn(); await turn();
+    await checkCard(early, `the card of ${early}, from the chart`, problems);
+    page.closeSheet();
+    const later = years.find((fy) => fy >= first && fy !== page.state.fy && file(`fiscal-years/${fy}.json`).complete);
+    $('trend').children.at(-1).fire('click', { clientX: at(later) });
+    await turn();
+    assert.equal(page.state.fy, later);
+    // From the list: each year's card, in every way of showing amounts, with the list back on its first line.
+    for (const mode of ['dollars', 'share', 'real', 'per_person'].filter((m) => page.persp.on[m])) {
+      page.state.show = mode;
+      await show({ fy: defaultYear });
+      for (const fy of [cardYears(H)[0], early, cardYears(H).at(-1), ...(H.transition_quarter ? [Number(/(\d{4})$/.exec(H.transition_quarter.period)[1]) + 1] : [])]) {
+        const target = { value: String(fy) };
+        $('history-year').fire('change', { target });
+        await turn(); await turn();
+        assert.equal(target.value, '', 'the list stays on the year chosen, so it cannot be chosen again');
+        await checkCard(fy, `the card of ${fy} in ${mode}`, problems);
+        page.closeSheet();
+      }
+    }
+    // The first line chooses nothing.
+    $('history-year').fire('change', { target: { value: '' } });
+    await turn();
+    assert.equal(readSheet().open, false);
+    // Back to Since 2015.
+    rangeButtons()[0].fire('click');
+    await turn();
+    assert.deepEqual([page.state.range, chartLines().out.length - projectedDrawn()], ['2015', finished.length]);
+  } finally { page.state.range = '2015'; page.state.show = 'dollars'; page.closeSheet(); await show({ fy: defaultYear }); }
+  none(problems, 'a card does not show what the view gives');
+});
+
+test('"Since 1940" in the jump row: the chart starts in 1940 and amounts are shown as a share of GDP, where the page can show them so', async (t) => {
+  if (!hasHistory(historyFile())) return t.skip('there is no history.json with years before Treasury\'s');
+  try {
+    await show({ fy: defaultYear });
+    const link = $('jumps').children.find((a) => a.attrs.href === '#history');
+    assert.ok(link, 'the jump row has no link to the chart since 1940');
+    assert.equal(text(link), 'Since 1940');
+    let stopped = false;
+    link.fire('click', { preventDefault: () => { stopped = true; } });
+    await turn(); await turn();
+    assert.deepEqual([page.state.range, page.state.show], ['1940', page.persp.on.share ? 'share' : 'dollars']);
+    assert.ok(stopped, 'the link also jumped before the page was drawn again');
+    assert.equal(chartLines().out.length - projectedDrawn(), historyFile().years.length);
+    // Without perspective data the chart starts in 1940 and amounts stay in dollars.
+    page.state.range = '2015';
+    await withPerspective(null, async () => {
+      await show({ fy: defaultYear });
+      $('jumps').children.find((a) => a.attrs.href === '#history').fire('click');
+      await turn(); await turn();
+      assert.deepEqual([page.state.range, page.state.show], ['1940', 'dollars']);
+    });
+  } finally { page.state.range = '2015'; page.state.show = 'dollars'; await show({ fy: defaultYear }); }
+});
+
+test('without history.json: no ranges, no list of years, no "Since 1940" link, no chart at the end of the debt and interest sections, and the footer does not name OMB', async () => {
+  const files = index.files;
+  try {
+    // The President's request is OMB's too: without it as well, nothing on the page is OMB's.
+    index.files = { ...files, history: null, request: null };
+    page.state.range = '1940'; // a range the page can no longer draw goes back to 2015
+    await show({ fy: defaultYear });
+    assert.equal($('history-controls').hidden, true);
+    assert.equal(page.state.range, '2015');
+    assert.ok(!jumpLinks().some(([href]) => href === '#history'), 'the jump row links the chart since 1940');
+    assert.equal(chartLines().out.length - projectedDrawn(), finished.length);
+    for (const id of ['debt-body', 'interest-body']) assert.equal($(id).find(withClass('sincechart')).length, 0, `#${id} has a chart since 1940`);
+    assert.ok(!text($('footer')).includes('Office of Management and Budget'), 'the footer names OMB');
+    const problems = [];
+    await checkDebt(defaultYear, 'without history.json', problems);
+    await checkInterest(defaultYear, 'without history.json', problems);
+    none(problems, 'the sections without history.json');
+  } finally { index.files = files; page.state.range = '2015'; await show({ fy: defaultYear }); }
+  // With it, the footer names OMB: the page offers OMB's cards of the years before 2015, even with no section drawn and the chart since 2015.
+  if (!hasHistory(historyFile())) return;
+  assert.ok(text($('footer')).includes('the Office of Management and Budget (the Budget and its Historical Tables)'), 'with history.json the footer does not name OMB');
+  const kept = Object.fromEntries(Object.entries(page.SECTIONS).map(([id, part]) => [id, { ...part }]));
+  try {
+    for (const part of Object.values(page.SECTIONS)) part.draw = async () => false;
+    await show({ fy: defaultYear });
+    assert.equal($('history-controls').hidden, false);
+    assert.ok(text($('footer')).includes('Office of Management and Budget'), 'the list of OMB\'s years is offered and the footer does not name OMB');
+  } finally { for (const [id, part] of Object.entries(kept)) Object.assign(page.SECTIONS[id], part); await show({ fy: defaultYear }); }
+});
+
+// ---- 2b'. The charts since 1940 at the end of the debt and interest sections ------------------------
+
+/**
+ * A chart of one amount a year since 1940, as drawn in `body`, against its view (`m`, or null where none should be drawn):
+ * its size, its line run by run, the mark of the year on show, the changes of source, and what pointing at a year gives
+ * and the pop-up a click opens, at the year on show, both ends, each side of every change of source and under each year label.
+ */
+async function checkSince(body, m, where, problems, svg = body.find(withClass('sincechart'))[0], size = null) {
+  if (Boolean(svg) !== Boolean(m)) { problems.push(`${where}: the chart is ${svg ? 'drawn without its view' : 'not drawn'}`); return; }
+  if (!svg) return;
+  const c = sinceChart(m, screen.width, size);
+  same(problems, where, 'the size of the chart', svg.attrs.viewBox, `0 0 ${c.width} ${c.height}`);
+  // The line, run by run: CBO's projected years, and the step into them, dashed and fainter, and nothing else.
+  same(problems, where, 'the line', svg.find(tag('path')).map((p) => [p.attrs.stroke, p.attrs.d, 'stroke-dasharray' in p.attrs, p.attrs['stroke-opacity'] ?? null]), c.runs.map((run) => [m.color, pathOf(run.points), run.dashed, run.dashed ? '0.6' : null]));
+  const projected = (i) => Boolean(m.projected?.(i));
+  for (const run of c.runs) run.points.slice(1).forEach((p, k) => { if (run.dashed !== (projected(p.i) || projected(run.points[k].i))) problems.push(`${where}: ${m.rows[run.points[k].i].fiscal_year} to ${m.rows[p.i].fiscal_year} is ${run.dashed ? '' : 'not '}dashed`); });
+  // The band behind CBO's years, from between the newest finished year and the first projected one; none without them.
+  const bands = svg.find((el) => el.tag === 'rect' && withClass('band')(el)), first = m.rows.findIndex((r, i) => projected(i));
+  same(problems, where, 'the band behind a projection', bands.map((b) => Number(b.attrs.x).toFixed(1)), c.band ? [c.band.x.toFixed(1)] : []);
+  if (first > 0 && c.band && !(c.points[first - 1].x < c.band.x && c.band.x < c.points[first].x)) problems.push(`${where}: the band does not start between ${m.rows[first - 1].fiscal_year} and ${m.rows[first].fiscal_year}`);
+  same(problems, where, 'the mark of the year on show', svg.find((el) => el.tag === 'line' && 'stroke-dasharray' in el.attrs).map((el) => Number(el.attrs.x1).toFixed(1)), c.mark ? [c.mark.x.toFixed(1)] : []);
+  same(problems, where, 'the amounts up the side', svg.find(tag('text')).filter((t) => t.attrs['text-anchor'] === 'end' && !withClass('seam')(t)).map(text), c.grid.map((g) => g.text));
+  checkSeams(svg, m.seams, c.points.filter((p) => p.y !== null).map((p) => [m.rows[p.i].fiscal_year, p.x]), c.top, where, problems);
+  for (const p of c.points) if (p.y !== null && !(p.x >= c.left - 1e-9 && p.x <= c.right + 1e-9 && p.y >= c.top - 1e-9 && p.y <= c.bottom + 1e-9)) problems.push(`${where}: ${m.rows[p.i].fiscal_year} is outside the plot`);
+  svg.rect = { left: 0, top: 0, width: c.width, height: c.height };
+  const hit = svg.children.find((el) => el.tag === 'rect' && el.attrs.style === 'cursor:pointer'), n = m.rows.length;
+  const probe = [...new Set([m.mark, 0, n - 1, ...m.seams.flatMap((sm) => sm.at.map((fy) => m.rows.findIndex((r) => r.fiscal_year === fy))), ...c.labels.map((l) => c.at(l.x))].filter((i) => i !== null && i >= 0))];
+  for (const i of probe) {
+    hit.fire('pointermove', { clientX: c.points[i].x, clientY: 50 });
+    same(problems, `${where} at ${m.rows[i].fiscal_year}`, 'the tooltip', readTip(), m.tip(i));
+    page.closeSheet();
+    hit.fire('click', { clientX: c.points[i].x, clientY: 50 });
+    await turn(); await turn();
+    same(problems, `${where} at ${m.rows[i].fiscal_year}`, 'the pop-up', readSheet(), sheetFor(m.sheet(i, m.needsYear(i) ? file(`fiscal-years/${m.rows[i].fiscal_year}.json`) : null)));
+    page.closeSheet();
+  }
+  hit.fire('pointerleave');
+  same(problems, where, 'the tooltip once the pointer has left', readTip(), null);
+  for (let i = 0; i < n; i++) if (projected(i) && !/^CBO projection \(.*not money spent/.test(m.tip(i)[0])) problems.push(`${where}: the tooltip of ${m.rows[i].fiscal_year}, projected, does not begin by saying it is CBO's projection, not money spent`);
+  // A ring of a past projection: a button of its own, for a finished year, whose tooltip and pop-up begin by saying what
+  // it is and give Treasury's figure; its pop-up has that figure's row, from the year's own file.
+  const rings = svg.find(withClass('ring'));
+  same(problems, where, 'how many rings', rings.length, (m.rings ?? []).length);
+  for (const [k, g] of rings.entries()) {
+    const r = m.rings[k];
+    if (!(r.fiscal_year <= lastFinished(index))) problems.push(`${where}: a ring for ${r.fiscal_year}, which is not finished`);
+    g.fire('pointermove', { clientX: 1, clientY: 1 });
+    same(problems, `${where} / ring ${r.fiscal_year}`, 'the tooltip', readTip(), r.tip);
+    if (!/^CBO projection \(.*not money spent/.test(r.tip[0]) || !r.tip[2].startsWith("Treasury's figure: ")) problems.push(`${where} / ring ${r.fiscal_year}: the tooltip does not say what it is and give Treasury's figure`);
+    g.fire('pointerleave');
+    page.closeSheet();
+    g.fire('click');
+    await turn(); await turn();
+    same(problems, `${where} / ring ${r.fiscal_year}`, 'the pop-up', readSheet(), sheetFor(r.sheet(file(`fiscal-years/${r.load}.json`))));
+    page.closeSheet();
+  }
+}
+
+// ---- 2c. The debt section -------------------------------------------------------------------------
+
+const holdersFile = () => (fileOf(index, 'debt_holders') ? file(fileOf(index, 'debt_holders')) : null);
+/** The debt section of one year as the view code builds it, apart from the page: the year, who holds the debt, and for a year in progress the year before. */
+const debtOf = (fy) => {
+  const year = file(`fiscal-years/${fy}.json`);
+  return debtView(year, holdersFile(), !year.complete && years.includes(fy - 1) ? file(`fiscal-years/${fy - 1}.json`) : null);
+};
+const wordsOf = (parts) => parts.map((p) => (typeof p === 'string' ? p : p.text)).join('');
+/** The rows of a block as the page should print them, in order: [sign,] label, amount. A list's second list follows its own rows. */
+const rowsOf = (b) => (b.kind === 'split' ? b.parts.map((p) => [p.label, p.text])
+  : b.kind === 'list' ? [...b.items.map((x) => [x.label, x.text]), ...(b.more ? [[b.more.label, b.more.text]] : []), ...(b.then ? rowsOf(b.then) : [])]
+  : [...b.steps, b.end].map((x) => [x.sign, x.label, x.text]));
+/**
+ * The debt section as drawn for the year on show, against the view of the saved data: whether it is drawn, the lead, each
+ * block's heading (title, day, amount), its rows and its note, the sentences after Table 6's steps, and the pop-up behind
+ * every amount, opened one by one in the order they are drawn. Returns how many pop-ups were opened.
+ */
+async function checkDebt(fy, where, problems) {
+  const model = debtOf(fy), body = $('debt-body'), chart = debtChartModel(page.hist.H, file(`fiscal-years/${fy}.json`), page.state.show, page.persp.P, cboOf());
+  same(problems, where, 'whether the debt section is drawn', !$('debt').hidden, Boolean(model));
+  if (!model) return 0;
+  const blocks = model.blocks.flatMap((b) => [b, b.then].filter(Boolean));
+  same(problems, where, 'the lead', text(body.find(withClass('lead'))[0]), wordsOf(model.lead));
+  same(problems, where, 'the headings', body.find(tag('h3')).map((h3) => h3.children.map(text)), [...blocks.map((b) => [b.title, ...(b.when ? [b.when] : []), ...(b.head ? [b.head.text] : [])]), ...(chart ? [[chart.title, chart.when]] : [])]);
+  same(problems, where, 'the rows', body.find((el) => el.tag === 'button' && withClass('row')(el)).map((b) => b.children.filter((c) => (c.tag === 'span' && !withClass('track')(c)) || c.tag === 'b').map(text)), model.blocks.flatMap(rowsOf));
+  same(problems, where, 'the notes', body.find(withClass('note')).map(text), [...blocks.map((b) => b.note).filter(Boolean), ...(chart ? [chart.caption] : [])]);
+  await checkSince(body, chart, `${where} / the chart since 1940`, problems);
+  same(problems, where, 'the sentences after the steps', body.find(withClass('say')).map(text), model.blocks.filter((b) => b.kind === 'bridge').flatMap((b) => b.sentences.map(wordsOf)));
+  const buttons = body.find(tag('button')), sheets = sheetsIn(model);
+  if (buttons.length !== sheets.length) { problems.push(`${where}: ${buttons.length} amounts open a pop-up, the view has ${sheets.length}`); return 0; }
+  buttons.forEach((b, i) => {
+    page.closeSheet();
+    b.fire('click');
+    same(problems, `${where} / ${sheets[i].label}`, 'the pop-up', readSheet(), sheetFor(sheets[i]));
+  });
+  page.closeSheet();
+  for (const bad of slips(body)) problems.push(`${where}: the debt section prints “${bad}”`);
+  return buttons.length;
+}
+
+test('the debt section, in every year: the lead, headings, rows, notes and sentences are the view\'s, and every amount opens its pop-up', async () => {
+  const problems = [];
+  let opened = 0;
+  for (const fy of years) {
+    await show({ fy });
+    opened += await checkDebt(fy, `${fy}`, problems);
+    // The pop-up behind "Borrowed" links the section where it names Table 6, and the section is there.
+    $('kpis').children[1].fire('click');
+    const links = $('sheet').children.filter(withClass('desc')).flatMap((p) => p.find(tag('a'))).map((a) => a.attrs.href);
+    if (links.includes('#debt') && $('debt').hidden) problems.push(`${fy}: "Borrowed" links the debt section, which is not drawn`);
+    page.closeSheet();
+  }
+  assert.ok(opened > 0 || !years.some((fy) => debtOf(fy)), 'the saved data has a debt split and no pop-up of the debt section was opened');
+  none(problems, 'the debt section does not print what the view gives');
+  // A link in a pop-up to a section of the page closes the pop-up, so the section is not under it.
+  $('kpis').children[1].fire('click');
+  $('sheet').fire('click', { target: { closest: (selector) => (selector === 'a[href^="#"]' ? {} : null) } });
+  assert.equal(readSheet().open, false, 'a link to a section left the pop-up open');
+  $('kpis').children[1].fire('click');
+  $('sheet').fire('click', { target: { closest: () => null } });
+  assert.equal(readSheet().open, true, 'a click inside a pop-up that is not on such a link closed it');
+  page.closeSheet();
+});
+
+test('the debt section without the file of who holds the debt: drawn without that list, and the footer does not name the Bulletin', async () => {
+  const files = index.files;
+  try {
+    index.files = { ...files, debt_holders: null };
+    const problems = [];
+    for (const fy of [defaultYear, years.at(-1)]) {
+      await show({ fy });
+      await checkDebt(fy, `${fy} without holders`, problems);
+      if ($('debt-body').find(tag('h3')).some((h3) => /^Who holds/.test(text(h3)))) problems.push(`${fy}: a list of holders is drawn without its file`);
+      if (text($('footer')).includes('Treasury Bulletin')) problems.push(`${fy}: the footer names the Bulletin`);
+    }
+    none(problems, 'the debt section without holders');
+  } finally { index.files = files; await show({ fy: defaultYear }); }
+  // With the file, the footer names the Bulletin where the year on show lists who holds the debt from it.
+  const listed = Boolean(debtOf(defaultYear)?.blocks.some((b) => b.id === 'holders'));
+  assert.equal(text($('footer')).includes('Treasury Bulletin'), listed, `the footer ${listed ? 'does not name' : 'names'} the Bulletin`);
+  assert.ok(listed || !fileOf(index, 'debt_holders') || !holdersFile().quarters.some((q) => q.detail || q.end_of_month === `${defaultYear}-09-30`), 'the file of holders has a quarter for the default year and no list is drawn');
+});
+
+// ---- 2d. Interest on the debt ---------------------------------------------------------------------
+
+const ratesFile = () => (fileOf(index, 'interest_rates') ? file(fileOf(index, 'interest_rates')) : null);
+/** The interest section of one year as the view code builds it, apart from the page. */
+const interestOf = (fy, year = file(`fiscal-years/${fy}.json`)) => interestView(year, ratesFile());
+
+/**
+ * The interest section as drawn for the year on show, against the view of the saved data: whether it is drawn, the lead,
+ * the headings, the steps, the notes, the sentence under the chart and its legend, every amount's pop-up (opened one by
+ * one in the order drawn), and the chart: its size, its lines, the mark of the month on show, what pointing at a month
+ * gives, and the pop-up a click on it opens. Returns how many pop-ups were opened.
+ */
+async function checkInterest(fy, where, problems, model = interestOf(fy), year = file(`fiscal-years/${fy}.json`)) {
+  const body = $('interest-body'), chart = interestChartModel(page.hist.H, year, page.state.show, page.persp.P, cboOf());
+  same(problems, where, 'whether the interest section is drawn', !$('interest').hidden, Boolean(model));
+  if (!model) return 0;
+  same(problems, where, 'the lead', text(body.find(withClass('lead'))[0]), model.lead ? model.lead.map(wordsOf).join(' ') : null);
+  const blocks = [model.bridge, model.rates, chart].filter(Boolean);
+  same(problems, where, 'the headings', body.find(tag('h3')).map((h3) => h3.children.map(text)), blocks.map((b) => [b.title, b.when]));
+  same(problems, where, 'the steps', body.find((el) => el.tag === 'button' && withClass('row')(el)).map((b) => b.children.filter((c) => (c.tag === 'span' && !withClass('track')(c)) || c.tag === 'b').map(text)), model.bridge ? rowsOf(model.bridge) : []);
+  same(problems, where, 'the notes', body.find(withClass('note')).map(text), [model.bridge?.note, model.missing, model.rates?.note, chart?.caption].filter(Boolean));
+  await checkSince(body, chart, `${where} / the chart since 1940`, problems);
+  same(problems, where, 'the sentence under the chart', body.find(withClass('say')).map(text), model.rates ? [wordsOf(model.rates.caption)] : []);
+  same(problems, where, 'the legend', body.find(withClass('legend')).map((el) => el.children.map(text)), model.rates ? [model.rates.lines.map((l) => l.label)] : []);
+  const buttons = body.find(tag('button')), sheets = sheetsOfInterest(model);
+  if (buttons.length !== sheets.length) { problems.push(`${where}: ${buttons.length} amounts open a pop-up, the view has ${sheets.length}`); return 0; }
+  buttons.forEach((b, i) => {
+    page.closeSheet();
+    b.fire('click');
+    same(problems, `${where} / ${sheets[i].label}`, 'the pop-up', readSheet(), sheetFor(sheets[i]));
+  });
+  page.closeSheet();
+  const svg = body.find(withClass('ratechart'))[0];
+  if (Boolean(svg) !== Boolean(model.rates)) problems.push(`${where}: the rate chart is ${svg ? 'drawn without the rates' : 'not drawn'}`);
+  if (svg) {
+    const r = model.rates, c = rateChart(r, screen.width);
+    same(problems, where, 'the size of the rate chart', svg.attrs.viewBox, `0 0 ${c.width} ${c.height}`);
+    // The lines are the view's, run by run, through every month; the month on show is marked.
+    same(problems, where, 'the lines of the rate chart', svg.find(tag('path')).map((p) => [p.attrs.stroke, p.attrs.d]), c.lines.flatMap((l) => l.runs.map((run) => [l.color, pathOf(run.points)])));
+    const marks = svg.find((el) => el.tag === 'line' && 'stroke-dasharray' in el.attrs).map((el) => Number(el.attrs.x1));
+    same(problems, where, 'the mark of the month on show', marks.map((x) => x.toFixed(1)), r.mark === null ? [] : [c.x(r.mark).toFixed(1)]);
+    // Pointing at a month gives its rates; a click opens its pop-up. Checked at the month on show, the ends, and under each year label.
+    svg.rect = { left: 0, top: 0, width: c.width, height: c.height };
+    const hit = svg.children.at(-1);
+    const probe = [...new Set([r.mark, 0, r.months.length - 1, ...c.labels.map((l) => c.at(l.x))].filter((i) => i !== null))];
+    for (const i of probe) {
+      hit.fire('pointermove', { clientX: c.x(i), clientY: 50 });
+      same(problems, `${where} / rate chart at ${r.months[i].record_date}`, 'the tooltip', readTip(), r.tip(i));
+      hit.fire('click', { clientX: c.x(i), clientY: 50 });
+      same(problems, `${where} / rate chart at ${r.months[i].record_date}`, 'the pop-up', readSheet(), sheetFor(r.sheet(r.months[i])));
+      page.closeSheet();
+    }
+    hit.fire('pointerleave');
+    same(problems, where, 'the tooltip once the pointer has left the rate chart', readTip(), null);
+  }
+  for (const bad of slips(body)) problems.push(`${where}: the interest section prints “${bad}”`);
+  return buttons.length;
+}
+
+test('the interest section, in every year: the lead, steps, notes, chart and sentence are the view\'s, and every amount and every month opens its pop-up', async () => {
+  const problems = [];
+  let opened = 0;
+  for (const fy of years) {
+    await show({ fy });
+    opened += await checkInterest(fy, `${fy}`, problems);
+    if (!$('interest').hidden && !jumpLinks().some(([href]) => href === '#interest')) problems.push(`${fy}: the interest section is drawn and the jump row does not link it`);
+  }
+  assert.ok(opened > 0 || !years.some((fy) => interestOf(fy)), 'the saved data has interest and no pop-up of the interest section was opened');
+  none(problems, 'the interest section does not print what the view gives');
+  // On a phone the chart is drawn to the column's width.
+  try {
+    setScreen(390);
+    await show({ fy: defaultYear });
+    const probs = [];
+    await checkInterest(defaultYear, `${defaultYear} at 390`, probs);
+    none(probs, 'the interest section at 390 pixels');
+    const svg = $('interest-body').find(withClass('ratechart'))[0];
+    if (svg) assert.ok(Number(svg.attrs.viewBox.split(' ')[2]) <= 390 - 2 * 16, 'the rate chart is wider than the column at 390 pixels');
+  } finally { setScreen(1440); await show({ fy: defaultYear }); }
+});
+
+test('the interest section without the file of rates, and in a made-up year missing a line: no chart and no source it does not draw on; no steps, and a sentence in their place', async () => {
+  const files = index.files;
+  try {
+    index.files = { ...files, interest_rates: null };
+    const problems = [];
+    for (const fy of [defaultYear, years.at(-1)]) {
+      await show({ fy });
+      await checkInterest(fy, `${fy} without rates`, problems, interestView(file(`fiscal-years/${fy}.json`), null));
+      if ($('interest-body').find(withClass('ratechart')).length) problems.push(`${fy}: a rate chart is drawn without its file`);
+      if (text($('footer')).includes('Average Interest Rates')) problems.push(`${fy}: the footer names the average interest rates`);
+    }
+    none(problems, 'the interest section without rates');
+  } finally { index.files = files; await show({ fy: defaultYear }); }
+  assert.ok(!fileOf(index, 'interest_rates') || text($('footer')).includes('Average Interest Rates on U.S. Treasury Securities'), 'with the file of rates the footer does not name them');
+  // A year whose statement lacks the trust funds' line: the page draws the lead and the chart, and says why there are no steps.
+  const year = structuredClone(file(`fiscal-years/${defaultYear}.json`));
+  delete year.figures[TRUST];
+  assert.equal(await page.SECTIONS.interest.draw(index, year, () => false), true);
+  const problems = [];
+  await checkInterest(defaultYear, 'made-up year without the trust funds\' line', problems, interestOf(defaultYear, year), year);
+  none(problems, 'the interest section of a year missing a line');
+  assert.equal($('interest-body').find(withClass('bridge')).length, 0, 'steps are drawn without one of their lines');
+  assert.match(text($('interest-body')), /OpenGov has no figure for interest received by the government's own trust funds in this year's statement, so the steps/);
+  await show({ fy: defaultYear });
+});
+
+test('at 390 pixels wide nothing is wider than the screen: the diagram and the chart are drawn to its width, and the rows that cannot wrap fit', async () => {
+  // Node lays nothing out, so this checks what the page decides: the width it draws each picture to, and the rows the
+  // stylesheet does not let wrap. The page itself was also opened in Chrome in a frame 390 pixels wide (December 2026).
+  await withPerspective(madeUpPerspective(), async () => {
+    setScreen(390);
+    for (const fy of [defaultYear, years.at(-1)]) for (const mode of ['dollars', 'share', 'real', 'per_person']) {
+      page.state.show = mode;
+      await show({ fy });
+      for (const id of ['flow', 'trend']) assert.ok(Number($(id).attrs.viewBox.split(' ')[2]) <= 390, `#${id} is drawn wider than the screen`);
+      // The switch on one row: its four buttons, in the stylesheet's narrow font and padding, inside the page's margins.
+      const narrow = /@media \(max-width: 760px\) \{[^\n]*\.seg button \{ padding: 5px (\d+)px; font-size: (\d+)px; \}/.exec(css);
+      const [pad, size] = [Number(narrow[1]), Number(narrow[2])];
+      const row = switches.filter((el) => 'show' in el.dataset).reduce((t, b) => t + text(b).length * 0.63 * size + 2 * pad, 6);
+      assert.ok(row <= 390 - 2 * 16, `the switch needs about ${row.toFixed(0)} pixels`);
+      // Each headline number, at its widest line in the stylesheet's narrow sizes, fits the screen; the row of three wraps (below) where they do not fit side by side.
+      for (const b of $('kpis').children) {
+        const wide = Math.max(...b.children.map((line) => text(line).length * 0.63 * (withClass('v')(line) ? 22 : 13)));
+        assert.ok(wide <= 390 - 2 * 16, `${fy} ${mode}: “${b.children.map(text).join(' / ')}” needs about ${wide.toFixed(0)} pixels`);
+      }
+    }
+    // The debt section is one column there, and its rows wrap their words rather than run off the screen.
+    assert.match(css, /@media \(max-width: 760px\) \{[^@]*\.debt \.cols \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+    assert.doesNotMatch(css, /\.(debt|bridge|legend|ratechart|trust|trustchart|tbar)[^{}]*\{[^}]*(white-space: nowrap|text-overflow)/);
+    // Since 1940, in every way of showing amounts: the chart of the gap and the charts at the end of the debt and interest sections fit.
+    page.state.range = '1940';
+    for (const mode of ['dollars', 'share', 'real', 'per_person']) {
+      page.state.show = mode;
+      await show({ fy: defaultYear });
+      assert.ok(Number($('trend').attrs.viewBox.split(' ')[2]) <= 390, `the chart since 1940 is drawn wider than the screen in ${mode}`);
+      for (const id of ['debt-body', 'interest-body', 'outlook-body']) for (const svg of $(id).find(withClass('sincechart'))) assert.ok(Number(svg.attrs.viewBox.split(' ')[2]) <= 390 - 2 * 16, `#${id}'s chart is wider than the column in ${mode}`);
+    }
+    // The outlook's three charts go one under another below 1100 pixels; on a phone the request is a card per purpose, its three amounts side by side, each labelled, the names wrapping.
+    assert.match(css, /@media \(max-width: 1099px\) \{ \.outlook \.charts \{ grid-template-columns: minmax\(0, 1fr\); \} \}/);
+    assert.match(css, /@media \(max-width: 760px\) \{[^@]*\.req \.r\.head \{ display: none; \}[^@]*\.req \.r \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);[^@]*\.req \.r \.name \{ grid-column: 1 \/ -1;[^@]*\.req \.c small \{ display: block;/);
+    assert.doesNotMatch(css, /\.(req|outlook)[^{}]*\{[^}]*(white-space: nowrap|text-overflow)/);
+    page.state.range = '2015';
+    // The ranges and the list of years go under the heading, take the full width and wrap; the list's row fits.
+    assert.match(css, /@media \(max-width: 760px\) \{ \.range \{ flex: 1 1 100%;/);
+    assert.match(css, /\n\s*\.range \{ display: flex; flex-wrap: wrap;/);
+    const narrowSeg = /@media \(max-width: 760px\) \{[^\n]*\.seg button \{ padding: 5px (\d+)px; font-size: (\d+)px; \}/.exec(css);
+    const ranges = switches.filter((el) => 'range' in el.dataset).reduce((t, b) => t + text(b).length * 0.63 * Number(narrowSeg[2]) + 2 * Number(narrowSeg[1]), 6);
+    assert.ok(ranges <= 390 - 2 * 16, `the two ranges need about ${ranges.toFixed(0)} pixels`);
+    // The row wraps, so its label and the list each need to fit on a line of their own.
+    for (const [what, need] of [['the label of the list', text($('history-year-k')).length * 0.63 * 14], ['the list', Math.max(...$('history-year').children.map((o) => text(o).length)) * 0.63 * 14 + 24 + 30]]) assert.ok(need <= 390 - 2 * 16, `${what} needs about ${need.toFixed(0)} pixels`);
+    // The switch's buttons share the row at that width, the headline numbers wrap where they need to, and the jump row wraps.
+    assert.match(css, /@media \(max-width: 760px\) \{[^\n]*\.show \.seg \{ flex: 1 1 100%; \}/);
+    assert.match(css, /@media \(max-width: 760px\) \{[^\n]*\.kpis \{[^}]*flex-wrap: wrap;/);
+    assert.match(css, /\.jumps \{[^}]*flex-wrap: wrap;/);
+  });
+});
+
+// ---- 2d'. Where it is heading: CBO's projections, how past ones compared, and the President's request -----------
+
+const projectionsFile = () => (fileOf(index, 'projections') ? file(fileOf(index, 'projections')) : null);
+const requestFile = () => (fileOf(index, 'request') ? file(fileOf(index, 'request')) : null);
+/** The outlook of one year as the view code builds it, apart from the page, in the way the page shows amounts now. */
+const outlookOf = (fy) => outlookView(index, page.proj.Pr, requestFile(), page.hist.H, file(`fiscal-years/${fy}.json`), page.state.show, page.persp.P);
+/** The width the outlook's small charts are drawn to: a third of the section's column (less the gaps) from 1100 pixels, the whole column below. */
+const outlookWidth = (width) => { const page0 = Math.max(340, width), inner = Math.min(1280, page0) - 2 * Math.min(44, Math.max(16, page0 * 0.03)), cols = page0 >= 1100 ? 3 : 1; return (inner - (cols - 1) * 36) / cols; };
+/**
+ * The outlook as drawn for the year on show, against the view of the saved data: whether it is drawn, the lead, the line
+ * on the switch, the words over the charts, each chart (at its size, as the charts since 1940 are checked), how past
+ * projections compared, and the President's request, row by row. With `sheets`, every amount's pop-up too, opened one by
+ * one in the order drawn: a pop-up that needs a year's own file loads it first.
+ */
+async function checkOutlook(fy, where, problems, { sheets = true } = {}) {
+  const model = page.proj.Pr ? outlookOf(fy) : null, body = $('outlook-body');
+  same(problems, where, 'whether the outlook is drawn', !$('outlook').hidden, Boolean(model));
+  if (!model) return;
+  same(problems, where, 'the lead', text(body.find(withClass('lead'))[0] ?? null), model.lead ? wordsOf(model.lead) : null);
+  same(problems, where, 'the line on the switch', text(body.find(withClass('kept'))[0] ?? null), model.note);
+  same(problems, where, 'the words over the charts', text(body.find(withClass('legend-words'))[0] ?? null), model.legend);
+  const svgs = body.find(withClass('sincechart'));
+  same(problems, where, 'the headings of the charts', body.find(withClass('charts'))[0]?.find(tag('h3')).map((h3) => h3.children.map(text)) ?? [], model.charts.map((m) => [m.title, m.when]));
+  if (svgs.length !== model.charts.length) problems.push(`${where}: ${svgs.length} charts are drawn, the view has ${model.charts.length}`);
+  else for (const [k, m] of model.charts.entries()) {
+    const [, , w, h] = svgs[k].attrs.viewBox.split(' ').map(Number);
+    if (Math.abs(w - Math.round(outlookWidth(screen.width))) > 0.5 || h !== (Math.max(340, screen.width) < 760 ? 220 : 240)) problems.push(`${where}: ${m.title} is drawn ${w} by ${h}`);
+    await checkSince(body, m, `${where} / ${m.title}`, problems, svgs[k], { width: w, height: h });
+  }
+  // How past projections compared: a sentence each, in dollars, both amounts named.
+  const past = body.find(withClass('past'))[0] ?? null;
+  same(problems, where, 'how past projections compared', past ? [text(past.find(tag('h3'))[0]), past.find(withClass('say')).map(text)] : null, model.past ? [model.past.title, model.past.groups.flatMap((g) => g.sentences.map((x) => wordsOf(x.parts)))] : null);
+  // The President's request: the heading, what it is, the columns, each purpose and each total with its three amounts (each labelled on a phone), and the note.
+  const req = model.request, tables = body.find(withClass('req')), table = tables[0] ?? null;
+  if (Boolean(req) !== Boolean(table)) problems.push(`${where}: the request is ${table ? 'drawn without its view' : 'not drawn'}`);
+  if (req && table) {
+    const block = body.find((el) => el.tag === 'div' && el.children.includes(table))[0];
+    same(problems, where, 'the heading of the request', block.find(tag('h3'))[0].children.map(text), [req.title, req.when]);
+    same(problems, where, 'what the request is', text(block.find(withClass('say'))[0]), req.banner);
+    // Two tables, each with its own columns: the purposes, then the whole budget.
+    same(problems, where, 'the tables of the request and their columns', tables.map((x) => [x.attrs['aria-label'], x.children[0].children.map(text)]), [[req.title, req.heads], [req.totalsTitle, req.totalHeads]]);
+    same(problems, where, 'the rows of the request', tables.map((x) => x.children.slice(1).map((r) => [r.cls, ...r.children.map(text)])), [req.rows.map((r) => ['r', r.label, ...r.cells.map((c) => `${c.short ?? c.head}${c.text}`)]), req.totals.map((r) => ['r total', r.label, ...r.cells.map((c) => `${c.short ?? c.head}${c.text}`)])]);
+    same(problems, where, 'the note under the request', text(block.find(withClass('note'))[0]), req.note);
+  }
+  for (const bad of slips(body)) problems.push(`${where}: the outlook prints “${bad}”`);
+  if (!sheets) return;
+  const buttons = body.find((el) => el.tag === 'button' && withClass('amt')(el)), parts = sheetsOfOutlook(model);
+  if (buttons.length !== parts.length) { problems.push(`${where}: ${buttons.length} amounts open a pop-up, the view has ${parts.length}`); return; }
+  for (const [k, b] of buttons.entries()) {
+    const part = parts[k];
+    if (text(b) !== part.text) problems.push(`${where}: amount ${k} is “${text(b)}”, should be “${part.text}”`);
+    page.closeSheet();
+    b.fire('click');
+    await turn(); await turn();
+    same(problems, `${where} / ${part.text}`, 'the pop-up', readSheet(), sheetFor(part.load ? part.sheet(file(`fiscal-years/${part.load}.json`)) : part.sheet));
+    page.closeSheet();
+  }
+}
+
+test('the outlook, in every year: the lead, the three charts, how past projections compared and the President\'s request are the view\'s, and every amount opens its pop-up, which begins by saying what it is where it is a projection or a request', async (t) => {
+  if (!projectionsFile()) return t.skip('there is no projections.json');
+  const problems = [];
+  for (const fy of years) {
+    await show({ fy });
+    await checkOutlook(fy, `${fy}`, problems, { sheets: fy === defaultYear });
+  }
+  // What a projection's and a request's pop-ups begin with, as drawn.
+  await show({ fy: defaultYear });
+  const model = outlookOf(defaultYear), proposal = model.request ? [...model.request.rows, ...model.request.totals].flatMap((r) => r.cells.slice(2)) : [];
+  for (const part of sheetsOfOutlook(model)) {
+    const sheet = part.load ? part.sheet(file(`fiscal-years/${part.load}.json`)) : part.sheet;
+    if (proposal.includes(part)) { if (!/proposal.*not law and not money spent/.test(sheet.banner ?? '')) problems.push(`the request's “${part.text}” does not say it is a proposal, not law`); }
+    else if (sheet.banner && !/^CBO projection \(.*not money spent/.test(sheet.banner)) problems.push(`the pop-up of “${part.text}” begins “${sheet.banner}”`);
+  }
+  none(problems, 'the outlook does not draw what the view gives');
+  assert.ok(page.uses.has('cbo'), 'the footer does not name CBO while the outlook is drawn');
+});
+
+test('the President\'s request at every width: each amount of total outlays, total receipts and the deficit sits under a heading that names what it is, whose figure and for which year; receipts and the deficit are never headed as spent or requested', async (t) => {
+  if (!projectionsFile() || !requestFile()) return t.skip('there is no projections.json or request.json');
+  // What the stylesheet shows: above 760 pixels the column headings, and not each amount's own label; at 760 and below, the other way round.
+  assert.match(css, /\n\s*\.req \.c small \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 760px\) \{[^@]*\.req \.r\.head \{ display: none; \}[^@]*\.req \.c small \{ display: block;/);
+  const R = requestFile(), est = R.estimate_year, req = R.request_year;
+  // What a heading claims an amount is, by its words; a total row is one of these, by its name (the third is the surplus or deficit).
+  const CLAIMS = [['spent', /\b(spent|requested)\b/i], ['collected', /\bcollected\b/i], ['the balance', /\b(deficit|surplus)\b/i]];
+  const kindOf = (name) => ({ 'Total outlays': 'spent', 'Total receipts': 'collected' }[name] ?? 'the balance');
+  // Whose figure each column is, and for which year.
+  const WHOSE = [[`OMB's estimate`, String(est)], ['Treasury', String(est)], ['', String(req)]];
+  const problems = [];
+  try {
+    for (const width of [390, 760, 761, 1000, 1440]) {
+      setScreen(width);
+      await show({ fy: defaultYear });
+      const rows = $('outlook-body').find(withClass('total'));
+      if (rows.length !== outlookOf(defaultYear).request.totals.length) problems.push(`${width}: ${rows.length} total rows are drawn`);
+      for (const row of rows) {
+        const name = text(row.children[0]), kind = kindOf(name), table = row.parent;
+        // The heading a reader sees over each amount: on a phone its own label; on a wider screen the nearest row of column headings above it, in its table.
+        const above = table.children.slice(0, table.children.indexOf(row)).filter(withClass('head')).at(-1) ?? null;
+        row.children.slice(1).forEach((cell, k) => {
+          const heading = width <= 760 ? text(cell.find(tag('small'))[0] ?? null) : text(above?.children[k + 1] ?? null), where = `${width} pixels, ${name}, column ${k + 1}: “${heading}”`;
+          if (!heading) { problems.push(`${where}: no heading`); return; }
+          for (const [claim, words] of CLAIMS) if (words.test(heading) && claim !== kind) problems.push(`${where} heads an amount that is not ${claim}`);
+          const [who, year] = WHOSE[k];
+          if (!heading.includes(who) || !heading.includes(year)) problems.push(`${where} does not say it is ${who ? `${who}'s` : 'the request'} for ${year}`);
+        });
+      }
+    }
+  } finally { setScreen(1440); await show({ fy: defaultYear }); }
+  none(problems, 'a total of the request under a heading untrue of it');
+});
+
+test('in real terms and per person the charts of the gap, the debt and interest have no projection, and the page says so: no band and nothing dashed but the mark of the year, the sentence over the chart of the gap and under the charts since 1940; the outlook is in dollars and says why', async (t) => {
+  if (!projectionsFile()) return t.skip('there is no projections.json');
+  const problems = [];
+  try {
+    for (const mode of ['real', 'per_person'].filter((m) => page.persp.on[m])) for (const range of ['2015', '1940']) {
+      page.state.show = mode; page.state.range = range;
+      await show({ fy: defaultYear });
+      const where = `${mode} since ${range}`;
+      // The outlook falls back to dollars, projection and all (checkOutlook, below); the other charts have none.
+      const charts = [$('trend'), ...['debt-body', 'interest-body'].flatMap((id) => $(id).find(withClass('sincechart')))];
+      for (const c of charts) {
+        if (c.find((el) => withClass('band')(el)).length) problems.push(`${where}: a chart has a band behind a projection`);
+        if (c.find((el) => el.tag === 'path' && 'stroke-dasharray' in el.attrs).length) problems.push(`${where}: a chart has a dashed line`);
+      }
+      if (!text($('timecap')).endsWith(NOT_CONVERTED)) problems.push(`${where}: the sentence over the chart of the gap does not say why there is no projection`);
+      for (const id of ['debt-body', 'interest-body']) for (const note of $(id).find(withClass('note')).slice(-1)) if (!text(note).endsWith(NOT_CONVERTED)) problems.push(`${where}: #${id}'s chart since 1940 does not say why there is no projection`);
+      if (!text($('outlook-body').find(withClass('kept'))[0] ?? null)?.startsWith(NOT_CONVERTED)) problems.push(`${where}: the outlook does not say why it is in dollars`);
+      if (!$('trend-past').hidden) problems.push(`${where}: the past projections are given under a chart without them`);
+      await checkOutlook(defaultYear, where, problems, { sheets: false });
+    }
+  } finally { page.state.show = 'dollars'; page.state.range = '2015'; await show({ fy: defaultYear }); }
+  none(problems, 'a projection in real terms or per person');
+});
+
+test('under the chart of the gap, how CBO\'s past projections of the deficit compared: each sentence the view\'s, each amount opening its pop-up; with no past projection, nothing', async (t) => {
+  if (!projectionsFile()) return t.skip('there is no projections.json');
+  const problems = [];
+  for (const range of ['2015', '1940']) {
+    page.state.range = range;
+    await show({ fy: defaultYear });
+    const T = inMode().trend, el = $('trend-past');
+    same(problems, range, 'the line under the chart', el.hidden ? null : text(el), T.past.length ? `How past projections compared: ${T.past.map((x) => wordsOf(x.parts)).join(' ')}` : null);
+    const parts = T.past.flatMap((x) => x.parts.filter((p) => typeof p !== 'string')), buttons = el.find(tag('button'));
+    same(problems, range, 'the amounts under the chart', buttons.map(text), parts.map((p) => p.text));
+    for (const [k, b] of buttons.entries()) {
+      page.closeSheet(); b.fire('click'); await turn(); await turn();
+      same(problems, `${range} / ${parts[k].text}`, 'the pop-up', readSheet(), sheetFor(parts[k].load ? parts[k].sheet(file(`fiscal-years/${parts[k].load}.json`)) : parts[k].sheet));
+    }
+    page.closeSheet();
+  }
+  page.state.range = '2015';
+  // Made up: no past projection saved.
+  const Pr = page.proj.Pr, kept = Pr.track_record;
+  try { Pr.track_record = []; await show({ fy: defaultYear }); assert.equal($('trend-past').hidden, true); assert.deepEqual($('trend-past').children, []); } finally { Pr.track_record = kept; await show({ fy: defaultYear }); }
+  none(problems, 'the past projections under the chart of the gap');
+});
+
+test('the outlook\'s three charts: side by side from 1100 pixels, each a third of the section\'s column less the gaps; one under another below, each the whole column, and 220 high on a phone', async (t) => {
+  if (!projectionsFile()) return t.skip('there is no projections.json');
+  try {
+    for (const width of [390, 760, 1099, 1100, 1440]) {
+      setScreen(width);
+      await show({ fy: defaultYear });
+      const page0 = Math.max(340, width), column = Math.min(1280, page0) - 2 * Math.min(44, Math.max(16, page0 * 0.03));
+      const sizes = $('outlook-body').find(withClass('sincechart')).map((svg) => svg.attrs.viewBox.split(' ').slice(2).map(Number));
+      assert.ok(sizes.length, `${width}: no chart in the outlook`);
+      for (const [w, h] of sizes) {
+        assert.equal(w, Math.round(width >= 1100 ? (column - 2 * 36) / 3 : column), `${width}: a chart is ${w} wide`);
+        assert.equal(h, width < 760 ? 220 : 240, `${width}: a chart is ${h} high`);
+      }
+    }
+  } finally { setScreen(1440); await show({ fy: defaultYear }); }
+});
+
+/**
+ * A chart with the keyboard: it can be reached with Tab, and in focus it shows a year as pointing does; Home and the right
+ * arrow key reach every year drawn, one by one, each with the tooltip pointing at it gives, and the arrow keys stop at
+ * the ends; Enter on a projected year (and, with `actual`, on that finished year) opens the pop-up a click there opens; the
+ * tooltip goes when the chart loses focus. `tipOf(i)` and `sheetOf(i)` are the view's.
+ */
+async function checkKeys(hit, n, tipOf, sheetOf, projected, where, problems, actual = null) {
+  if (hit?.attrs.tabindex !== '0') { problems.push(`${where}: the chart cannot be reached with the keyboard`); return; }
+  page.closeSheet();
+  hit.fire('focus');
+  if (!readTip()) problems.push(`${where}: nothing is shown when the chart is in focus`);
+  hit.fire('keydown', { key: 'Home' });
+  for (let i = 0; i < n; i++) {
+    if (i) hit.fire('keydown', { key: 'ArrowRight' });
+    same(problems, `${where}, by the keyboard at ${i}`, 'the tooltip', readTip(), tipOf(i));
+    if (!projected(i) && i !== actual) continue;
+    hit.fire('keydown', { key: 'Enter' });
+    await turn(); await turn();
+    if (!$('sheet').classList.contains('open')) problems.push(`${where}: Enter at ${i} opens no pop-up`);
+    else same(problems, `${where}, Enter at ${i}`, 'the pop-up', readSheet(), sheetFor(sheetOf(i)));
+    page.closeSheet();
+  }
+  hit.fire('keydown', { key: 'ArrowRight' });
+  same(problems, `${where}, the right arrow key at the end`, 'the tooltip', readTip(), tipOf(n - 1));
+  hit.fire('keydown', { key: 'Home' }); hit.fire('keydown', { key: 'ArrowLeft' });
+  same(problems, `${where}, the left arrow key at the start`, 'the tooltip', readTip(), tipOf(0));
+  hit.fire('blur');
+  same(problems, where, 'the tooltip once the chart has lost focus', readTip(), null);
+}
+
+test('CBO\'s projected years can be reached with the keyboard on every chart that draws them, as the finished years can: the chart of the gap in both ranges and two ways of showing amounts, the charts of the debt and interest since 1940, and the outlook\'s three', async (t) => {
+  if (!projectionsFile()) return t.skip('there is no projections.json');
+  const problems = [];
+  let projectedSeen = 0;
+  try {
+    for (const mode of ['dollars', 'share'].filter((m) => m === 'dollars' || page.persp.on[m])) for (const range of ['2015', '1940']) {
+      page.state.show = mode; page.state.range = range;
+      await show({ fy: defaultYear });
+      const T = inMode().trend, n = T.rows.length, projected = (i) => Boolean(T.projected?.(i));
+      projectedSeen += T.rows.filter((r, i) => projected(i)).length;
+      await checkKeys($('trend').children.at(-1), n, (i) => T.tip(i).filter((x) => x !== null && x !== undefined), (i) => T.sheet(i), projected, `the chart of the gap since ${range}, ${mode}`, problems);
+    }
+    page.state.show = 'dollars'; page.state.range = '2015';
+    await show({ fy: defaultYear });
+    const year = file(`fiscal-years/${defaultYear}.json`);
+    const charts = [
+      ...[['debt', debtChartModel], ['interest', interestChartModel]].map(([id, make]) => [`#${id}`, $(`${id}-body`).find(withClass('sincechart'))[0], make(page.hist.H, year, page.state.show, page.persp.P, cboOf())]),
+      ...outlookOf(defaultYear).charts.map((m, k) => [m.title, $('outlook-body').find(withClass('sincechart'))[k], m]),
+    ];
+    for (const [name, svg, m] of charts) {
+      if (!svg || !m) { problems.push(`${name}: the chart is not drawn`); continue; }
+      const projected = (i) => Boolean(m.projected?.(i)), last = m.rows.findLastIndex((r, i) => !projected(i));
+      projectedSeen += m.rows.filter((r, i) => projected(i)).length;
+      const hit = svg.children.find((el) => el.tag === 'rect' && el.attrs.style === 'cursor:pointer');
+      await checkKeys(hit, m.rows.length, (i) => m.tip(i), (i) => m.sheet(i, m.needsYear(i) ? file(`fiscal-years/${m.rows[i].fiscal_year}.json`) : null), projected, name, problems, last);
+    }
+  } finally { page.state.show = 'dollars'; page.state.range = '2015'; await show({ fy: defaultYear }); }
+  assert.ok(projectedSeen > 0, 'no chart drew a projected year');
+  none(problems, 'a year a pointer reaches and the keyboard does not');
+});
+
+test('without projections.json: no outlook and no link to it, no projection on any chart, no line of past projections, and the footer does not name CBO', async () => {
+  const files = index.files;
+  try {
+    index.files = { ...files, projections: null };
+    for (const range of ['2015', '1940']) {
+      page.state.range = range;
+      await show({ fy: defaultYear });
+      assert.equal(page.proj.Pr, null);
+      assert.equal($('outlook').hidden, true);
+      assert.ok(!jumpLinks().some(([href]) => href === '#outlook'), 'the jump row links the outlook');
+      for (const c of [$('trend'), ...['debt-body', 'interest-body'].flatMap((id) => $(id).find(withClass('sincechart')))]) assert.equal(c.find((el) => withClass('band')(el) || (el.tag === 'path' && 'stroke-dasharray' in el.attrs)).length, 0, 'a chart draws a projection');
+      assert.equal(chartLines().out.length, range === '2015' ? finished.length : historyFile()?.years.length ?? finished.length);
+      assert.equal($('trend-past').hidden, true);
+      assert.ok(!/CBO|Congressional Budget Office/.test(text($('timecap')) + text($('footer'))), 'the page names CBO');
+    }
+  } finally { index.files = files; page.state.range = '2015'; await show({ fy: defaultYear }); }
+  if (projectionsFile()) assert.ok(text($('footer')).includes('the Congressional Budget Office (projections)'), 'with projections.json the footer does not name CBO');
+});
+
+// ---- 2e. The Social Security and Medicare trust funds ----------------------------------------------
+
+const trustFile = () => (fileOf(index, 'trust_funds') ? file(fileOf(index, 'trust_funds')) : null);
+/** The trust funds section of one year and fund as the view code builds it, apart from the page. */
+const trustOf = (fy, key, year = file(`fiscal-years/${fy}.json`)) => trustView(year, trustFile(), key);
+const fundButtons = () => $('trust-funds-body').find(withClass('funds'))[0]?.children ?? [];
+const pressedFund = () => fundButtons().findIndex((b) => b.attrs['aria-pressed'] === 'true');
+const at3 = (v) => Number(v).toFixed(3);
+
+/**
+ * The trust funds section as drawn for the year and fund on show, against the view of the saved data: whether it is
+ * drawn, the fund buttons, the lead, the notes, the chart's heading and legend, the links to the Trustees, every amount's
+ * pop-up (opened one by one in the order drawn), and the chart: its size, each bar where the view puts it, the one
+ * outlined, what pointing at each bar gives, and the pop-up a click or Enter on it opens. Returns how many pop-ups were opened.
+ */
+function checkTrust(fy, key, where, problems, model = trustOf(fy, key)) {
+  const body = $('trust-funds-body');
+  same(problems, where, 'whether the trust funds section is drawn', !$('trust-funds').hidden, Boolean(model));
+  if (!model) return 0;
+  const narrow = screen.width < 760, m = model.chart;
+  same(problems, where, 'the fund buttons', fundButtons().map((b) => [text(b), b.attrs['aria-label'] ?? null, b.attrs['aria-pressed']]), model.funds.map((f) => [narrow ? f.short : f.label, narrow && f.short !== f.label ? f.label : null, String(f.pressed)]));
+  same(problems, where, 'the lead', text(body.find(withClass('lead'))[0]), model.lead.map(wordsOf).join(' '));
+  same(problems, where, 'the notes', body.find(withClass('note')).map(text), [...model.notes.map(wordsOf), m.missing, model.caption, textOf(model.trustees)].filter(Boolean));
+  same(problems, where, 'the heading of the chart', body.find(tag('h3')).map((h3) => h3.children.map(text)), [[m.title, m.when]]);
+  same(problems, where, 'the legend', body.find(withClass('legend')).map((el) => el.children.map(text)), m.legend ? [m.legend.map((l) => l.label)] : []);
+  same(problems, where, 'the links to the Trustees', body.find(tag('a')).map((a) => a.attrs.href), hrefsOf(model.trustees));
+  const buttons = body.find(withClass('amt')), sheets = sheetsOfTrust(model);
+  if (buttons.length !== sheets.length) { problems.push(`${where}: ${buttons.length} amounts open a pop-up, the view has ${sheets.length}`); return 0; }
+  buttons.forEach((b, i) => {
+    page.closeSheet();
+    b.fire('click');
+    same(problems, `${where} / ${sheets[i].label}`, 'the pop-up', readSheet(), sheetFor(sheets[i]));
+  });
+  page.closeSheet();
+  const svg = body.find(withClass('trustchart'))[0], c = holdingsChart(m, screen.width);
+  if (!svg) { problems.push(`${where}: no chart`); return buttons.length; }
+  same(problems, where, 'the size of the chart', svg.attrs.viewBox, `0 0 ${c.width} ${c.height}`);
+  // Each bar where the view puts it, in the fund's colour, the year on show outlined and the year in progress faint.
+  const groups = svg.find(withClass('tbar')), drawn = c.bars.filter(Boolean);
+  same(problems, where, 'the bars', groups.map((g) => { const r = g.find(withClass('bar'))[0]; return [g.attrs['aria-label'], ...['x', 'y', 'width'].map((k) => at3(r.attrs[k])), at3(r.attrs.height), r.attrs.fill, r.attrs['fill-opacity'], r.attrs.stroke ?? null]; }),
+    drawn.map((b) => [m.bars[b.i].label, at3(b.x), at3(b.y), at3(b.width), at3(Math.max(1, b.height)), m.color, b.faint ? '0.45' : '1', b.selected ? 'var(--fg)' : null]));
+  same(problems, where, 'the years under the bars', svg.find(tag('text')).filter((t) => /^\d{4}$/.test(text(t))).map(text), c.labels.map((l) => l.text));
+  // Pointing at a bar gives its year's money in and out; a click, or Enter, opens its pop-up; leaving it hides the tooltip.
+  groups.forEach((g, k) => {
+    const bar = m.bars[drawn[k].i], at = `${where} / the bar of ${bar.fy}`;
+    g.fire('pointermove', { clientX: 10, clientY: 10 });
+    same(problems, at, 'the tooltip', readTip(), bar.tip);
+    g.fire('pointerleave');
+    same(problems, at, 'the tooltip once the pointer has left', readTip(), null);
+    g.fire('click');
+    same(problems, at, 'the pop-up', readSheet(), sheetFor(bar.sheet));
+    page.closeSheet();
+    g.fire('keydown', { key: 'Enter' });
+    same(problems, at, 'the pop-up Enter opens', readSheet(), sheetFor(bar.sheet));
+    page.closeSheet();
+    if (g.attrs.tabindex !== '0' || g.attrs.role !== 'button') problems.push(`${at}: the bar cannot be reached with the keyboard`);
+  });
+  for (const bad of slips(body)) problems.push(`${where}: the trust funds section prints “${bad}”`);
+  return buttons.length + groups.length;
+}
+
+test('the trust funds section, in every year and for every fund: the buttons, lead, notes, chart and links are the view\'s, and every amount and every bar opens its pop-up', async () => {
+  const problems = [];
+  let opened = 0;
+  const keys = trustFile()?.funds.map((f) => f.key) ?? [];
+  try {
+    for (const fy of years) {
+      await show({ fy });
+      if (!keys.length) { checkTrust(fy, null, `${fy}`, problems); continue; }
+      for (const [i, key] of keys.entries()) {
+        fundButtons()[i].fire('click');
+        opened += checkTrust(fy, key, `${fy} ${key}`, problems);
+      }
+      if (!$('trust-funds').hidden && !jumpLinks().some(([href]) => href === '#trust-funds')) problems.push(`${fy}: the trust funds section is drawn and the jump row does not link it`);
+    }
+  } finally { fundButtons()[0]?.fire('click'); }
+  assert.ok(opened > 0 || !trustFile(), 'the saved data has trust funds and no pop-up of the section was opened');
+  none(problems, 'the trust funds section does not print what the view gives');
+});
+
+test('the punctuation after an amount stays on the amount\'s line in every section: the two are held in one span that does not wrap', async () => {
+  // A browser may break a line after a button, which would leave ", " at the start of the next line, away from its amount.
+  assert.match(css, /\n\s*\.glue \{ white-space: nowrap; \}/);
+  const problems = [];
+  let glued = 0;
+  for (const fy of [defaultYear, years.at(-1)]) {
+    await show({ fy });
+    for (const id of ['debt-body', 'interest-body', 'trust-funds-body']) {
+      for (const el of [$(id), ...$(id).find(() => true)]) {
+        el.children.forEach((c, i) => {
+          const before = el.children[i - 1];
+          if (!withClass('glue')(el) && c instanceof Text && /^[,.;:)]/.test(c.data) && before?.tag === 'button') problems.push(`${fy} #${id}: “${c.data.slice(0, 20)}” follows “${text(before)}” outside a span that keeps them together`);
+        });
+        if (withClass('glue')(el)) {
+          glued++;
+          if (el.children.length !== 2 || el.children[0].tag !== 'button' || !/^[,.;:)]+$/.test(text(el.children[1]))) problems.push(`${fy} #${id}: a span holds “${text(el)}”`);
+        }
+      }
+    }
+  }
+  assert.ok(glued > 0, 'no amount on the page is followed by punctuation');
+  none(problems, 'punctuation after an amount');
+});
+
+test('pressing a fund: the buttons stay where they are, an open pop-up closes, the choice is kept when the year changes; on a phone the buttons give short names, and the full name to a screen reader', async (t) => {
+  if (!trustFile()) return t.skip('there is no trust-funds.json');
+  const keys = trustFile().funds.map((f) => f.key), other = years.find((fy) => fy !== defaultYear);
+  try {
+    await show({ fy: defaultYear });
+    const before = fundButtons();
+    $('trust-funds-body').find(withClass('amt'))[0].fire('click');
+    assert.equal(readSheet().open, true);
+    before.at(-1).fire('click');
+    assert.equal(readSheet().open, false, 'a pop-up stayed open when another fund was pressed');
+    assert.ok(fundButtons().length === before.length && fundButtons().every((b, i) => b === before[i]), 'the buttons were drawn again');
+    assert.equal(pressedFund(), keys.length - 1);
+    const problems = [];
+    checkTrust(defaultYear, keys.at(-1), `${defaultYear} after a press`, problems);
+    await show({ fy: other });
+    assert.equal(pressedFund(), keys.length - 1, 'the fund was lost when the year changed');
+    checkTrust(other, keys.at(-1), `${other} with the fund kept`, problems);
+    // A phone: short names, which fit two to a row inside the page's margins; the full name for a screen reader.
+    setScreen(390);
+    await show({ fy: defaultYear });
+    checkTrust(defaultYear, keys.at(-1), `${defaultYear} at 390`, problems);
+    none(problems, 'the trust funds section after a press and at 390 pixels');
+    const narrow = /@media \(max-width: 760px\) \{[^\n]*\.seg button \{ padding: 5px (\d+)px; font-size: (\d+)px; \}/.exec(css);
+    for (const b of fundButtons()) assert.ok(text(b).length * 0.63 * Number(narrow[2]) + 2 * Number(narrow[1]) <= (390 - 2 * 16) / 2 - 3, `“${text(b)}” does not fit half the row`);
+    assert.match(css, /@media \(max-width: 760px\) \{\n\s*\.trust \.funds \{ display: grid; grid-template-columns: 1fr 1fr; width: 100%; \}/);
+    const svg = $('trust-funds-body').find(withClass('trustchart'))[0];
+    assert.ok(Number(svg.attrs.viewBox.split(' ')[2]) <= 390 - 2 * 16, 'the chart is wider than the column at 390 pixels');
+    assert.equal(svg.attrs.viewBox.split(' ')[3], '220', 'the chart is not 220 high on a phone');
+  } finally { setScreen(1440); await show({ fy: defaultYear }); fundButtons()[0]?.fire('click'); }
+  assert.equal(pressedFund(), 0);
+});
+
+test('the trust funds section without its file is not drawn or linked; a year the file does not have says so and still draws the chart', async () => {
+  const files = index.files;
+  try {
+    index.files = { ...files, trust_funds: null };
+    await show({ fy: defaultYear });
+    assert.equal($('trust-funds').hidden, true, 'drawn without its file');
+    assert.ok(!jumpLinks().some(([href]) => href === '#trust-funds'), 'linked without its file');
+  } finally { index.files = files; await show({ fy: defaultYear }); }
+  if (!trustFile()) return;
+  // A year after the newest in the file: the lead says there is no Table 8 for it; the chart outlines no bar.
+  const year = { ...structuredClone(file(`fiscal-years/${defaultYear}.json`)), fiscal_year: 2099 };
+  assert.equal(await page.SECTIONS['trust-funds'].draw(index, year, () => false), true);
+  const problems = [];
+  checkTrust(2099, trustFile().funds[0].key, 'made-up year 2099', problems, trustOf(2099, trustFile().funds[0].key, year));
+  none(problems, 'the trust funds section of a year the file does not have');
+  assert.match(text($('trust-funds-body').find(withClass('lead'))[0]), /^OpenGov has no Table 8 for fiscal year 2099/);
+  assert.ok(!$('trust-funds-body').find(withClass('bar')).some((r) => r.attrs.stroke), 'a bar is outlined for a year the file does not have');
+  await show({ fy: defaultYear });
+});
+
 // ---- 3. The maps ----------------------------------------------------------------------------------
 
 const NO_DATA = 'var(--line)';
@@ -740,6 +2188,14 @@ const isColour = (fill) => /^rgb\(/.test(fill ?? '');
 const brightness = (fill) => fill.match(/\d+/g).map(Number).reduce((a, b) => a + b, 0);
 const formatFor = (mode) => (v) => (mode === 'total' ? money(v) : dollars(v));
 const measure = (mode) => (mode === 'total' ? 'amount' : 'per_person');
+/**
+ * A state's federal money per person, worked out here: the amount divided by the Census Bureau's estimate of its
+ * population in the year's file. A place the file gives no estimate for has no figure. A file without estimates keeps
+ * USAspending.gov's figure on the 2020 count. Counties are not changed: they keep the 2020 count.
+ */
+const perPersonOf = (st, data) => (data.population_estimates ? (st.population_estimate > 0 ? st.amount / st.population_estimate : null) : st.per_person);
+/** The rows of the national map as the test expects them drawn: per person is perPersonOf(). */
+const nationalRows = (data) => data.states.map((st) => ({ ...st, per_person: perPersonOf(st, data) }));
 /** Where a map's colours stop, worked out from the values: at the largest, or at the next when the largest is more than twice it. */
 function capOf(rows, key) {
   const above = rows.filter((r) => r[key] > 0).sort((a, b) => b[key] - a[key]);
@@ -785,7 +2241,7 @@ test('the national map, in every year and both measures: every row with an outli
   for (const fy of awardYears) for (const mode of ['total', 'per_person']) {
     await show({ fy, mode });
     const data = file(`states/${fy}.json`), where = `${fy} ${mode}`, key = measure(mode), format = formatFor(mode);
-    const outlined = data.states.filter((st) => outlineId(st.name)), off = data.states.filter((st) => !outlineId(st.name));
+    const outlined = nationalRows(data).filter((st) => outlineId(st.name)), off = data.states.filter((st) => !outlineId(st.name));
     const others = ATLAS.map(([, name]) => name).filter((name) => !outlined.some((st) => placeKey(st.name) === placeKey(name)));
     checkMap($('mapstage'), outlined, others, mode, where, problems);
     // A row with no outline (a territory) is not on the map under any name.
@@ -871,7 +2327,7 @@ test('the square for the District of Columbia opens its page, and so does the un
         // It is ranked among the places on the map: the 50 states and itself.
         const ranked = data.states.filter((st) => st.amount > 0 && outlineId(st.name)).sort((a, b) => b.amount - a.amount);
         $('st-kpis').children[0].fire('click');
-        assert.deepEqual(readSheet().chips, [`${dollars(dc.per_person)} per person`, `#${ranked.indexOf(dc) + 1} of ${ranked.length} by total`]);
+        assert.deepEqual(readSheet().chips, [`${dollars(perPersonOf(dc, data))} per person`, `#${ranked.indexOf(dc) + 1} of ${ranked.length} by total`]);
         page.closeSheet();
       }
       // "All states" closes the page again, and a pop-up of the state's with it.
@@ -1092,7 +2548,8 @@ async function checkStatePage(fy, st, mode, problems) {
   // The headline numbers. The state is ranked among the places on the map.
   const ranked = states.states.filter((x) => x.amount > 0 && outlineId(x.name)).sort((a, b) => b.amount - a.amount);
   const award = stateSheet(st, fy, states, ranked.indexOf(st) + 1, ranked.length);
-  const numbers = [['Federal money', money(st.amount), award], ['Per person', dollars(st.per_person), award]];
+  const each = perPersonOf(st, states);
+  const numbers = [['Federal money', money(st.amount), award], ...(typeof each === 'number' ? [['Per person', dollars(each), award]] : [])];
   if (tree) for (const [label, node, words] of [[`State spending, ${budgetYear}`, tree.spending, 'state government spending'], [`State debt, ${budgetYear}`, tree.debt, 'state government debt']]) numbers.push([label, money(node.value), { label: `${st.name}: ${words}`, value: node.value, desc: `Published as “${node.label}”.`, src: budgetItem(node, budgets).src }]);
   same(problems, where, 'the headline numbers', $('st-kpis').children.map((b) => b.children.map(text)), numbers.map(([label, value]) => [label, value]));
   $('st-kpis').children.forEach((button, i) => { button.fire('click'); same(problems, `${where} / ${numbers[i]?.[0]}`, 'the pop-up', readSheet(), sheetFor(numbers[i]?.[2] ?? {})); page.closeSheet(); });
@@ -1111,12 +2568,12 @@ async function checkStatePage(fy, st, mode, problems) {
     const checkPick = (el, row, among) => {
       const sheet = open(el), m = /^#(\d+) of (\d+) counties (by total|per person)$/.exec(sheet.chips[1] ?? '');
       if (!m || !rankHolds(Number(m[1]), Number(m[2]), row[key], among) || m[3] !== (mode === 'total' ? 'by total' : 'per person')) { problems.push(`${where} / ${row.name}: ranked “${sheet.chips[1]}” for ${row[key]} among ${among.length} figures`); return; }
-      same(problems, `${where} / ${row.name}`, 'the pop-up', sheet, sheetFor(countySheet({ ...row, value: row[key], rank: Number(m[1]), of: Number(m[2]) }, st, fy, counties, mode)));
+      same(problems, `${where} / ${row.name}`, 'the pop-up', sheet, sheetFor(countySheet({ ...row, value: row[key], rank: Number(m[1]), of: Number(m[2]) }, st, fy, counties, mode, states)));
     };
     if (countyPlan(st, fy, rows) === 'list') {
       const lines = rows.filter((r) => typeof r[key] === 'number').sort((a, b) => b[key] - a[key]), bars = stage.find(withClass('bar'));
       same(problems, where, 'the list of counties', bars.map((b) => [text(b.find(tag('span'))[0]), text(b.find(tag('b'))[0])]), lines.map((r) => [r.name, format(r[key])]));
-      same(problems, where, 'the note under the list', note, countyNote(st, fy, rows, (k) => !k.endsWith('000'), { plan: 'list', mode }).text);
+      same(problems, where, 'the note under the list', note, countyNote(st, fy, rows, (k) => !k.endsWith('000'), { plan: 'list', mode, states }).text);
       if (stage.find(tag('svg')).length) problems.push(`${where}: a map is drawn where the list belongs`);
       if (bars.length === lines.length) bars.forEach((b, i) => checkPick(b, lines[i], values(lines)));
       // A row of the list is a button: the keyboard reaches it, and Enter or Space opens what a click opens.
@@ -1124,7 +2581,7 @@ async function checkStatePage(fy, st, mode, problems) {
     } else {
       const has = outlinedCounties(rows), drawn = rows.filter((r) => has(r.key));
       const hatched = checkMap(stage, drawn, [], mode, `${where} counties`, problems);
-      const expected = countyNote(st, fy, rows, has, { mode, capped: capOf(drawn, key), format });
+      const expected = countyNote(st, fy, rows, has, { mode, capped: capOf(drawn, key), format, states });
       same(problems, where, 'the note under the county map', note, expected.text);
       // The note counts the counties below zero; the map hatches the same ones.
       if (mode === 'total') same(problems, where, 'how many counties are hatched', hatched, expected.below.length);

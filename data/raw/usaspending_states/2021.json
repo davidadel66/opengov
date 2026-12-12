@@ -81,9 +81,9 @@
   {
    "shape_code": "DC",
    "display_name": "District Of Columbia",
-   "aggregated_amount": 54361186909.46,
+   "aggregated_amount": 54361138909.46,
    "population": 689545,
-   "per_capita": 78836.32
+   "per_capita": 78836.25
   },
   {
    "shape_code": "DE",
@@ -137,7 +137,7 @@
   {
    "shape_code": "IL",
    "display_name": "Illinois",
-   "aggregated_amount": 156460625813.64,
+   "aggregated_amount": 156460625568.64,
    "population": 12812508,
    "per_capita": 12211.55
   },
@@ -179,9 +179,9 @@
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 105629993720.59,
+   "aggregated_amount": 105629667093.73,
    "population": 6177224,
-   "per_capita": 17099.91
+   "per_capita": 17099.86
   },
   {
    "shape_code": "ME",
@@ -193,23 +193,23 @@
   {
    "shape_code": "MI",
    "display_name": "Michigan",
-   "aggregated_amount": 134429383985,
+   "aggregated_amount": 134429383995,
    "population": 10077331,
    "per_capita": 13339.78
   },
   {
    "shape_code": "MN",
    "display_name": "Minnesota",
-   "aggregated_amount": 182689720023.57,
+   "aggregated_amount": 182690118865.57,
    "population": 5706494,
-   "per_capita": 32014.35
+   "per_capita": 32014.42
   },
   {
    "shape_code": "MO",
    "display_name": "Missouri",
-   "aggregated_amount": 86146960070.33,
+   "aggregated_amount": 86147550329.33,
    "population": 6154913,
-   "per_capita": 13996.45
+   "per_capita": 13996.55
   },
   {
    "shape_code": "MP",
@@ -354,9 +354,9 @@
   {
    "shape_code": "TX",
    "display_name": "Texas",
-   "aggregated_amount": 351834712191.47,
+   "aggregated_amount": 351834080396.2,
    "population": 29145505,
-   "per_capita": 12071.66
+   "per_capita": 12071.64
   },
   {
    "shape_code": "UT",

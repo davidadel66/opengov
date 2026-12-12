@@ -6,6 +6,8 @@
 //   3. Every "X% of Y" and "$X of every $100" is true for the Y that is named.
 //   4. Every pop-up names the measure, the period and the source. A number OpenGov calculates says so,
 //      and "The request that returns it" is printed only for a number the request returns.
+// Inside a purpose the rules hold under both measures: money paid out, account by account (OMB's database), and money
+// committed, by program (USAspending.gov). The walk opens every purpose in each, where the year has it.
 // Rules 1 to 3 are also checked for the diagrams on a state's page (web/state-views.js): the federal
 // money in every state and territory in every year, and every state government's own budget.
 // These tests read the views. That index.html prints them is checked in test/site-page.test.mjs.
@@ -16,6 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { topView, resolve, printed, headLines, headline, gapSheet, gapCaption, debtMoves, requestLine, bars } from '../web/views.js';
 import { awardsView, budgetView } from '../web/state-views.js';
+import { programOf } from '../web/accounts-views.js';
 import { money, exact, pct, day, month } from '../web/lib.js';
 
 // Stand-ins for the few browser objects the view code touches: a link element and the page's colours.
@@ -34,6 +37,8 @@ const read = (path) => JSON.parse(readFileSync(new URL(`../data/export/${path}`,
 const cents = (v) => Math.round(v * 100);
 const sum = (xs) => xs.reduce((t, x) => t + cents(x), 0);
 const textOf = (parts) => (parts ?? []).map((x) => (typeof x === 'string' ? x : x.textContent)).join('');
+/** A pop-up's words: a string, or (where they carry a link) a list of words and links. */
+const wordsOf = (desc) => (typeof desc === 'string' ? desc : textOf(desc));
 
 /** Every view one flow can show: the top level, then each branch that opens, as { path, view, above, clicked }. */
 function everyView(top) {
@@ -57,14 +62,18 @@ const all = [];
 const years = [];
 for (const info of index.fiscal_years) {
   const year = read(`fiscal-years/${info.fiscal_year}.json`);
-  const detail = info.detail_file ? read(info.detail_file) : null;
+  const detail = info.detail_file ? read(info.detail_file) : null, accounts = info.accounts_file ? read(info.accounts_file) : null;
   years.push({ year, before: debtBefore(info.fiscal_year) });
-  for (const group of ['purpose', 'agency']) {
-    for (const v of everyView(() => topView(year, detail, group, debtBefore(info.fiscal_year)))) all.push({ ...v, year, detail, group, where: `${info.fiscal_year} by ${group} / ${v.view.crumbs.join(' / ') || 'top'}` });
+  // By purpose in each measure the year has (where it has one, a purpose opens on that one whatever is chosen); by agency once.
+  const ways = [['purpose', 'paid'], ...(detail && accounts ? [['purpose', 'committed']] : []), ['agency', 'paid']];
+  for (const [group, measure] of ways) {
+    const program = programOf(index, info.fiscal_year, accounts, measure);
+    for (const v of everyView(() => topView(year, detail, group, debtBefore(info.fiscal_year), program))) all.push({ ...v, year, detail, accounts, group, measure, where: `${info.fiscal_year} by ${group}${group === 'purpose' ? `, ${measure}` : ''} / ${v.view.crumbs.join(' / ') || 'top'}` });
   }
 }
 const drawn = (view) => sum(view.R.map((n) => n.value));
 const isUsa = (view) => view.headL.startsWith('USAspending.gov');
+const isOmb = (view) => view.headL.startsWith('OMB');
 
 /** The saved USAspending records a view was built from, found from the ids on its path: purpose, program, kind of spending. */
 function records({ path, detail }) {
@@ -75,7 +84,9 @@ function records({ path, detail }) {
   return { fn, p, b };
 }
 /** Which level a view is, by the last branch opened. Views inside a "N smaller ..." group are left to the general rules. */
-const levelOf = (v) => (/^c\d+$/.test(v.path.at(-1)) ? 'recipients' : /^p\d+$/.test(v.path.at(-1)) ? 'buys' : /^function\./.test(v.path.at(-1)) && isUsa(v.view) ? 'programs' : null);
+const levelOf = (v) => (/^c\d+$/.test(v.path.at(-1)) ? 'recipients' : /^p\d+$/.test(v.path.at(-1)) ? 'buys' : /^function\./.test(v.path.at(-1)) && isUsa(v.view) ? 'programs' : /^function\./.test(v.path.at(-1)) && isOmb(v.view) ? 'paid' : null);
+/** The part of a source line before any line of its own (a budget authority line under an account's net outlays). */
+const firstLine = (parts) => textOf((parts ?? []).filter((x) => !(typeof x !== 'string' && x.tag === 'span' && x.attrs.class === 'line')));
 
 /** Fail with a count and the first few cases, so one broken rule does not print thousands of lines. */
 function none(problems, what) {
@@ -85,6 +96,9 @@ function none(problems, what) {
 test('the walk covers every year, both groupings, and every level that can be opened', () => {
   assert.equal(new Set(all.map((v) => `${v.year.fiscal_year} ${v.group}`)).size, index.fiscal_years.length * 2);
   for (const level of ['programs', 'buys', 'recipients']) assert.ok(all.some((v) => levelOf(v) === level), `no ${level} view was reached`);
+  // OMB's accounts, in every year that has them, down to the accounts beneath a subfunction.
+  for (const info of index.fiscal_years.filter((y) => y.accounts_file)) assert.ok(all.some((v) => v.year.fiscal_year === info.fiscal_year && levelOf(v) === 'paid'), `${info.fiscal_year}: no purpose was opened on OMB's accounts`);
+  if (index.fiscal_years.some((y) => y.accounts_file)) assert.ok(all.some((v) => /^s\d+$/.test(v.path.at(-1)) && isOmb(v.view)), 'no subfunction was opened');
   assert.ok(all.some((v) => v.group === 'agency' && v.path.length >= 3), 'no agency line was reached');
 });
 
@@ -100,10 +114,11 @@ test('rule 1: a heading shows the parent\'s own published amount, not the sum of
     }
     const { fn, p, b } = records(v);
     const level = levelOf(v);
-    // Opening a purpose changes the measure: the amount is then USAspending's total for the purpose, not Treasury's.
-    const own = level === 'programs' ? fn.amount : level === 'buys' ? p.amount : level === 'recipients' ? b.amount : printed(above, clicked).amount;
+    // Opening a purpose changes the source: the amount is then USAspending's total for the purpose (money committed) or
+    // OMB's (money paid out, Table 3.2), not Treasury's.
+    const own = level === 'programs' ? fn.amount : level === 'paid' ? v.accounts.functions[v.path.at(-1)].omb_total.value : level === 'buys' ? p.amount : level === 'recipients' ? b.amount : printed(above, clicked).amount;
     if (centre !== cents(own)) problems.push(`${v.where}: centre ${view.centerValue}, the amount it breaks down is ${own}`);
-    if (level !== 'programs' && cents(printed(above, clicked).amount) !== cents(own)) problems.push(`${v.where}: the branch said ${printed(above, clicked).amount} before it was opened`);
+    if (level !== 'programs' && level !== 'paid' && cents(printed(above, clicked).amount) !== cents(own)) problems.push(`${v.where}: the branch said ${printed(above, clicked).amount} before it was opened`);
     // The node on the left is that same amount, and so is the pop-up behind its number.
     const left = printed(view, view.L[0]);
     if (view.L.length !== 1 || cents(left.amount) !== centre || cents(left.sheet) !== centre) problems.push(`${v.where}: left node prints ${left.amount}, its pop-up ${left.sheet}, the centre ${view.centerValue}`);
@@ -223,6 +238,10 @@ test('the source and the measure are named at every level, on wide and narrow sc
   for (const v of all.filter((x) => x.above)) {
     const { view } = v;
     const measure = isUsa(view) ? 'committed' : 'paid out';
+    // A level is one measure from one source: under a purpose, the one its toggle has pressed.
+    if (view.program && (view.program.measure === 'paid') !== isOmb(view)) problems.push(`${v.where}: the toggle says ${view.program.measure}, the heading “${view.headL}”`);
+    if (view.program && v.group !== 'purpose') problems.push(`${v.where}: a measure toggle outside a purpose`);
+    if (isOmb(view) && !(/OMB's figures/.test(view.note ?? '') && /paid out/.test(view.note ?? ''))) problems.push(`${v.where}: the note does not name OMB and the measure: ${view.note}`);
     if (!view.headL.endsWith(` · ${measure}`)) problems.push(`${v.where}: heading “${view.headL}”`);
     const narrow = headLines(view.headL, true);
     if (narrow.length !== 2 || narrow[1] !== measure) problems.push(`${v.where}: narrow heading ${JSON.stringify(narrow)} drops the measure`);
@@ -279,21 +298,32 @@ test('by purpose, when the diagram is drawn before collections: the centre is st
 
 // ---- Rule 4: what the pop-ups say --------------------------------------------------------------
 
-const nodesOf = function* () { for (const v of all) for (const node of [...v.view.L, ...v.view.R]) yield { v, node, p: printed(v.view, node), src: textOf(node.src), usa: Boolean(v.above) && isUsa(v.view) }; };
+const nodesOf = function* () { for (const v of all) for (const node of [...v.view.L, ...v.view.R]) yield { v, node, p: printed(v.view, node), src: textOf(node.src), usa: Boolean(v.above) && isUsa(v.view), omb: Boolean(v.above) && isOmb(v.view) }; };
 const links = (parts) => (parts ?? []).filter((x) => typeof x !== 'string');
-/** A node OpenGov works out itself: a group, a remainder, or a Treasury figure added up from several published rows. */
-const isCalculated = (node) => ['other', 'other_agencies', 'unlinked'].includes(node.id) || ['sum', 'negsum'].includes(node.fig?.calc);
+/** A node OpenGov works out itself: a group, a remainder, or a figure added up from several published rows (Treasury's, or an account in OMB's database). */
+const isCalculated = (node) => ['other', 'other_agencies', 'unlinked'].includes(node.id) || ['sum', 'negsum'].includes(node.fig?.calc) || node.calc === 'sum';
 
 test('rule 4: every pop-up gives its amount exactly and names the source, the measure and the period', () => {
   const problems = [];
   let n = 0;
-  for (const { v, node, p, src, usa } of nodesOf()) {
+  let omb = 0;
+  for (const { v, node, p, src, usa, omb: fromOmb } of nodesOf()) {
     n++;
     const say = (why) => problems.push(`${v.where} / ${node.label}: ${why}: “${src.slice(0, 200)}”`);
-    // The amount in the source line is the amount at the top of the pop-up.
-    if (!src.startsWith(`Exactly ${exact(p.sheet)} · `)) { say(`the pop-up shows ${exact(p.sheet)}, the source line does not`); continue; }
+    // The amount in the source line is the amount at the top of the pop-up. OMB's own amounts also give the text as published.
+    if (!src.startsWith(`Exactly ${exact(p.sheet)} · `) && !(fromOmb && src.startsWith(`Exactly ${exact(p.sheet)} (published in `))) { say(`the pop-up shows ${exact(p.sheet)}, the source line does not`); continue; }
     if (!links(node.src).some((a) => a.attrs.href)) say('no link to the saved data or the published rows');
-    if (usa) {
+    if (fromOmb) {
+      omb++;
+      // OMB's figures: the publication and its edition, the measure, the year, and both the workbook and the saved rows.
+      const line = firstLine(node.src), acc = v.accounts;
+      if (!/· OMB, (Historical Tables|Public Budget Database), Budget for Fiscal Year \d{4}/.test(line) || !line.includes(`Budget for Fiscal Year ${acc.edition}`)) say('does not name OMB\'s publication and its edition');
+      if (!line.includes('net outlays (money paid out')) say('does not name the measure (money paid out)');
+      if (!line.includes(`fiscal year ${v.year.fiscal_year}`)) say('does not give the year');
+      const hrefs = links(node.src).map((a) => a.attrs.href);
+      if (!hrefs.some((x) => /^https:\/\//.test(x)) || !hrefs.some((x) => /^data\/raw\/omb_/.test(x))) say('does not link the published workbook and the saved data');
+      if (/USAspending|U\.S\. Treasury/.test(src)) say('names another source on an OMB figure');
+    } else if (usa) {
       if (!src.includes('USAspending.gov')) say('does not name USAspending.gov');
       if (!src.includes('committed')) say('does not name the measure (money committed)');
       // The period, and the day the figures are from: the file's, or for a recipient list from another download, the list's own.
@@ -310,13 +340,16 @@ test('rule 4: every pop-up gives its amount exactly and names the source, the me
     }
   }
   assert.ok(n > 0, 'no pop-up was checked');
+  assert.ok(omb > 0 || !index.fiscal_years.some((y) => y.accounts_file), 'no pop-up of OMB\'s accounts was checked');
   none(problems, 'a pop-up does not say where its number comes from');
 });
 
 test('rule 4: a number OpenGov calculates is labelled as calculated, with what it is made of, and a published one is not', () => {
   const problems = [];
   const seen = { other: 0, other_agencies: 0, unlinked: 0, sum: 0 };
-  for (const { v, node, src } of nodesOf()) {
+  for (const { v, node, src: whole, omb } of nodesOf()) {
+    // An account's budget authority has a line of its own, which says for itself whether it is calculated.
+    const src = omb ? firstLine(node.src) : whole;
     const say = (why) => problems.push(`${v.where} / ${node.label}: ${why}: “${src.slice(0, 220)}”`);
     if (!isCalculated(node)) { if (src.includes('calculated')) say('a published figure is labelled as calculated'); continue; }
     seen[node.id in seen ? node.id : 'sum']++;
@@ -335,6 +368,10 @@ test('rule 4: a number OpenGov calculates is labelled as calculated, with what i
       if (!v.above && made !== `the ${rest.length} agencies not drawn here, added together`) say(`${rest.length} agencies are not drawn`);
     } else if (node.id === 'unlinked') {
       if (!/^\$[\d,.]+ committed, minus \$[\d,.]+ in USAspending\.gov's award records/.test(made)) say('does not give the two amounts it is the difference of');
+    } else if (!node.fig) {
+      // An account in OMB's database: its rows, each listed in the pop-up and named in the source line.
+      if (made !== `${node.list.length} published rows added together`) say(`it is added up from ${node.list.length} published rows`);
+      if (sum(node.list.map((x) => x.value)) !== cents(node.value)) say('its rows do not add up to it');
     } else if (!made.startsWith(node.fig.rows.length > 1 ? `${node.fig.rows.length} published rows added together` : 'one published row')) say(`it is added up from ${node.fig.rows.length} published rows`);
   }
   for (const [kind, count] of Object.entries(seen)) assert.ok(count > 0, `no calculated node of kind “${kind}” was reached`);
@@ -408,6 +445,70 @@ test('pop-up lists: a list cut short says how many more there are and what they 
   none(problems, 'a pop-up list hides something');
 });
 
+// ---- What a later statement says about a finished year ------------------------------------------
+// The diagram keeps each year's September figures. Where Treasury has since given a different amount (a part restated in the
+// next September statement's prior-year column, or a total "as last revised"), its pop-up gives both amounts and the later
+// statement's month, and links the rows the later amount is read from. No other pop-up says "restates".
+
+/** The later amount a pop-up should give, worked out from the saved year file: { value (measured as the pop-up shows it), date, verify_url }, or null. */
+function laterFor(year, node) {
+  const F = year.figures, f = node.fig;
+  if (f?.restated && cents(f.restated.value) !== cents(f.value)) return { shown: f.value, ...f.restated };
+  // The pop-up behind "Borrowed" (or "Surplus") is the balance, shown above zero; its total as last revised is balance_latest.
+  const total = node.id === 'flow.deficit' || node.id === 'flow.surplus' || node.label === 'Borrowed' || node.label === 'Surplus' ? 'balance' : f?.id === 'receipts.total' || f?.id === 'outlays.total' ? f.id : null;
+  const own = F[total], l = F[total === 'balance' ? 'balance_latest' : `${total}_latest`];
+  if (!own || !l || l.date <= own.date || cents(l.value) === cents(own.value)) return null;
+  const flip = total === 'balance' && own.value < 0 ? -1 : 1;
+  return { shown: own.value * flip, value: l.value * flip, date: l.date, verify_url: l.verify_url };
+}
+
+/** What is wrong with the later-statement sentence in one pop-up's source line, or null. */
+function laterProblem(year, node, src, later) {
+  const text = textOf(src);
+  if (!later) return /restat/i.test(`${text} ${node.desc ?? ''}`) ? 'says “restates” although no later statement gives a different amount' : null;
+  const span = src.find((x) => typeof x !== 'string' && /restates this as/.test(x.textContent));
+  if (!span) return `gives no later amount (${month(later.date)}: ${later.value})`;
+  const words = span.textContent;
+  // Both amounts, told apart: the later one is given in full when it rounds to the same short figure as the one shown.
+  const show = money(later.value) === money(later.shown) ? exact : money;
+  const diff = (cents(later.value) - cents(later.shown)) / 100;
+  const want = [`Treasury's statement of ${month(later.date)} restates this as ${show(later.value)}`, ` for fiscal year ${year.fiscal_year}, ${show(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the ${month(node.fig.date)} statement shown here.`, `The diagram keeps the ${month(node.fig.date)} figures because they add up with everything beneath them.`];
+  const missing = want.filter((w) => !words.includes(w));
+  if (missing.length) return `the sentence “${words}” lacks “${missing.join('”, “')}”`;
+  // A part OpenGov adds up from several rows is OpenGov's sum in the later statement too, and says so; one published row does not.
+  const n = node.fig.rows.length, summed = node.fig.restated && ['sum', 'negsum'].includes(node.fig.calc);
+  if (summed && !words.includes(`(calculated by OpenGov: the same ${n > 1 ? `${n} rows of that statement added together` : 'row of that statement'}`)) return `the later amount is a sum of ${n} rows and does not say so: “${words}”`;
+  if (!summed && /calculated/.test(words)) return `a later amount read from one row is called calculated: “${words}”`;
+  if (!text.startsWith(`Exactly ${exact(later.shown)} · `)) return 'does not give the September amount in full';
+  const a = span.children.find((x) => typeof x !== 'string');
+  if (a?.attrs.href !== later.verify_url) return `links ${a?.attrs.href}, not the later statement's rows`;
+  return null;
+}
+
+test('a finished year\'s pop-ups: where a later statement gives a different amount, both amounts and its month are given, and nowhere else says “restates”', () => {
+  const problems = [];
+  let shown = 0;
+  for (const { v, node, src, usa, omb } of nodesOf()) {
+    if ((usa || omb) && !node.fig) { if (/restat/i.test(`${src} ${wordsOf(node.desc ?? '')}`)) problems.push(`${v.where} / ${node.label}: a figure that is not Treasury's says “restates”`); continue; }
+    const later = laterFor(v.year, node);
+    if (later) shown++;
+    const why = laterProblem(v.year, node, node.src ?? [], later);
+    if (why) problems.push(`${v.where} / ${node.label}: ${why}`);
+  }
+  // The headline numbers: money collected and the gap have totals as last revised; total debt has none.
+  for (const { year, before } of years) for (const k of headline(year, before)) {
+    const node = { label: k.sheet.label, fig: k.label === 'Collected' ? year.figures['receipts.total'] : k.label === 'Total debt' ? year.figures['debt.total'] : k.sheet.fig, desc: k.sheet.desc };
+    const later = k.label === 'Total debt' ? null : laterFor(year, node);
+    if (later) shown++;
+    const why = laterProblem(year, node, k.sheet.src, later);
+    if (why) problems.push(`${year.fiscal_year} headline ${k.label}: ${why}`);
+  }
+  // Whether the saved data holds any restatement changes with each download; the made-up cases below hold them either way.
+  const any = years.some(({ year }) => Object.values(year.figures).some((f) => f.restated));
+  assert.ok(shown > 0 || !any, 'the saved data has restated figures, and no pop-up gave one');
+  none(problems, 'a pop-up does not give what a later statement says');
+});
+
 test('"vs last year": a percentage only against a year above zero, and a year in progress says what it is compared with', () => {
   const problems = [];
   const seen = new Set();
@@ -460,16 +561,42 @@ test('the gap, in every year: the headline pop-up and the diagram pop-up are the
       if (change >= 0.001 && change < 0.99) assert.equal(kpi.sheet.ch, `${now > then ? '▲' : '▼'} ${pct(change)} vs ${period}`, `${fy}`);
     }
     // It says what the number is, and that total debt moved by a different amount, with the amount.
-    assert.match(kpi.sheet.desc, deficit ? /^What the government spent .*minus what it collected\. This is the deficit, and borrowing covers it\./ : /^What the government collected .*minus what it spent\. This is a surplus\./, `${fy}`);
+    assert.match(wordsOf(kpi.sheet.desc), deficit ? /^What the government spent .*minus what it collected\. This is the deficit, and borrowing covers it\./ : /^What the government collected .*minus what it spent\. This is a surplus\./, `${fy}`);
     const start = year.complete ? debt.prior : before?.value;
     assert.ok(start !== null && start !== undefined, `${fy}: no debt figure for the end of the year before`);
     const { up, by } = debtMove(start, debt.value, bal.value);
     const words = year.complete ? `Total debt ${up ? 'rose' : 'fell'} by a different amount, ${by}, in the same year.` : `Total debt is counted to a different date: on ${day(debt.date)} it was ${by} ${up ? 'higher' : 'lower'} than at the end of fiscal year ${fy - 1}.`;
-    assert.ok(kpi.sheet.desc.includes(words), `${fy}: “${kpi.sheet.desc}” lacks “${words}”`);
+    assert.ok(wordsOf(kpi.sheet.desc).includes(words), `${fy}: “${wordsOf(kpi.sheet.desc)}” lacks “${words}”`);
     assert.match(textOf(kpi.sheet.src), /U\.S\. Treasury, money paid out minus money collected, /, `${fy}`);
     // Treasury prints a deficit as a negative number; the page shows it above zero and says so.
     assert.equal(/printed there as a negative number/.test(textOf(kpi.sheet.src)), deficit, `${fy}`);
   }
+});
+
+// Table 6 of the statement shows why total debt moved by a different amount from the deficit. Where the year has it, the
+// pop-up behind "Borrowed" names the two largest of its amounts besides the deficit, with the sign of what each did to the
+// debt, and links the debt section; otherwise it gives the reasons in general words.
+const BRIDGE_STEPS = [['financing.direct_loans', 1], ['financing.guaranteed_loans', 1], ['financing.cash_and_other_assets', 1], ['financing.other_liabilities', -1], ['financing.not_applied', -1], ['financing.intragov', 1]];
+const GENERAL = 'Total debt also counts what the government owes its own trust funds, and it moves with the Treasury’s cash balance and federal lending.';
+test('the gap, in every year: the pop-up behind "Borrowed" says why total debt moved by a different amount, from Table 6 where the year has it', () => {
+  let named = 0;
+  for (const { year, before } of years) {
+    const F = year.figures, [, kpi] = headline(year, before), desc = kpi.sheet.desc, fy = year.fiscal_year;
+    // In a year in progress total debt is for a later day than the statement runs to, so Table 6 cannot say why it moved: the general words.
+    const six = year.complete && ['financing.deficit', 'financing.borrowing_from_public', ...BRIDGE_STEPS.map(([id]) => id)].every((id) => F[id]) && F['debt.public'];
+    if (!six) { assert.ok(typeof desc === 'string' && desc.endsWith(GENERAL), `${fy}: ${wordsOf(desc)}`); continue; }
+    named++;
+    // The two largest, by what each did to the debt; each printed with its sign.
+    const [a, b] = BRIDGE_STEPS.map(([id, sign]) => ({ id, effect: sign * F[id].value })).sort((x, y) => Math.abs(y.effect) - Math.abs(x.effect));
+    const signed = (p) => `(${p.effect < 0 ? '−' : '+'}${money(Math.abs(p.effect))})`;
+    const words = wordsOf(desc);
+    assert.ok(words.includes(`Table 6 of the same statement shows why: besides the ${F.balance.value < 0 ? 'deficit' : 'surplus'}, the largest amounts were `), `${fy}: ${words}`);
+    assert.ok(words.includes(signed(a)) && words.includes(signed(b)) && words.indexOf(signed(a)) < words.indexOf(signed(b)), `${fy}: ${words} lacks ${signed(a)} then ${signed(b)}`);
+    assert.ok(words.endsWith('See The debt below.') && !words.includes(GENERAL), `${fy}: ${words}`);
+    assert.deepEqual(desc.filter((x) => typeof x !== 'string').map((x) => [x.tag, x.attrs.href]), [['a', '#debt']], `${fy}`);
+  }
+  // Whether the saved years have Table 6 changes with the data; test/site-debt.test.mjs makes up a year without it.
+  assert.ok(named > 0 || !years.some(({ year }) => year.figures['financing.deficit']), 'the saved data has Table 6 and no pop-up names it');
 });
 
 test('the headline numbers: a year in progress says how far each one runs, under the label and in the pop-up', () => {
@@ -480,7 +607,7 @@ test('the headline numbers: a year in progress says how far each one runs, under
     const through = `through ${month(year.record_date)}`;
     // Under the label the month is shortened ("through Oct 2026"); the pop-ups write it out.
     assert.deepEqual(kpis.map((k) => k.when), [`through ${month(year.record_date, true)}`, `through ${month(year.record_date, true)}`, `on ${day(debt.date, true)}`], `${year.fiscal_year}`);
-    assert.ok(kpis[1].sheet.desc.includes(`so far in fiscal year ${year.fiscal_year}, ${through}`), kpis[1].sheet.desc);
+    assert.ok(wordsOf(kpis[1].sheet.desc).includes(`so far in fiscal year ${year.fiscal_year}, ${through}`), wordsOf(kpis[1].sheet.desc));
     // The debt figure: the day it is for, and that it was the newest when it was downloaded. The page cannot know
     // whether Treasury has published a newer one since, so it must not call this one the newest there is.
     assert.ok(kpis[2].sheet.desc.includes(`This is the figure for ${day(debt.date)}, the newest Treasury had published when OpenGov last downloaded the debt figures.`) && kpis[2].sheet.desc.includes(`counted ${through}`), kpis[2].sheet.desc);
@@ -921,6 +1048,59 @@ test('made-up recipients: a group is labelled as calculated, lists its pieces, a
   // Inside the group, the unnamed 28 are a group of their own: a remainder, with no items to open.
   const inside = resolve({ top: () => topView(madeUpYear(), madeUpDetail([{ id: '40', name: 'Grants and fixed charges', amount: 1000, recipients: { count: 40, total: 1000, largest } }]), 'purpose'), path: ['function.social_security', 'p1', 'c40', 'other'] });
   assert.equal(textOf(inside.R.at(-1).src), 'Exactly $41.00 · calculated by OpenGov: the other 28 recipients (USAspending.gov’s total for all 40, minus the 12 largest) · USAspending.gov, money committed (obligations) linked to a recipient, fiscal year 2030 through 2030-09-30 · see the saved data ↗');
+});
+
+test('made-up finished year: a restated part gives both amounts, the later month and its rows; a total as last revised does too; nothing else says “restates”', () => {
+  const year = madeUpYear();
+  Object.assign(year, { complete: true, period: 'October 2029 to September 2030', record_date: '2030-09-30' });
+  for (const f of Object.values(year.figures)) f.date = '2030-09-30';
+  const later = (value, rows = 1) => ({ value, date: '2031-09-30', field: 'prior_fytd_net_outly_amt', verify_url: `https://example.test/later/${value}`, raw_path: 'data/raw/x/2031-09-30.json', rows });
+  const F = year.figures;
+  F['debt.total'] = { ...fig('debt.total', 'National debt', 5000), prior: 4400, date: '2030-09-30' };
+  // A part restated by a clearly different amount: both short amounts. One restated by cents: both in full, and the difference too.
+  F['function.social_security'].restated = later(1250);
+  F['agency.a0'].restated = later(600.37);
+  // A part added up from three rows: the later amount is OpenGov's sum of the same rows in the later statement.
+  Object.assign(F['receipts.individual_income_taxes'], { calc: 'sum', rows: [['1', 'Withheld', '500'], ['2', 'Other', '250'], ['3', 'Refunds', '-50']], restated: later(690) });
+  // A restatement that equals the September figure says nothing.
+  F['agency.a1'].restated = later(300);
+  const byPurpose = topView(year, null, 'purpose'), byAgency = topView(year, null, 'agency');
+  const srcOf = (view, id) => textOf(view.L.concat(view.R).find((n) => n.id === id).src);
+  const sentence = 'The diagram keeps the September 2030 figures because they add up with everything beneath them. ';
+  assert.ok(srcOf(byPurpose, 'function.social_security').endsWith(`see the published row ↗Treasury's statement of September 2031 restates this as $1,250 for fiscal year 2030, $150 more than the September 2030 statement shown here. ${sentence}See the row in that statement ↗`), srcOf(byPurpose, 'function.social_security'));
+  assert.match(srcOf(byAgency, 'agency.a0'), /restates this as \$600\.37 for fiscal year 2030, \$0\.37 more than the September 2030 statement/);
+  assert.match(srcOf(byPurpose, 'receipts.individual_income_taxes'), /restates this as \$690 \(calculated by OpenGov: the same 3 rows of that statement added together\) for fiscal year 2030, \$10 less than the September 2030 statement shown here\. .*See the 3 rows in that statement ↗$/);
+  assert.doesNotMatch(srcOf(byAgency, 'agency.a1'), /restat/);
+  // The link is the later statement's rows.
+  const span = byPurpose.R.find((n) => n.id === 'function.social_security').src.at(-1);
+  assert.equal(span.children.at(-1).attrs.href, 'https://example.test/later/1250');
+  // Inside the agency, its bureaus have no restatement of their own; the agency on the left keeps its own pop-up.
+  const inside = resolve({ top: () => byAgency, path: ['agency.a0'] });
+  assert.match(textOf(inside.L[0].src), /restates this as \$600\.37/);
+  for (const n of inside.R) assert.doesNotMatch(textOf(n.src), /restat/, n.label);
+
+  // Totals as last revised: money collected, and the gap, which the pop-up shows above zero.
+  const total = (id, value, date = '2031-09-30', calc = 'row') => ({ ...fig(id, `${id} as last revised`, value), date, calc, verify_url: `https://example.test/latest/${id}` });
+  F['receipts.total_latest'] = total('receipts.total_latest', 700);
+  F['balance_latest'] = total('balance_latest', -310, '2031-09-30', 'neg');
+  let [collected, borrowed, debt] = headline(year, null);
+  assert.doesNotMatch(textOf(collected.sheet.src), /restat/, 'a total as last revised that equals the September figure says nothing');
+  assert.match(textOf(borrowed.sheet.src), /Treasury's statement of September 2031 restates this as \$310 for fiscal year 2030, \$10 more than the September 2030 statement shown here\./);
+  assert.equal(textOf(borrowed.sheet.src), textOf(topView(year, null, 'purpose').L.find((n) => n.id === 'flow.deficit').src), 'the headline and the diagram give the gap the same pop-up');
+  assert.doesNotMatch(textOf(debt.sheet.src), /restat/);
+  F['receipts.total_latest'] = total('receipts.total_latest', 699, '2030-10-31');
+  [collected] = headline(year, null);
+  assert.match(textOf(collected.sheet.src), /Treasury's statement of October 2030 restates this as \$699 for fiscal year 2030, \$1 less than the September 2030 statement shown here\./);
+  // A figure dated no later than the September statement is not a later statement.
+  F['receipts.total_latest'] = total('receipts.total_latest', 699, '2030-09-30');
+  assert.doesNotMatch(textOf(headline(year, null)[0].sheet.src), /restat/);
+});
+
+test('made-up year in progress: no pop-up says “restates”', () => {
+  const year = madeUpYear();
+  year.figures['debt.total'] = fig('debt.total', 'National debt', 5000);
+  for (const view of [topView(year, null, 'purpose'), topView(year, null, 'agency')]) for (const n of [...view.L, ...view.R]) assert.doesNotMatch(textOf(n.src), /restat/, n.label);
+  for (const k of headline(year, null)) assert.doesNotMatch(textOf(k.sheet.src), /restat/, k.label);
 });
 
 test('a request to USAspending.gov carries a caution that the live answer can differ from the saved figure', () => {

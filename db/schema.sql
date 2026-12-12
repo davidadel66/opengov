@@ -8,7 +8,9 @@ CREATE TABLE meta (
 );
 
 -- Where data comes from. role: 'primary' (figures are built from it), 'supplementary' (shown beside the
--- figures, measured differently), or 'validation' (cross-checks only).
+-- figures, measured differently), 'validation' (cross-checks only), 'context' (a denominator or price index that
+-- amounts are converted with on request, never added to a total: GDP, CPI-U, the population; see fiscal_year_context),
+-- or 'projection' (a forecast, kept apart from every published amount).
 CREATE TABLE sources (
   id           TEXT PRIMARY KEY,
   role         TEXT NOT NULL,
@@ -75,10 +77,17 @@ CREATE TABLE fiscal_years (
 );
 
 -- Every number OpenGov publishes.
--- kind: total | latest_total | receipt | function | agency | bureau | line | balance | debt | flow
+-- kind: total | latest_total | receipt | function | agency | bureau | line | balance | debt | flow | financing | trust_fund
 --   latest_total: a finished year's total as Treasury last revised it (ids ending in _latest)
 --   bureau: a line directly beneath an agency. line: a program or line inside a bureau or another line.
 --   Both point at the figure above them through parent_id.
+--   debt: debt.total (Historical Debt Outstanding, or Debt to the Penny's newest day for the year in progress);
+--     its two parts at face value, debt.public (held by the public) and debt.intragov (held by government
+--     accounts), from Debt to the Penny, which point at debt.total through parent_id; and debt.public_budget,
+--     debt held by the public as the budget measures it (Monthly Treasury Statement, Table 6, line 16).
+--   financing: how the year's borrowing was financed (financing.*, Table 6), the year so far.
+--   trust_fund: what a Social Security or Medicare trust fund took in, paid out, and holds (trust.<fund>.*),
+--     and Table 8's net budget receipts and outlays (trust.total.*), the year so far.
 -- prior_cents: the same figure for the fiscal year before. For statement figures it is the statement's
 --   own prior-year column; for debt it is the closing debt of the fiscal year before, however long that year was.
 -- calc: row (one published row, copied) | sum (several rows added) | abs / neg / negsum (sign flipped)
@@ -151,6 +160,11 @@ CREATE TABLE award_years (
 -- Federal award money by state, from USAspending.gov. This counts awards (obligations) by the place
 -- the money was used. It is a different measure from the budget totals in `figures` and does not add up to them.
 -- A recent year's amounts are still rising after the year has ended: see award_years.
+-- population and per_person_cents are USAspending's: the 2020 census count, in every year.
+-- population_estimate is the Census Bureau's estimate for 1 July of the fiscal year (population_date), from the saved
+-- file population_file (raw_files: data/raw/census_population/<population_file>.json); NULL for a territory other than
+-- Puerto Rico, which the estimates do not cover. When that 1 July is not published yet it is the newest there is, and
+-- population_date says which. The export gives the amount per person it makes, rounded to the cent (calculated).
 CREATE TABLE state_awards (
   fiscal_year      INTEGER NOT NULL,
   state_code       TEXT NOT NULL,
@@ -159,6 +173,9 @@ CREATE TABLE state_awards (
   population       INTEGER,
   per_person_cents INTEGER,
   raw_path         TEXT NOT NULL,
+  population_estimate INTEGER,
+  population_date  TEXT,
+  population_file  TEXT,
   PRIMARY KEY (fiscal_year, state_code)
 );
 
@@ -247,8 +264,141 @@ CREATE TABLE state_budgets (
   PRIMARY KEY (year, state, line)
 );
 
+-- What each fiscal year's amounts can be converted with (perspective.json; src/perspective.mjs), from 1940 to the year
+-- in progress. Each is calculated by OpenGov from published rows in series_values:
+--   gdp_cents      the mean of the fiscal year's four quarters of GDP (October to September from 1977, July to June
+--                  before), from BEA's release gdp_release; NULL while BEA has not published all four (gdp_complete 0).
+--                  gdp_source: bea_nipa. For 1940 to 1947, which BEA's quarters do not reach, it is OMB's Historical
+--                  Tables, Table 10.1 (the pinned edition, published in billions): gdp_source omb_historical_tables, and
+--                  gdp_release NULL.
+--   cpi_text       the mean of the CPI-U months the year covers (the months the statement covers, for the year in
+--                  progress), as text; cpi_months is how many were published. A month never published (October 2025)
+--                  is left out of the mean. NULL until every month is published or known never to be (cpi_complete 0).
+--   population     the Census Bureau's estimate for 1 July inside the fiscal year (population_date), from the saved
+--                  file population_file; when that 1 July is not published yet, the newest there is (population_substitute 1).
+CREATE TABLE fiscal_year_context (
+  fiscal_year           INTEGER PRIMARY KEY,
+  gdp_cents             INTEGER,
+  gdp_complete          INTEGER NOT NULL,
+  gdp_source            TEXT,
+  gdp_release           TEXT,
+  cpi_text              TEXT,
+  cpi_months            INTEGER NOT NULL,
+  cpi_complete          INTEGER NOT NULL,
+  population            INTEGER,
+  population_date       TEXT,
+  population_file       TEXT,
+  population_substitute INTEGER NOT NULL
+);
+
+-- Published values that are not money in cents, or are money in a larger unit, each as published:
+--   avg_interest_rates  series: the type of security (OpenGov's key: total, marketable, bills, notes, bonds, tips,
+--                       frn, gas; src/debt.mjs RATE_SERIES); period: the last day of the month; unit: percent
+--                       (3.363 is 3.363%).
+--   ofs2_ownership      series: the owner (OpenGov's key: total, fed_and_accounts, privately_held, and the nine
+--                       kinds of private owner; src/debt.mjs OWNERS); period: the last day of the quarter;
+--                       unit: billions (of dollars, to one decimal).
+--   bea_nipa            series: A191RC (GDP, current dollars, seasonally adjusted at annual rates); period: the quarter
+--                       (2025Q3); unit: millions (of dollars, with the commas BEA prints). One set per saved release.
+--   fred_CPIAUCNS       series: CPIAUCNS (CPI-U, not seasonally adjusted); period: the month (2025-09); unit: index
+--                       (1982-84=100). NULL for a month FRED leaves empty (October 2025, which BLS never published).
+--   bls_cpi             series: CUUR0000SA0, the same index from BLS; period: the month, or YYYY-M13 for BLS's annual
+--                       average; unit: index. NULL where BLS prints "-". One set per saved decade.
+--   census_population   series: US, or the two-letter code of a state, DC or Puerto Rico; period: the year of the 1 July;
+--                       unit: persons (with any commas the file prints). One set per saved vintage or pinned file.
+-- value_text is exactly as published, and NULL where the row is published with no value (the newest OFS-2 quarter
+-- has its private owners blank until the next issue of the Treasury Bulletin). A row the source does not publish
+-- (a type of security in a month before it existed) is not here.
+-- file: the key a saved file is named by, for a source saved one file per release, vintage or decade; NULL for a
+-- source saved whole in one file. raw_path is the saved file.
+CREATE TABLE series_values (
+  source_id  TEXT NOT NULL REFERENCES sources(id),
+  file       TEXT,
+  series     TEXT NOT NULL,
+  period     TEXT NOT NULL,
+  value_text TEXT,
+  unit       TEXT NOT NULL,
+  raw_path   TEXT NOT NULL
+);
+CREATE UNIQUE INDEX series_values_key ON series_values (source_id, raw_path, series, period);
+
+-- The gap year by year since 1940 (history.json; src/history.mjs): what the chart draws for each fiscal year from 1940 to
+-- the newest finished one. drawn_from: 'omb' before 2015 (OMB's Historical Tables, Table 1.1, published in millions of
+-- dollars: receipts, outlays and the surplus or deficit; Table 7.1 for debt held by the public; Table 3.1 for net
+-- interest) or 'treasury' from 2015 (the September statement's own figures, as in `figures`, with debt held by the
+-- public from Table 6, line 16). omb_edition is the Budget whose Historical Tables were read (OMB_EDITION in
+-- src/sources.mjs). OMB is a second compilation of the same agency reports as Treasury's statements, not an independent
+-- source. July to September 1976 (the transition quarter) belongs to no fiscal year and is not here.
+CREATE TABLE history_years (
+  fiscal_year             INTEGER PRIMARY KEY,
+  drawn_from              TEXT NOT NULL,
+  receipts_cents          INTEGER NOT NULL,
+  outlays_cents           INTEGER NOT NULL,
+  balance_cents           INTEGER NOT NULL,
+  debt_public_budget_cents INTEGER,
+  net_interest_cents      INTEGER NOT NULL,
+  omb_edition             INTEGER NOT NULL
+);
+
+-- OMB's accounts beneath each spending purpose (accounts/<fy>.json; src/accounts.mjs), from OMB's Public Budget Database,
+-- for each fiscal year from 2015 to OMB's last actual year, in the edition `edition` (OMB_EDITION in src/sources.mjs).
+-- One row per account and subfunction. Treasury's statements give no breakdown of a purpose by account; this is OMB's,
+-- a second compilation of the same agency reports, so a function's accounts add up to OMB's amount for it (Table 3.2),
+-- which can differ from Treasury's (see the compilation.omb.function.* checks).
+--   function_code, subfunction_code  OMB's codes (570, 571). A function's code is its subfunctions' first two digits and 0.
+--   account_key       OMB's agency, bureau and account codes joined (009-38-8004).
+--   treasury_account  the agency's CGAC code and the account code (075-8004), as Treasury's account symbols and
+--                     USAspending.gov's federal accounts write it; NULL for OMB's own six-digit receipt accounts.
+--   outlays_cents     net outlays: the sum of the account's row_count rows in this subfunction (one per budget category,
+--                     grant or not, and on- or off-budget), each published in thousands of dollars. Below zero for an
+--                     account that collects more than it pays (premiums, the government's own contributions).
+--   budget_authority_cents  the same account's budget authority in the subfunction (what laws allowed it to commit, which
+--                     may be paid out over several years); NULL when the budget authority file has no row for it.
+-- An account with no outlays and no budget authority in the year is not stored. OMB's estimates are never stored here.
+CREATE TABLE budget_accounts (
+  edition                 INTEGER NOT NULL,
+  fiscal_year             INTEGER NOT NULL,
+  function_code           TEXT NOT NULL,
+  subfunction_code        TEXT NOT NULL,
+  account_key             TEXT NOT NULL,
+  treasury_account        TEXT,
+  name                    TEXT NOT NULL,
+  outlays_cents           INTEGER NOT NULL,
+  budget_authority_cents  INTEGER,
+  row_count               INTEGER NOT NULL,
+  PRIMARY KEY (edition, fiscal_year, subfunction_code, account_key)
+);
+
+-- Forecasts and proposals, kept apart from every published actual amount: never in `figures`, `flow` or history_years.
+-- kind:  projection | estimate | request
+--   estimate   OMB's estimate for the year in progress when the President's budget was released (request.json)
+--   request    the President's request for the year the budget is for: a proposal to Congress, not law and not money spent
+--   projection a CBO baseline projection, assuming today's laws do not change
+-- publisher: 'Office of Management and Budget' or 'Congressional Budget Office'. vintage: OMB's edition (the budget's
+-- fiscal year, '2027') or CBO's baseline ('2026-02', the month it was published; CBO_VINTAGES in src/sources.mjs).
+-- variable: for OMB, the id of the figure the amount would be (function.*, outlays.total, receipts.total), or for a
+-- function with no figure, 'function.' and its name (function.allowances); for CBO, its own variable name as published
+-- (proj_rev_total, proj_outlays_total, proj_deficit_total, proj_outlays_net_interest, proj_debt_held_by_public, and each
+-- with _gdp_share), the same as `variable` in projections.json.
+-- value_text is exactly as published, in `unit` ('millions' for OMB's tables; for CBO 'billions', or 'percent of GDP' for
+-- a _gdp_share variable); raw_path is the saved file. CBO's rows are its projected years only: the first year of a vintage
+-- is an actual year, which is checked against Treasury's (the compilation.cbo.* checks) and not stored here.
+CREATE TABLE projections (
+  publisher   TEXT NOT NULL,
+  vintage     TEXT NOT NULL,
+  kind        TEXT NOT NULL,
+  fiscal_year INTEGER NOT NULL,
+  variable    TEXT NOT NULL,
+  value_text  TEXT NOT NULL,
+  unit        TEXT NOT NULL,
+  raw_path    TEXT NOT NULL
+);
+
 -- Results of checking the figures.
--- kind:   internal | cross_table | revision | cross_dataset | external | completeness | freshness
+-- kind:   internal | cross_table | revision | cross_dataset | external | completeness | freshness | compilation
+--   compilation: OMB's Historical Tables against Treasury's statements (src/validate.mjs, ombChecks): a second
+--   compilation made from the same agency reports, so agreement shows the two read the books alike, not that the books
+--   are right. A check about OMB's files as a whole that could not be run has no fiscal year (fiscal_year NULL).
 -- status: pass | fail | revised | known | skipped   (see src/validate.mjs)
 -- A check that could not be run is stored as skipped, with the reason in `detail`; it is never left out.
 -- Amounts are NULL for checks that do not compare two amounts (completeness, freshness).
@@ -310,6 +460,10 @@ SELECT y.fiscal_year, y.complete, y.period, y.record_date,
        MAX(CASE WHEN f.id = 'balance'        THEN f.value_cents END) / 100.0 AS balance_usd,
        MAX(CASE WHEN f.id = 'debt.total'     THEN f.value_cents END) / 100.0 AS debt_usd,
        MAX(CASE WHEN f.id = 'debt.total'     THEN f.record_date END) AS debt_date,
+       -- The two parts of the debt at face value, from Debt to the Penny on the same day as debt_date, or the
+       -- Friday before it when the year ended on a weekend (their own record_date in figures says which).
+       MAX(CASE WHEN f.id = 'debt.public'    THEN f.value_cents END) / 100.0 AS held_by_public_usd,
+       MAX(CASE WHEN f.id = 'debt.intragov'  THEN f.value_cents END) / 100.0 AS intragov_usd,
        -- As last revised by Treasury; falls back to the September figure when there is no later statement.
        COALESCE(MAX(CASE WHEN f.id = 'receipts.total_latest' THEN f.value_cents END), MAX(CASE WHEN f.id = 'receipts.total' THEN f.value_cents END)) / 100.0 AS receipts_latest_usd,
        COALESCE(MAX(CASE WHEN f.id = 'outlays.total_latest'  THEN f.value_cents END), MAX(CASE WHEN f.id = 'outlays.total'  THEN f.value_cents END)) / 100.0 AS outlays_latest_usd,

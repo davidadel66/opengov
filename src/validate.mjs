@@ -17,7 +17,12 @@
 // what the JSON export publishes, and keeps the cents for the database as `result.cents`
 // ({ ours, theirs, diff }; see withCents in sources.mjs).
 
-import { STATES, STATE_FIPS, toCents, toDollars, unitsToCents, centsText, withCents } from './sources.mjs';
+import { STATES, STATE_FIPS, SOURCES, toCents, toDollars, unitsToCents, centsText, withCents } from './sources.mjs';
+import { T6, T6_IDENTITIES, T6D, T8, FUNDS, lines, yearEndRow, scheduleDLevels, INTEREST_T5, interestExpenseTotals, ownershipQuarters, holding, PRIVATE_OWNERS } from './debt.mjs';
+import { monthsOf, gdpOf, quartersOf, spanWords, vintageOrder, CPI_SERIES } from './perspective.mjs';
+import { TABLE_IDS, FUNCTIONS, RECEIPTS, HISTORY_FROM, FIRST_TREASURY_YEAR, rowCell, columnCell, functionRows, subfunctionRows, functionOf, publishedText, amountCents } from './history.mjs';
+import { databaseColumns, DATABASE, DATABASE_FILES } from './omb.mjs';
+import { readVintage, vintageLabel, billionsToCents } from './projections.mjs';
 
 // Each tolerance is the smallest the saved data allows. The largest real difference seen under each one
 // is given as it stood in December 2026 (13 statements; year-end debt for fiscal years 1789 to 2026).
@@ -42,6 +47,61 @@ export const TOLERANCE = {
   // 0.25% of fiscal year 2024's spending. A change larger than this share of the year's total spending
   // is not taken for a revision: it fails until a person has looked.
   revision_share: 0.01,
+  // Dollars. Table 6 of the September statement gives debt held by the public at the close of the year, and
+  // so does Debt to the Penny for the same day, each to the cent, and they are not the same amount: in all 12
+  // year-ends compared (fiscal years 2015 to 2026) Table 6 is $658,125.31 (2015) to $904,377.67 (2021) lower.
+  // Neither publisher explains it. Debt held by government accounts agrees to the cent in every one of them.
+  mts6_public: 1_000_000,
+  // Dollars. Table 6 gives the change in total Treasury securities over the year from opening balances it rounds
+  // (to the million in some years), so the change is off Historical Debt Outstanding's by $0.00 (2015) to
+  // $215,000.00 (2016) in the 12 years compared, and by $2.81 in 2025.
+  mts6_total_change: 1_000_000,
+  // Dollars. Table OFS-2 of the Treasury Bulletin publishes billions of dollars to one decimal, each amount rounded
+  // on its own, so its sums are off by its rounding. In the 67 quarters saved in December 2026 (March 2010 to
+  // September 2026) its nine kinds of private owner add up to within $0.2 billion of "Total Privately Held" (exactly
+  // $0.2 billion in three quarters), and the Federal Reserve and government accounts plus privately held to within
+  // $0.1 billion of the total.
+  ofs2_private: 200_000_000,
+  ofs2_parts: 100_000_000,
+  // Dollars. OFS-2's total at the end of September, to $0.1 billion, against Debt to the Penny's to the cent on
+  // the same day: half of OFS-2's last digit. 16 of the 17 year-ends compared (2010 to 2026) are within it; 2023
+  // is not, and is recorded in known-discrepancies.json.
+  ofs2_penny: 50_000_000,
+  // Shares, not dollars. BEA revises GDP in the months after a quarter and in each September's annual update: fiscal year
+  // 2025 rose 0.38% in September 2026, 2024 by 0.23%. A change of more than this share of the release before is not
+  // taken for a revision: it fails until a person has looked (a misread file, a series that is not GDP).
+  gdp_revision_share: 0.05,
+  // Each vintage of the Census Bureau's estimates revises the years since the last census: Vintage 2025 moved 1 July 2024
+  // by -107,191 (-0.03%). More than this share is not taken for a revision.
+  population_revision_share: 0.01,
+  // Dollars. OMB against Treasury (the compilation checks): OMB publishes millions of dollars, each amount rounded on its
+  // own, so a part, or a total OMB adds up from rounded parts, can be a few units of its last digit away from Treasury's
+  // cents. Medicare, which both publish from the same trust fund accounts, is within $2.52 million in every year compared.
+  // A difference above this is recorded in known-discrepancies.json with both amounts, never absorbed here.
+  omb_compilation: 3_000_000,
+  // Dollars. OMB against itself, each sum of amounts rounded to the million on their own: the 7 types of receipt against
+  // Table 2.1's total, the 20 function rows against Table 3.1's total, receipts minus outlays against the surplus or deficit,
+  // and each function or subfunction against the same row of another table or the sum of its accounts (thousands).
+  omb_receipts_parts: 5_000_000,
+  omb_functions_parts: 10_000_000,
+  omb_balance: 1_000_000,
+  omb_rows: 1_000_000,
+  // Percentage points. Table 1.2 gives each share of GDP to one decimal, so a share worked out from Tables 1.1 and 10.1 can
+  // be up to half of that away. A year read against the wrong year's GDP is off by far more.
+  omb_ratio_points: 0.05,
+  // Dollars. OMB's Federal Reserve holdings (Table 7.1, millions) against Treasury's, worked out from Table OFS-2 of the
+  // Treasury Bulletin, which publishes billions of dollars to one decimal.
+  omb_fed_holdings: 100_000_000,
+  // GDP of a fiscal year, BEA's newest release against OMB's Table 10.1: within $50 million (OMB publishes billions to three
+  // decimals and takes the mean of the same four quarters) passes; a larger difference up to this share is BEA's revision
+  // since OMB's edition (`revised`); beyond it, a misread.
+  gdp_omb: 50_000_000,
+  gdp_omb_revision_share: 0.05,
+  // Dollars. CBO's baseline gives its first year, an actual year, in billions of dollars to three decimals: $1 million, each
+  // amount rounded on its own, and the deficit is its receipts minus its outlays. The newest vintage (February 2026) is
+  // $0.47 million, $0.34 million and $0.81 million from Treasury's totals as last revised for 2025. The two older vintages
+  // were made before Treasury's later figures and are recorded in known-discrepancies.json.
+  cbo_actual: 1_000_000,
 };
 
 /** Debt to the Penny has a figure for every business day from this date on. */
@@ -110,8 +170,20 @@ const TOTALS = [
  * @param known       the entries of validation/known-discrepancies.json
  * @param awards      { states, detail, stateDetail } as built from the saved USAspending files, to check that
  *                    each file has everything the site shows from it; left out, those checks are not made
+ * @param statements  Map(record_date -> { mts_table_6, mts_table_6d, mts_table_8, interest_expense }), each the rows
+ *                    of that table of the statement (Interest Expense: of the same month), or missing when it was
+ *                    not downloaded; left out, those checks are not made
+ * @param pennyNewest the rows of Debt to the Penny's newest day (the debt of the year in progress)
+ * @param ofs2        the saved rows of Table OFS-2 of the Treasury Bulletin, or null when it was not downloaded;
+ *                    left out, its checks are not made
+ * @param context     what amounts are converted with (see contextChecks): { years: [{ fiscal_year, months }] from 1940,
+ *                    cpi: FRED's CPIAUCNS rows or null, bls: [{ key, rows }], census: [{ key, rows, title }], bea: [{ key, rows }],
+ *                    each list oldest first and empty when nothing is saved }; left out, those checks are not made
+ * @param omb         the pinned edition of OMB's tables and database, read (see ombChecks); left out, those checks are not made
+ * @param cbo         the pinned vintages of CBO's baseline (see cboChecks); left out, those checks are not made
+ * @param known       the entries of validation/known-discrepancies.json, each for one fiscal year, or grouped (see expandKnown)
  */
-export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = null, fred = {}, known = [], awards = null }) {
+export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = null, fred = {}, known = [], awards = null, statements = null, pennyNewest = null, ofs2 = undefined, context = null, omb = null, cbo = null }) {
   const out = [];
   const t1 = new Map([...table1].map(([date, rows]) => [date, parseTable1(rows)]));
   const statementDates = [...t1.keys()].sort();
@@ -137,6 +209,12 @@ export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = nu
         ),
       ),
     );
+
+    // 1b. The debt, how it was financed, and the trust funds: Tables 6, 6-D and 8 against themselves, against
+    // the statement's other tables, and against Debt to the Penny.
+    if (statements) out.push(...debtChecks(y, statements.get(y.record_date) ?? {}, { pennyFyEnd, penny: pennyNewest }));
+    // 1c. Interest on the debt: Treasury's Interest Expense dataset against Table 5, and the average interest rates.
+    if (statements) out.push(...interestChecks(y, statements.get(y.record_date) ?? {}));
 
     // 2. A different table of the same statement reports the same totals.
     const same = t1.get(y.record_date)?.get(fy);
@@ -197,6 +275,10 @@ export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = nu
       }
       out.push(r);
     }
+
+    // 3b. Has Treasury restated a part of this year since: a type of receipt, a purpose, or an agency? Only a
+    // September statement has the parts of a whole year, and the next one repeats them in its prior-year column.
+    out.push(...restatedParts(y, years.find((x) => x.fiscal_year === fy + 1 && x.months === 12) ?? null, limit));
 
     // 4. The revised totals are published as figures too (the *_latest ids), so they get checks of their own.
     // They come from Table 1 of the later statement. That row must be consistent in itself, and when the
@@ -297,22 +379,713 @@ export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = nu
     }
   }
 
+  // 6b. Who holds the debt: Table OFS-2 against itself and against Debt to the Penny, for every fiscal year it
+  // covers and every year with a statement.
+  if (ofs2 !== undefined) out.push(...ownershipChecks(ofs2, years, pennyFyEnd));
+
   // 7. Each saved USAspending file has everything the site shows from it.
   if (awards) out.push(...completeness(years, awards));
 
+  // 8. What amounts are converted with: CPI-U against BLS, each Census file against itself, and the revisions of GDP and population.
+  if (context) out.push(...contextChecks(context));
+
+  // 9. OMB's Historical Tables and Public Budget Database: against themselves, and as a second compilation against Treasury.
+  if (omb) out.push(...ombChecks({ years, omb, ofs2: ofs2 ?? null, pennyFyEnd }));
+
+  // 10. CBO's baseline: the first year of each vintage, an actual year, against Treasury's totals.
+  if (cbo) out.push(...cboChecks({ years, cbo }));
+
   // A mismatch a person has explained stays `known` only while both numbers are the ones they looked at.
-  for (const k of known) {
-    if (typeof k.ours !== 'string' || typeof k.theirs !== 'string') throw new Error(`validation/known-discrepancies.json: the entry for fiscal year ${k.fiscal_year}, ${k.check_id} must give both amounts as text, "ours" and "theirs", so that a change in either one reopens it.`);
-  }
+  const entries = expandKnown(known);
   for (const r of out) {
     if (r.status !== 'fail') continue;
-    const k = known.find((k) => k.fiscal_year === r.fiscal_year && k.check_id === r.check_id);
+    const k = entries.find((k) => k.fiscal_year === r.fiscal_year && k.check_id === r.check_id);
     if (!k) continue;
     if (toCents(k.ours) === r.cents.ours && toCents(k.theirs) === r.cents.theirs) {
       r.status = 'known';
       r.detail = k.explanation;
     } else {
       r.detail = `${r.detail ?? ''} A discrepancy was recorded for this check in known-discrepancies.json when the two amounts were ${k.ours} and ${k.theirs}. At least one has changed since, so it needs looking at again.`.trim();
+    }
+  }
+  return out;
+}
+
+/** The table each kind of part comes from, and what the table calls the column that restates last year. */
+const PART_TABLES = { mts_table_9: 'Table 9', mts_table_5: 'Table 5' };
+
+/**
+ * revision.part.<figure id>: every type of receipt, purpose, and top-level agency of a finished year, against
+ * the same id's prior-year amount in the next September statement. Exact; a difference is `revised` up to
+ * `limit` (whole cents: TOLERANCE.revision_share of the year's total spending) and `fail` above it. Recorded as
+ * skipped, with the reason, when there is no later September statement, when it has no figure of that id, or
+ * when it leaves that line's prior-year amount blank.
+ * @param y      a finished year (built by transform.buildYear)
+ * @param next   the September statement of the year after, built the same way, or null
+ */
+export function restatedParts(y, next, limit) {
+  const fy = y.fiscal_year;
+  const parts = [...y.receipts.map((id) => [id, 'type of receipt']), ...y.functions.map((id) => [id, 'purpose']), ...y.agencies.map((a) => [a.id, 'agency'])];
+  return parts.map(([id, what]) => {
+    const ours = y.figures[id];
+    const later = next?.figures[id];
+    const base = { fiscal_year: fy, check_id: `revision.part.${id}`, kind: 'revision', name: `The next September statement reports the same amount for this ${what}: ${ours.label}`, ours: ours.cents.value, tolerance: TOLERANCE.exact };
+    const where = next ? `Monthly Treasury Statement dated ${next.record_date}, ${PART_TABLES[ours.src]}, prior-year column` : `The Monthly Treasury Statement of September ${fy + 1}`;
+    if (!next) return skipped({ ...base, compared_with: where, detail: `The September ${fy + 1} statement, whose prior-year column restates this whole year, has not been published yet.` });
+    if (!later) return skipped({ ...base, compared_with: where, detail: `The September ${fy + 1} statement has no ${what} of this name, so there is no restated amount to compare with. (Treasury renames, merges and splits lines from one year to the next.)` });
+    if (later.cents.prior === null) return skipped({ ...base, compared_with: where, detail: `The September ${fy + 1} statement leaves this ${what}'s prior-year amount blank.` });
+    const r = result({ ...base, theirs: later.cents.prior, compared_with: where, onMismatch: 'revised' });
+    if (r.status === 'revised') {
+      const change = `Treasury's statement dated ${next.record_date} gives this year's amount as ${centsText(r.cents.theirs)}, a change of ${centsText(-r.cents.diff)} from the September statement used here.`;
+      if (abs(r.cents.diff) > limit) {
+        r.status = 'fail';
+        r.detail = `${change} That is more than ${TOLERANCE.revision_share * 100}% of the year's total spending (${centsText(limit)}), so it is not accepted as a restatement. Check the two saved statements against Treasury's.`;
+      } else {
+        r.detail = `${change} OpenGov keeps the September figure, whose parts add up to its totals, and records the restated amount beside it.`;
+      }
+    }
+    return r;
+  });
+}
+
+/**
+ * The checks on Tables 6, 6-D and 8 of one statement, and on the split of the debt. Every statement year gets
+ * every check, run or recorded as skipped with the reason. Amounts are compared in whole cents.
+ * @param y       a built year, with the figures build.mjs adds from these tables (debt.mjs)
+ * @param tables  { mts_table_6, mts_table_6d, mts_table_8 }: the rows of each, or missing when not downloaded
+ */
+function debtChecks(y, tables, { pennyFyEnd, penny }) {
+  const fy = y.fiscal_year, F = y.figures, date = y.record_date, out = [];
+  const statement = `Monthly Treasury Statement dated ${date}`;
+  const c = (r, field) => toCents(r[field]);
+  const notSaved = (table) => `${SOURCES[table].title.replace('Monthly Treasury Statement, ', '')} of the statement dated ${date} was not downloaded.`;
+  /** A comparison, skipped with `blank` as the reason when either amount is missing, and with `differ` as the detail when it fails. */
+  const compare = ({ ours, theirs, blank, differ, tolerance = TOLERANCE.exact, ...more }) =>
+    ours === null || ours === undefined || theirs === null || theirs === undefined
+      ? skipped({ fiscal_year: fy, ...more, ours: ours ?? null, tolerance, detail: blank })
+      : result({ fiscal_year: fy, ...more, ours, theirs, tolerance, detail: differ });
+  /** One result for several comparisons, like the agency, bureau and line check: it passes only when each does, and names those that do not. */
+  const together = ({ list, describe, notCompared = [], check_id, kind, name, compared_with }) => {
+    const apart = list.filter((p) => p.own !== p.parts);
+    const ours = list.reduce((t, p) => t + p.parts, 0n), theirs = list.reduce((t, p) => t + p.own, 0n);
+    const not = notCompared.length ? ` Not compared: ${notCompared.join('; ')}.` : '';
+    return withCents({ fiscal_year: fy, check_id, kind, name, ours: toDollars(ours), theirs: toDollars(theirs), diff: toDollars(ours - theirs), tolerance: TOLERANCE.exact, status: apart.length ? 'fail' : 'pass', compared_with, detail: apart.length ? `${apart.length} of ${list.length} do not: ${apart.slice(0, 5).map(describe).join('; ')}${apart.length > 5 ? '; ...' : ''}.${not}` : not.trim() || null }, { ours, theirs, diff: ours - theirs });
+  };
+  const money = (cents) => toDollars(cents).toLocaleString('en-US', { minimumFractionDigits: 2 });
+
+  // Table 6: its own sums, and the deficit it finances.
+  const t6 = tables.mts_table_6 ? lines(tables.mts_table_6, 'mts_table_6', date) : null;
+  const F6 = 'fytd_net_txn_amt';
+  for (const { id, total, parts } of T6_IDENTITIES) {
+    const base = { check_id: `internal.mts6.${id}`, kind: 'internal' };
+    if (!t6) { out.push(skipped({ fiscal_year: fy, ...base, name: `Table 6: line ${id} equals the lines it adds up`, tolerance: TOLERANCE.exact, compared_with: statement, detail: notSaved('mts_table_6') })); continue; }
+    const n = (code) => t6.line(code).src_line_nbr;
+    const name = `Table 6: line ${n(total)} equals ${parts.map(([sign, code], i) => `${sign < 0 ? 'minus ' : i ? 'plus ' : ''}line ${n(code)}`).join(' ')}`;
+    // A line with no amount counts as nothing, as it does in Treasury's own totals.
+    const sum = parts.reduce((s, [sign, code]) => s + BigInt(sign) * (c(t6.line(code), F6) ?? 0n), 0n);
+    out.push(compare({ ...base, name, ours: sum, theirs: c(t6.line(total), F6), compared_with: `${statement}, Table 6, line ${n(total)}, fiscal year to date`, blank: `The statement gives no amount on line ${n(total)}.`, differ: 'Table 6 does not add up to its own total line.' }));
+  }
+  const deficit = { check_id: 'cross_table.mts6.deficit', kind: 'cross_table', name: 'Table 6 finances the same deficit as Table 5 reports', compared_with: `${statement}, Table 5, total surplus or deficit, with its sign turned` };
+  out.push(t6 ? compare({ ...deficit, ours: c(t6.line(T6.deficit), F6), theirs: -F.balance.cents.value, blank: 'Table 6 gives no amount for the deficit to be financed.', differ: 'Two tables of the same statement disagree about the deficit.' }) : skipped({ fiscal_year: fy, ...deficit, tolerance: TOLERANCE.exact, detail: notSaved('mts_table_6') }));
+
+  // Table 6 against Debt to the Penny on the last day of the year, and against Historical Debt Outstanding.
+  const yearEnd = y.complete && pennyFyEnd ? yearEndRow(pennyFyEnd, date) : null;
+  const onDay = yearEnd ? (yearEnd.record_date === date ? `Debt to the Penny, ${date}` : `Debt to the Penny, ${yearEnd.record_date}: the last business day before ${date}`) : 'Debt to the Penny';
+  const inProgress = `The fiscal year is in progress. This statement runs through ${date}, and Debt to the Penny is kept here for fiscal year-ends and its newest day only${penny?.[0] ? ` (${penny[0].record_date})` : ''}.`;
+  const noPenny = !y.complete ? inProgress : !pennyFyEnd ? 'Debt to the Penny for the year-end days was not downloaded.' : `Debt to the Penny has no entry for ${date} or the Friday before it in the saved file.`;
+  const CLOSE = 'close_month_acct_bal_amt';
+  for (const [key, code, field, tolerance, what] of [['public', T6.held_by_public, 'debt_held_public_amt', TOLERANCE.mts6_public, 'debt held by the public'], ['intragov', T6.intragov, 'intragov_hold_amt', TOLERANCE.exact, 'debt held by government accounts']]) {
+    const base = { check_id: `cross_dataset.mts6.${key}`, kind: 'cross_dataset', name: `Debt to the Penny reports the same ${what} at the close of the year as Table 6`, tolerance, compared_with: onDay };
+    if (!t6) out.push(skipped({ fiscal_year: fy, ...base, detail: notSaved('mts_table_6') }));
+    else if (!yearEnd) out.push(skipped({ fiscal_year: fy, ...base, ours: c(t6.line(code), CLOSE), detail: noPenny }));
+    else out.push(compare({ ...base, ours: c(t6.line(code), CLOSE), theirs: c(yearEnd, field), blank: `One of the two gives no amount for ${what}.`, differ: `Two Treasury datasets disagree about ${what} on the same day by more than ${tolerance ? `$${tolerance.toLocaleString('en-US')}` : 'a cent'}.` }));
+  }
+  const debtTotal = F['debt.total'];
+  const change = { check_id: 'cross_dataset.mts6.total_change', kind: 'cross_dataset', name: 'Table 6 reports the same change in total debt over the year as Historical Debt Outstanding', tolerance: TOLERANCE.mts6_total_change, compared_with: 'Historical Debt Outstanding: the year-end debt minus the year-end debt of the year before' };
+  if (!t6) out.push(skipped({ fiscal_year: fy, ...change, detail: notSaved('mts_table_6') }));
+  else if (!y.complete) out.push(skipped({ fiscal_year: fy, ...change, ours: c(t6.line(T6.total_securities), F6), detail: `The fiscal year is in progress. Its total debt is the figure for ${debtTotal?.date ?? 'the newest day'}, the newest day in Debt to the Penny, not the close of the month this statement runs through (${date}).` }));
+  else out.push(compare({ ...change, ours: c(t6.line(T6.total_securities), F6), theirs: debtTotal && debtTotal.cents.prior !== null ? debtTotal.cents.value - debtTotal.cents.prior : null, blank: 'Historical Debt Outstanding has no year-end debt for this year or the year before.', differ: `Table 6 and Historical Debt Outstanding disagree about how much the debt rose by more than $${TOLERANCE.mts6_total_change.toLocaleString('en-US')}.` }));
+
+  // The split of the debt adds up to the total of the same day.
+  const pub = F['debt.public'], gov = F['debt.intragov'];
+  const sameDay = pub ? [...(pennyFyEnd ?? []), ...(penny ?? [])].find((r) => r.record_date === pub.date) : null;
+  out.push(compare({ check_id: 'internal.debt_split', kind: 'internal', name: 'Debt held by the public plus debt held by government accounts equals the total debt of the same day', ours: pub && gov ? pub.cents.value + gov.cents.value : null, theirs: sameDay ? c(sameDay, 'tot_pub_debt_out_amt') : null, compared_with: pub ? `Debt to the Penny, ${pub.date}, total public debt outstanding` : 'Debt to the Penny', blank: pub ? 'Debt to the Penny gives no total for that day.' : y.complete && !pennyFyEnd ? 'Debt to the Penny for the year-end days was not downloaded.' : 'Debt to the Penny gives no split of the debt for this day.', differ: 'Debt to the Penny\'s two parts do not add up to its total for the same day.' }));
+
+  // Schedule D: its totals against the rows beneath them, and its grand total against Table 6.
+  const t6d = tables.mts_table_6d;
+  const levels = { check_id: 'internal.mts6d.levels', kind: 'internal', name: 'Table 6, Schedule D: every total equals the accounts beneath it', compared_with: `${statement}, Table 6, Schedule D, closing balances` };
+  if (!t6d) out.push(skipped({ fiscal_year: fy, ...levels, tolerance: TOLERANCE.exact, detail: notSaved('mts_table_6d') }));
+  else out.push(together({ ...levels, list: scheduleDLevels(t6d), describe: (p) => `line ${p.line} "${p.name}" is ${money(p.own)} and the accounts beneath it add up to ${money(p.parts)}` }));
+  const sixD = t6d ? lines(t6d, 'mts_table_6d', date) : null;
+  const total6d = { check_id: 'cross_table.mts6d.total', kind: 'cross_table', name: 'Schedule D\'s grand total equals the government accounts\' holdings in Table 6', compared_with: `${statement}, Table 6, line ${t6 ? t6.line(T6.gov_account_holdings).src_line_nbr : '13'}, closing balance` };
+  out.push(!t6d || !t6 ? skipped({ fiscal_year: fy, ...total6d, tolerance: TOLERANCE.exact, detail: notSaved(!t6d ? 'mts_table_6d' : 'mts_table_6') }) : compare({ ...total6d, ours: c(sixD.line(T6D.total), CLOSE), theirs: c(t6.line(T6.gov_account_holdings), CLOSE), blank: 'One of the two tables gives no closing balance.', differ: 'Two tables of the same statement disagree about what government accounts hold.' }));
+
+  // Table 8: each fund's money in minus money out; its totals against Table 9; each fund's outlays against Table 5; its holdings against Schedule D.
+  const t8 = tables.mts_table_8 ? lines(tables.mts_table_8, 'mts_table_8', date) : null;
+  const excess = { check_id: 'internal.mts8.excess', kind: 'internal', name: 'Table 8: for each trust fund shown, money in minus money out equals the excess the table gives', compared_with: `${statement}, Table 8, fiscal year to date` };
+  if (!t8) out.push(skipped({ fiscal_year: fy, ...excess, tolerance: TOLERANCE.exact, detail: notSaved('mts_table_8') }));
+  else {
+    const list = [], notCompared = [];
+    for (const fund of FUNDS) {
+      const r = t8.line(fund.line_code), [rin, rout, rex] = ['fytd_rcpt_amt', 'fytd_outly_amt', 'fytd_excess_amt'].map((f) => c(r, f));
+      if (rin === null || rout === null || rex === null) notCompared.push(`${fund.label} (line ${r.src_line_nbr}), which has a blank`);
+      else list.push({ line: r.src_line_nbr, name: fund.label, own: rex, parts: rin - rout });
+    }
+    out.push(together({ ...excess, list, notCompared, describe: (p) => `${p.name} (line ${p.line}) took in minus paid out ${money(p.parts)}, and the table gives ${money(p.own)}` }));
+  }
+  for (const [key, field, id, what] of [['receipts', 'fytd_rcpt_amt', 'receipts.total', 'total money in'], ['outlays', 'fytd_outly_amt', 'outlays.total', 'total money out']]) {
+    const base = { check_id: `cross_table.mts8.${key}`, kind: 'cross_table', name: `Table 8 reports the same ${what} as Table 9`, compared_with: `${statement}, Table 9, total` };
+    out.push(t8 ? compare({ ...base, ours: c(t8.line(T8.total), field), theirs: F[id].cents.value, blank: 'Table 8 gives no amount on its net budget line.', differ: 'Two tables of the same statement disagree about the total.' }) : skipped({ fiscal_year: fy, ...base, tolerance: TOLERANCE.exact, detail: notSaved('mts_table_8') }));
+  }
+  for (const fund of FUNDS) {
+    const base = { check_id: `cross_table.mts8.${fund.key}`, kind: 'cross_table', name: `Table 8 reports the same outlays for the ${fund.label} fund as Table 5`, compared_with: `${statement}, Table 5: ${fund.table5.map((id) => F[id]?.label ?? id).join(' plus ')}` };
+    const missing = fund.table5.filter((id) => !F[id]);
+    if (!t8) out.push(skipped({ fiscal_year: fy, ...base, tolerance: TOLERANCE.exact, detail: notSaved('mts_table_8') }));
+    else if (missing.length) out.push(skipped({ fiscal_year: fy, ...base, ours: c(t8.line(fund.line_code), 'fytd_outly_amt'), tolerance: TOLERANCE.exact, detail: `Table 5 of this statement has no line OpenGov names ${missing.join(', ')}.` }));
+    else out.push(compare({ ...base, ours: c(t8.line(fund.line_code), 'fytd_outly_amt'), theirs: fund.table5.reduce((t, id) => t + F[id].cents.value, 0n), blank: 'Table 8 gives no outlays for this fund.', differ: 'Tables 8 and 5 of the same statement disagree about what this fund paid out.' }));
+  }
+  const holdings = { check_id: 'cross_table.mts8.holdings', kind: 'cross_table', name: 'Table 8\'s trust fund holdings equal the trust funds\' total in Schedule D', compared_with: `${statement}, Table 6, Schedule D, total trust funds, closing balance` };
+  out.push(!t8 || !t6d ? skipped({ fiscal_year: fy, ...holdings, tolerance: TOLERANCE.exact, detail: notSaved(!t8 ? 'mts_table_8' : 'mts_table_6d') }) : compare({ ...holdings, ours: c(t8.line(T8.holdings), CLOSE), theirs: c(sixD.line(T6D.trust_funds), CLOSE), blank: 'One of the two tables gives no closing balance.', differ: 'Two tables of the same statement disagree about what the trust funds hold.' }));
+  return out;
+}
+
+const money = (cents) => toDollars(cents).toLocaleString('en-US', { minimumFractionDigits: 2 });
+
+/**
+ * Interest on the debt, for one statement year: Treasury's Interest Expense dataset of the same month against
+ * Table 5, for the year so far, to the cent. Interest on public issues equals Table 5's public issues; interest on
+ * the Government Account Series equals Table 5's special issues plus the rows Interest Expense calls "Restoration
+ * of Interest". The average interest rates have no second publisher, which is recorded as a check not run.
+ * @param tables  { interest_expense }: the rows of that month, or missing when they were not downloaded
+ */
+function interestChecks(y, tables) {
+  const fy = y.fiscal_year, F = y.figures, date = y.record_date, out = [];
+  const statement = `Monthly Treasury Statement dated ${date}`;
+  const ie = tables.interest_expense ? interestExpenseTotals(tables.interest_expense) : null;
+  const notSaved = `${SOURCES.interest_expense.title} for ${date} was not downloaded.`;
+  const against = ({ base, ours, line, extra = 0n, differ }) => {
+    if (!ie) return skipped({ ...base, detail: notSaved });
+    if (!F[line]) return skipped({ ...base, ours, detail: `Table 5 of this statement has no line OpenGov names ${line}.` });
+    return result({ ...base, ours, theirs: F[line].cents.value + extra, detail: differ });
+  };
+  out.push(against({
+    base: { fiscal_year: fy, check_id: 'cross_dataset.interest_expense.public', kind: 'cross_dataset', name: 'Interest Expense reports the same interest on public issues for the year so far as Table 5', tolerance: TOLERANCE.exact, compared_with: `${statement}, Table 5, Public Issues (Accrual Basis)` },
+    ours: ie?.public ?? null,
+    line: INTEREST_T5.public,
+    differ: 'Two Treasury datasets disagree about the interest on public issues.',
+  }));
+  out.push(against({
+    base: { fiscal_year: fy, check_id: 'cross_dataset.interest_expense.gas', kind: 'cross_dataset', name: 'Interest Expense reports the same interest on the securities government accounts hold, for the year so far, as Table 5 with the interest Interest Expense says was restored to them', tolerance: TOLERANCE.exact, compared_with: `${statement}, Table 5, Special Issues (Cash Basis)${ie ? `, plus $${money(ie.restoration)}, the rows Interest Expense calls "Restoration of Interest"` : ''}` },
+    ours: ie?.gas ?? null,
+    line: INTEREST_T5.gas,
+    extra: ie?.restoration ?? 0n,
+    differ: 'Two Treasury datasets disagree about the interest on the securities government accounts hold.',
+  }));
+  out.push(skipped({ fiscal_year: fy, check_id: 'cross_dataset.avg_rate', kind: 'cross_dataset', name: 'A second publisher reports the same average interest rates on the debt', compared_with: SOURCES.avg_interest_rates.title, detail: 'No second publisher of this series.' }));
+  return out;
+}
+
+/** The fiscal year a date falls in: October starts the next one. */
+const fiscalYearOf = (date) => Number(date.slice(0, 4)) + (Number(date.slice(5, 7)) >= 10 ? 1 : 0);
+
+/**
+ * Who holds the debt: Table OFS-2 of the Treasury Bulletin, one result per fiscal year for each check, for every
+ * fiscal year that has a statement or an OFS-2 quarter.
+ *   internal.ofs2.private  each quarter's nine kinds of private owner add up to "Total Privately Held", where they are published
+ *   internal.ofs2.total    each quarter's "Federal Reserve and Government Accounts" plus privately held add up to the total
+ *   cross_dataset.ofs2.total  the September quarter's total against Debt to the Penny on the last day of the year
+ * The Bulletin rounds each amount to $0.1 billion, so each quarter is held within a tolerance for that rounding.
+ * A result gives the amounts of the quarter of the year that differs most, and names it.
+ * @param rows  the saved rows of Table OFS-2, or null when it was not downloaded
+ */
+function ownershipChecks(rows, years, pennyFyEnd) {
+  const out = [];
+  const quarters = rows ? ownershipQuarters(rows) : [];
+  const statementYears = new Map(years.map((y) => [y.fiscal_year, y]));
+  const all = [...new Set([...statementYears.keys(), ...quarters.map((q) => fiscalYearOf(q.end_of_month))])].sort((a, b) => a - b);
+  const TITLE = 'Treasury Bulletin, Table OFS-2';
+  const notSaved = `${TITLE} was not downloaded.`;
+  const billions = (dollars) => `$${(dollars / 1e9).toLocaleString('en-US')} billion`;
+  const list = (dates) => (dates.length > 1 ? `${dates.slice(0, -1).join(', ')} and ${dates.at(-1)}` : dates[0]);
+  for (const fy of all) {
+    const mine = quarters.filter((q) => fiscalYearOf(q.end_of_month) === fy);
+    const inProgress = statementYears.has(fy) && !statementYears.get(fy).complete;
+    const none = inProgress ? `The fiscal year is in progress, and the Treasury Bulletin has not published a quarter of it yet.` : `Table OFS-2 has no quarter of fiscal year ${fy}.`;
+    for (const [check_id, name, tolerance, parts, total, what] of [
+      ['internal.ofs2.private', 'Table OFS-2: in each quarter of the year, the nine kinds of private owner add up to "Total Privately Held"', TOLERANCE.ofs2_private, PRIVATE_OWNERS, 'privately_held', 'Total Privately Held'],
+      ['internal.ofs2.total', 'Table OFS-2: in each quarter of the year, the Federal Reserve and government accounts plus private owners add up to the total public debt', TOLERANCE.ofs2_parts, ['fed_and_accounts', 'privately_held'], 'total', 'Total Public Debt'],
+    ]) {
+      const base = { fiscal_year: fy, check_id, kind: 'internal', name, tolerance };
+      if (!rows) { out.push(skipped({ ...base, compared_with: TITLE, detail: notSaved })); continue; }
+      if (!mine.length) { out.push(skipped({ ...base, compared_with: TITLE, detail: none })); continue; }
+      const whole = mine.filter((q) => holding(q, total) !== null && parts.every((key) => holding(q, key) !== null));
+      const partial = mine.filter((q) => !whole.includes(q)).map((q) => q.end_of_month);
+      if (!whole.length) { out.push(skipped({ ...base, compared_with: `${TITLE}, quarter${mine.length > 1 ? 's' : ''} ending ${list(mine.map((q) => q.end_of_month))}`, detail: `Table OFS-2 does not publish every amount this check adds up for the quarter${partial.length > 1 ? 's' : ''} ending ${list(partial)} yet.` })); continue; }
+      const sums = whole.map((q) => ({ q, ours: parts.reduce((t, key) => t + holding(q, key), 0n), theirs: holding(q, total) }));
+      // The quarter that differs most, the newest of those that differ as much.
+      const worst = sums.reduce((w, s) => (abs(s.ours - s.theirs) >= abs(w.ours - w.theirs) ? s : w));
+      const how = whole.length === 1 ? '' : worst.ours === worst.theirs ? '; each quarter adds up exactly' : ', which differs most';
+      const r = result({ ...base, ours: worst.ours, theirs: worst.theirs, compared_with: `${TITLE}, "${what}", quarter${whole.length > 1 ? 's' : ''} ending ${list(whole.map((q) => q.end_of_month))}. The amounts are those of the quarter ending ${worst.q.end_of_month}${how}` });
+      const off = sums.filter((s) => abs(s.ours - s.theirs) > BigInt(tolerance * 100));
+      r.detail = [off.length ? `In ${off.length === 1 ? 'the quarter' : 'the quarters'} ending ${list(off.map((s) => s.q.end_of_month))} the parts add up to more than ${billions(tolerance)} away from "${what}", more than the Bulletin's rounding.` : null, partial.length ? `Not compared: the quarter${partial.length > 1 ? 's' : ''} ending ${list(partial)}, for which Table OFS-2 does not publish every amount yet.` : null].filter(Boolean).join(' ') || null;
+      out.push(r);
+    }
+    const yearEnd = `${fy}-09-30`;
+    const september = mine.find((q) => q.end_of_month === yearEnd);
+    const day = september && pennyFyEnd ? yearEndRow(pennyFyEnd, yearEnd) : null;
+    const base = { fiscal_year: fy, check_id: 'cross_dataset.ofs2.total', kind: 'cross_dataset', name: 'Table OFS-2 gives the same total public debt at the end of the fiscal year as Debt to the Penny', tolerance: TOLERANCE.ofs2_penny, compared_with: day ? (day.record_date === yearEnd ? `Debt to the Penny, ${yearEnd}` : `Debt to the Penny, ${day.record_date}: the last business day before ${yearEnd}`) : 'Debt to the Penny' };
+    const ours = september ? holding(september, 'total') : null;
+    if (!rows) out.push(skipped({ ...base, detail: notSaved }));
+    else if (inProgress) out.push(skipped({ ...base, detail: 'The fiscal year is in progress. Table OFS-2 is compared with Debt to the Penny at the end of a fiscal year.' }));
+    else if (!september) out.push(skipped({ ...base, detail: `The Treasury Bulletin has not published the quarter ending ${yearEnd} yet.` }));
+    else if (!pennyFyEnd) out.push(skipped({ ...base, ours, detail: 'Debt to the Penny for the year-end days was not downloaded.' }));
+    else if (!day) out.push(skipped({ ...base, ours, detail: `Debt to the Penny has no entry for ${yearEnd} or the Friday before it in the saved file.` }));
+    else if (ours === null) out.push(skipped({ ...base, detail: `Table OFS-2 gives no total for the quarter ending ${yearEnd}.` }));
+    else out.push(result({ ...base, ours, theirs: toCents(day.tot_pub_debt_out_amt), detail: `Table OFS-2's total, published to $0.1 billion, is more than half of that away from Debt to the Penny's for the same day.` }));
+  }
+  return out;
+}
+
+/** A check that compares published text or counts of people, not amounts of money: no amounts are stored with it (see `detail`). */
+const plain = ({ fiscal_year, check_id, kind, name, status, compared_with, detail = null, tolerance = TOLERANCE.exact }) =>
+  withCents({ fiscal_year, check_id, kind, name, ours: null, theirs: null, diff: null, tolerance, status, compared_with, detail }, { ours: null, theirs: null, diff: null });
+const people = (n) => n.toLocaleString('en-US');
+
+/**
+ * The checks on what amounts are converted with. Every one is recorded, run or skipped with the reason.
+ *   external.bls_cpi.<fy>            every month of the fiscal year that a saved BLS file covers: FRED's CPI-U is BLS's, as
+ *                                    text (a month neither publishes agrees). Skipped for years no BLS file covers.
+ *   internal.census_states_sum.<file>.<year>  in each Census file with states, the 50 states and DC add up to the nation, exactly
+ *   revision.population.<year>       the newest vintage since 2020 against the vintage before: revised up to 1%, fail above
+ *   revision.gdp.<fy>                a fiscal year's GDP in the newest BEA release against the release before: revised up to 5%, fail above
+ * The years are those of perspective.json: 1940 to the year in progress, each with the months it covers.
+ */
+export function contextChecks({ years, cpi = null, bls = [], census = [], bea = [] }) {
+  const out = [];
+  const BLS = SOURCES.bls_cpi.title;
+  // BLS's months by 'YYYY-MM' (null where BLS prints "-"), and FRED's (null where it leaves the month empty).
+  const blsMonth = new Map();
+  for (const f of bls) for (const r of f.rows) if (/^M(0[1-9]|1[0-2])$/.test(r.period)) blsMonth.set(`${r.year}-${r.period.slice(1)}`, r.value === '-' || r.value === '' ? null : r.value);
+  const fredMonth = new Map((cpi ?? []).map((r) => [r.observation_date.slice(0, 7), r.value === '' || r.value === '.' ? null : r.value]));
+  const files = bls.map((f) => `data/raw/bls_cpi/${f.key}.json`).join(', ');
+  for (const y of years) {
+    const fy = y.fiscal_year, months = monthsOf(fy, y.months);
+    const base = { fiscal_year: fy, check_id: `external.bls_cpi.${fy}`, kind: 'external', name: `BLS publishes the same CPI-U as FRED for every month of fiscal year ${fy} in a saved BLS file` };
+    if (!cpi) { out.push(plain({ ...base, status: 'skipped', compared_with: `${BLS}, series ${CPI_SERIES}`, detail: `${SOURCES.fred_CPIAUCNS.title} was not downloaded.` })); continue; }
+    if (!bls.length) { out.push(plain({ ...base, status: 'skipped', compared_with: `${BLS}, series ${CPI_SERIES}`, detail: `${BLS} was not downloaded.` })); continue; }
+    // The months of the year that a saved BLS file has (BLS's API is asked for the current decade only), and of those,
+    // the ones FRED's saved series has too: a month BLS has published that FRED has not yet is not a difference.
+    const inBls = months.filter((m) => blsMonth.has(m)), compared = inBls.filter((m) => fredMonth.has(m));
+    if (!compared.length) { out.push(plain({ ...base, status: 'skipped', compared_with: `${BLS}, series ${CPI_SERIES}`, detail: `No saved BLS file has a month of this fiscal year that FRED's saved series has too. BLS is asked for the current decade only (saved: ${bls.map((f) => `${f.key} to ${Number(f.key) + 9}`).join(', ')}).` })); continue; }
+    const differ = compared.filter((m) => fredMonth.get(m) !== blsMonth.get(m));
+    out.push(plain({
+      ...base,
+      status: differ.length ? 'fail' : 'pass',
+      compared_with: `${BLS}, series ${CPI_SERIES}: ${compared.length} of the year's ${months.length} months, ${spanWords(compared)} (${files})`,
+      detail: differ.length ? `${differ.length} of ${compared.length} months differ: ${differ.slice(0, 4).map((m) => `${m} FRED ${fredMonth.get(m) ?? 'not published'}, BLS ${blsMonth.get(m) ?? 'not published'}`).join('; ')}${differ.length > 4 ? '; ...' : ''}.` : null,
+    }));
+  }
+
+  // Each Census file with states: the 50 states and DC add up to the nation, year by year.
+  for (const f of census) {
+    const withStates = f.rows.filter((r) => r.place !== 'US');
+    if (!withStates.length) continue;
+    const path = `data/raw/census_population/${f.key}.json`;
+    for (const year of [...new Set(f.rows.filter((r) => r.place === 'US').map((r) => r.year))].sort()) {
+      const us = f.rows.find((r) => r.place === 'US' && r.year === year);
+      const parts = withStates.filter((r) => r.year === year && STATES.includes(r.place));
+      const lacking = STATES.filter((s) => !parts.some((r) => r.place === s));
+      const sum = parts.reduce((t, r) => t + Number(r.population), 0), nation = Number(us.population);
+      out.push(plain({
+        fiscal_year: Number(year),
+        check_id: `internal.census_states_sum.${f.key}.${year}`,
+        kind: 'internal',
+        name: `${f.title ?? f.key}: the 50 states and the District of Columbia add up to the nation on 1 July ${year}`,
+        status: !lacking.length && sum === nation ? 'pass' : 'fail',
+        compared_with: `${path}, United States, 1 July ${year}: ${people(nation)}`,
+        detail: lacking.length ? `The file has no estimate for 1 July ${year} for ${lacking.join(', ')}.` : sum === nation ? null : `The 50 states and DC add up to ${people(sum)}, ${people(Math.abs(sum - nation))} ${sum > nation ? 'more' : 'less'} than the nation's ${people(nation)}.`,
+      }));
+    }
+  }
+
+  // The newest vintage since 2020 against the vintage before it, for the nation.
+  const vintages = census.filter((f) => /^v\d{4}$/.test(f.key) && Number(f.key.slice(1)) > 2020).sort((a, b) => vintageOrder(a.key) - vintageOrder(b.key));
+  const latest = vintages.at(-1), prior = vintages.at(-2);
+  for (const r of latest ? latest.rows.filter((r) => r.place === 'US').sort((a, b) => Number(a.year) - Number(b.year)) : []) {
+    const base = { fiscal_year: Number(r.year), check_id: `revision.population.${r.year}`, kind: 'revision', name: `The Census Bureau's newest vintage gives the same population on 1 July ${r.year} as the vintage before`, tolerance: TOLERANCE.exact };
+    const was = prior?.rows.find((x) => x.place === 'US' && x.year === r.year);
+    if (!prior) { out.push(plain({ ...base, status: 'skipped', compared_with: `Vintage ${latest.key.slice(1)} against the vintage before it`, detail: `Only one vintage since 2020 is saved (Vintage ${latest.key.slice(1)}). Each year's estimate is compared with the vintage before once the next vintage is downloaded.` })); continue; }
+    if (!was) { out.push(plain({ ...base, status: 'skipped', compared_with: `Vintage ${prior.key.slice(1)}`, detail: `Vintage ${prior.key.slice(1)} has no estimate for 1 July ${r.year}: Vintage ${latest.key.slice(1)} is the first to have one.` })); continue; }
+    const now = Number(r.population), then = Number(was.population), change = (now - then) / then;
+    const status = now === then ? 'pass' : Math.abs(change) <= TOLERANCE.population_revision_share ? 'revised' : 'fail';
+    out.push(plain({ ...base, status, compared_with: `Vintage ${prior.key.slice(1)}, United States, 1 July ${r.year}: ${people(then)}`, detail: status === 'pass' ? null : `Vintage ${latest.key.slice(1)} gives ${people(now)}, Vintage ${prior.key.slice(1)} gave ${people(then)}: a change of ${now > then ? '+' : ''}${people(now - then)} (${(change * 100).toFixed(3)}%).${status === 'fail' ? ` That is more than ${TOLERANCE.population_revision_share * 100}%, more than a vintage revises a year, so it is not accepted as a revision. Check the saved file.` : ''}` }));
+  }
+
+  // A fiscal year's GDP in the newest BEA release against the release before.
+  const newest = bea.at(-1), before = bea.at(-2);
+  for (const y of years.filter((y) => quartersOf(y.fiscal_year))) {
+    const fy = y.fiscal_year;
+    const base = { fiscal_year: fy, check_id: `revision.gdp.${fy}`, kind: 'revision', name: `BEA's newest release gives fiscal year ${fy} the same GDP as the release before`, tolerance: TOLERANCE.exact };
+    if (!newest) { out.push(skipped({ ...base, compared_with: SOURCES.bea_nipa.title, detail: `${SOURCES.bea_nipa.title} was not downloaded.` })); continue; }
+    const now = gdpOf(newest.rows, fy);
+    if (!now.complete) { out.push(skipped({ ...base, compared_with: `BEA's release of ${newest.key}`, detail: `BEA has published ${now.quarters.length} of the 4 quarters of this fiscal year (release of ${newest.key}).` })); continue; }
+    if (!before) { out.push(skipped({ ...base, ours: now.cents, compared_with: `BEA's release before ${newest.key}`, detail: `Only one BEA release is saved (${newest.key}). Each year's GDP is compared with the release before once BEA publishes one that changes GDP.` })); continue; }
+    const then = gdpOf(before.rows, fy);
+    if (!then.complete) { out.push(skipped({ ...base, ours: now.cents, compared_with: `BEA's release of ${before.key}`, detail: `BEA's release of ${before.key}, the one before, had ${then.quarters.length} of the 4 quarters of this fiscal year.` })); continue; }
+    const r = result({ ...base, ours: now.cents, theirs: then.cents, compared_with: `BEA's release of ${before.key}: the mean of the same four quarters`, onMismatch: 'revised' });
+    if (r.status === 'revised') {
+      const pct = (Number(r.cents.diff) / Number(then.cents)) * 100;
+      const limit = BigInt(Math.round(Number(then.cents) * TOLERANCE.gdp_revision_share));
+      r.detail = `BEA's release of ${newest.key} gives this fiscal year's GDP as ${centsText(now.cents)}; its release of ${before.key} gave ${centsText(then.cents)}, a change of ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%.`;
+      if (abs(r.cents.diff) > limit) {
+        r.status = 'fail';
+        r.detail += ` That is more than ${TOLERANCE.gdp_revision_share * 100}%, more than BEA revises a year, so it is not accepted as a revision. Check the saved releases.`;
+      }
+    }
+    out.push(r);
+  }
+  return out;
+}
+
+/**
+ * validation/known-discrepancies.json as one entry per fiscal year. An entry is either for one year
+ * ({ fiscal_year, check_id, ours, theirs, explanation, added }) or grouped, with an amount pair per year:
+ *   { check_id, edition, years: { '2015': { ours, theirs }, ... }, explanation, cause_found, added }
+ * `edition` and `cause_found` are for readers and the report; the matcher ignores them. Every amount must be text, so a
+ * change in either one reopens the entry, and a year may be recorded only once for a check.
+ */
+export function expandKnown(known) {
+  const out = [];
+  for (const k of known) {
+    const list = k.years ? Object.entries(k.years).map(([fy, a]) => ({ ...k, fiscal_year: Number(fy), ours: a?.ours, theirs: a?.theirs })) : [k];
+    for (const e of list) {
+      if (typeof e.ours !== 'string' || typeof e.theirs !== 'string') throw new Error(`validation/known-discrepancies.json: the entry for fiscal year ${e.fiscal_year}, ${e.check_id} must give both amounts as text, "ours" and "theirs", so that a change in either one reopens it.`);
+      if (out.some((x) => x.fiscal_year === e.fiscal_year && x.check_id === e.check_id)) throw new Error(`validation/known-discrepancies.json: fiscal year ${e.fiscal_year} of ${e.check_id} is recorded twice.`);
+      out.push(e);
+    }
+  }
+  return out;
+}
+
+/**
+ * The sums of a Public Budget Database file, in whole cents (it publishes thousands of dollars): by fiscal year and by the
+ * key `by` gives a row (a function or subfunction code, or null to leave a row out). `file` is the saved file; `kind` one
+ * of outlays, budauth, receipts. Returns Map(key -> Map(fy -> cents)).
+ */
+export function databaseSums(file, kind, edition, by) {
+  const head = file.rows[0];
+  const columns = databaseColumns(kind, head.cells, edition);
+  const out = new Map();
+  for (const r of file.rows.slice(1)) {
+    const key = by(r.cells);
+    if (key === null || key === undefined) continue;
+    const years = out.get(key) ?? out.set(key, new Map()).get(key);
+    for (const [fy, col] of columns) {
+      if (fy === 'TQ') continue;
+      const text = publishedText(r.cells[col], `OMB Public Budget Database, ${kind}, worksheet row ${r.line}, column ${col}`);
+      years.set(fy, (years.get(fy) ?? 0n) + (amountCents(text, 'thousands') ?? 0n));
+    }
+  }
+  return out;
+}
+
+/** The columns of a database row that name its agency, bureau and account, by file. */
+const ACCOUNT = { outlays: (c) => `${c.A}-${c.C}-${c.E}`, budauth: (c) => `${c.A}-${c.C}-${c.E}`, receipts: (c) => `${c.E}-${c.G}-${c.I}` };
+
+/** Every check ombChecks records, by id prefix, and what it needs. */
+const OMB_CHECKS = [
+  ['internal.omb.receipts_parts', ['2.1', '2.5'], []],
+  ['internal.omb.functions_parts', ['3.1'], []],
+  ['internal.omb.balance', ['1.1'], []],
+  ['cross_table.omb.totals', ['1.1', '3.1'], []],
+  ['cross_table.omb.functions_3_2', ['3.1', '3.2'], []],
+  ['cross_table.omb.ratio_1_2', ['1.1', '1.2', '10.1'], []],
+  ['internal.omb.pbd_functions', ['3.1'], ['outlays']],
+  ['internal.omb.pbd_subfunctions', ['3.2'], ['outlays']],
+  ['internal.omb.pbd_budget_authority', ['5.1'], ['budauth']],
+  ['compilation.omb.receipts', ['1.1'], ['receipts']],
+  ...RECEIPTS.map((r) => [`compilation.omb.${r.id}`, [r.table], r.id === 'receipts.miscellaneous_receipts' ? ['receipts'] : []]),
+  ['compilation.omb.outlays', ['1.1'], ['outlays']],
+  ['compilation.omb.balance', ['1.1'], ['receipts', 'outlays']],
+  ...FUNCTIONS.filter((f) => f.id).map((f) => [`compilation.omb.${f.id}`, ['3.1'], []]),
+  ['compilation.omb.debt_public', ['7.1'], []],
+  ['compilation.omb.fed_holdings', ['7.1'], []],
+  ['external.gdp_omb', ['10.1'], []],
+];
+const kindOfCheck = (id) => (id.startsWith('compilation.') ? 'compilation' : id.split('.')[0]);
+
+/**
+ * OMB's Historical Tables and Public Budget Database (the pinned edition), against themselves and against Treasury. Every
+ * check is recorded for every year it covers, run or skipped with the reason. OMB is a second compilation, made from the
+ * same agency reports as Treasury's statements: agreement shows the two read the books alike, not that the books are right.
+ *
+ * OMB against itself (one result per year; a check of many rows lists those that differ):
+ *   internal.omb.receipts_parts     the 7 types of receipt (Tables 2.1 and 2.5) = Table 2.1's total, within $5 million
+ *   internal.omb.functions_parts    the 20 function rows of Table 3.1 = its total, within $10 million
+ *   internal.omb.balance            Table 1.1: receipts minus outlays = the surplus or deficit, within $1 million
+ *   cross_table.omb.totals          Table 3.1's total = Table 1.1's outlays, exactly
+ *   cross_table.omb.functions_3_2   each function of Table 3.1 = its total in Table 3.2, within $1 million (1962 on)
+ *   cross_table.omb.ratio_1_2       Table 1.2's three shares of GDP = Table 1.1 / Table 10.1's GDP x 100, within 0.05 points
+ *   internal.omb.pbd_functions      the database's accounts by function = Table 3.1, within $1 million (1962 on)
+ *   internal.omb.pbd_subfunctions   the database's accounts by subfunction = Table 3.2, within $1 million (2015 on)
+ *   internal.omb.pbd_budget_authority  budget authority by function = Table 5.1, within $1 million (1976 on)
+ * OMB against Treasury (kind `compilation`, 2015 to OMB's last actual year), each within $3 million:
+ *   compilation.omb.receipts, .outlays, .balance   Treasury's totals as last revised, plus the receipts and outlays of the
+ *       budget entities that do not bank with Treasury (validation/omb-explanations.json), against Table 1.1
+ *   compilation.omb.receipts.<slug>   each type of receipt as Treasury restated it (the next September statement's
+ *       prior-year column, else the year's own), plus those entities' receipts for miscellaneous receipts
+ *   compilation.omb.function.<slug>   each purpose as Treasury restated it, against Table 3.1
+ *   compilation.omb.debt_public       debt held by the public as the budget measures it (Table 6, line 16) against Table 7.1
+ *   compilation.omb.fed_holdings      the Federal Reserve's holdings, worked out from OFS-2 and Debt to the Penny (2010 on),
+ *       against Table 7.1, within $0.1 billion
+ *   external.gdp_omb                  the fiscal year's GDP from BEA's newest release against Table 10.1 (1948 on): pass within
+ *       $50 million, `revised` up to 5% (BEA has revised GDP since OMB's edition), fail above
+ * @param omb  { edition, tables: { '1.1': read table, ... } (history.mjs readTables; a table not saved is missing),
+ *             database: { outlays, budauth, receipts }: the saved files or null, entities: [...] (omb-explanations.json),
+ *             gdp: Map(fy -> whole cents) from perspective.json }
+ */
+export function ombChecks({ years, omb, ofs2 = null, pennyFyEnd = null }) {
+  const out = [];
+  const T = omb.tables, E = omb.edition, D = omb.database ?? {};
+  const SRC = `OMB Historical Tables (Budget for Fiscal Year ${E})`;
+  const PBD = `OMB Public Budget Database (Budget for Fiscal Year ${E})`;
+  const at = (c) => `Table ${c.table}, row ${c.row} ("${c.label}"), column "${c.column}"`;
+  const c0 = (c) => c?.cents ?? 0n;
+  const usd = (cents) => `${cents < 0n ? '-' : ''}$${money(abs(cents))}`;
+  const missingTables = TABLE_IDS.filter((t) => !T[t]);
+  const missingDb = DATABASE_FILES.filter((k) => !D[k]);
+  // A check whose files are not all saved is recorded once, as not run, with the files it lacks.
+  const runs = new Set();
+  for (const [id, tables, files] of OMB_CHECKS) {
+    // Table 1.1 gives OMB's last actual year, which every check runs to.
+    const lacking = [...new Set(['1.1', ...tables])].filter((t) => missingTables.includes(t)).map((t) => `Table ${t}`).concat(files.filter((k) => missingDb.includes(k)).map((k) => `the ${k} file of the Public Budget Database`));
+    if (lacking.length) out.push(plain({ fiscal_year: null, check_id: id, kind: kindOfCheck(id), name: `OMB's figures (${id})`, status: 'skipped', compared_with: SRC, detail: `Not run: ${lacking.join(', ')} of the Budget for Fiscal Year ${E} ${lacking.length === 1 ? 'is' : 'are'} not saved.` }));
+    else runs.add(id);
+  }
+  if (!runs.size) return out;
+  const last = T['1.1'].last;
+  const range = (from, to = last) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
+  /** One result for many rows: it passes when each is within `tolerance`, and names those that are not. */
+  const together = ({ fiscal_year, check_id, kind, name, list, tolerance, compared_with, describe }) => {
+    const apart = list.filter((p) => abs(p.own - p.parts) > BigInt(Math.round(tolerance * 100)));
+    const ours = list.reduce((t, p) => t + p.parts, 0n), theirs = list.reduce((t, p) => t + p.own, 0n);
+    return withCents({ fiscal_year, check_id, kind, name, ours: toDollars(ours), theirs: toDollars(theirs), diff: toDollars(ours - theirs), tolerance, status: apart.length ? 'fail' : 'pass', compared_with, detail: apart.length ? `${apart.length} of ${list.length} differ by more than $${tolerance.toLocaleString('en-US')}: ${apart.slice(0, 5).map(describe).join('; ')}${apart.length > 5 ? '; ...' : ''}.` : null }, { ours, theirs, diff: ours - theirs });
+  };
+
+  if (runs.has('internal.omb.receipts_parts')) {
+    for (const fy of range(Math.max(HISTORY_FROM, T['2.1'].first, T['2.5'].first))) {
+      const total = rowCell(T['2.1'], fy, 'total');
+      const parts = RECEIPTS.map((r) => rowCell(T[r.table], fy, r.column));
+      out.push(result({ fiscal_year: fy, check_id: 'internal.omb.receipts_parts', kind: 'internal', name: 'OMB: the seven types of receipt add up to total receipts', ours: parts.reduce((t, c) => t + c0(c), 0n), theirs: total?.cents ?? null, tolerance: TOLERANCE.omb_receipts_parts, compared_with: `${SRC}, ${total ? at(total) : 'Table 2.1'}; the parts from Table 2.1 (individual and corporation income taxes, social insurance, excise taxes) and Table 2.5 (estate and gift taxes, customs duties, miscellaneous receipts)`, detail: total ? 'OMB\'s types of receipt do not add up to its total receipts within its rounding.' : 'Table 2.1 gives no total for this year.' }));
+    }
+  }
+  const fn = runs.has('internal.omb.functions_parts') || runs.has('cross_table.omb.totals') || runs.has('cross_table.omb.functions_3_2') || runs.has('internal.omb.pbd_functions') || [...runs].some((id) => id.startsWith('compilation.omb.function.')) ? functionRows(T['3.1']) : null;
+  if (runs.has('internal.omb.functions_parts')) {
+    for (const fy of range(Math.max(HISTORY_FROM, T['3.1'].first))) {
+      const total = columnCell(T['3.1'], fn.total, fy);
+      out.push(result({ fiscal_year: fy, check_id: 'internal.omb.functions_parts', kind: 'internal', name: 'OMB: the 20 budget functions add up to total outlays (Table 3.1)', ours: FUNCTIONS.reduce((t, f) => t + c0(columnCell(T['3.1'], fn.byCode.get(f.code), fy)), 0n), theirs: total?.cents ?? null, tolerance: TOLERANCE.omb_functions_parts, compared_with: `${SRC}, ${total ? at(total) : 'Table 3.1'}, against its 20 function rows (Allowances included)`, detail: 'OMB\'s functions do not add up to its total outlays within its rounding.' }));
+    }
+  }
+  if (runs.has('internal.omb.balance')) {
+    for (const fy of range(Math.max(HISTORY_FROM, T['1.1'].first))) {
+      const [r, o, b] = ['receipts', 'outlays', 'balance'].map((k) => rowCell(T['1.1'], fy, k));
+      out.push(result({ fiscal_year: fy, check_id: 'internal.omb.balance', kind: 'internal', name: 'OMB: receipts minus outlays equals the surplus or deficit (Table 1.1)', ours: r?.cents != null && o?.cents != null ? r.cents - o.cents : null, theirs: b?.cents ?? null, tolerance: TOLERANCE.omb_balance, compared_with: `${SRC}, ${b ? at(b) : 'Table 1.1'}`, detail: 'Table 1.1 does not add up within its rounding.' }));
+    }
+  }
+  if (runs.has('cross_table.omb.totals')) {
+    for (const fy of range(Math.max(HISTORY_FROM, T['3.1'].first))) {
+      const o = rowCell(T['1.1'], fy, 'outlays'), t = columnCell(T['3.1'], fn.total, fy);
+      out.push(result({ fiscal_year: fy, check_id: 'cross_table.omb.totals', kind: 'cross_table', name: 'OMB: Table 3.1 gives the same total outlays as Table 1.1', ours: t?.cents ?? null, theirs: o?.cents ?? null, tolerance: TOLERANCE.exact, compared_with: `${SRC}, ${o ? at(o) : 'Table 1.1'}`, detail: 'Two of OMB\'s tables disagree about total outlays.' }));
+    }
+  }
+  if (runs.has('cross_table.omb.functions_3_2')) {
+    const s32 = subfunctionRows(T['3.2']);
+    for (const fy of range(Math.max(HISTORY_FROM, T['3.2'].first))) {
+      const list = FUNCTIONS.map((f) => ({ name: `${f.code} ${f.label}`, parts: c0(columnCell(T['3.1'], fn.byCode.get(f.code), fy)), own: c0(columnCell(T['3.2'], s32.functions.get(f.code), fy)) }));
+      out.push(together({ fiscal_year: fy, check_id: 'cross_table.omb.functions_3_2', kind: 'cross_table', name: 'OMB: each budget function in Table 3.1 equals its total in Table 3.2', list, tolerance: TOLERANCE.omb_rows, compared_with: `${SRC}, Table 3.2, the total of each function, column "${fy}"`, describe: (p) => `${p.name}: Table 3.1 ${usd(p.parts)}, Table 3.2 ${usd(p.own)}` }));
+    }
+  }
+  if (runs.has('cross_table.omb.ratio_1_2')) {
+    for (const fy of range(Math.max(HISTORY_FROM, T['1.2'].first, T['10.1'].first))) {
+      const gdp = rowCell(T['10.1'], fy, 'gdp');
+      const base = { fiscal_year: fy, check_id: 'cross_table.omb.ratio_1_2', kind: 'cross_table', name: 'OMB: the shares of GDP in Table 1.2 are Table 1.1\'s amounts divided by Table 10.1\'s GDP', tolerance: TOLERANCE.omb_ratio_points };
+      if (!gdp?.cents) { out.push(plain({ ...base, status: 'skipped', compared_with: `${SRC}, Table 10.1`, detail: 'Table 10.1 gives no GDP for this year.' })); continue; }
+      const off = [];
+      for (const key of ['receipts', 'outlays', 'balance']) {
+        const amount = rowCell(T['1.1'], fy, key), share = rowCell(T['1.2'], fy, key);
+        const worked = (Number(amount?.cents ?? 0n) / Number(gdp.cents)) * 100;
+        // "*" and "-*" are shares of 0.05 percent or less either side of zero.
+        const published = share?.value ?? 0;
+        if (!share || Math.abs(worked - published) > TOLERANCE.omb_ratio_points + 1e-9) off.push(`${key}: Table 1.2 gives ${share?.text ?? 'nothing'}, Table 1.1 / Table 10.1 gives ${worked.toFixed(3)}`);
+      }
+      out.push(plain({ ...base, status: off.length ? 'fail' : 'pass', compared_with: `${SRC}, Table 1.2, the year's row, against Table 1.1 and ${at(gdp)}`, detail: off.length ? `${off.join('; ')}. A share more than ${TOLERANCE.omb_ratio_points} points off its rounding is read against the wrong year or column.` : null }));
+    }
+  }
+  const outlaysBy = (by) => databaseSums(D.outlays, 'outlays', E, by);
+  if (runs.has('internal.omb.pbd_functions')) {
+    const sums = outlaysBy((c) => functionOf(c.I));
+    for (const fy of range(Math.max(HISTORY_FROM, T['3.1'].first, DATABASE.outlays.from))) {
+      const codes = [...new Set([...FUNCTIONS.map((f) => f.code), ...sums.keys()])];
+      const list = codes.map((code) => ({ name: FUNCTIONS.find((f) => f.code === code) ? `${code} ${FUNCTIONS.find((f) => f.code === code).label}` : `${code} (not a function of Table 3.1)`, own: fn.byCode.has(code) ? c0(columnCell(T['3.1'], fn.byCode.get(code), fy)) : 0n, parts: sums.get(code)?.get(fy) ?? 0n }));
+      out.push(together({ fiscal_year: fy, check_id: 'internal.omb.pbd_functions', kind: 'internal', name: 'OMB: the accounts of its Public Budget Database add up to each budget function in Table 3.1', list, tolerance: TOLERANCE.omb_rows, compared_with: `${PBD}, outlays, column "${fy}", by subfunction code, against ${SRC}, Table 3.1`, describe: (p) => `${p.name}: Table 3.1 ${usd(p.own)}, accounts ${usd(p.parts)}` }));
+    }
+  }
+  if (runs.has('internal.omb.pbd_subfunctions')) {
+    const s32 = subfunctionRows(T['3.2']);
+    const sums = outlaysBy((c) => c.I);
+    for (const fy of range(FIRST_TREASURY_YEAR)) {
+      const codes = [...new Set([...s32.subfunctions.keys(), ...sums.keys()])].sort();
+      const list = codes.map((code) => ({ name: s32.subfunctions.has(code) ? s32.subfunctions.get(code).label : `${code} (no row in Table 3.2)`, own: s32.subfunctions.has(code) ? c0(columnCell(T['3.2'], s32.subfunctions.get(code), fy)) : 0n, parts: sums.get(code)?.get(fy) ?? 0n }));
+      out.push(together({ fiscal_year: fy, check_id: 'internal.omb.pbd_subfunctions', kind: 'internal', name: 'OMB: the accounts of its Public Budget Database add up to each subfunction in Table 3.2', list, tolerance: TOLERANCE.omb_rows, compared_with: `${PBD}, outlays, column "${fy}", against ${SRC}, Table 3.2`, describe: (p) => `${p.name}: Table 3.2 ${usd(p.own)}, accounts ${usd(p.parts)}` }));
+    }
+  }
+  if (runs.has('internal.omb.pbd_budget_authority')) {
+    const s51 = subfunctionRows(T['5.1']);
+    const sums = databaseSums(D.budauth, 'budauth', E, (c) => functionOf(c.I));
+    for (const fy of range(Math.max(T['5.1'].first, DATABASE.budauth.from))) {
+      const codes = [...new Set([...FUNCTIONS.map((f) => f.code), ...sums.keys()])];
+      const list = codes.map((code) => ({ name: s51.functions.has(code) ? `${code} ${FUNCTIONS.find((f) => f.code === code)?.label ?? ''}`.trim() : `${code} (no function in Table 5.1)`, own: s51.functions.has(code) ? c0(columnCell(T['5.1'], s51.functions.get(code), fy)) : 0n, parts: sums.get(code)?.get(fy) ?? 0n }));
+      out.push(together({ fiscal_year: fy, check_id: 'internal.omb.pbd_budget_authority', kind: 'internal', name: 'OMB: budget authority in its Public Budget Database adds up to each budget function in Table 5.1', list, tolerance: TOLERANCE.omb_rows, compared_with: `${PBD}, budget authority, column "${fy}", against ${SRC}, Table 5.1`, describe: (p) => `${p.name}: Table 5.1 ${usd(p.own)}, accounts ${usd(p.parts)}` }));
+    }
+  }
+
+  // ---- OMB against Treasury ----
+  const statement = new Map(years.filter((y) => y.complete).map((y) => [y.fiscal_year, y]));
+  // The budget entities that do not bank with Treasury, by account (validation/omb-explanations.json): their receipts and
+  // outlays, which OMB counts and Treasury's statements do not.
+  const entities = omb.entities ?? [];
+  const listed = (kind) => new Set(entities.flatMap((e) => (e[kind] ?? []).map((a) => `${e.agency_code}-${a.bureau}-${a.account}`)));
+  const entityReceipts = D.receipts ? databaseSums(D.receipts, 'receipts', E, (c) => (listed('receipts').has(ACCOUNT.receipts(c)) ? 'all' : null)).get('all') ?? new Map() : null;
+  const entityOutlays = D.outlays ? databaseSums(D.outlays, 'outlays', E, (c) => (listed('outlays').has(ACCOUNT.outlays(c)) ? 'all' : null)).get('all') ?? new Map() : null;
+  const ENTITIES = `${entities.length === 1 ? 'the budget entity that does' : `the ${entities.length} budget entities that do`} not bank with Treasury (their accounts in ${PBD}, listed in validation/omb-explanations.json)`;
+  const compiled = (fy, check_id, name, ours, cell, compared_with) =>
+    result({ fiscal_year: fy, check_id, kind: kindOfCheck(check_id), name, ours, theirs: cell?.cents ?? null, tolerance: TOLERANCE.omb_compilation, compared_with: `${SRC}, ${cell ? at(cell) : 'no such cell'}. ${compared_with}`, detail: cell ? 'OMB and Treasury differ by more than OMB\'s rounding.' : `${SRC} has no amount for this year.` });
+  const noStatement = (fy, check_id, name) => skipped({ fiscal_year: fy, check_id, kind: kindOfCheck(check_id), name, tolerance: TOLERANCE.omb_compilation, compared_with: SRC, detail: `No September statement of fiscal year ${fy} is saved, so there is no Treasury figure for the whole year.` });
+  for (const fy of range(Math.max(FIRST_TREASURY_YEAR, T['1.1'].first))) {
+    const y = statement.get(fy), F = y?.figures;
+    const next = statement.get(fy + 1);
+    const latest = (id) => F[`${id}_latest`] ?? F[id];
+    const asOf = (fig) => `statement of ${fig.date}${fig.id.endsWith('_latest') ? ', as last revised' : ''}`;
+    /** A part as Treasury restated it: the next September statement's prior-year column, else the year's own September. */
+    const restated = (id) => {
+      const later = next?.figures[id];
+      return later && later.cents.prior !== null ? { cents: later.cents.prior, from: `Treasury's statement of ${next.record_date}, prior-year column` } : { cents: F[id].cents.value, from: `Treasury's statement of ${y.record_date}` };
+    };
+    const eR = entityReceipts?.get(fy) ?? 0n, eO = entityOutlays?.get(fy) ?? 0n;
+    const plus = (cents, what) => (cents ? ` plus ${usd(cents)} ${what} by ${ENTITIES}` : ` (${ENTITIES} ${what} nothing this year)`);
+    const [r11, o11, b11] = ['receipts', 'outlays', 'balance'].map((k) => rowCell(T['1.1'], fy, k));
+    if (runs.has('compilation.omb.receipts')) {
+      const name = 'OMB and Treasury give the same total receipts';
+      if (!y) out.push(noStatement(fy, 'compilation.omb.receipts', name));
+      else { const f = latest('receipts.total'); out.push(compiled(fy, 'compilation.omb.receipts', name, f.cents.value + eR, r11, `Ours: Treasury's receipts (${asOf(f)}), ${usd(f.cents.value)},${plus(eR, 'received')}.`)); }
+    }
+    if (runs.has('compilation.omb.outlays')) {
+      const name = 'OMB and Treasury give the same total outlays';
+      if (!y) out.push(noStatement(fy, 'compilation.omb.outlays', name));
+      else { const f = latest('outlays.total'); out.push(compiled(fy, 'compilation.omb.outlays', name, f.cents.value + eO, o11, `Ours: Treasury's outlays (${asOf(f)}), ${usd(f.cents.value)},${plus(eO, 'paid out')}.`)); }
+    }
+    if (runs.has('compilation.omb.balance')) {
+      const name = 'OMB and Treasury give the same surplus or deficit';
+      if (!y) out.push(noStatement(fy, 'compilation.omb.balance', name));
+      else { const f = latest('balance'); out.push(compiled(fy, 'compilation.omb.balance', name, f.cents.value + eR - eO, b11, `Ours: Treasury's surplus or deficit (${asOf(f)}), ${usd(f.cents.value)}, plus the receipts (${usd(eR)}) and minus the outlays (${usd(eO)}) of ${ENTITIES}.`)); }
+    }
+    for (const r of RECEIPTS) {
+      const id = `compilation.omb.${r.id}`;
+      if (!runs.has(id)) continue;
+      const name = `OMB and Treasury give the same amount for ${r.id.slice('receipts.'.length).replace(/_/g, ' ')}`;
+      if (!y || !F[r.id]) { out.push(y ? skipped({ fiscal_year: fy, check_id: id, kind: 'compilation', name, tolerance: TOLERANCE.omb_compilation, compared_with: SRC, detail: `Treasury's statement of ${y.record_date} has no line OpenGov names ${r.id}.` }) : noStatement(fy, id, name)); continue; }
+      const t = restated(r.id), misc = r.id === 'receipts.miscellaneous_receipts';
+      out.push(compiled(fy, id, name, t.cents + (misc ? eR : 0n), rowCell(T[r.table], fy, r.column), `Ours: ${t.from}, ${usd(t.cents)}${misc ? `,${plus(eR, 'received')}` : ''}.`));
+    }
+    for (const f of FUNCTIONS.filter((f) => f.id)) {
+      const id = `compilation.omb.${f.id}`;
+      if (!runs.has(id)) continue;
+      const name = `OMB and Treasury give the same outlays for ${f.label}`;
+      if (!y || !F[f.id]) { out.push(y ? skipped({ fiscal_year: fy, check_id: id, kind: 'compilation', name, tolerance: TOLERANCE.omb_compilation, compared_with: SRC, detail: `Treasury's statement of ${y.record_date} has no line OpenGov names ${f.id}.` }) : noStatement(fy, id, name)); continue; }
+      const t = restated(f.id);
+      out.push(compiled(fy, id, name, t.cents, columnCell(T['3.1'], fn.byCode.get(f.code), fy), `Ours: ${t.from}, ${usd(t.cents)}.`));
+    }
+    if (runs.has('compilation.omb.debt_public')) {
+      const id = 'compilation.omb.debt_public', name = 'OMB and Treasury give the same debt held by the public, as the budget measures it, at the end of the year';
+      const fig = F?.['debt.public_budget'];
+      if (!y) out.push(noStatement(fy, id, name));
+      else if (!fig) out.push(skipped({ fiscal_year: fy, check_id: id, kind: 'compilation', name, tolerance: TOLERANCE.omb_compilation, compared_with: SRC, detail: `Table 6 of the statement of ${y.record_date} was not downloaded.` }));
+      else out.push(compiled(fy, id, name, fig.cents.value, rowCell(T['7.1'], fy, 'public'), `Ours: Treasury's Monthly Treasury Statement of ${fig.date}, Table 6, line 16 (borrowing from the public), closing balance.`));
+    }
+  }
+  if (runs.has('compilation.omb.fed_holdings')) {
+    const quarters = ofs2 ? ownershipQuarters(ofs2) : [];
+    const id = 'compilation.omb.fed_holdings', name = 'OMB and Treasury give the same Treasury debt held by the Federal Reserve at the end of the year';
+    for (const fy of range(Math.max(2010, T['7.1'].first))) {
+      const cell = rowCell(T['7.1'], fy, 'fed');
+      const base = { fiscal_year: fy, check_id: id, kind: 'compilation', name, tolerance: TOLERANCE.omb_fed_holdings };
+      const end = `${fy}-09-30`, q = quarters.find((x) => x.end_of_month === end), day = pennyFyEnd ? yearEndRow(pennyFyEnd, end) : null;
+      const both = q ? holding(q, 'fed_and_accounts') : null, intra = day ? toCents(day.intragov_hold_amt) : null;
+      if (!ofs2 || !q || both === null) out.push(skipped({ ...base, compared_with: `${SRC}, ${cell ? at(cell) : 'Table 7.1'}`, detail: !ofs2 ? 'Table OFS-2 of the Treasury Bulletin was not downloaded.' : `Table OFS-2 has no "Federal Reserve and Government Accounts" for the quarter ending ${end}.` }));
+      else if (intra === null) out.push(skipped({ ...base, compared_with: `${SRC}, ${cell ? at(cell) : 'Table 7.1'}`, detail: pennyFyEnd ? `Debt to the Penny has no entry for ${end} or the Friday before it in the saved file.` : 'Debt to the Penny for the year-end days was not downloaded.' }));
+      else out.push(result({ ...base, ours: both - intra, theirs: cell?.cents ?? null, compared_with: `${SRC}, ${cell ? at(cell) : 'Table 7.1'}. Ours, calculated by OpenGov: Table OFS-2's "Federal Reserve and Government Accounts" for the quarter ending ${end} (${usd(both)}, published to $0.1 billion) minus Debt to the Penny's intragovernmental holdings on ${day.record_date} (${usd(intra)})`, detail: cell ? 'OMB and Treasury differ by more than OFS-2\'s rounding.' : `${SRC} has no amount for this year.` }));
+    }
+  }
+  if (runs.has('external.gdp_omb')) {
+    for (const fy of range(Math.max(1948, T['10.1'].first))) {
+      const cell = rowCell(T['10.1'], fy, 'gdp'), ours = omb.gdp?.get(fy) ?? null;
+      const base = { fiscal_year: fy, check_id: 'external.gdp_omb', kind: 'external', name: 'BEA\'s GDP for the fiscal year is the same as OMB\'s (Table 10.1)', tolerance: TOLERANCE.gdp_omb };
+      if (ours === null) { out.push(skipped({ ...base, compared_with: `${SRC}, ${cell ? at(cell) : 'Table 10.1'}`, detail: 'OpenGov has no GDP from BEA for every quarter of this fiscal year.' })); continue; }
+      const r = result({ ...base, ours, theirs: cell?.cents ?? null, compared_with: `${SRC}, ${cell ? at(cell) : 'Table 10.1'}. Ours: the mean of the fiscal year's four quarters in BEA's newest release (perspective.json)`, onMismatch: 'revised', detail: `${SRC} has no GDP for this year.` });
+      if (r.status === 'revised') {
+        const pct = (Number(r.cents.diff) / Number(r.cents.theirs)) * 100;
+        r.detail = `BEA's newest release gives this fiscal year's GDP as ${usd(ours)}; OMB's Table 10.1 gives ${usd(r.cents.theirs)} (made before BEA's later revisions): a difference of ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%.`;
+        if (Math.abs(pct) > TOLERANCE.gdp_omb_revision_share * 100) {
+          r.status = 'fail';
+          r.detail += ` That is more than ${TOLERANCE.gdp_omb_revision_share * 100}%, more than BEA revises a year, so one of the two is misread.`;
+        }
+      }
+      out.push(r);
+    }
+  }
+  return out;
+}
+
+/** The three totals of CBO's first year checked against Treasury's: OpenGov's key, CBO's variable, Treasury's figure, in words. */
+const CBO_TOTALS = [
+  ['receipts', 'proj_rev_total', 'receipts.total', 'total receipts', 'receipts'],
+  ['outlays', 'proj_outlays_total', 'outlays.total', 'total outlays', 'outlays'],
+  ['balance', 'proj_deficit_total', 'balance', 'surplus or deficit', 'surplus or deficit'],
+];
+
+/**
+ * CBO's baseline (kind `compilation`): the first year of each pinned vintage is an actual year, CBO's figure for the year
+ * just ended, and is held to Treasury's total as last revised (else the September statement's) within $1 million, CBO's
+ * rounding. compilation.cbo.<vintage>.receipts, .outlays and .balance, one result each, for the vintage's first year. CBO
+ * builds its actual year from the same agency reports, through OMB or Treasury: agreement shows it read the year as Treasury
+ * did, not that the books are right. A vintage made before Treasury revised a year differs by that revision, and is recorded
+ * in known-discrepancies.json. What a projection said about a later year is not checked: forecast against outcome is
+ * published (projections.json, track_record), never passed or failed.
+ * A vintage not saved at the pinned commit has its three checks recorded once, as not run, with no fiscal year.
+ * @param cbo  { commit, vintages: [{ vintage, raw_path, file, other_commit }] } for each of CBO_VINTAGES: `file` the saved
+ *             file at the pinned commit or null; `other_commit` the commit a saved file was read at, when it is not the pinned one
+ */
+export function cboChecks({ years, cbo }) {
+  const out = [];
+  const statement = new Map(years.filter((y) => y.complete).map((y) => [y.fiscal_year, y]));
+  const usd = (cents) => `${cents < 0n ? '-' : ''}$${money(abs(cents))}`;
+  for (const { vintage, raw_path, file, other_commit } of cbo.vintages) {
+    const label = vintageLabel(vintage);
+    const SRC = `CBO, 10-Year Budget Projections, baseline of ${label} (US-CBO/cbo-data at commit ${cbo.commit.slice(0, 7)}, saved as ${raw_path})`;
+    const name = (what) => `CBO's baseline of ${label} gives the same ${what} for its first year, an actual year, as Treasury`;
+    if (!file) {
+      const why = other_commit ? `the saved file, ${raw_path}, was downloaded at commit ${String(other_commit).slice(0, 7)}, not the commit OpenGov reads (CBO_COMMIT, ${cbo.commit.slice(0, 7)}); the next update downloads it at that commit` : `${raw_path} is not saved`;
+      for (const [key, , , what] of CBO_TOTALS) out.push(plain({ fiscal_year: null, check_id: `compilation.cbo.${vintage}.${key}`, kind: 'compilation', name: name(what), status: 'skipped', compared_with: SRC, tolerance: TOLERANCE.cbo_actual, detail: `Not run: ${why}.` }));
+      continue;
+    }
+    const read = readVintage(file.rows, vintage), fy = read.first_year, y = statement.get(fy);
+    for (const [key, variable, id, what, words] of CBO_TOTALS) {
+      const check_id = `compilation.cbo.${vintage}.${key}`;
+      const text = read.values.get(variable).get(fy), theirs = billionsToCents(text);
+      const compared_with = `${SRC}: ${variable}, FY${fy}, ${text} billion dollars, published to $0.001 billion`;
+      if (!y) { out.push(skipped({ fiscal_year: fy, check_id, kind: 'compilation', name: name(what), tolerance: TOLERANCE.cbo_actual, compared_with, detail: `No September statement of fiscal year ${fy} is saved, so there is no Treasury figure for the whole year.` })); continue; }
+      const f = y.figures[`${id}_latest`] ?? y.figures[id];
+      out.push(result({ fiscal_year: fy, check_id, kind: 'compilation', name: name(what), ours: f.cents.value, theirs, tolerance: TOLERANCE.cbo_actual, compared_with: `${compared_with}. Ours: Treasury's ${words} (statement of ${f.date}${f.id.endsWith('_latest') ? ', as last revised' : ''}), ${usd(f.cents.value)}.`, detail: 'CBO and Treasury differ by more than CBO\'s rounding.' }));
     }
   }
   return out;
@@ -382,12 +1155,39 @@ export const ENTRY = {
   mts_table_9: line,
   mts_table_5: line,
   mts_table_1: line,
+  mts_table_6: line,
+  mts_table_6d: line,
+  mts_table_8: line,
+  interest_expense: line,
+  // A month's rate for a type of security. A table saved whole keeps every month and type it had.
+  avg_interest_rates: (r) => `${r.record_date} ${r.security_type_desc} ${r.security_desc}`,
+  // An owner's holdings at the end of a quarter, whichever issue of the Bulletin it is filed under (see fetch.mjs).
+  ofs2_ownership: (r) => `${r.end_of_month} ${r.securities_owner}`,
   debt_outstanding: (r) => r.record_date,
   debt_to_penny_fy_end: (r) => r.record_date,
   fred_FYFR: (r) => r.observation_date,
   fred_FYONET: (r) => r.observation_date,
   fred_FYFSD: (r) => r.observation_date,
   fred_GFDEBTN: (r) => r.observation_date,
+  fred_CPIAUCNS: (r) => r.observation_date,
+  // A quarter of a series in BEA's file, a month of BLS's, a place's 1 July in a Census file. A new release, decade
+  // file or vintage is held to the newest one saved before it (see fetch.mjs), so a quarter or a year it lacks is lost.
+  bea_nipa: (r) => `${r.series} ${r.period}`,
+  bls_cpi: (r) => `${r.year}-${r.period}`,
+  census_population: (r) => `${r.place} ${r.year}`,
+  // A row of one of OMB's tables, by its label in column A (a year, or a function); a row of its database, by the account,
+  // subfunction and categories it is for, read by the layout of each of its three files (see DATABASE in omb.mjs).
+  omb_historical_tables: (r) => `row "${r.cells?.A ?? ''}"`,
+  omb_budget_database: (r) => {
+    const c = r.cells ?? {};
+    if (r.line === 1) return 'header row';
+    if (/^(On|Off)-budget$/i.test(c.L ?? '')) return `budget authority ${c.A}-${c.C}-${c.E} ${c.I} ${c.K} ${c.L}`;
+    if (/grant$/i.test(c.L ?? '')) return `outlays ${c.A}-${c.C}-${c.E} ${c.I} ${c.K} ${c.L} ${c.M}`;
+    return `receipts ${c.A}-${c.C} ${c.E}-${c.G}-${c.I} ${c.M}`;
+  },
+  // A year of one of CBO's variables. A vintage saved at one commit and downloaded at another (a person moved CBO_COMMIT)
+  // is held to the saved copy, so a year or a variable it has lost is refused.
+  cbo_baseline: (r) => `${r.date} ${r.variable}`,
   usaspending_states: (r) => r.shape_code,
   usaspending_state_detail: (r) => (r.level === 'county' ? `county ${r.fips}` : r.level === 'contracts_total' ? `contracts in ${r.state}` : `${STATE_LISTS[r.level] ?? r.level} for ${r.state}`),
   usaspending_explorer: (r) => (r.level === 'budget_function' ? `purpose ${r.id ?? r.name}` : null),

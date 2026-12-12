@@ -13,8 +13,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { DB_PATH, build, buildDetail, compute, detailPeriod, awardsPeriod, readRawFiles, PURPOSE_FIGURES } from '../src/build.mjs';
-import { rawFile, downloadedAt, checkedAt, STATES } from '../src/sources.mjs';
-import { DATE, T5, T9, year } from './fixture.mjs';
+import { rawFile, downloadedAt, checkedAt, STATES, SOURCES } from '../src/sources.mjs';
+import { DATE, T5, T9, year, table6, table6d, table8, PENNY, OFS2, PENNY_OFS2, RATES, INTEREST_EXPENSE } from './fixture.mjs';
 
 const here = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const roots = [];
@@ -152,6 +152,121 @@ test('two rows of Treasury’s debt history that close the same fiscal year stop
   assert.deepEqual([data.debtOnly.map((d) => [d.fiscal_year, d.figure.value]), data.years[0].figures['debt.total'].value], [[[2029, 4000]], 4200]);
 });
 
+// --- The debt, how it was financed, and the trust funds ---
+
+const DEBT_TABLES = {
+  [rawFile('mts_table_6', DATE)]: { source: 'mts_table_6', record_date: DATE, rows: table6() },
+  [rawFile('mts_table_6d', DATE)]: { source: 'mts_table_6d', record_date: DATE, rows: table6d() },
+  [rawFile('mts_table_8', DATE)]: { source: 'mts_table_8', record_date: DATE, rows: table8() },
+  [rawFile('debt_to_penny_fy_end')]: { source: 'debt_to_penny_fy_end', record_date: null, rows: PENNY },
+  // The debt history to match: 3800.00 at the end of 2029 and 4000.00 at the end of 2030, as Debt to the Penny has it.
+  [rawFile('debt_outstanding')]: { source: 'debt_outstanding', record_date: null, rows: PENNY.map((r) => ({ record_date: r.record_date, debt_outstanding_amt: r.tot_pub_debt_out_amt, record_fiscal_year: r.record_fiscal_year })) },
+};
+const exportOf = async (root, path) => JSON.parse(await readFile(join(root, 'data/export', path), 'utf8'));
+
+test('Tables 6, 6-D and 8 add the debt’s split, its financing, the government accounts and the trust funds to their year, in the export and the database', async () => {
+  const root = await project({ ...SAVED, ...DEBT_TABLES });
+  const built = await build(root, quiet);
+  assert.equal(built.counts.fail, 0, JSON.stringify(built.validations.filter((v) => v.status === 'fail')));
+  const y = await exportOf(root, 'fiscal-years/2030.json');
+  assert.deepEqual(['debt.public', 'debt.intragov', 'debt.public_budget', 'financing.borrowing_from_public', 'trust.oasi.excess', 'trust.total.out'].map((id) => y.figures[id]?.value), [3000, 1000, 2900, 160, -10, 1005]);
+  // The split is Debt to the Penny's on the year-end, with the year-end before as last year's amount, and links to that row.
+  assert.deepEqual([y.figures['debt.public'].prior, y.figures['debt.public'].src, y.figures['debt.public'].raw_path], [2850, 'debt_to_penny_fy_end', 'data/raw/debt_to_penny_fy_end.json']);
+  assert.match(y.figures['debt.public'].verify_url, /\/v2\/accounting\/od\/debt_to_penny\?filter=record_date:eq:2030-09-30&fields=record_date,debt_held_public_amt&page\[size\]=1$/);
+  assert.deepEqual([y.gov_accounts.total.value, y.gov_accounts.rows.length], [1000, 10]);
+  // trust-funds.json is written, named in index.json, and holds the same figures as the year's own file.
+  const index = await exportOf(root, 'index.json');
+  assert.equal(index.files.trust_funds, 'trust-funds.json');
+  const trust = await exportOf(root, 'trust-funds.json');
+  assert.deepEqual(trust.funds.map((f) => [f.key, f.published_as]), [['oasi', 'Federal Old-Age and Survivors Insurance'], ['di', 'Federal Disability Insurance'], ['hi', 'Federal Hospital Insurance'], ['smi', 'Federal Supplementary Medical Insurance']]);
+  assert.deepEqual(trust.years.map((x) => x.fiscal_year), [2030]);
+  assert.deepEqual(trust.years[0].funds.oasi.out, y.figures['trust.oasi.out']);
+  assert.deepEqual(trust.years[0].totals, { in: y.figures['trust.total.in'], out: y.figures['trust.total.out'] });
+  // The database: the kinds, the parent of each part of the debt, and the summary's two new columns.
+  const db = new DatabaseSync(join(root, DB_PATH), { readOnly: true });
+  const kinds = Object.fromEntries(db.prepare("SELECT id, kind || '|' || COALESCE(parent_id, '') AS k FROM figures WHERE id IN ('debt.public', 'debt.intragov', 'debt.public_budget', 'financing.deficit', 'trust.hi.in', 'trust.total.in')").all().map((r) => [r.id, r.k]));
+  assert.deepEqual(kinds, { 'debt.public': 'debt|debt.total', 'debt.intragov': 'debt|debt.total', 'debt.public_budget': 'debt|', 'financing.deficit': 'financing|', 'trust.hi.in': 'trust_fund|', 'trust.total.in': 'trust_fund|' });
+  assert.deepEqual({ ...db.prepare('SELECT held_by_public_usd, intragov_usd, debt_usd FROM v_summary WHERE fiscal_year = 2030').get() }, { held_by_public_usd: 3000, intragov_usd: 1000, debt_usd: 4000 });
+  db.close();
+});
+
+test('without Tables 6, 6-D and 8 a year builds with none of their figures, no trust-funds.json, and its checks say what was not downloaded', async () => {
+  const root = await project();
+  const built = await build(root, quiet);
+  const y = await exportOf(root, 'fiscal-years/2030.json');
+  assert.equal(y.gov_accounts, null);
+  assert.deepEqual(Object.keys(y.figures).filter((id) => /^(financing|trust)\.|^debt\.(public|intragov|public_budget)$/.test(id)), []);
+  assert.equal((await exportOf(root, 'index.json')).files.trust_funds, null);
+  await assert.rejects(readFile(join(root, 'data/export/trust-funds.json')));
+  assert.equal(built.validations.find((v) => v.check_id === 'internal.mts6.49').detail, 'Table 6 of the statement dated 2030-09-30 was not downloaded.');
+});
+
+test('a line code Table 6, 6-D or 8 no longer has stops the build, naming the table, the date, and the line code', async () => {
+  for (const [table, code] of [['mts_table_6', '9310'], ['mts_table_6d', '8436'], ['mts_table_8', '280']]) {
+    const path = rawFile(table, DATE);
+    const root = await project({ ...SAVED, ...DEBT_TABLES, [path]: { ...DEBT_TABLES[path], rows: DEBT_TABLES[path].rows.filter((r) => r.line_code_nbr !== code) } });
+    await assert.rejects(build(root, quiet), (err) => err.message.endsWith(`, 2030-09-30: no line with line code ${code}. Has Treasury changed the layout?`), table);
+    await assert.rejects(readFile(join(root, 'data/export/index.json')));
+  }
+});
+
+// --- Who holds the debt, the average interest rate, and Interest Expense ---
+
+const HOLDERS_AND_RATES = {
+  [rawFile('ofs2_ownership')]: { source: 'ofs2_ownership', record_date: null, rows: OFS2 },
+  [rawFile('avg_interest_rates')]: { source: 'avg_interest_rates', record_date: null, rows: RATES },
+  [rawFile('debt_to_penny_fy_end')]: { source: 'debt_to_penny_fy_end', record_date: null, rows: PENNY_OFS2 },
+  // The debt history to match Debt to the Penny on both year-ends.
+  [rawFile('debt_outstanding')]: { source: 'debt_outstanding', record_date: null, rows: [{ record_date: '2029-09-30', debt_outstanding_amt: PENNY_OFS2[0].tot_pub_debt_out_amt, record_fiscal_year: '2029' }, { record_date: DATE, debt_outstanding_amt: PENNY_OFS2[1].tot_pub_debt_out_amt, record_fiscal_year: '2030' }] },
+  [rawFile('interest_expense', DATE)]: { source: 'interest_expense', record_date: DATE, rows: INTEREST_EXPENSE },
+};
+
+test('Table OFS-2 and the average interest rates write debt-holders.json and interest-rates.json, named in index.json, with every value in the database as published', async () => {
+  const root = await project({ ...SAVED, ...HOLDERS_AND_RATES });
+  const built = await build(root, quiet);
+  const index = await exportOf(root, 'index.json');
+  assert.deepEqual([index.files.debt_holders, index.files.interest_rates], ['debt-holders.json', 'interest-rates.json']);
+  assert.deepEqual(['avg_interest_rates', 'ofs2_ownership', 'interest_expense'].map((id) => index.sources[id].role), ['primary', 'primary', 'validation']);
+  const holders = await exportOf(root, 'debt-holders.json'), rates = await exportOf(root, 'interest-rates.json');
+  assert.deepEqual(holders.quarters.map((q) => q.end_of_month), ['2029-09-30', '2029-12-31', '2030-03-31', '2030-06-30', DATE]);
+  assert.deepEqual(holders.fed.map((f) => [f.end_of_month, f.value]), [['2029-09-30', 250000000000], [DATE, 300000000000]]);
+  assert.deepEqual(rates.months.map((m) => [m.record_date, m.rates.total]), [['2030-07-31', 3.35], ['2030-08-31', 3.35], [DATE, 3.363]]);
+  // The fiscal year's checks of both, and of Interest Expense, are in its file.
+  const y = await exportOf(root, 'fiscal-years/2030.json');
+  assert.deepEqual(y.validations.filter((v) => /ofs2|interest_expense|avg_rate/.test(v.check_id)).map((v) => [v.check_id, v.status]), [['cross_dataset.interest_expense.public', 'skipped'], ['cross_dataset.interest_expense.gas', 'skipped'], ['cross_dataset.avg_rate', 'skipped'], ['internal.ofs2.private', 'pass'], ['internal.ofs2.total', 'pass'], ['cross_dataset.ofs2.total', 'pass']]);
+  // (The miniature Table 5 has no interest lines, so the Interest Expense checks say which line it lacks.)
+  assert.match(y.validations.find((v) => v.check_id === 'cross_dataset.interest_expense.public').detail, /^Table 5 of this statement has no line OpenGov names agency\.department_of_the_treasury\./);
+  assert.equal(built.counts.fail, 0, JSON.stringify(built.validations.filter((v) => v.status === 'fail')));
+  // The database has each published value once, as published, with its unit and saved file; a blank as NULL.
+  const db = new DatabaseSync(join(root, DB_PATH), { readOnly: true });
+  const stored = db.prepare('SELECT source_id, file, series, period, value_text, unit, raw_path FROM series_values ORDER BY rowid').all().map((r) => ({ ...r }));
+  // Every saved row is in raw_rows, described by the name it is published under.
+  const described = db.prepare("SELECT source_id, COUNT(*) AS n, COUNT(description) AS named FROM raw_rows WHERE source_id IN ('ofs2_ownership', 'avg_interest_rates', 'interest_expense') GROUP BY source_id ORDER BY source_id").all().map((r) => ({ ...r }));
+  const second = db.prepare("SELECT description FROM raw_rows WHERE source_id = 'ofs2_ownership' AND line = 2").get().description;
+  db.close();
+  assert.deepEqual(described, [{ source_id: 'avg_interest_rates', n: RATES.length, named: RATES.length }, { source_id: 'interest_expense', n: INTEREST_EXPENSE.length, named: INTEREST_EXPENSE.length }, { source_id: 'ofs2_ownership', n: OFS2.length, named: OFS2.length }]);
+  assert.equal(second, OFS2[1].securities_owner);
+  assert.equal(stored.filter((r) => r.source_id === 'ofs2_ownership').length, OFS2.length);
+  assert.equal(stored.filter((r) => r.source_id === 'avg_interest_rates').length, RATES.length - 5);
+  assert.deepEqual(stored.find((r) => r.source_id === 'ofs2_ownership' && r.series === 'mutual_funds' && r.period === DATE), { source_id: 'ofs2_ownership', file: null, series: 'mutual_funds', period: DATE, value_text: null, unit: 'billions', raw_path: 'data/raw/ofs2_ownership.json' });
+  assert.deepEqual(stored.find((r) => r.source_id === 'avg_interest_rates' && r.series === 'marketable' && r.period === '2030-08-31'), { source_id: 'avg_interest_rates', file: null, series: 'marketable', period: '2030-08-31', value_text: '3.400', unit: 'percent', raw_path: 'data/raw/avg_interest_rates.json' });
+  // Neither saved: neither file, both named null, and their checks say they were not downloaded.
+  const without = await project();
+  const bare = await build(without, quiet);
+  assert.deepEqual(Object.entries((await exportOf(without, 'index.json')).files).filter(([key]) => ['debt_holders', 'interest_rates'].includes(key)), [['debt_holders', null], ['interest_rates', null]]);
+  await assert.rejects(readFile(join(without, 'data/export/debt-holders.json')));
+  await assert.rejects(readFile(join(without, 'data/export/interest-rates.json')));
+  assert.equal(bare.validations.find((v) => v.check_id === 'internal.ofs2.total').detail, 'Treasury Bulletin, Table OFS-2 was not downloaded.');
+});
+
+test('an owner Table OFS-2 did not have before, or a month of rates without the rate on all interest-bearing debt, stops the build', async () => {
+  const owner = await project({ ...SAVED, ...HOLDERS_AND_RATES, [rawFile('ofs2_ownership')]: { source: 'ofs2_ownership', record_date: null, rows: [...OFS2, { record_date: '2030-12-31', end_of_month: DATE, securities_owner: 'Central Banks', securities_bil_amt: '1.0' }] } });
+  await assert.rejects(build(owner, quiet), /an owner OpenGov does not know, "Central Banks"/);
+  await assert.rejects(readFile(join(owner, 'data/export/index.json')));
+  const rate = await project({ ...SAVED, ...HOLDERS_AND_RATES, [rawFile('avg_interest_rates')]: { source: 'avg_interest_rates', record_date: null, rows: RATES.filter((r) => !(r.record_date === DATE && r.security_type_desc === 'Interest-bearing Debt')) } });
+  await assert.rejects(build(rate, quiet), /2030-09-30: no average rate for all interest-bearing debt/);
+});
+
 // --- USAspending's purposes are paired with Treasury's by function code ---
 
 const explorer = (rows, quarter = '4', end = '2030-09-30T00:00:00Z') => ({ url: 'https://example.test/spending/', request: { filters: { fy: '2030', quarter }, end_date: end }, rows });
@@ -270,7 +385,8 @@ test('the award files the site reads say when their figures were downloaded and 
     const db = new DatabaseSync(join(root, DB_PATH), { readOnly: true });
     const row = { ...db.prepare('SELECT * FROM award_years').get() }, file = { ...db.prepare('SELECT downloaded_at, checked_at FROM raw_files WHERE path = ?').get(path) };
     db.close();
-    const { states, request, url, ...head } = JSON.parse(await readFile(join(root, 'data/export/states/2030.json'), 'utf8'));
+    // (Without the Census Bureau's estimates, which this project does not have saved: see perspective.test.mjs.)
+    const { states, request, url, population_estimates, ...head } = JSON.parse(await readFile(join(root, 'data/export/states/2030.json'), 'utf8'));
     return { head, row, file };
   };
   // Downloaded two months after the year ended: over, but not to be shown as final.
@@ -321,4 +437,49 @@ test('a Census cell that is neither a number nor "X" stops the build, naming the
   for (const bad of ['213,481,319', '', null, '(X)', '12 a']) {
     await assert.rejects(build(await withTable(bad), quiet), (err) => err.message.includes('worksheet row 6 "Total revenue", column "State 7"') && err.message.includes('neither a number nor the table\'s "X"'), `cell ${JSON.stringify(bad)}`);
   }
+});
+
+// GDP, CPI-U and the population: made-up saved files of each, as the downloader saves them (see src/context-fetch.mjs).
+const CONTEXT = {
+  [rawFile('bea_nipa', '2030-11-25')]: { source: 'bea_nipa', record_date: '2030-11-25', rows: [['2029Q4', '40,000,000'], ['2030Q1', '40,000,001'], ['2030Q2', '40,000,002'], ['2030Q3', '40,000,005']].map(([period, value]) => ({ series: 'A191RC', period, value })) },
+  [rawFile('fred_CPIAUCNS')]: { source: 'fred_CPIAUCNS', record_date: null, rows: ['2029-10', '2029-11', '2029-12', '2030-01', '2030-02', '2030-03', '2030-04', '2030-05', '2030-06', '2030-07', '2030-08', '2030-09', '2030-10'].map((m, i) => ({ observation_date: `${m}-01`, value: i === 0 ? '' : `${400 + i}.000` })) },
+  [rawFile('census_population', 'v2030')]: { source: 'census_population', record_date: 'v2030', request: { url: 'https://example.test/', title: 'Vintage 2030' }, rows: [{ line: 2, place: 'US', fips: '00', name: 'United States', year: '2030', population: String(STATES.length * 1000) }, ...STATES.map((s, i) => ({ line: i + 3, place: s, fips: '99', name: s, year: '2030', population: '1000' })), { line: 60, place: 'PR', fips: '72', name: 'Puerto Rico', year: '2030', population: '300' }] },
+  [rawFile('usaspending_states', '2030')]: { source: 'usaspending_states', record_date: '2030', request: { scope: 'place_of_performance', geo_layer: 'state', filters: { time_period: PERIOD_2030 } }, rows: [...STATES, 'PR', 'GU'].map((code, i) => ({ shape_code: code, display_name: code, aggregated_amount: 1000.5 + i, population: 10, per_capita: 100.05 })) },
+};
+
+test('GDP, CPI-U and the population write perspective.json, named in index.json, and each state’s estimate, with every value in the database as published', async () => {
+  const root = await project({ ...SAVED, ...CONTEXT });
+  const built = await build(root, quiet);
+  const index = await exportOf(root, 'index.json');
+  assert.equal(index.files.perspective, 'perspective.json');
+  assert.deepEqual(['bea_nipa', 'fred_CPIAUCNS', 'census_population', 'bls_cpi'].map((id) => index.sources[id].role), ['context', 'context', 'context', 'validation']);
+  const p = await exportOf(root, 'perspective.json');
+  // The two years the project has: 2029 (its debt only) and 2030 (a statement).
+  assert.deepEqual(p.years.map((y) => [y.fiscal_year, y.gdp, y.cpi, y.population]), [[2029, null, null, null], [2030, 40_000_002_000_000, 406, STATES.length * 1000]]);
+  assert.deepEqual(p.years[1].cpi_never, ['2029-10']);
+  assert.deepEqual(p.base, { fiscal_year: 2030, cpi: 406, months_used: 11, never_published: ['2029-10'] });
+  assert.deepEqual([p.sources.gdp.release, p.sources.gdp.raw_path, p.sources.population.map((s) => s.file)], ['2030-11-25', 'data/raw/bea_nipa/2030-11-25.json', ['v2030']]);
+  // Each state: the Census Bureau's estimate beside USAspending's 2020 count; Puerto Rico has one, Guam none.
+  const states = await exportOf(root, 'states/2030.json');
+  assert.deepEqual(states.population_estimates, { file: 'v2030', vintage: 2030, title: 'Vintage 2030', url: 'https://example.test/', raw_path: 'data/raw/census_population/v2030.json', date: '2030-07-01', substitute: false });
+  assert.deepEqual(states.states.filter((s) => ['AK', 'PR', 'GU'].includes(s.code)).map((s) => [s.code, s.population, s.population_estimate, s.per_person_estimate]), [['AK', 10, 1000, 1], ['PR', 10, 300, 3.51], ['GU', 10, null, null]]);
+  // The checks: one release of GDP, no BLS file, one vintage; the states add up.
+  assert.deepEqual(built.validations.filter((v) => /^(revision\.gdp|external\.bls_cpi|internal\.census_states_sum|revision\.population)\./.test(v.check_id)).map((v) => [v.check_id, v.status]), [['external.bls_cpi.2029', 'skipped'], ['external.bls_cpi.2030', 'skipped'], ['internal.census_states_sum.v2030.2030', 'pass'], ['revision.population.2030', 'skipped'], ['revision.gdp.2029', 'skipped'], ['revision.gdp.2030', 'skipped']]);
+  assert.equal(built.validations.find((v) => v.check_id === 'external.bls_cpi.2030').detail, `${SOURCES.bls_cpi.title} was not downloaded.`);
+  const db = new DatabaseSync(join(root, DB_PATH), { readOnly: true });
+  const context = db.prepare('SELECT * FROM fiscal_year_context ORDER BY fiscal_year').all().map((r) => ({ ...r }));
+  const series = db.prepare("SELECT source_id, file, series, period, value_text, unit, raw_path FROM series_values WHERE source_id IN ('bea_nipa', 'fred_CPIAUCNS', 'census_population') ORDER BY rowid").all().map((r) => ({ ...r }));
+  const award = { ...db.prepare("SELECT population, population_estimate, population_date, population_file FROM state_awards WHERE state_code = 'AK'").get() };
+  db.close();
+  assert.deepEqual(context[1], { fiscal_year: 2030, gdp_cents: 4_000_000_200_000_000, gdp_complete: 1, gdp_source: 'bea_nipa', gdp_release: '2030-11-25', cpi_text: '406', cpi_months: 11, cpi_complete: 1, population: STATES.length * 1000, population_date: '2030-07-01', population_file: 'v2030', population_substitute: 0 });
+  assert.deepEqual([series.length, series[0], series[4], series.at(-1)], [4 + 13 + STATES.length + 2, { source_id: 'bea_nipa', file: '2030-11-25', series: 'A191RC', period: '2029Q4', value_text: '40,000,000', unit: 'millions', raw_path: 'data/raw/bea_nipa/2030-11-25.json' }, { source_id: 'fred_CPIAUCNS', file: null, series: 'CPIAUCNS', period: '2029-10', value_text: null, unit: 'index', raw_path: 'data/raw/fred_CPIAUCNS.json' }, { source_id: 'census_population', file: 'v2030', series: 'PR', period: '2030', value_text: '300', unit: 'persons', raw_path: 'data/raw/census_population/v2030.json' }]);
+  assert.deepEqual(award, { population: 10, population_estimate: 1000, population_date: '2030-07-01', population_file: 'v2030' });
+
+  // Without CPI-U there is no perspective.json, and none is named; the states keep their estimates.
+  const { [rawFile('fred_CPIAUCNS')]: cpi, ...rest } = CONTEXT;
+  const without = await project({ ...SAVED, ...rest });
+  await build(without, quiet);
+  assert.equal((await exportOf(without, 'index.json')).files.perspective, null);
+  await assert.rejects(readFile(join(without, 'data/export/perspective.json')));
+  assert.equal((await exportOf(without, 'states/2030.json')).states[0].population_estimate, 1000);
 });

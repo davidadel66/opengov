@@ -1,0 +1,4837 @@
+{
+ "source": "ofs2_ownership",
+ "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/tb/ofs2_estimated_ownership_treasury_securities?fields=record_date,end_of_month,securities_owner,securities_bil_amt&sort=end_of_month,securities_owner",
+ "record_date": null,
+ "labels": {
+  "record_date": "Record Date",
+  "end_of_month": "End of Month",
+  "securities_owner": "Securities Owner",
+  "securities_bil_amt": "Securities Amount (in Billions)"
+ },
+ "rows": [
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "269.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "5259.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "3877.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "225.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "678.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1350.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "183.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "153.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "585.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "7513.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "12773.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "190.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "266.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "5345.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "4070.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "231.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "676.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1497.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "190.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "150.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "584.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "7856.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "13201.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "189.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "322.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "5350.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "4324.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "240.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "671.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1534.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "198.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "145.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "586.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "8211.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "13561.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "188.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "319.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "5656.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "4435.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "248.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "721.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1499.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "206.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "153.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "595.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "8368.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "14025.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2010-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "187.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "321.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "5958.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "4481.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "253.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "749.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1360.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "215.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "157.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "585.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "8311.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "14270.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "186.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "279.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "6220.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "4690.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "254.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "753.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "976.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "251.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "158.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "572.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "8122.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "14343.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "186.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "293.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "6328.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "4912.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "259.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "788.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "935.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "373.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "155.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "557.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "8462.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "14790.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "185.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "279.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "6439.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "5006.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "297.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "927.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "971.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "391.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "160.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "562.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "8783.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "15222.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2011-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "185.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "317.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "6397.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "5145.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "298.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1015.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1081.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "406.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "169.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "567.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "9185.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "15582.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "184.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "303.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "6475.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "5310.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "293.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "997.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1105.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "427.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "171.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "585.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "9379.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "15855.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "184.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "338.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "6446.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "5476.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "292.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1080.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1015.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "453.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "181.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "596.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "9619.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "16066.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "183.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "347.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "6523.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "5573.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "292.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1031.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1229.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "468.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "183.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "599.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "9909.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "16432.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2012-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "182.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "338.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "6656.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "5725.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "284.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1066.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1245.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "463.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "193.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "615.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "10114.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "16771.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "181.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "300.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "6773.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "5595.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "276.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1000.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1367.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "444.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "187.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "612.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "9964.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "16738.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "180.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "293.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "6834.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "5652.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "273.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "986.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1359.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "347.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "187.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "624.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "9904.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "16738.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "180.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "321.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7205.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "5792.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "271.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "983.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1319.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "464.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "181.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "633.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "10146.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "17352.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2013-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "179.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "368.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7301.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "5948.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "276.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1060.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1177.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "474.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "184.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "632.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "10299.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "17601.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "178.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "409.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7461.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6018.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "287.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "986.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "972.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "482.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "198.3"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "638.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "10171.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "17632.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "177.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "471.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7490.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6069.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "298.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1075.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "924.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "490.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "198.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "628.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "10333.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "17824.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "176.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "516.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7578.9"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6157.7"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "307.0"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1121.8"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "922.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "507.1"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "199.2"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "654.5"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "10562.6"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "18141.4"
+  },
+  {
+   "record_date": "2021-03-31",
+   "end_of_month": "2014-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "175.9"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "518.1"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7521.3"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6172.6"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "308.5"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1170.4"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "998.4"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "447.8"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "176.7"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "663.3"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "10630.8"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "18152.1"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "174.9"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "518.5"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7536.5"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6161.0"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "307.7"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1139.8"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1102.2"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "373.8"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "185.7"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "652.8"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "10615.5"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "18152.0"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "173.9"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "519.1"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7488.7"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6104.0"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "310.0"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1195.1"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1238.7"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "305.3"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "171.0"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "646.0"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "10661.9"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "18150.6"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "172.8"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "547.4"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7711.2"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6144.2"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "310.1"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1318.3"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1359.1"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "504.7"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "174.5"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "680.9"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "11211.0"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "18922.2"
+  },
+  {
+   "record_date": "2026-03-31",
+   "end_of_month": "2015-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "171.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "562.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7801.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6284.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "319.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1404.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1333.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "524.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "170.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "694.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "11463.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "19264.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "170.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "580.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7911.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6279.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "333.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1434.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1238.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "537.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "185.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "712.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "11470.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "19381.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "169.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "626.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7863.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6155.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "345.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1600.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1353.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "545.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "203.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "710.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "11709.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "19573.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "167.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "663.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "8005.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6002.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "334.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1705.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1625.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "538.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "218.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "717.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "11971.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "19976.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2016-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "165.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "657.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7941.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6075.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "342.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1715.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1542.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "444.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "239.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "724.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "11905.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "19846.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "164.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "620.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7943.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6151.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "352.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1645.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1568.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "425.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "262.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "710.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "11901.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "19844.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "162.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "610.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "8036.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6301.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "364.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1739.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1488.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "570.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "266.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "704.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "12208.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "20244.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "161.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "636.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "8132.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6211.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "377.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1850.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1667.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "432.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "289.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "735.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "12360.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "20492.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2017-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "160.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "637.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "8086.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6223.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "366.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2048.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1962.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "589.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "300.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "715.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "13003.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "21089.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "159.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "663.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "8106.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6225.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "360.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1902.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2140.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "605.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "307.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "726.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "13088.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "21195.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "157.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "682.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "8068.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6225.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "361.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "1957.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2417.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "615.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "301.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "730.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "13447.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "21516.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "156.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "769.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "8095.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6270.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "360.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2094.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2509.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "637.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "367.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "713.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "13879.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "21974.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2018-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "155.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "769.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7999.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6474.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "366.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2189.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2521.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "443.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "357.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "752.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "14028.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "22028.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "154.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "808.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "7945.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6625.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "369.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2037.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2476.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "470.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "386.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "751.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "14078.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "22023.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "153.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "909.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "8023.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6923.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "372.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2319.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2281.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "691.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "343.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "701.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "14695.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "22719.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "152.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "935.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "8359.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6844.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "374.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2412.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2365.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "705.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "333.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "719.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "14841.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "23201.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2019-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "151.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "947.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "9279.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "6949.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "402.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2501.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1651.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "758.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "330.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "715.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "14407.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "23686.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "150.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1157.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "10157.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7052.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "408.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3695.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1925.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "766.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "290.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "872.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "16319.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "26477.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "149.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1240.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "10371.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7069.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "420.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3724.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1937.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "772.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "318.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "941.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "16573.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "26945.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "148.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1264.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "10809.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7070.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "404.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3784.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2150.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "770.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "354.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "991.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "16938.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "27747.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2020-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "147.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1341.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11095.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7038.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "398.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3951.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2059.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "761.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "346.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "993.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "17037.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "28132.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "145.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1433.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11382.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7518.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "424.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3778.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1358.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "787.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "396.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1304.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "17146.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "28529.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "144.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1540.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11579.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7570.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "426.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3237.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1566.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "622.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "390.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1350.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "16849.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "28428.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "143.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1733.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "12125.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7740.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "422.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3411.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "1423.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "809.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "412.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1390.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "17491.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "29617.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2021-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "146.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1753.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "12281.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7604.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "376.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3290.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2379.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "803.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "380.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1381.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "18119.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "30401.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "149.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1807.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "12399.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7416.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "367.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2890.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "2951.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "785.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "366.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1423.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "18168.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "30568.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "160.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1736.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "12264.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7251.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "368.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2604.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "4028.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "756.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "336.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1416.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "18664.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "30928.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "166.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1713.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "12401.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7194.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "392.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2408.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "4646.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "733.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "324.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1431.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "19018.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "31419.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2022-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "173.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1615.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "12044.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7468.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "405.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2412.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "4996.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "486.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "358.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1491.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "19413.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "31458.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "177.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1555.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11976.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7563.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "408.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "2591.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "5444.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "761.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "356.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1495.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "20355.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "32332.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "178.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1554.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11790.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7509.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "428.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3086.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "6024.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "754.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "374.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1469.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "21377.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "33167.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "175.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1646.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11848.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "7940.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "445.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3661.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "5862.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "484.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "411.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1529.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "22153.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "34001.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2023-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "171.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1737.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11689.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "8107.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "471.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3971.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "5988.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "484.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "429.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1545.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "22903.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "34592.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "166.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1727.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11672.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "8299.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "551.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "3874.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "6010.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "489.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "462.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1580.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "23159.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "34831.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "163.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1802.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11521.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "8766.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "619.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "4176.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "5736.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "517.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "500.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1662.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "23943.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "35464.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "161.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1852.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11672.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "8620.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "549.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "4512.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "6258.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "503.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "475.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1612.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "24545.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "36218.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2024-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "158.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1878.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11523.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "9052.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "564.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "4427.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "5982.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "522.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "491.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1617.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "24690.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "36214.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "155.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "1979.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11466.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "9093.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "535.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "4157.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "6140.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "532.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "490.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1662.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "24745.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "36211.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "152.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "2067.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11556.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "9237.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "594.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "4875.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "6377.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "555.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "519.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1703.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "26081.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "37637.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "150.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "2082.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "11895.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "9269.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "577.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "5205.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "6536.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "563.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "551.7"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1683.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "26618.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "38514.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2025-12-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "149.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "2169.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "12024.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "9352.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "624.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "5162.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "6762.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "573.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "569.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1679.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "27041.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "39065.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-03-31",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "148.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "2170.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "12273.1"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "9298.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "609.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "5024.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "7049.5"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "590.2"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "561.6"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "1737.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "27189.3"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "39462.4"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-06-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "147.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "Depository Institutions",
+   "securities_bil_amt": "null"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "Federal Reserve And Government Accounts",
+   "securities_bil_amt": "12311.0"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "Foreign And International",
+   "securities_bil_amt": "null"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "Insurance Companies",
+   "securities_bil_amt": "null"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "Mutual Funds",
+   "securities_bil_amt": "null"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "Other Investors",
+   "securities_bil_amt": "null"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "Pension Funds - Private",
+   "securities_bil_amt": "null"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "Pension Funds - State And Local Governments",
+   "securities_bil_amt": "null"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "State And Local Governments",
+   "securities_bil_amt": "null"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "Total Privately Held",
+   "securities_bil_amt": "27860.9"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "Total Public Debt",
+   "securities_bil_amt": "40171.8"
+  },
+  {
+   "record_date": "2026-12-31",
+   "end_of_month": "2026-09-30",
+   "securities_owner": "U.S. Savings Bonds",
+   "securities_bil_amt": "146.2"
+  }
+ ]
+}

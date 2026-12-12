@@ -165,7 +165,7 @@
   {
    "shape_code": "LA",
    "display_name": "Louisiana",
-   "aggregated_amount": 37022790846.7,
+   "aggregated_amount": 37022782746.7,
    "population": 4657757,
    "per_capita": 7948.63
   },
@@ -179,9 +179,9 @@
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 68814773733.01,
+   "aggregated_amount": 68815230260.53,
    "population": 6177224,
-   "per_capita": 11140.08
+   "per_capita": 11140.15
   },
   {
    "shape_code": "ME",
@@ -193,23 +193,23 @@
   {
    "shape_code": "MI",
    "display_name": "Michigan",
-   "aggregated_amount": 80398885660.34,
+   "aggregated_amount": 80401824034.77,
    "population": 10077331,
-   "per_capita": 7978.19
+   "per_capita": 7978.48
   },
   {
    "shape_code": "MN",
    "display_name": "Minnesota",
-   "aggregated_amount": 82372385772.5,
+   "aggregated_amount": 82372384856.5,
    "population": 5706494,
    "per_capita": 14434.85
   },
   {
    "shape_code": "MO",
    "display_name": "Missouri",
-   "aggregated_amount": 54263091598.59,
+   "aggregated_amount": 54264287849.59,
    "population": 6154913,
-   "per_capita": 8816.22
+   "per_capita": 8816.42
   },
   {
    "shape_code": "MP",
@@ -354,7 +354,7 @@
   {
    "shape_code": "TX",
    "display_name": "Texas",
-   "aggregated_amount": 174919913342.84,
+   "aggregated_amount": 174919911092.84,
    "population": 29145505,
    "per_capita": 6001.61
   },

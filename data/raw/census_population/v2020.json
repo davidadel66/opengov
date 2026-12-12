@@ -1,0 +1,4683 @@
+{
+ "source": "census_population",
+ "url": "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/state/totals/nst-est2020-alldata.csv",
+ "request": {
+  "url": "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/state/totals/nst-est2020-alldata.csv",
+  "title": "Annual Estimates of the Resident Population for the United States, Regions, States, and Puerto Rico, Vintage 2020 (2010 to 2020)"
+ },
+ "record_date": "v2020",
+ "labels": {
+  "line": "Line of the published file",
+  "place": "US, or the two-letter code of a state, DC or Puerto Rico",
+  "fips": "FIPS code as published (00: the nation)",
+  "name": "Name as published",
+  "year": "The year of the 1 July the estimate is for",
+  "population": "Population on 1 July, as published"
+ },
+ "rows": [
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2010",
+   "population": "309327143"
+  },
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2011",
+   "population": "311583481"
+  },
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2012",
+   "population": "313877662"
+  },
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2013",
+   "population": "316059947"
+  },
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2014",
+   "population": "318386329"
+  },
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2015",
+   "population": "320738994"
+  },
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2016",
+   "population": "323071755"
+  },
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2017",
+   "population": "325122128"
+  },
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2018",
+   "population": "326838199"
+  },
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2019",
+   "population": "328329953"
+  },
+  {
+   "line": 2,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2020",
+   "population": "329484123"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2010",
+   "population": "4785514"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2011",
+   "population": "4799642"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2012",
+   "population": "4816632"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2013",
+   "population": "4831586"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2014",
+   "population": "4843737"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2015",
+   "population": "4854803"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2016",
+   "population": "4866824"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2017",
+   "population": "4877989"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2018",
+   "population": "4891628"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2019",
+   "population": "4907965"
+  },
+  {
+   "line": 7,
+   "place": "AL",
+   "fips": "01",
+   "name": "Alabama",
+   "year": "2020",
+   "population": "4921532"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2010",
+   "population": "713982"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2011",
+   "population": "722349"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2012",
+   "population": "730810"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2013",
+   "population": "737626"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2014",
+   "population": "737075"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2015",
+   "population": "738430"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2016",
+   "population": "742575"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2017",
+   "population": "740983"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2018",
+   "population": "736624"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2019",
+   "population": "733603"
+  },
+  {
+   "line": 8,
+   "place": "AK",
+   "fips": "02",
+   "name": "Alaska",
+   "year": "2020",
+   "population": "731158"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2010",
+   "population": "6407342"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2011",
+   "population": "6473416"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2012",
+   "population": "6556344"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2013",
+   "population": "6634690"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2014",
+   "population": "6732873"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2015",
+   "population": "6832810"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2016",
+   "population": "6944767"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2017",
+   "population": "7048088"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2018",
+   "population": "7164228"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2019",
+   "population": "7291843"
+  },
+  {
+   "line": 9,
+   "place": "AZ",
+   "fips": "04",
+   "name": "Arizona",
+   "year": "2020",
+   "population": "7421401"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2010",
+   "population": "2921998"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2011",
+   "population": "2941038"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2012",
+   "population": "2952876"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2013",
+   "population": "2960459"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2014",
+   "population": "2968759"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2015",
+   "population": "2979732"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2016",
+   "population": "2991815"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2017",
+   "population": "3003855"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2018",
+   "population": "3012161"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2019",
+   "population": "3020985"
+  },
+  {
+   "line": 10,
+   "place": "AR",
+   "fips": "05",
+   "name": "Arkansas",
+   "year": "2020",
+   "population": "3030522"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2010",
+   "population": "37319550"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2011",
+   "population": "37636311"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2012",
+   "population": "37944551"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2013",
+   "population": "38253768"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2014",
+   "population": "38586706"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2015",
+   "population": "38904296"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2016",
+   "population": "39149186"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2017",
+   "population": "39337785"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2018",
+   "population": "39437463"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2019",
+   "population": "39437610"
+  },
+  {
+   "line": 11,
+   "place": "CA",
+   "fips": "06",
+   "name": "California",
+   "year": "2020",
+   "population": "39368078"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2010",
+   "population": "5047539"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2011",
+   "population": "5121900"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2012",
+   "population": "5193660"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2013",
+   "population": "5270774"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2014",
+   "population": "5352637"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2015",
+   "population": "5454328"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2016",
+   "population": "5543844"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2017",
+   "population": "5617421"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2018",
+   "population": "5697155"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2019",
+   "population": "5758486"
+  },
+  {
+   "line": 12,
+   "place": "CO",
+   "fips": "08",
+   "name": "Colorado",
+   "year": "2020",
+   "population": "5807719"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2010",
+   "population": "3579173"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2011",
+   "population": "3588632"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2012",
+   "population": "3595211"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2013",
+   "population": "3595792"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2014",
+   "population": "3595697"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2015",
+   "population": "3588561"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2016",
+   "population": "3579830"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2017",
+   "population": "3575324"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2018",
+   "population": "3574561"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2019",
+   "population": "3566022"
+  },
+  {
+   "line": 13,
+   "place": "CT",
+   "fips": "09",
+   "name": "Connecticut",
+   "year": "2020",
+   "population": "3557006"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2010",
+   "population": "899647"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2011",
+   "population": "907590"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2012",
+   "population": "915518"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2013",
+   "population": "924062"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2014",
+   "population": "933131"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2015",
+   "population": "942065"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2016",
+   "population": "949989"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2017",
+   "population": "957942"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2018",
+   "population": "966985"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2019",
+   "population": "976668"
+  },
+  {
+   "line": 14,
+   "place": "DE",
+   "fips": "10",
+   "name": "Delaware",
+   "year": "2020",
+   "population": "986809"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2010",
+   "population": "605282"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2011",
+   "population": "620290"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2012",
+   "population": "635737"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2013",
+   "population": "651559"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2014",
+   "population": "663603"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2015",
+   "population": "677014"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2016",
+   "population": "687576"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2017",
+   "population": "697079"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2018",
+   "population": "704147"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2019",
+   "population": "708253"
+  },
+  {
+   "line": 15,
+   "place": "DC",
+   "fips": "11",
+   "name": "District of Columbia",
+   "year": "2020",
+   "population": "712816"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2010",
+   "population": "18846143"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2011",
+   "population": "19055607"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2012",
+   "population": "19302016"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2013",
+   "population": "19551678"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2014",
+   "population": "19853880"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2015",
+   "population": "20219111"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2016",
+   "population": "20627237"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2017",
+   "population": "20977089"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2018",
+   "population": "21254926"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2019",
+   "population": "21492056"
+  },
+  {
+   "line": 16,
+   "place": "FL",
+   "fips": "12",
+   "name": "Florida",
+   "year": "2020",
+   "population": "21733312"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2010",
+   "population": "9712209"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2011",
+   "population": "9803630"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2012",
+   "population": "9903580"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2013",
+   "population": "9975592"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2014",
+   "population": "10071204"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2015",
+   "population": "10183353"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2016",
+   "population": "10308442"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2017",
+   "population": "10417031"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2018",
+   "population": "10519389"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2019",
+   "population": "10628020"
+  },
+  {
+   "line": 17,
+   "place": "GA",
+   "fips": "13",
+   "name": "Georgia",
+   "year": "2020",
+   "population": "10710017"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2010",
+   "population": "1364004"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2011",
+   "population": "1379562"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2012",
+   "population": "1395199"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2013",
+   "population": "1408822"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2014",
+   "population": "1415335"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2015",
+   "population": "1422999"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2016",
+   "population": "1428885"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2017",
+   "population": "1425763"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2018",
+   "population": "1423102"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2019",
+   "population": "1415615"
+  },
+  {
+   "line": 18,
+   "place": "HI",
+   "fips": "15",
+   "name": "Hawaii",
+   "year": "2020",
+   "population": "1407006"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2010",
+   "population": "1570819"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2011",
+   "population": "1584272"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2012",
+   "population": "1595910"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2013",
+   "population": "1612053"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2014",
+   "population": "1632248"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2015",
+   "population": "1652495"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2016",
+   "population": "1684036"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2017",
+   "population": "1719745"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2018",
+   "population": "1752074"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2019",
+   "population": "1789060"
+  },
+  {
+   "line": 19,
+   "place": "ID",
+   "fips": "16",
+   "name": "Idaho",
+   "year": "2020",
+   "population": "1826913"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2010",
+   "population": "12840545"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2011",
+   "population": "12867783"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2012",
+   "population": "12883029"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2013",
+   "population": "12895778"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2014",
+   "population": "12885092"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2015",
+   "population": "12859585"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2016",
+   "population": "12821709"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2017",
+   "population": "12779893"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2018",
+   "population": "12724685"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2019",
+   "population": "12667017"
+  },
+  {
+   "line": 20,
+   "place": "IL",
+   "fips": "17",
+   "name": "Illinois",
+   "year": "2020",
+   "population": "12587530"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2010",
+   "population": "6490555"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2011",
+   "population": "6517250"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2012",
+   "population": "6538989"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2013",
+   "population": "6570575"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2014",
+   "population": "6596019"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2015",
+   "population": "6611442"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2016",
+   "population": "6637898"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2017",
+   "population": "6662068"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2018",
+   "population": "6698481"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2019",
+   "population": "6731010"
+  },
+  {
+   "line": 21,
+   "place": "IN",
+   "fips": "18",
+   "name": "Indiana",
+   "year": "2020",
+   "population": "6754953"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2010",
+   "population": "3050819"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2011",
+   "population": "3066772"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2012",
+   "population": "3076844"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2013",
+   "population": "3093935"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2014",
+   "population": "3110643"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2015",
+   "population": "3122541"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2016",
+   "population": "3133210"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2017",
+   "population": "3143734"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2018",
+   "population": "3149900"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2019",
+   "population": "3159596"
+  },
+  {
+   "line": 22,
+   "place": "IA",
+   "fips": "19",
+   "name": "Iowa",
+   "year": "2020",
+   "population": "3163561"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2010",
+   "population": "2858266"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2011",
+   "population": "2869677"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2012",
+   "population": "2886024"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2013",
+   "population": "2894306"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2014",
+   "population": "2901861"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2015",
+   "population": "2910717"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2016",
+   "population": "2912977"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2017",
+   "population": "2910892"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2018",
+   "population": "2912748"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2019",
+   "population": "2912635"
+  },
+  {
+   "line": 23,
+   "place": "KS",
+   "fips": "20",
+   "name": "Kansas",
+   "year": "2020",
+   "population": "2913805"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2010",
+   "population": "4348464"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2011",
+   "population": "4370817"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2012",
+   "population": "4387865"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2013",
+   "population": "4406906"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2014",
+   "population": "4416992"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2015",
+   "population": "4429126"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2016",
+   "population": "4440306"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2017",
+   "population": "4455590"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2018",
+   "population": "4464273"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2019",
+   "population": "4472345"
+  },
+  {
+   "line": 24,
+   "place": "KY",
+   "fips": "21",
+   "name": "Kentucky",
+   "year": "2020",
+   "population": "4477251"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2010",
+   "population": "4544635"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2011",
+   "population": "4576244"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2012",
+   "population": "4602067"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2013",
+   "population": "4626040"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2014",
+   "population": "4645938"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2015",
+   "population": "4666998"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2016",
+   "population": "4681346"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2017",
+   "population": "4673673"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2018",
+   "population": "4664450"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2019",
+   "population": "4658285"
+  },
+  {
+   "line": 25,
+   "place": "LA",
+   "fips": "22",
+   "name": "Louisiana",
+   "year": "2020",
+   "population": "4645318"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2010",
+   "population": "1327651"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2011",
+   "population": "1328473"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2012",
+   "population": "1328094"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2013",
+   "population": "1328543"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2014",
+   "population": "1331217"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2015",
+   "population": "1329098"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2016",
+   "population": "1332348"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2017",
+   "population": "1335743"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2018",
+   "population": "1340123"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2019",
+   "population": "1345770"
+  },
+  {
+   "line": 26,
+   "place": "ME",
+   "fips": "23",
+   "name": "Maine",
+   "year": "2020",
+   "population": "1350141"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2010",
+   "population": "5788784"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2011",
+   "population": "5840241"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2012",
+   "population": "5888375"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2013",
+   "population": "5925197"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2014",
+   "population": "5960064"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2015",
+   "population": "5988528"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2016",
+   "population": "6007014"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2017",
+   "population": "6028186"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2018",
+   "population": "6042153"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2019",
+   "population": "6054954"
+  },
+  {
+   "line": 27,
+   "place": "MD",
+   "fips": "24",
+   "name": "Maryland",
+   "year": "2020",
+   "population": "6055802"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2010",
+   "population": "6566440"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2011",
+   "population": "6614218"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2012",
+   "population": "6664269"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2013",
+   "population": "6715158"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2014",
+   "population": "6764864"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2015",
+   "population": "6797484"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2016",
+   "population": "6827280"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2017",
+   "population": "6863560"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2018",
+   "population": "6885720"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2019",
+   "population": "6894883"
+  },
+  {
+   "line": 28,
+   "place": "MA",
+   "fips": "25",
+   "name": "Massachusetts",
+   "year": "2020",
+   "population": "6893574"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2010",
+   "population": "9877597"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2011",
+   "population": "9883053"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2012",
+   "population": "9898289"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2013",
+   "population": "9914802"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2014",
+   "population": "9932033"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2015",
+   "population": "9934483"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2016",
+   "population": "9954117"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2017",
+   "population": "9976752"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2018",
+   "population": "9987286"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2019",
+   "population": "9984795"
+  },
+  {
+   "line": 29,
+   "place": "MI",
+   "fips": "26",
+   "name": "Michigan",
+   "year": "2020",
+   "population": "9966555"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2010",
+   "population": "5310934"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2011",
+   "population": "5346620"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2012",
+   "population": "5377500"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2013",
+   "population": "5414722"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2014",
+   "population": "5452665"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2015",
+   "population": "5484002"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2016",
+   "population": "5525360"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2017",
+   "population": "5569283"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2018",
+   "population": "5608762"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2019",
+   "population": "5640053"
+  },
+  {
+   "line": 30,
+   "place": "MN",
+   "fips": "27",
+   "name": "Minnesota",
+   "year": "2020",
+   "population": "5657342"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2010",
+   "population": "2970615"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2011",
+   "population": "2979147"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2012",
+   "population": "2984599"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2013",
+   "population": "2989839"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2014",
+   "population": "2991892"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2015",
+   "population": "2990231"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2016",
+   "population": "2990595"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2017",
+   "population": "2990674"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2018",
+   "population": "2982879"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2019",
+   "population": "2978227"
+  },
+  {
+   "line": 31,
+   "place": "MS",
+   "fips": "28",
+   "name": "Mississippi",
+   "year": "2020",
+   "population": "2966786"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2010",
+   "population": "5996089"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2011",
+   "population": "6011182"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2012",
+   "population": "6026027"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2013",
+   "population": "6042989"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2014",
+   "population": "6059130"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2015",
+   "population": "6075411"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2016",
+   "population": "6091384"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2017",
+   "population": "6111382"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2018",
+   "population": "6125986"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2019",
+   "population": "6140475"
+  },
+  {
+   "line": 32,
+   "place": "MO",
+   "fips": "29",
+   "name": "Missouri",
+   "year": "2020",
+   "population": "6151548"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2010",
+   "population": "990730"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2011",
+   "population": "997518"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2012",
+   "population": "1004168"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2013",
+   "population": "1014158"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2014",
+   "population": "1022657"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2015",
+   "population": "1031495"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2016",
+   "population": "1042137"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2017",
+   "population": "1053862"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2018",
+   "population": "1061818"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2019",
+   "population": "1070123"
+  },
+  {
+   "line": 33,
+   "place": "MT",
+   "fips": "30",
+   "name": "Montana",
+   "year": "2020",
+   "population": "1080577"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2010",
+   "population": "1829591"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2011",
+   "population": "1840914"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2012",
+   "population": "1853691"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2013",
+   "population": "1865813"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2014",
+   "population": "1879955"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2015",
+   "population": "1892059"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2016",
+   "population": "1906483"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2017",
+   "population": "1916998"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2018",
+   "population": "1925512"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2019",
+   "population": "1932571"
+  },
+  {
+   "line": 34,
+   "place": "NE",
+   "fips": "31",
+   "name": "Nebraska",
+   "year": "2020",
+   "population": "1937552"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2010",
+   "population": "2702483"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2011",
+   "population": "2713114"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2012",
+   "population": "2744670"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2013",
+   "population": "2776956"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2014",
+   "population": "2818935"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2015",
+   "population": "2868531"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2016",
+   "population": "2919555"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2017",
+   "population": "2972097"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2018",
+   "population": "3030725"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2019",
+   "population": "3090771"
+  },
+  {
+   "line": 35,
+   "place": "NV",
+   "fips": "32",
+   "name": "Nevada",
+   "year": "2020",
+   "population": "3138259"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2010",
+   "population": "1316807"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2011",
+   "population": "1320444"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2012",
+   "population": "1324677"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2013",
+   "population": "1327272"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2014",
+   "population": "1334257"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2015",
+   "population": "1337480"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2016",
+   "population": "1343694"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2017",
+   "population": "1350395"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2018",
+   "population": "1355064"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2019",
+   "population": "1360783"
+  },
+  {
+   "line": 36,
+   "place": "NH",
+   "fips": "33",
+   "name": "New Hampshire",
+   "year": "2020",
+   "population": "1366275"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2010",
+   "population": "8799451"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2011",
+   "population": "8828552"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2012",
+   "population": "8845671"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2013",
+   "population": "8857821"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2014",
+   "population": "8867277"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2015",
+   "population": "8870312"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2016",
+   "population": "8873584"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2017",
+   "population": "8888147"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2018",
+   "population": "8891730"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2019",
+   "population": "8891258"
+  },
+  {
+   "line": 37,
+   "place": "NJ",
+   "fips": "34",
+   "name": "New Jersey",
+   "year": "2020",
+   "population": "8882371"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2010",
+   "population": "2064614"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2011",
+   "population": "2080707"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2012",
+   "population": "2087715"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2013",
+   "population": "2092833"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2014",
+   "population": "2090236"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2015",
+   "population": "2090071"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2016",
+   "population": "2092555"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2017",
+   "population": "2092844"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2018",
+   "population": "2093754"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2019",
+   "population": "2099634"
+  },
+  {
+   "line": 38,
+   "place": "NM",
+   "fips": "35",
+   "name": "New Mexico",
+   "year": "2020",
+   "population": "2106319"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2010",
+   "population": "19399956"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2011",
+   "population": "19499921"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2012",
+   "population": "19574362"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2013",
+   "population": "19626488"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2014",
+   "population": "19653431"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2015",
+   "population": "19657321"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2016",
+   "population": "19636391"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2017",
+   "population": "19593849"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2018",
+   "population": "19544098"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2019",
+   "population": "19463131"
+  },
+  {
+   "line": 39,
+   "place": "NY",
+   "fips": "36",
+   "name": "New York",
+   "year": "2020",
+   "population": "19336776"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2010",
+   "population": "9574586"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2011",
+   "population": "9658913"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2012",
+   "population": "9751810"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2013",
+   "population": "9846717"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2014",
+   "population": "9937295"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2015",
+   "population": "10037218"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2016",
+   "population": "10161802"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2017",
+   "population": "10275758"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2018",
+   "population": "10391358"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2019",
+   "population": "10501384"
+  },
+  {
+   "line": 40,
+   "place": "NC",
+   "fips": "37",
+   "name": "North Carolina",
+   "year": "2020",
+   "population": "10600823"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2010",
+   "population": "674752"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2011",
+   "population": "685526"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2012",
+   "population": "702227"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2013",
+   "population": "723149"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2014",
+   "population": "738736"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2015",
+   "population": "755537"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2016",
+   "population": "756114"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2017",
+   "population": "756755"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2018",
+   "population": "760062"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2019",
+   "population": "763724"
+  },
+  {
+   "line": 41,
+   "place": "ND",
+   "fips": "38",
+   "name": "North Dakota",
+   "year": "2020",
+   "population": "765309"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2010",
+   "population": "11539449"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2011",
+   "population": "11545735"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2012",
+   "population": "11550971"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2013",
+   "population": "11579692"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2014",
+   "population": "11606573"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2015",
+   "population": "11622315"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2016",
+   "population": "11640060"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2017",
+   "population": "11665706"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2018",
+   "population": "11680892"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2019",
+   "population": "11696507"
+  },
+  {
+   "line": 42,
+   "place": "OH",
+   "fips": "39",
+   "name": "Ohio",
+   "year": "2020",
+   "population": "11693217"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2010",
+   "population": "3760014"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2011",
+   "population": "3788824"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2012",
+   "population": "3819320"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2013",
+   "population": "3853891"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2014",
+   "population": "3879187"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2015",
+   "population": "3910518"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2016",
+   "population": "3928143"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2017",
+   "population": "3933602"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2018",
+   "population": "3943488"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2019",
+   "population": "3960676"
+  },
+  {
+   "line": 43,
+   "place": "OK",
+   "fips": "40",
+   "name": "Oklahoma",
+   "year": "2020",
+   "population": "3980783"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2010",
+   "population": "3837614"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2011",
+   "population": "3872672"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2012",
+   "population": "3900102"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2013",
+   "population": "3924110"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2014",
+   "population": "3965447"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2015",
+   "population": "4018542"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2016",
+   "population": "4093271"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2017",
+   "population": "4147294"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2018",
+   "population": "4183538"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2019",
+   "population": "4216116"
+  },
+  {
+   "line": 44,
+   "place": "OR",
+   "fips": "41",
+   "name": "Oregon",
+   "year": "2020",
+   "population": "4241507"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2010",
+   "population": "12711406"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2011",
+   "population": "12747052"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2012",
+   "population": "12769123"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2013",
+   "population": "12779538"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2014",
+   "population": "12792392"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2015",
+   "population": "12789838"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2016",
+   "population": "12788468"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2017",
+   "population": "12794679"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2018",
+   "population": "12809107"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2019",
+   "population": "12798883"
+  },
+  {
+   "line": 45,
+   "place": "PA",
+   "fips": "42",
+   "name": "Pennsylvania",
+   "year": "2020",
+   "population": "12783254"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2010",
+   "population": "1053994"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2011",
+   "population": "1053829"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2012",
+   "population": "1054893"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2013",
+   "population": "1055560"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2014",
+   "population": "1056511"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2015",
+   "population": "1056886"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2016",
+   "population": "1057816"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2017",
+   "population": "1056554"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2018",
+   "population": "1059338"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2019",
+   "population": "1058158"
+  },
+  {
+   "line": 46,
+   "place": "RI",
+   "fips": "44",
+   "name": "Rhode Island",
+   "year": "2020",
+   "population": "1057125"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2010",
+   "population": "4635846"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2011",
+   "population": "4672655"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2012",
+   "population": "4719027"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2013",
+   "population": "4766469"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2014",
+   "population": "4826858"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2015",
+   "population": "4896006"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2016",
+   "population": "4963031"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2017",
+   "population": "5027102"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2018",
+   "population": "5091702"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2019",
+   "population": "5157702"
+  },
+  {
+   "line": 47,
+   "place": "SC",
+   "fips": "45",
+   "name": "South Carolina",
+   "year": "2020",
+   "population": "5218040"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2010",
+   "population": "816193"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2011",
+   "population": "823740"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2012",
+   "population": "833859"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2013",
+   "population": "842751"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2014",
+   "population": "849670"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2015",
+   "population": "854663"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2016",
+   "population": "863693"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2017",
+   "population": "873732"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2018",
+   "population": "879386"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2019",
+   "population": "887127"
+  },
+  {
+   "line": 48,
+   "place": "SD",
+   "fips": "46",
+   "name": "South Dakota",
+   "year": "2020",
+   "population": "892717"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2010",
+   "population": "6355518"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2011",
+   "population": "6400298"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2012",
+   "population": "6455752"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2013",
+   "population": "6496943"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2014",
+   "population": "6544617"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2015",
+   "population": "6595354"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2016",
+   "population": "6651277"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2017",
+   "population": "6714748"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2018",
+   "population": "6778180"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2019",
+   "population": "6830325"
+  },
+  {
+   "line": 49,
+   "place": "TN",
+   "fips": "47",
+   "name": "Tennessee",
+   "year": "2020",
+   "population": "6886834"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2010",
+   "population": "25241897"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2011",
+   "population": "25645504"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2012",
+   "population": "26084120"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2013",
+   "population": "26479646"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2014",
+   "population": "26963092"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2015",
+   "population": "27468531"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2016",
+   "population": "27914064"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2017",
+   "population": "28291024"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2018",
+   "population": "28624564"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2019",
+   "population": "28986794"
+  },
+  {
+   "line": 50,
+   "place": "TX",
+   "fips": "48",
+   "name": "Texas",
+   "year": "2020",
+   "population": "29360759"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2010",
+   "population": "2775413"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2011",
+   "population": "2814797"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2012",
+   "population": "2854146"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2013",
+   "population": "2898773"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2014",
+   "population": "2938327"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2015",
+   "population": "2983626"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2016",
+   "population": "3044241"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2017",
+   "population": "3103540"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2018",
+   "population": "3155153"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2019",
+   "population": "3203383"
+  },
+  {
+   "line": 51,
+   "place": "UT",
+   "fips": "49",
+   "name": "Utah",
+   "year": "2020",
+   "population": "3249879"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2010",
+   "population": "625886"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2011",
+   "population": "627197"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2012",
+   "population": "626361"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2013",
+   "population": "626603"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2014",
+   "population": "625693"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2015",
+   "population": "625810"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2016",
+   "population": "624366"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2017",
+   "population": "625132"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2018",
+   "population": "624802"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2019",
+   "population": "624046"
+  },
+  {
+   "line": 52,
+   "place": "VT",
+   "fips": "50",
+   "name": "Vermont",
+   "year": "2020",
+   "population": "623347"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2010",
+   "population": "8024004"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2011",
+   "population": "8102437"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2012",
+   "population": "8187456"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2013",
+   "population": "8255861"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2014",
+   "population": "8315430"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2015",
+   "population": "8367303"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2016",
+   "population": "8417651"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2017",
+   "population": "8471011"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2018",
+   "population": "8510920"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2019",
+   "population": "8556642"
+  },
+  {
+   "line": 53,
+   "place": "VA",
+   "fips": "51",
+   "name": "Virginia",
+   "year": "2020",
+   "population": "8590563"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2010",
+   "population": "6743009"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2011",
+   "population": "6827479"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2012",
+   "population": "6898599"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2013",
+   "population": "6966252"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2014",
+   "population": "7057531"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2015",
+   "population": "7167287"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2016",
+   "population": "7299961"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2017",
+   "population": "7427951"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2018",
+   "population": "7526793"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2019",
+   "population": "7614024"
+  },
+  {
+   "line": 54,
+   "place": "WA",
+   "fips": "53",
+   "name": "Washington",
+   "year": "2020",
+   "population": "7693612"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2010",
+   "population": "1854265"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2011",
+   "population": "1856606"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2012",
+   "population": "1857446"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2013",
+   "population": "1854768"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2014",
+   "population": "1850569"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2015",
+   "population": "1843332"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2016",
+   "population": "1832435"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2017",
+   "population": "1818683"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2018",
+   "population": "1805953"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2019",
+   "population": "1795263"
+  },
+  {
+   "line": 55,
+   "place": "WV",
+   "fips": "54",
+   "name": "West Virginia",
+   "year": "2020",
+   "population": "1784787"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2010",
+   "population": "5690538"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2011",
+   "population": "5705840"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2012",
+   "population": "5720825"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2013",
+   "population": "5738012"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2014",
+   "population": "5753199"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2015",
+   "population": "5762927"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2016",
+   "population": "5775170"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2017",
+   "population": "5793147"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2018",
+   "population": "5809319"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2019",
+   "population": "5824581"
+  },
+  {
+   "line": 56,
+   "place": "WI",
+   "fips": "55",
+   "name": "Wisconsin",
+   "year": "2020",
+   "population": "5832655"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2010",
+   "population": "564531"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2011",
+   "population": "567491"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2012",
+   "population": "576656"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2013",
+   "population": "582620"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2014",
+   "population": "583159"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2015",
+   "population": "586389"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2016",
+   "population": "585243"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2017",
+   "population": "579994"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2018",
+   "population": "579054"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2019",
+   "population": "580116"
+  },
+  {
+   "line": 57,
+   "place": "WY",
+   "fips": "56",
+   "name": "Wyoming",
+   "year": "2020",
+   "population": "582328"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2010",
+   "population": "3721525"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2011",
+   "population": "3678732"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2012",
+   "population": "3634488"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2013",
+   "population": "3593077"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2014",
+   "population": "3534874"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2015",
+   "population": "3473232"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2016",
+   "population": "3406672"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2017",
+   "population": "3325284"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2018",
+   "population": "3193344"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2019",
+   "population": "3193553"
+  },
+  {
+   "line": 58,
+   "place": "PR",
+   "fips": "72",
+   "name": "Puerto Rico",
+   "year": "2020",
+   "population": "3159343"
+  }
+ ]
+}

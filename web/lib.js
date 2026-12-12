@@ -28,6 +28,26 @@ export const loadStateDetail = (fy) => getJson(new URL(`state-detail/${fy}.json`
 export const loadCounties = (fy) => getJson(new URL(`counties/${fy}.json`, BASE).href);
 export const loadBudgets = (year) => getJson(new URL(`state-budgets/${year}.json`, BASE).href);
 export const loadStates = (fy) => getJson(new URL(`states/${fy}.json`, BASE).href);
+/**
+ * The path of one of the export's own files, as index.json names it under `files` (trust_funds, debt_holders,
+ * interest_rates, perspective, history, request, projections), or null while that file is not there. An absent key counts as null.
+ */
+export const fileOf = (index, key) => index?.files?.[key] ?? null;
+/** One of those files, or null while it is not there. */
+export const loadFile = (index, key) => { const p = fileOf(index, key); return p ? getJson(new URL(p, BASE).href) : Promise.resolve(null); };
+export const loadPerspective = (index) => loadFile(index, 'perspective');
+export const loadHistory = (index) => loadFile(index, 'history');
+/** CBO's projections (projections.json), or null while the file is not there. */
+export const loadProjections = (index) => loadFile(index, 'projections');
+/** The President's request (request.json), or null while the file is not there. */
+export const loadRequest = (index) => loadFile(index, 'request');
+/**
+ * OMB's accounts beneath each purpose for one fiscal year (accounts/<fy>.json, as index.json's fiscal_years names it), or
+ * null for a year that has none: OMB publishes a year's accounts with the next President's budget.
+ */
+export const loadAccounts = (index, fy) => { const p = index?.fiscal_years?.find((y) => y.fiscal_year === fy)?.accounts_file; return p ? getJson(new URL(p, BASE).href) : Promise.resolve(null); };
+/** Total debt at the end of every fiscal year since 1789, each with its published row (data/export/debt.json). */
+export const loadDebt = () => getJson(new URL('debt.json', BASE).href);
 
 /**
  * Wraps a function that draws after waiting for data, so that only its newest call may draw.
@@ -71,6 +91,32 @@ export const pct = (x, d = 1) => `${x < 0 ? MINUS : ''}${(Math.abs(x) * 100).toF
 export const signedPct = (x) => `${x >= 0 ? '+' : MINUS}${(Math.abs(x) * 100).toFixed(1)}%`;
 /** "$22.50" of every $100 */
 export const per100 = (share) => `$${(share * 100).toFixed(2)}`;
+
+/**
+ * A share of GDP (a fraction) as a percentage, for "5.8% of GDP": one decimal from 0.1% up (the headline numbers),
+ * two significant figures below that, and never "0%" for an amount that is not zero.
+ */
+export function gdpShare(x) {
+  const p = Math.abs(x) * 100, s = x < 0 ? MINUS : '';
+  if (p === 0) return '0%';
+  if (Number(p.toFixed(1)) >= 0.1) return `${s}${p.toFixed(1)}%`;
+  if (p >= 0.001) return `${s}${Number(p.toPrecision(2))}%`;
+  return `${s === MINUS ? 'above −' : 'under '}0.001%`;
+}
+/** A share of GDP to three decimals, for the line that says how it was worked out ("5.825%"); smaller ones to four significant figures. */
+export const gdpShareExact = (x) => { const p = Math.abs(x) * 100; return `${x < 0 ? MINUS : ''}${p >= 0.1 || p === 0 ? p.toFixed(3) : Number(p.toPrecision(4))}%`; };
+/**
+ * An amount for each person: whole dollars from $100 up (the headline numbers), cents below that, and never "$0" for an
+ * amount that is not zero.
+ */
+export function perHead(v) {
+  const a = Math.abs(v), s = v < 0 ? MINUS : '';
+  if (Math.round(a) >= 100) return `${s}$${Math.round(a).toLocaleString('en-US')}`;
+  if (Math.round(a * 100) >= 1) return `${s}$${CENTS.format(a)}`;
+  return a === 0 ? '$0' : `${s === MINUS ? 'above −' : 'under '}$0.01`;
+}
+/** A number of people, in full. */
+export const people = (n) => n.toLocaleString('en-US');
 
 /**
  * A part of something as a percentage. It never rounds up to 100% or down to 0%: "100%" means all

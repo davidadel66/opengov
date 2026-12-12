@@ -193,7 +193,7 @@
   {
    "shape_code": "MI",
    "display_name": "Michigan",
-   "aggregated_amount": 121533894441.93,
+   "aggregated_amount": 121533894541.93,
    "population": 10077331,
    "per_capita": 12060.13
   },
@@ -207,9 +207,9 @@
   {
    "shape_code": "MO",
    "display_name": "Missouri",
-   "aggregated_amount": 81769051609.43,
+   "aggregated_amount": 81769693641.43,
    "population": 6154913,
-   "per_capita": 13285.17
+   "per_capita": 13285.27
   },
   {
    "shape_code": "MP",
@@ -368,9 +368,9 @@
   {
    "shape_code": "VA",
    "display_name": "Virginia",
-   "aggregated_amount": 150761288972.75,
+   "aggregated_amount": 150761127178.75,
    "population": 8631393,
-   "per_capita": 17466.62
+   "per_capita": 17466.6
   },
   {
    "shape_code": "VI",
