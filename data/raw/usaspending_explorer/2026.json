@@ -18,7 +18,7 @@
    "classes_per_account": 3,
    "class_min_share": 0.01,
    "recipients_kept": 15,
-   "concurrency": 4
+   "concurrency": 2
   },
   "end_date": "2026-09-30T00:00:00Z"
  },
@@ -28,7 +28,8 @@
   "amount": "Obligations, fiscal year 2026 through 2026-09-30",
   "budget_function": "Parent budget function code",
   "federal_account": "Parent federal account id",
-  "object_class": "Parent object class code"
+  "object_class": "Parent object class code",
+  "downloaded_at": "On a recipient_summary row: when that one list was downloaded, where that was not with the rest of the file"
  },
  "rows": [
   {
@@ -78,7 +79,7 @@
    "id": "800",
    "code": "800",
    "name": "General Government",
-   "amount": 555365313207.98
+   "amount": 555428285005.13
   },
   {
    "level": "budget_function",
@@ -113,7 +114,7 @@
    "id": null,
    "code": null,
    "name": "Unreported Data",
-   "amount": 191466999112.16
+   "amount": 191404027315.01
   },
   {
    "level": "budget_function",
@@ -4346,6 +4347,15 @@
    "account_number": "020-0958",
    "name": "Energy Security, Internal Revenue Service, Treasury",
    "amount": 64752388.28
+  },
+  {
+   "level": "federal_account",
+   "budget_function": "800",
+   "id": "6301",
+   "code": "5761",
+   "account_number": "473-5761",
+   "name": "Environmental Review Improvement Fund, Federal Permitting Improvement Steering Council",
+   "amount": 62971797.15
   },
   {
    "level": "federal_account",
@@ -10365,7 +10375,7 @@
    "id": "5261",
    "code": "4236",
    "account_number": "070-4236",
-   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security.",
+   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security",
    "amount": 2917673755.9
   },
   {
@@ -19493,7 +19503,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 66186521.99
+   "amount": 64322768.96
   },
   {
    "level": "recipient",
@@ -19583,7 +19593,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1779415616.91,
-   "recipient_count": 739,
+   "recipient_count": 740,
    "recipients_kept": 15
   },
   {
@@ -19884,7 +19894,8 @@
    "name": "All recipients",
    "amount": 11523900252.23,
    "recipient_count": 6001,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -20241,7 +20252,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1299068354.21,
-   "recipient_count": 2769,
+   "recipient_count": 2770,
    "recipients_kept": 15
   },
   {
@@ -20850,7 +20861,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 819028468.28,
-   "recipient_count": 1298,
+   "recipient_count": 1297,
    "recipients_kept": 15
   },
   {
@@ -21914,7 +21925,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 964587757.17,
-   "recipient_count": 1681,
+   "recipient_count": 1683,
    "recipients_kept": 15
   },
   {
@@ -22676,7 +22687,7 @@
    "federal_account": "5443",
    "object_class": "20",
    "id": "ab5d1d82-3d54-7cfa-e09a-61838dc3cc82",
-   "name": "PRIME PHYSICIANS TRI PROVIDERS LLC",
+   "name": "WELLPATH MEDICAL LLC",
    "amount": 20438193.66
   },
   {
@@ -23214,7 +23225,7 @@
    "object_class": "40",
    "id": "07c08a07-af34-2853-20eb-9d2594ed7b35",
    "name": "THE UNIVERISTY OF TEXAS M.D. ANDERSON CANCER CENTER",
-   "amount": 154248525.27
+   "amount": 154734347.27
   },
   {
    "level": "recipient",
@@ -23232,16 +23243,7 @@
    "object_class": "40",
    "id": "be067fa7-a493-7bea-f9cc-e29bd2ccc74a",
    "name": "DANA-FARBER CANCER INSTITUTE, INC.",
-   "amount": 130030439.93
-  },
-  {
-   "level": "recipient",
-   "budget_function": "550",
-   "federal_account": "5478",
-   "object_class": "40",
-   "id": "569197a4-81d0-b264-5640-e9db4cf71fd0",
-   "name": "FRED HUTCHINSON CANCER CENTER",
-   "amount": 115038778.22
+   "amount": 129495342.93
   },
   {
    "level": "recipient",
@@ -23251,6 +23253,15 @@
    "id": "bb8d1cd4-e0ae-6348-a07c-04df6a112768",
    "name": "REGENTS OF THE UNIVERSITY OF CALIFORNIA, SAN FRANCISCO, THE",
    "amount": 113300674.88
+  },
+  {
+   "level": "recipient",
+   "budget_function": "550",
+   "federal_account": "5478",
+   "object_class": "40",
+   "id": "569197a4-81d0-b264-5640-e9db4cf71fd0",
+   "name": "FRED HUTCHINSON CANCER CENTER",
+   "amount": 112037150.22
   },
   {
    "level": "recipient",
@@ -23304,16 +23315,7 @@
    "object_class": "40",
    "id": "5f6a3877-304a-f4ec-9bd4-082c57aa1297",
    "name": "THE TRUSTEES OF COLUMBIA UNIVERSITY IN THE CITY OF NEW YORK",
-   "amount": 79289562.01
-  },
-  {
-   "level": "recipient",
-   "budget_function": "550",
-   "federal_account": "5478",
-   "object_class": "40",
-   "id": "bace221f-a1f9-fa20-66e4-55984406cf48",
-   "name": "ICAHN SCHOOL OF MEDICINE AT MOUNT SINAI",
-   "amount": 78811706.85
+   "amount": 79921563.01
   },
   {
    "level": "recipient",
@@ -23322,7 +23324,16 @@
    "object_class": "40",
    "id": "0c13d643-4334-38ed-1952-0db7e2ac5e56",
    "name": "THE LELAND STANFORD JUNIOR UNIVERSITY",
-   "amount": 78594242.14
+   "amount": 79110112.14
+  },
+  {
+   "level": "recipient",
+   "budget_function": "550",
+   "federal_account": "5478",
+   "object_class": "40",
+   "id": "bace221f-a1f9-fa20-66e4-55984406cf48",
+   "name": "ICAHN SCHOOL OF MEDICINE AT MOUNT SINAI",
+   "amount": 78223499.85
   },
   {
    "level": "recipient",
@@ -23349,7 +23360,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 4532030274.89,
-   "recipient_count": 646,
+   "recipient_count": 647,
    "recipients_kept": 15
   },
   {
@@ -24392,7 +24403,8 @@
    "name": "All recipients",
    "amount": 18171620216.07,
    "recipient_count": 15890,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -24557,7 +24569,8 @@
    "name": "All recipients",
    "amount": 24145856188.49,
    "recipient_count": 1853,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -28216,7 +28229,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 733629900.03,
-   "recipient_count": 278,
+   "recipient_count": 279,
    "recipients_kept": 15
   },
   {
@@ -31421,7 +31434,8 @@
    "name": "All recipients",
    "amount": 41101442175.61,
    "recipient_count": 4869,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -31828,7 +31842,7 @@
    "federal_account": "5551",
    "object_class": "40",
    "id": "b1e5f238-e503-649a-22fd-bb9d116fb721",
-   "name": "EPISCOPAL CHILDRENS SERVICES INC",
+   "name": "EPISCOPAL CHILDREN'S SERVICES, INC.",
    "amount": 63280840
   },
   {
@@ -32049,7 +32063,7 @@
    "object_class": "40",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 525951249
+   "amount": 425023072
   },
   {
    "level": "recipient",
@@ -32175,7 +32189,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 7202403233.63,
-   "recipient_count": 921,
+   "recipient_count": 987,
    "recipients_kept": 15
   },
   {
@@ -34054,7 +34068,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 6618154162.1,
-   "recipient_count": 3595,
+   "recipient_count": 3597,
    "recipients_kept": 15
   },
   {
@@ -34819,7 +34833,8 @@
    "name": "All recipients",
    "amount": 3681843999.25,
    "recipient_count": 21355,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -35809,7 +35824,7 @@
    "object_class": "40",
    "id": "8e554ad4-15a3-9810-1c5c-b6d69adea428",
    "name": "TEXAS DIVISION OF EMERGENCY MANAGEMENT",
-   "amount": 1321520704.49
+   "amount": 1229587152.94
   },
   {
    "level": "recipient",
@@ -36199,7 +36214,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 58249432.01,
-   "recipient_count": 4000,
+   "recipient_count": 3999,
    "recipients_kept": 15
   },
   {
@@ -36237,7 +36252,7 @@
    "object_class": "40",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 3409253120
+   "amount": 3345462120
   },
   {
    "level": "recipient",
@@ -36372,7 +36387,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 9818192811.18,
-   "recipient_count": 1160,
+   "recipient_count": 1196,
    "recipients_kept": 15
   },
   {
@@ -38337,7 +38352,8 @@
    "name": "All recipients",
    "amount": 8626338069.47,
    "recipient_count": 111,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -38646,7 +38662,8 @@
    "name": "All recipients",
    "amount": 8951305722.73,
    "recipient_count": 23,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -38973,7 +38990,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 17590009.35
+   "amount": 17571196.64
   },
   {
    "level": "recipient",
@@ -39090,7 +39107,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 549302812.61,
-   "recipient_count": 1172,
+   "recipient_count": 1174,
    "recipients_kept": 15
   },
   {
@@ -39108,18 +39125,18 @@
    "budget_function": "350",
    "federal_account": "3486",
    "object_class": "40",
-   "id": "dff5ea13-87ef-1d23-7ba0-fbf570ef2475",
-   "name": "AUBURN UNIVERSITY",
-   "amount": 18587280.95
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 19155201
   },
   {
    "level": "recipient",
    "budget_function": "350",
    "federal_account": "3486",
    "object_class": "40",
-   "id": "None",
-   "name": "Blank Recipient",
-   "amount": 18509767.2
+   "id": "dff5ea13-87ef-1d23-7ba0-fbf570ef2475",
+   "name": "AUBURN UNIVERSITY",
+   "amount": 18587280.95
   },
   {
    "level": "recipient",
@@ -39245,7 +39262,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 206647843.88,
-   "recipient_count": 141,
+   "recipient_count": 140,
    "recipients_kept": 15
   },
   {
@@ -40050,7 +40067,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 1059284903.04
+   "amount": 1059176885.24
   },
   {
    "level": "recipient",
@@ -40185,7 +40202,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 2638533939.84,
-   "recipient_count": 1615,
+   "recipient_count": 1617,
    "recipients_kept": 15
   },
   {
@@ -40340,7 +40357,7 @@
    "object_class": "00",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 4615879.92
+   "amount": 4582207.68
   },
   {
    "level": "recipient",
@@ -40349,7 +40366,7 @@
    "object_class": "00",
    "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
    "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 2860351.57
+   "amount": 2887055.17
   },
   {
    "level": "recipient",
@@ -40475,7 +40492,7 @@
    "object_class": "00",
    "name": "All recipients",
    "amount": 12412915.49,
-   "recipient_count": 72,
+   "recipient_count": 73,
    "recipients_kept": 15
   },
   {
@@ -40920,7 +40937,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 843398923.49
+   "amount": 842637851.52
   },
   {
    "level": "recipient",
@@ -40983,7 +41000,7 @@
    "object_class": "20",
    "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
    "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 32874465.73
+   "amount": 33195049.73
   },
   {
    "level": "recipient",
@@ -41055,7 +41072,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1852150825.39,
-   "recipient_count": 1040,
+   "recipient_count": 1041,
    "recipients_kept": 15
   },
   {
@@ -41210,7 +41227,7 @@
    "object_class": "30",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 32920759.53
+   "amount": 32720152.6
   },
   {
    "level": "recipient",
@@ -41246,7 +41263,7 @@
    "object_class": "30",
    "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
    "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 9082339.19
+   "amount": 9101338.79
   },
   {
    "level": "recipient",
@@ -41355,7 +41372,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 1012820592.34
+   "amount": 1012820261.51
   },
   {
    "level": "recipient",
@@ -42598,7 +42615,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 160969504.95
+   "amount": 159959179.78
   },
   {
    "level": "recipient",
@@ -42625,7 +42642,7 @@
    "object_class": "20",
    "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
    "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 35425255.9
+   "amount": 35982728.66
   },
   {
    "level": "recipient",
@@ -42733,7 +42750,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 710755107.6,
-   "recipient_count": 1068,
+   "recipient_count": 1071,
    "recipients_kept": 15
   },
   {
@@ -42743,7 +42760,7 @@
    "object_class": "30",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 673619517.9
+   "amount": 673564738.34
   },
   {
    "level": "recipient",
@@ -42869,7 +42886,7 @@
    "object_class": "30",
    "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
    "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 2171199.53
+   "amount": 2211689.53
   },
   {
    "level": "recipient_summary",
@@ -43058,9 +43075,9 @@
    "budget_function": "150",
    "federal_account": "4252",
    "object_class": "40",
-   "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
-   "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 55536713.57
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 55621235.88
   },
   {
    "level": "recipient",
@@ -43696,7 +43713,8 @@
    "name": "All recipients",
    "amount": 10308947933.99,
    "recipient_count": 8168,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",

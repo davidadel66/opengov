@@ -515,6 +515,12 @@
    "period": "M10",
    "value": "337.511",
    "footnotes": []
+  },
+  {
+   "year": "2026",
+   "period": "M11",
+   "value": "336.040",
+   "footnotes": []
   }
  ]
 }

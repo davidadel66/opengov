@@ -25,23 +25,23 @@
   {
    "shape_code": "AK",
    "display_name": "Alaska",
-   "aggregated_amount": 10346428463.31,
+   "aggregated_amount": 10343672587.2,
    "population": 733391,
-   "per_capita": 14107.66
+   "per_capita": 14103.9
   },
   {
    "shape_code": "AL",
    "display_name": "Alabama",
-   "aggregated_amount": 53548100436.9,
+   "aggregated_amount": 52749698407.49,
    "population": 5024279,
-   "per_capita": 10657.87
+   "per_capita": 10498.96
   },
   {
    "shape_code": "AR",
    "display_name": "Arkansas",
-   "aggregated_amount": 25455191256.65,
+   "aggregated_amount": 25454892931.53,
    "population": 3011524,
-   "per_capita": 8452.59
+   "per_capita": 8452.5
   },
   {
    "shape_code": "AS",
@@ -53,37 +53,37 @@
   {
    "shape_code": "AZ",
    "display_name": "Arizona",
-   "aggregated_amount": 83611441818.34,
+   "aggregated_amount": 82975809026.02,
    "population": 7151502,
-   "per_capita": 11691.45
+   "per_capita": 11602.57
   },
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 312807284263.63,
+   "aggregated_amount": 311664424351.33,
    "population": 39538223,
-   "per_capita": 7911.52
+   "per_capita": 7882.61
   },
   {
    "shape_code": "CO",
    "display_name": "Colorado",
-   "aggregated_amount": 45463754537.85,
+   "aggregated_amount": 45149328265.82,
    "population": 5773714,
-   "per_capita": 7874.27
+   "per_capita": 7819.81
   },
   {
    "shape_code": "CT",
    "display_name": "Connecticut",
-   "aggregated_amount": 82729345255.75,
+   "aggregated_amount": 82633698463.8,
    "population": 3605944,
-   "per_capita": 22942.49
+   "per_capita": 22915.97
   },
   {
    "shape_code": "DC",
    "display_name": "District Of Columbia",
-   "aggregated_amount": 34530126666.19,
+   "aggregated_amount": 34526885756.26,
    "population": 689545,
-   "per_capita": 50076.68
+   "per_capita": 50071.98
   },
   {
    "shape_code": "DE",
@@ -95,16 +95,16 @@
   {
    "shape_code": "FL",
    "display_name": "Florida",
-   "aggregated_amount": 203555221367.12,
+   "aggregated_amount": 203140763546.71,
    "population": 21538187,
-   "per_capita": 9450.9
+   "per_capita": 9431.66
   },
   {
    "shape_code": "GA",
    "display_name": "Georgia",
-   "aggregated_amount": 69958532327.49,
+   "aggregated_amount": 69747352759.33,
    "population": 10711908,
-   "per_capita": 6530.91
+   "per_capita": 6511.2
   },
   {
    "shape_code": "GU",
@@ -116,16 +116,16 @@
   {
    "shape_code": "HI",
    "display_name": "Hawaii",
-   "aggregated_amount": 12958357002.96,
+   "aggregated_amount": 12954571108.28,
    "population": 1455271,
-   "per_capita": 8904.43
+   "per_capita": 8901.83
   },
   {
    "shape_code": "IA",
    "display_name": "Iowa",
-   "aggregated_amount": 26505552409.79,
+   "aggregated_amount": 26413229876.82,
    "population": 3190369,
-   "per_capita": 8307.99
+   "per_capita": 8279.05
   },
   {
    "shape_code": "ID",
@@ -137,51 +137,51 @@
   {
    "shape_code": "IL",
    "display_name": "Illinois",
-   "aggregated_amount": 89256990072.3,
+   "aggregated_amount": 89192482713.79,
    "population": 12812508,
-   "per_capita": 6966.39
+   "per_capita": 6961.36
   },
   {
    "shape_code": "IN",
    "display_name": "Indiana",
-   "aggregated_amount": 147455763004.35,
+   "aggregated_amount": 147428712633.69,
    "population": 6785528,
-   "per_capita": 21730.92
+   "per_capita": 21726.93
   },
   {
    "shape_code": "KS",
    "display_name": "Kansas",
-   "aggregated_amount": 20500784385.77,
+   "aggregated_amount": 20481970914.2,
    "population": 2937880,
-   "per_capita": 6978.09
+   "per_capita": 6971.68
   },
   {
    "shape_code": "KY",
    "display_name": "Kentucky",
-   "aggregated_amount": 103318093214.07,
+   "aggregated_amount": 103158127400.34,
    "population": 4505836,
-   "per_capita": 22929.84
+   "per_capita": 22894.34
   },
   {
    "shape_code": "LA",
    "display_name": "Louisiana",
-   "aggregated_amount": 39602581117.68,
+   "aggregated_amount": 39599395372.64,
    "population": 4657757,
-   "per_capita": 8502.5
+   "per_capita": 8501.82
   },
   {
    "shape_code": "MA",
    "display_name": "Massachusetts",
-   "aggregated_amount": 71372559925.06,
+   "aggregated_amount": 71166742884.89,
    "population": 7029917,
-   "per_capita": 10152.69
+   "per_capita": 10123.41
   },
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 76337087233.2,
+   "aggregated_amount": 76105876198.37,
    "population": 6177224,
-   "per_capita": 12357.83
+   "per_capita": 12320.4
   },
   {
    "shape_code": "ME",
@@ -193,23 +193,23 @@
   {
    "shape_code": "MI",
    "display_name": "Michigan",
-   "aggregated_amount": 89033228292.05,
+   "aggregated_amount": 87727574093.88,
    "population": 10077331,
-   "per_capita": 8835
+   "per_capita": 8705.44
   },
   {
    "shape_code": "MN",
    "display_name": "Minnesota",
-   "aggregated_amount": 118493865850.98,
+   "aggregated_amount": 118424506226.6,
    "population": 5706494,
-   "per_capita": 20764.74
+   "per_capita": 20752.59
   },
   {
    "shape_code": "MO",
    "display_name": "Missouri",
-   "aggregated_amount": 63310142158.88,
+   "aggregated_amount": 63224686532.5,
    "population": 6154913,
-   "per_capita": 10286.11
+   "per_capita": 10272.23
   },
   {
    "shape_code": "MP",
@@ -221,9 +221,9 @@
   {
    "shape_code": "MS",
    "display_name": "Mississippi",
-   "aggregated_amount": 30141310899.91,
+   "aggregated_amount": 30126800914.21,
    "population": 2961279,
-   "per_capita": 10178.48
+   "per_capita": 10173.58
   },
   {
    "shape_code": "MT",
@@ -235,9 +235,9 @@
   {
    "shape_code": "NC",
    "display_name": "North Carolina",
-   "aggregated_amount": 77015236609.04,
+   "aggregated_amount": 76974790557.2,
    "population": 10439388,
-   "per_capita": 7377.37
+   "per_capita": 7373.5
   },
   {
    "shape_code": "ND",
@@ -256,65 +256,65 @@
   {
    "shape_code": "NH",
    "display_name": "New Hampshire",
-   "aggregated_amount": 12134518153.01,
+   "aggregated_amount": 12055103495.32,
    "population": 1377529,
-   "per_capita": 8808.9
+   "per_capita": 8751.25
   },
   {
    "shape_code": "NJ",
    "display_name": "New Jersey",
-   "aggregated_amount": 67111792560.22,
+   "aggregated_amount": 66944736555.89,
    "population": 9288994,
-   "per_capita": 7224.87
+   "per_capita": 7206.89
   },
   {
    "shape_code": "NM",
    "display_name": "New Mexico",
-   "aggregated_amount": 27930067471.87,
+   "aggregated_amount": 27935071732.57,
    "population": 2117522,
-   "per_capita": 13189.98
+   "per_capita": 13192.34
   },
   {
    "shape_code": "NV",
    "display_name": "Nevada",
-   "aggregated_amount": 21277534626.5,
+   "aggregated_amount": 21269674658.4,
    "population": 3104614,
-   "per_capita": 6853.52
+   "per_capita": 6850.99
   },
   {
    "shape_code": "NY",
    "display_name": "New York",
-   "aggregated_amount": 182805170531.55,
+   "aggregated_amount": 182683520469.72,
    "population": 20201249,
-   "per_capita": 9049.2
+   "per_capita": 9043.18
   },
   {
    "shape_code": "OH",
    "display_name": "Ohio",
-   "aggregated_amount": 90189910990.72,
+   "aggregated_amount": 90159900242.79,
    "population": 11799448,
-   "per_capita": 7643.57
+   "per_capita": 7641.03
   },
   {
    "shape_code": "OK",
    "display_name": "Oklahoma",
-   "aggregated_amount": 32102631128.86,
+   "aggregated_amount": 32073592487.73,
    "population": 3959353,
-   "per_capita": 8108.05
+   "per_capita": 8100.72
   },
   {
    "shape_code": "OR",
    "display_name": "Oregon",
-   "aggregated_amount": 37338883031.04,
+   "aggregated_amount": 37338373049.75,
    "population": 4237256,
-   "per_capita": 8812.04
+   "per_capita": 8811.92
   },
   {
    "shape_code": "PA",
    "display_name": "Pennsylvania",
-   "aggregated_amount": 220318566666.09,
+   "aggregated_amount": 219388816254.16,
    "population": 13002700,
-   "per_capita": 16944.06
+   "per_capita": 16872.56
   },
   {
    "shape_code": "PR",
@@ -333,9 +333,9 @@
   {
    "shape_code": "SC",
    "display_name": "South Carolina",
-   "aggregated_amount": 110011721695.21,
+   "aggregated_amount": 110011445271.19,
    "population": 5118425,
-   "per_capita": 21493.28
+   "per_capita": 21493.22
   },
   {
    "shape_code": "SD",
@@ -347,30 +347,30 @@
   {
    "shape_code": "TN",
    "display_name": "Tennessee",
-   "aggregated_amount": 86062149639.77,
+   "aggregated_amount": 86047302939.77,
    "population": 6910840,
-   "per_capita": 12453.21
+   "per_capita": 12451.06
   },
   {
    "shape_code": "TX",
    "display_name": "Texas",
-   "aggregated_amount": 207772802409.06,
+   "aggregated_amount": 206819660163.76,
    "population": 29145505,
-   "per_capita": 7128.81
+   "per_capita": 7096.11
   },
   {
    "shape_code": "UT",
    "display_name": "Utah",
-   "aggregated_amount": 17447189029.25,
+   "aggregated_amount": 17447108149.25,
    "population": 3271616,
-   "per_capita": 5332.9
+   "per_capita": 5332.87
   },
   {
    "shape_code": "VA",
    "display_name": "Virginia",
-   "aggregated_amount": 117383615736.09,
+   "aggregated_amount": 116544778316.5,
    "population": 8631393,
-   "per_capita": 13599.61
+   "per_capita": 13502.43
   },
   {
    "shape_code": "VI",
@@ -382,9 +382,9 @@
   {
    "shape_code": "VT",
    "display_name": "Vermont",
-   "aggregated_amount": 5760825945.03,
+   "aggregated_amount": 5759641095.03,
    "population": 643077,
-   "per_capita": 8958.22
+   "per_capita": 8956.38
   },
   {
    "shape_code": "WA",
@@ -396,16 +396,16 @@
   {
    "shape_code": "WI",
    "display_name": "Wisconsin",
-   "aggregated_amount": 94290266340.77,
+   "aggregated_amount": 94271531508.17,
    "population": 5893718,
-   "per_capita": 15998.44
+   "per_capita": 15995.26
   },
   {
    "shape_code": "WV",
    "display_name": "West Virginia",
-   "aggregated_amount": 17991584077.16,
+   "aggregated_amount": 17986445777.16,
    "population": 1793716,
-   "per_capita": 10030.34
+   "per_capita": 10027.48
   },
   {
    "shape_code": "WY",

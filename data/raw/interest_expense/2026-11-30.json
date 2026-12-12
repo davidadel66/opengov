@@ -1,7 +1,7 @@
 {
  "source": "interest_expense",
- "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2026-10-31&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
- "record_date": "2026-10-31",
+ "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/interest_expense?filter=record_date:eq:2026-11-30&fields=record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month",
+ "record_date": "2026-11-30",
  "labels": {
   "record_date": "Record Date",
   "expense_catg_desc": "Expense Category Description",
@@ -15,73 +15,73 @@
  },
  "rows": [
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "ACCRUED INTEREST EXPENSE",
    "expense_type_desc": "Treasury Notes",
-   "month_expense_amt": "45766318454.04",
-   "fytd_expense_amt": "45766318454.04",
+   "month_expense_amt": "45006031484.36",
+   "fytd_expense_amt": "90772349938.40",
    "src_line_nbr": "1",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "ACCRUED INTEREST EXPENSE",
    "expense_type_desc": "Treasury Bonds",
-   "month_expense_amt": "15959724945.17",
-   "fytd_expense_amt": "15959724945.17",
+   "month_expense_amt": "15596831223.85",
+   "fytd_expense_amt": "31556556169.02",
    "src_line_nbr": "2",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "ACCRUED INTEREST EXPENSE",
    "expense_type_desc": "Inflation Protected Securities (TIPS)",
-   "month_expense_amt": "2535979657.20",
-   "fytd_expense_amt": "2535979657.20",
+   "month_expense_amt": "2011111666.93",
+   "fytd_expense_amt": "4547091324.13",
    "src_line_nbr": "3",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "ACCRUED INTEREST EXPENSE",
    "expense_type_desc": "Int. Expense Inflation Compensation (TIPS)",
-   "month_expense_amt": "6377921541.56",
-   "fytd_expense_amt": "6377921541.56",
+   "month_expense_amt": "12653033992.72",
+   "fytd_expense_amt": "19030955534.28",
    "src_line_nbr": "4",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "ACCRUED INTEREST EXPENSE",
    "expense_type_desc": "Treasury Floating Rate Notes (FRN)",
-   "month_expense_amt": "2581602757.64",
-   "fytd_expense_amt": "2581602757.64",
+   "month_expense_amt": "2337076740.61",
+   "fytd_expense_amt": "4918679498.25",
    "src_line_nbr": "5",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "ACCRUED INTEREST EXPENSE",
    "expense_type_desc": "Domestic Series - C/I's & Demand Deposits",
-   "month_expense_amt": "537499.63",
-   "fytd_expense_amt": "537499.63",
+   "month_expense_amt": "559663.86",
+   "fytd_expense_amt": "1097163.49",
    "src_line_nbr": "6",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "ACCRUED INTEREST EXPENSE",
    "expense_type_desc": "Foreign Series - C/I, Notes & Bonds",
@@ -89,10 +89,10 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "7",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "ACCRUED INTEREST EXPENSE",
    "expense_type_desc": "REA Series",
@@ -100,21 +100,21 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "8",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "ACCRUED INTEREST EXPENSE",
    "expense_type_desc": "State & Local Government-C/I's, Notes & Bonds",
-   "month_expense_amt": "227103029.56",
-   "fytd_expense_amt": "227103029.56",
+   "month_expense_amt": "224082754.26",
+   "fytd_expense_amt": "451185783.82",
    "src_line_nbr": "9",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "ACCRUED INTEREST EXPENSE",
    "expense_type_desc": "Matured Debt",
@@ -122,76 +122,76 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "10",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED DISCOUNT",
    "expense_type_desc": "Treasury Bills",
-   "month_expense_amt": "23820959061.92",
-   "fytd_expense_amt": "23820959061.92",
+   "month_expense_amt": "24602634455.48",
+   "fytd_expense_amt": "48423593517.40",
    "src_line_nbr": "11",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED DISCOUNT",
    "expense_type_desc": "Treasury Notes",
-   "month_expense_amt": "962157673.37",
-   "fytd_expense_amt": "962157673.37",
+   "month_expense_amt": "939557761.92",
+   "fytd_expense_amt": "1901715435.29",
    "src_line_nbr": "12",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED DISCOUNT",
    "expense_type_desc": "Treasury Bonds",
-   "month_expense_amt": "253234372.65",
-   "fytd_expense_amt": "253234372.65",
+   "month_expense_amt": "246399727.04",
+   "fytd_expense_amt": "499634099.69",
    "src_line_nbr": "13",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED DISCOUNT",
    "expense_type_desc": "Treasury Inflation Protected Securities (TIPS)",
-   "month_expense_amt": "184995377.61",
-   "fytd_expense_amt": "184995377.61",
+   "month_expense_amt": "181155880.44",
+   "fytd_expense_amt": "366151258.05",
    "src_line_nbr": "14",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED DISCOUNT",
    "expense_type_desc": "Treasury Floating Rate Notes (FRN)",
-   "month_expense_amt": "2585681.54",
-   "fytd_expense_amt": "2585681.54",
+   "month_expense_amt": "2551471.93",
+   "fytd_expense_amt": "5137153.47",
    "src_line_nbr": "15",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED DISCOUNT",
    "expense_type_desc": "Domestic Series Bonds",
-   "month_expense_amt": "51415955.98",
-   "fytd_expense_amt": "51415955.98",
+   "month_expense_amt": "50131612.78",
+   "fytd_expense_amt": "101547568.76",
    "src_line_nbr": "16",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED DISCOUNT",
    "expense_type_desc": "Foreign Series Bills",
@@ -199,10 +199,10 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "17",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED DISCOUNT",
    "expense_type_desc": "Foreign Series Notes & Bonds",
@@ -210,54 +210,54 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "18",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED PREMIUM",
    "expense_type_desc": "Treasury Notes",
-   "month_expense_amt": "-138696149.58",
-   "fytd_expense_amt": "-138696149.58",
+   "month_expense_amt": "-135211734.94",
+   "fytd_expense_amt": "-273907884.52",
    "src_line_nbr": "19",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED PREMIUM",
    "expense_type_desc": "Treasury Bonds",
-   "month_expense_amt": "-111869226.91",
-   "fytd_expense_amt": "-111869226.91",
+   "month_expense_amt": "-108656988.58",
+   "fytd_expense_amt": "-220526215.49",
    "src_line_nbr": "20",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED PREMIUM",
    "expense_type_desc": "Treasury Inflation Protected Securities (TIPS)",
-   "month_expense_amt": "-239493150.10",
-   "fytd_expense_amt": "-239493150.10",
+   "month_expense_amt": "-207203622.51",
+   "fytd_expense_amt": "-446696772.61",
    "src_line_nbr": "21",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED PREMIUM",
    "expense_type_desc": "Treasury Floating Rate Notes (FRN)",
-   "month_expense_amt": "-5363281.84",
-   "fytd_expense_amt": "-5363281.84",
+   "month_expense_amt": "-3053891.38",
+   "fytd_expense_amt": "-8417173.22",
    "src_line_nbr": "22",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "AMORTIZED PREMIUM",
    "expense_type_desc": "Foreign Series Notes & Bonds",
@@ -265,21 +265,21 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "23",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "SAVINGS BONDS",
    "expense_type_desc": "Series E and EE",
-   "month_expense_amt": "68746045.35",
-   "fytd_expense_amt": "68746045.35",
+   "month_expense_amt": "65818937.78",
+   "fytd_expense_amt": "134564983.13",
    "src_line_nbr": "24",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "SAVINGS BONDS",
    "expense_type_desc": "Series H and HH",
@@ -287,32 +287,32 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "25",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "SAVINGS BONDS",
    "expense_type_desc": "Series I",
-   "month_expense_amt": "318006139.72",
-   "fytd_expense_amt": "318006139.72",
+   "month_expense_amt": "323055376.86",
+   "fytd_expense_amt": "641061516.58",
    "src_line_nbr": "26",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "SAVINGS BONDS",
    "expense_type_desc": "Other",
-   "month_expense_amt": "313286.32",
-   "fytd_expense_amt": "313286.32",
+   "month_expense_amt": "42640.27",
+   "fytd_expense_amt": "355926.59",
    "src_line_nbr": "27",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "MISCELLANEOUS INTEREST EXPENSE",
    "expense_type_desc": "Limited Payability",
@@ -320,10 +320,10 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "28",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON PUBLIC ISSUES",
    "expense_group_desc": "MISCELLANEOUS INTEREST EXPENSE",
    "expense_type_desc": "Recertified Agency Payments",
@@ -331,21 +331,21 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "29",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON GOVT ACCOUNT SERIES",
    "expense_group_desc": "CASH BASIS GAS PAYMENTS",
    "expense_type_desc": "Premium Collected on Issues",
-   "month_expense_amt": "-80558.11",
-   "fytd_expense_amt": "-80558.11",
+   "month_expense_amt": "-446688200.41",
+   "fytd_expense_amt": "-446768758.52",
    "src_line_nbr": "30",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON GOVT ACCOUNT SERIES",
    "expense_group_desc": "CASH BASIS GAS PAYMENTS",
    "expense_type_desc": "Premium Paid on Redemptions",
@@ -353,65 +353,65 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "31",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON GOVT ACCOUNT SERIES",
    "expense_group_desc": "CASH BASIS GAS PAYMENTS",
    "expense_type_desc": "Discount Collected on Redemptions",
-   "month_expense_amt": "-642014.36",
-   "fytd_expense_amt": "-642014.36",
+   "month_expense_amt": "-398926.35",
+   "fytd_expense_amt": "-1040940.71",
    "src_line_nbr": "32",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON GOVT ACCOUNT SERIES",
    "expense_group_desc": "CASH BASIS GAS PAYMENTS",
    "expense_type_desc": "Discount Deferred on Redemptions",
-   "month_expense_amt": "988106953.25",
-   "fytd_expense_amt": "988106953.25",
+   "month_expense_amt": "942125283.84",
+   "fytd_expense_amt": "1930232237.09",
    "src_line_nbr": "33",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON GOVT ACCOUNT SERIES",
    "expense_group_desc": "CASH BASIS GAS PAYMENTS",
    "expense_type_desc": "Accrued Interest Collected on Issues",
-   "month_expense_amt": "-41567351.42",
-   "fytd_expense_amt": "-41567351.42",
+   "month_expense_amt": "-133765462.97",
+   "fytd_expense_amt": "-175332814.39",
    "src_line_nbr": "34",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON GOVT ACCOUNT SERIES",
    "expense_group_desc": "CASH BASIS GAS PAYMENTS",
    "expense_type_desc": "Interest Payments",
-   "month_expense_amt": "9805415808.38",
-   "fytd_expense_amt": "9805415808.38",
+   "month_expense_amt": "13946006267.87",
+   "fytd_expense_amt": "23751422076.25",
    "src_line_nbr": "35",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON GOVT ACCOUNT SERIES",
    "expense_group_desc": "CASH BASIS GAS PAYMENTS",
    "expense_type_desc": "Inflation Compensation",
-   "month_expense_amt": "5687565273.84",
-   "fytd_expense_amt": "5687565273.84",
+   "month_expense_amt": "11254987913.91",
+   "fytd_expense_amt": "16942553187.75",
    "src_line_nbr": "36",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON GOVT ACCOUNT SERIES",
    "expense_group_desc": "CASH BASIS GAS PAYMENTS",
    "expense_type_desc": "Restoration of Interest",
@@ -419,18 +419,18 @@
    "fytd_expense_amt": "0.00",
    "src_line_nbr": "37",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   },
   {
-   "record_date": "2026-10-31",
+   "record_date": "2026-11-30",
    "expense_catg_desc": "INTEREST EXPENSE ON GOVT ACCOUNT SERIES",
    "expense_group_desc": "ACCRUAL BASIS GAS EXPENSE",
    "expense_type_desc": "Zero Coupon Bonds Amortized Discount",
-   "month_expense_amt": "406265494.07",
-   "fytd_expense_amt": "406265494.07",
+   "month_expense_amt": "395539124.85",
+   "fytd_expense_amt": "801804618.92",
    "src_line_nbr": "38",
    "record_fiscal_year": "2027",
-   "record_calendar_month": "10"
+   "record_calendar_month": "11"
   }
  ]
 }
