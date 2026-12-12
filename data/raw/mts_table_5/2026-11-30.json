@@ -4,6 +4,10 @@
  "record_date": "2026-11-30",
  "labels": {
   "record_date": "Record Date",
+  "parent_id": "Parent ID",
+  "classification_id": "Classification ID",
+  "classification_desc": "Classification Description",
+  "current_fytd_gross_outly_amt": "Current Fiscal Year to Date Gross Outlays Amount",
   "current_fytd_app_rcpt_amt": "Current Fiscal Year to Date App Receipts Amount",
   "current_fytd_net_outly_amt": "Current Fiscal Year to Date Net Outlays Amount",
   "prior_fytd_net_outly_amt": "Prior Fiscal Year to Date Net Outlays Amount",

@@ -32,9 +32,9 @@
   {
    "shape_code": "AL",
    "display_name": "Alabama",
-   "aggregated_amount": 66418825178.81,
+   "aggregated_amount": 66419103977.81,
    "population": 5024279,
-   "per_capita": 13219.57
+   "per_capita": 13219.63
   },
   {
    "shape_code": "AR",
@@ -60,9 +60,9 @@
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 444946120734.91,
+   "aggregated_amount": 444947695734.91,
    "population": 39538223,
-   "per_capita": 11253.57
+   "per_capita": 11253.61
   },
   {
    "shape_code": "CO",
@@ -95,7 +95,7 @@
   {
    "shape_code": "FL",
    "display_name": "Florida",
-   "aggregated_amount": 287003406573.56,
+   "aggregated_amount": 287003406173.56,
    "population": 21538187,
    "per_capita": 13325.33
   },
@@ -137,9 +137,9 @@
   {
    "shape_code": "IL",
    "display_name": "Illinois",
-   "aggregated_amount": 127722599786.71,
+   "aggregated_amount": 127746410490.81,
    "population": 12812508,
-   "per_capita": 9968.59
+   "per_capita": 9970.45
   },
   {
    "shape_code": "IN",
@@ -179,7 +179,7 @@
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 114712424918.78,
+   "aggregated_amount": 114712403926.85,
    "population": 6177224,
    "per_capita": 18570.22
   },
@@ -284,7 +284,7 @@
   {
    "shape_code": "NY",
    "display_name": "New York",
-   "aggregated_amount": 253190047717.66,
+   "aggregated_amount": 253190091382.66,
    "population": 20201249,
    "per_capita": 12533.39
   },
@@ -354,9 +354,9 @@
   {
    "shape_code": "TX",
    "display_name": "Texas",
-   "aggregated_amount": 271603609997.66,
+   "aggregated_amount": 271603930535.04,
    "population": 29145505,
-   "per_capita": 9318.89
+   "per_capita": 9318.9
   },
   {
    "shape_code": "UT",
@@ -368,9 +368,9 @@
   {
    "shape_code": "VA",
    "display_name": "Virginia",
-   "aggregated_amount": 189153271215.97,
+   "aggregated_amount": 189190256167.97,
    "population": 8631393,
-   "per_capita": 21914.57
+   "per_capita": 21918.86
   },
   {
    "shape_code": "VI",
@@ -410,9 +410,9 @@
   {
    "shape_code": "WY",
    "display_name": "Wyoming",
-   "aggregated_amount": 6539890573,
+   "aggregated_amount": 6540099873,
    "population": 576851,
-   "per_capita": 11337.23
+   "per_capita": 11337.59
   }
  ]
 }

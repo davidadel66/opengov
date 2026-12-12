@@ -137,9 +137,9 @@
   {
    "shape_code": "IL",
    "display_name": "Illinois",
-   "aggregated_amount": 156244822589.07,
+   "aggregated_amount": 156244955131.05,
    "population": 12812508,
-   "per_capita": 12194.71
+   "per_capita": 12194.72
   },
   {
    "shape_code": "IN",
@@ -221,9 +221,9 @@
   {
    "shape_code": "MS",
    "display_name": "Mississippi",
-   "aggregated_amount": 40411935959.7,
+   "aggregated_amount": 40411938216.7,
    "population": 2961279,
-   "per_capita": 13646.78
+   "per_capita": 13646.79
   },
   {
    "shape_code": "MT",
@@ -298,7 +298,7 @@
   {
    "shape_code": "OK",
    "display_name": "Oklahoma",
-   "aggregated_amount": 56325360870.5,
+   "aggregated_amount": 56325375935.88,
    "population": 3959353,
    "per_capita": 14225.9
   },
@@ -368,9 +368,9 @@
   {
    "shape_code": "VA",
    "display_name": "Virginia",
-   "aggregated_amount": 165708317413.81,
+   "aggregated_amount": 165798181103.81,
    "population": 8631393,
-   "per_capita": 19198.33
+   "per_capita": 19208.74
   },
   {
    "shape_code": "VI",

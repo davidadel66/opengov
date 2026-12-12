@@ -60,7 +60,7 @@
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 463423036263.03,
+   "aggregated_amount": 463423097595.33,
    "population": 39538223,
    "per_capita": 11720.89
   },
@@ -291,9 +291,9 @@
   {
    "shape_code": "OH",
    "display_name": "Ohio",
-   "aggregated_amount": 127224239345.23,
+   "aggregated_amount": 127219983428.1,
    "population": 11799448,
-   "per_capita": 10782.22
+   "per_capita": 10781.86
   },
   {
    "shape_code": "OK",
