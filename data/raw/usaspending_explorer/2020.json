@@ -28,7 +28,8 @@
   "amount": "Obligations, fiscal year 2020 through 2020-09-30",
   "budget_function": "Parent budget function code",
   "federal_account": "Parent federal account id",
-  "object_class": "Parent object class code"
+  "object_class": "Parent object class code",
+  "downloaded_at": "On a recipient_summary row: when that one list was downloaded, where that was not with the rest of the file"
  },
  "rows": [
   {
@@ -44782,11 +44783,150 @@
    "recipients_kept": 15
   },
   {
-   "level": "recipient_unavailable",
+   "level": "recipient",
    "budget_function": "350",
    "federal_account": "3419",
    "object_class": "40",
-   "name": "USAspending.gov did not return this list"
+   "id": "6e4362a8-7dd7-8d86-d2ff-8faa5eefe0aa",
+   "name": "REDACTED DUE TO PII",
+   "amount": 1225114810.56
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 1154584809.25
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "0a2ee625-25cb-fa2b-afa1-6805c65410c6",
+   "name": "ALCORN STATE UNIVERSITY",
+   "amount": 1900000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "df221229-981e-d48b-22ca-8aca6642cd02",
+   "name": "ATHENS LAND TRUST INC",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "73a4ecd1-65ed-80de-ae3d-fa537fa2df50",
+   "name": "BOARD OF REGENTS OF NEVADA SYSTEM OF HIGHER EDUCATION",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "b80a61bf-aab0-2f35-db05-67fd682ea201",
+   "name": "BOARD OF REGENTS OF THE UNIVERSITY OF NEBRASKA",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "343a01e8-6d83-49ba-f09d-faea918dda93",
+   "name": "CENTER FOR COMMUNITY & ECONOMIC DEVELOPMENT INC",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "869b8b98-9bcd-0321-fb7d-e352e192df8c",
+   "name": "CENTER FOR HEIRS PROPERTY PRESERVATION",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "60b1bce6-e820-9f33-e705-96165c00e9d2",
+   "name": "CHARLES SHERROD COMMUNITY DEVELOPMENT CORP",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "8521f543-2302-80cf-d989-c2ff7cf07ef3",
+   "name": "FLORIDA INTERNATIONAL UNIVERSITY",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "afc53eed-4018-2e53-3b58-7b19a6b49a0b",
+   "name": "HOPE FOR SMALL FARM SUSTAINABILITY",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "9e4de63f-58c3-84ae-157a-a7a2a20f7dd7",
+   "name": "JANNUS, INC.",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "8d389881-e6a6-e205-4364-d08747d8e09b",
+   "name": "NEW MEXICO ACEQUIA ASSOCIATION",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "ebda0b0c-8fb5-06b3-26c6-ea12fed8a7c7",
+   "name": "NORTH SOUTH INSTITUTE, INC.",
+   "amount": 400000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "765e3b1f-5135-ef2f-ff00-44b37c6894a8",
+   "name": "NORTHWEST AGRICULTURE BUSINESS CENTER",
+   "amount": 400000
+  },
+  {
+   "level": "recipient_summary",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "name": "All recipients",
+   "amount": 2398882137.81,
+   "recipient_count": 51,
+   "recipients_kept": 15,
+   "downloaded_at": "2026-12-12T13:40:54.664Z"
   },
   {
    "level": "recipient_summary",

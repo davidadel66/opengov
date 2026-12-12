@@ -18,7 +18,7 @@
    "classes_per_account": 3,
    "class_min_share": 0.01,
    "recipients_kept": 15,
-   "concurrency": 4
+   "concurrency": 2
   },
   "end_date": "2025-09-30T00:00:00Z"
  },
@@ -28,7 +28,8 @@
   "amount": "Obligations, fiscal year 2025 through 2025-09-30",
   "budget_function": "Parent budget function code",
   "federal_account": "Parent federal account id",
-  "object_class": "Parent object class code"
+  "object_class": "Parent object class code",
+  "downloaded_at": "On a recipient_summary row: when that one list was downloaded, where that was not with the rest of the file"
  },
  "rows": [
   {
@@ -99,7 +100,7 @@
    "id": null,
    "code": null,
    "name": "Unreported Data",
-   "amount": 206887941906.98
+   "amount": 206879043638.48
   },
   {
    "level": "budget_function",
@@ -134,7 +135,7 @@
    "id": "370",
    "code": "370",
    "name": "Commerce and Housing Credit",
-   "amount": 95854563162.6
+   "amount": 95863461431.1
   },
   {
    "level": "budget_function",
@@ -10545,7 +10546,7 @@
    "id": "5261",
    "code": "4236",
    "account_number": "070-4236",
-   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security.",
+   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security",
    "amount": 6881865632.92
   },
   {
@@ -11780,6 +11781,15 @@
    "account_number": "073-0300",
    "name": "Office of Advocacy, Small Business Administration",
    "amount": 9634701.64
+  },
+  {
+   "level": "federal_account",
+   "budget_function": "370",
+   "id": "6126",
+   "code": "5026",
+   "account_number": "362-5026",
+   "name": "Registry Fees, Appraisal Subcommittee",
+   "amount": 8898268.5
   },
   {
    "level": "federal_account",
@@ -20080,7 +20090,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1459828077.54,
-   "recipient_count": 897,
+   "recipient_count": 898,
    "recipients_kept": 15
   },
   {
@@ -21389,7 +21399,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 508781584.9,
-   "recipient_count": 1101,
+   "recipient_count": 1100,
    "recipients_kept": 15
   },
   {
@@ -23248,7 +23258,7 @@
    "object_class": "40",
    "id": "07c08a07-af34-2853-20eb-9d2594ed7b35",
    "name": "THE UNIVERISTY OF TEXAS M.D. ANDERSON CANCER CENTER",
-   "amount": 169774781.8
+   "amount": 170586569.8
   },
   {
    "level": "recipient",
@@ -23273,18 +23283,18 @@
    "budget_function": "550",
    "federal_account": "5478",
    "object_class": "40",
-   "id": "569197a4-81d0-b264-5640-e9db4cf71fd0",
-   "name": "FRED HUTCHINSON CANCER CENTER",
-   "amount": 118884563.48
+   "id": "bb8d1cd4-e0ae-6348-a07c-04df6a112768",
+   "name": "REGENTS OF THE UNIVERSITY OF CALIFORNIA, SAN FRANCISCO, THE",
+   "amount": 118778814.51
   },
   {
    "level": "recipient",
    "budget_function": "550",
    "federal_account": "5478",
    "object_class": "40",
-   "id": "bb8d1cd4-e0ae-6348-a07c-04df6a112768",
-   "name": "REGENTS OF THE UNIVERSITY OF CALIFORNIA, SAN FRANCISCO, THE",
-   "amount": 118778814.51
+   "id": "569197a4-81d0-b264-5640-e9db4cf71fd0",
+   "name": "FRED HUTCHINSON CANCER CENTER",
+   "amount": 118255749.48
   },
   {
    "level": "recipient",
@@ -23302,7 +23312,16 @@
    "object_class": "40",
    "id": "75401b4c-967a-1918-9977-217d3ef9ce68",
    "name": "TRUSTEES OF THE UNIVERSITY OF PENNSYLVANIA, THE",
-   "amount": 89302452.97
+   "amount": 89984903.97
+  },
+  {
+   "level": "recipient",
+   "budget_function": "550",
+   "federal_account": "5478",
+   "object_class": "40",
+   "id": "0c13d643-4334-38ed-1952-0db7e2ac5e56",
+   "name": "THE LELAND STANFORD JUNIOR UNIVERSITY",
+   "amount": 86600187.8
   },
   {
    "level": "recipient",
@@ -23318,27 +23337,9 @@
    "budget_function": "550",
    "federal_account": "5478",
    "object_class": "40",
-   "id": "0c13d643-4334-38ed-1952-0db7e2ac5e56",
-   "name": "THE LELAND STANFORD JUNIOR UNIVERSITY",
-   "amount": 86079855.8
-  },
-  {
-   "level": "recipient",
-   "budget_function": "550",
-   "federal_account": "5478",
-   "object_class": "40",
    "id": "1567efcf-bcdb-61b9-72f2-70cbed5fa626",
    "name": "REGENTS OF THE UNIVERSITY OF MICHIGAN",
    "amount": 82834929.88
-  },
-  {
-   "level": "recipient",
-   "budget_function": "550",
-   "federal_account": "5478",
-   "object_class": "40",
-   "id": "bace221f-a1f9-fa20-66e4-55984406cf48",
-   "name": "ICAHN SCHOOL OF MEDICINE AT MOUNT SINAI",
-   "amount": 78673419.05
   },
   {
    "level": "recipient",
@@ -23354,9 +23355,18 @@
    "budget_function": "550",
    "federal_account": "5478",
    "object_class": "40",
+   "id": "bace221f-a1f9-fa20-66e4-55984406cf48",
+   "name": "ICAHN SCHOOL OF MEDICINE AT MOUNT SINAI",
+   "amount": 77359812.05
+  },
+  {
+   "level": "recipient",
+   "budget_function": "550",
+   "federal_account": "5478",
+   "object_class": "40",
    "id": "5f6a3877-304a-f4ec-9bd4-082c57aa1297",
    "name": "THE TRUSTEES OF COLUMBIA UNIVERSITY IN THE CITY OF NEW YORK",
-   "amount": 74356630.46
+   "amount": 75078353.46
   },
   {
    "level": "recipient",
@@ -23374,7 +23384,7 @@
    "object_class": "40",
    "id": "3533688b-b8fb-c3f8-76e6-68ad9ad84b99",
    "name": "THE UNIVERSITY OF TEXAS SOUTHWESTERN MEDICAL CENTER",
-   "amount": 64854494.04
+   "amount": 64541271.04
   },
   {
    "level": "recipient_summary",
@@ -24451,11 +24461,149 @@
    "recipients_kept": 0
   },
   {
-   "level": "recipient_unavailable",
+   "level": "recipient",
    "budget_function": "800",
    "federal_account": "4730",
    "object_class": "20",
-   "name": "USAspending.gov did not return this list"
+   "id": "ffca72e5-fba2-798a-6969-2a6c45e9f985",
+   "name": "BOOZ ALLEN HAMILTON INC",
+   "amount": 3024413259.16
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 1234191955.43
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "20af0683-f17d-1f8f-38ee-2f11bd124559",
+   "name": "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+   "amount": 1155298500.07
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "28eee911-76af-7147-f760-4ec5f90bec2d",
+   "name": "CACI, INC. - FEDERAL",
+   "amount": 1067413946.48
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "455555be-773d-eab1-1e6b-7b94400b757e",
+   "name": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+   "amount": 965501569.16
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "af71a671-8628-cf92-9d09-39fda820ddac",
+   "name": "HII MISSION TECHNOLOGIES CORP",
+   "amount": 919691032.14
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "19ab04e2-74ac-5802-1022-90f48f550ee7",
+   "name": "SMARTRONIX, LLC",
+   "amount": 918998014.56
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "129fccb1-783c-9fd1-7b6d-6ddea65ace79",
+   "name": "PERATON INC.",
+   "amount": 758750621.22
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "92663aec-4451-0476-502b-d8c6919e98e0",
+   "name": "DELOITTE CONSULTING LLP",
+   "amount": 682721938.96
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "e77c753b-6638-3d5b-442e-c1225ca669d6",
+   "name": "LEIDOS, INC.",
+   "amount": 534027179.15
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "ceac1920-9ceb-17a6-9bf7-026817a02917",
+   "name": "MANTECH ADVANCED SYSTEMS INTERNATIONAL, INC.",
+   "amount": 451309806.3
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "fd25b722-602d-ec58-3a7a-d6555b8d8ea7",
+   "name": "SALIENT CRGT, INC.",
+   "amount": 405561269.15
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "cb0d434a-9ad7-93b5-09dc-6067d8c45d71",
+   "name": "PARSONS GOVERNMENT SERVICES INC.",
+   "amount": 375365619.28
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "02d96557-827b-7983-b39e-007f84487932",
+   "name": "W.W. GRAINGER, INC.",
+   "amount": 349535887.08
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "b5d927cd-b446-286a-877d-dbdc6e0d20d5",
+   "name": "CACI NSS, LLC",
+   "amount": 301249511.56
+  },
+  {
+   "level": "recipient_summary",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "name": "All recipients",
+   "amount": 21885836789.61,
+   "recipient_count": 1996,
+   "recipients_kept": 15
   },
   {
    "level": "recipient",
@@ -27529,7 +27677,7 @@
    "federal_account": "5551",
    "object_class": "40",
    "id": "b1e5f238-e503-649a-22fd-bb9d116fb721",
-   "name": "EPISCOPAL CHILDRENS SERVICES INC",
+   "name": "EPISCOPAL CHILDREN'S SERVICES, INC.",
    "amount": 59940295.14
   },
   {
@@ -33019,7 +33167,8 @@
    "name": "All recipients",
    "amount": 3014393645.49,
    "recipient_count": 25170,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -35045,7 +35194,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 821816373.25,
-   "recipient_count": 291,
+   "recipient_count": 292,
    "recipients_kept": 15
   },
   {
@@ -35982,7 +36131,7 @@
    "object_class": "30",
    "id": "d96a4bfd-2da7-00c1-948d-44005efba1a1",
    "name": "WORLD WIDE TECHNOLOGY LLC",
-   "amount": 8221469.44
+   "amount": 8571615.8
   },
   {
    "level": "recipient",
@@ -36070,15 +36219,6 @@
    "budget_function": "750",
    "federal_account": "4011",
    "object_class": "30",
-   "id": "None",
-   "name": "Blank Recipient",
-   "amount": 604943.14
-  },
-  {
-   "level": "recipient",
-   "budget_function": "750",
-   "federal_account": "4011",
-   "object_class": "30",
    "id": "dc71f583-e564-6e6d-a603-2d58233fa078",
    "name": "TECHANAX LLC",
    "amount": 458421.72
@@ -36100,6 +36240,15 @@
    "id": "85fe27a9-a9cf-c3d2-21e3-87e0f77b0ded",
    "name": "AUGUST SCHELL ENTERPRISES, INC.",
    "amount": 310740
+  },
+  {
+   "level": "recipient",
+   "budget_function": "750",
+   "federal_account": "4011",
+   "object_class": "30",
+   "id": "2f9b400e-dc80-c49f-f49b-d0f639359e45",
+   "name": "METGREEN SOLUTIONS INC",
+   "amount": 259328
   },
   {
    "level": "recipient_summary",
@@ -36699,7 +36848,8 @@
    "name": "All recipients",
    "amount": 1143974515.6,
    "recipient_count": 20733,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -38764,7 +38914,7 @@
    "object_class": "40",
    "id": "7787e906-f0ad-cc79-765b-050ed450f9b7",
    "name": "ZAYO EDUCATION, LLC",
-   "amount": 90313881.13
+   "amount": 90255077.29
   },
   {
    "level": "recipient",
@@ -38863,7 +39013,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 3941315678.02,
-   "recipient_count": 4150,
+   "recipient_count": 4158,
    "recipients_kept": 15
   },
   {
@@ -39881,11 +40031,149 @@
    "recipients_kept": 2
   },
   {
-   "level": "recipient_unavailable",
+   "level": "recipient",
    "budget_function": "350",
    "federal_account": "3419",
    "object_class": "40",
-   "name": "USAspending.gov did not return this list"
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 896751112.46
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "33cd2981-27ce-8c9c-68df-dc99b836e32d",
+   "name": "PEAK MINERALS INC.",
+   "amount": 79818262
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "b314be90-9ff1-48b8-1ed2-3a2d449110f5",
+   "name": "APF RIVER PARTNERS LLC",
+   "amount": 47794934
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "a4a1f221-ad69-bd9a-188f-75364f71f75c",
+   "name": "GREENFIELD NITROGEN, LLC.",
+   "amount": 40000000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "56512eb9-83d0-84fc-fa29-1273fa6887fb",
+   "name": "MICHIGAN POTASH COMPANY, LLC",
+   "amount": 40000000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "30a671b6-2e97-5749-9eca-783bea754d82",
+   "name": "AMERICAN SOYBEAN ASSOCIATION",
+   "amount": 25000000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "35f5d0d5-2ec1-a37b-a0ec-3fc0529368d3",
+   "name": "UNITED MIGRANT OPPORTUNITY SERVICES/UMOS INC.",
+   "amount": 23133700
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "0966d7b1-2dd1-4290-43eb-87affa61c0d0",
+   "name": "UNITED STATES MEAT EXPORT FEDERATION INC",
+   "amount": 19500000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "28807316-e73f-c342-3be3-3c8921e3f3d7",
+   "name": "COTTON COUNCIL INTERNATIONAL",
+   "amount": 17500000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "c3972daf-c968-aedc-a7d2-fae24aa3893c",
+   "name": "FOOD EXPORT ASSOCIATION OF THE MIDWEST USA",
+   "amount": 16875000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "1e638fd6-4272-e9fe-c8ec-687badf9347c",
+   "name": "FOOD EXPORT USA- NORTHEAST",
+   "amount": 16000000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "e13fe3b1-2725-65fb-f369-53900f81e346",
+   "name": "U.S. GRAINS & BIOPRODUCTS COUNCIL",
+   "amount": 16000000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "79fd210f-9871-6eea-823d-3d14ce88ec99",
+   "name": "PIVOT BIO, INC.",
+   "amount": 14850484
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "b82bcfb6-c340-8de5-45ad-d3004b697ef0",
+   "name": "SAGE POTASH (USA) CORP",
+   "amount": 14000000
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "id": "cb6f13b7-f338-7ab6-4839-45b0a0400459",
+   "name": "ALMOND BOARD OF CALIFORNIA",
+   "amount": 13000000
+  },
+  {
+   "level": "recipient_summary",
+   "budget_function": "350",
+   "federal_account": "3419",
+   "object_class": "40",
+   "name": "All recipients",
+   "amount": -13425355610.42,
+   "recipient_count": 148,
+   "recipients_kept": 15
   },
   {
    "level": "recipient",
@@ -40157,7 +40445,7 @@
    "object_class": "20",
    "id": "e497f5e9-e86b-d863-b57c-6956d568afee",
    "name": "ALPHA OMEGA INTEGRATION LLC",
-   "amount": 11480478.99
+   "amount": 11457195.01
   },
   {
    "level": "recipient",
@@ -40166,7 +40454,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 8617593.99
+   "amount": 8640877.97
   },
   {
    "level": "recipient",
@@ -40883,6 +41171,15 @@
    "budget_function": "350",
    "federal_account": "3486",
    "object_class": "40",
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 5229216.47
+  },
+  {
+   "level": "recipient",
+   "budget_function": "350",
+   "federal_account": "3486",
+   "object_class": "40",
    "id": "41978dcd-498c-8ab8-89bf-c6abd4f48389",
    "name": "UNIVERSITY OF GEORGIA",
    "amount": 4583483.38
@@ -40919,15 +41216,6 @@
    "budget_function": "350",
    "federal_account": "3486",
    "object_class": "40",
-   "id": "None",
-   "name": "Blank Recipient",
-   "amount": 3006036.02
-  },
-  {
-   "level": "recipient",
-   "budget_function": "350",
-   "federal_account": "3486",
-   "object_class": "40",
    "id": "d4b0ff0c-e3a2-f597-7ab0-1c78e1010874",
    "name": "NORTH CAROLINA STATE UNIVERSITY",
    "amount": 2799812.37
@@ -40948,7 +41236,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 158910294.15,
-   "recipient_count": 134,
+   "recipient_count": 129,
    "recipients_kept": 15
   },
   {
@@ -41256,9 +41544,9 @@
    "budget_function": "350",
    "federal_account": "3452",
    "object_class": "20",
-   "id": "5158f6a6-b2c4-504f-4aa5-c8103c4ed958",
-   "name": "KYM ADVISORS INC",
-   "amount": 1266520
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 1364011.35
   },
   {
    "level": "recipient_summary",
@@ -41267,7 +41555,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 90700292.14,
-   "recipient_count": 103,
+   "recipient_count": 102,
    "recipients_kept": 15
   },
   {
