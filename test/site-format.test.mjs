@@ -3,7 +3,7 @@
 // boundary where an amount changes its unit or its number of digits, above and below zero.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { money, dollars, part, versus, day, month } from '../web/lib.js';
+import { money, dollars, part, versus, day, month, gdpShare, gdpShareExact, perHead } from '../web/lib.js';
 import { of100, bars } from '../web/views.js';
 
 // ---- money() ----------------------------------------------------------------------------------
@@ -180,6 +180,35 @@ test('of100(): dollars of every $100 never round up to $100 or down to $0, and a
   }
   assert.deepEqual(wrong, []);
   assert.deepEqual([0.00004, 0.00005, 0.00994, 0.00996, 0.0994, 0.0996, 0.27, 0.994, 0.997, 0.9995, 1].map(of100).map((t) => t.replace(' of every $100', '')), ['under $0.01', '$0.01', '$0.99', '$1', '$9.9', '$10', '$27', '$99', '$99.7', 'over $99.9', '$100']);
+});
+
+test('gdpShare(): a share of GDP has one decimal from 0.1% up, two significant figures below, never prints 0% for an amount that is not zero, and is true to the figures printed', () => {
+  const wrong = [];
+  let before = 0;
+  for (let i = 1; i <= 3_000_000; i += i < 20_000 ? 1 : 97) {
+    const x = i / 1_000_000, text = gdpShare(x);
+    const say = (why) => wrong.length < 12 && wrong.push(`${x} prints ${text}: ${why}`);
+    if (text === 'under 0.001%') { if (!(x * 100 < 0.001)) say('is not under 0.001%'); continue; }
+    const r = readShare(text, /^(\d+(?:\.\d+)?)%$/);
+    if (!r) { say('not a shape a share may take'); continue; }
+    if (r.value === 0) say('rounds down to nothing');
+    if (r.value >= 0.1 && !/^\d+\.\d%$/.test(text)) say('has more or fewer than one decimal from 0.1% up');
+    if (r.value < 0.1 && Number(r.value.toPrecision(2)) !== r.value) say('has more than two significant figures below 0.1%');
+    if (Math.abs(x * 100 - r.value) > r.slack + 1e-9) say(`is ${x * 100}%`);
+    if (r.value < before) say('a larger share prints as less than a smaller one');
+    before = r.value;
+  }
+  assert.deepEqual(wrong, []);
+  assert.deepEqual([0, 1e-6, 1e-5, 0.000034, 0.00096, 0.001, 0.058249, 0.17175, 1.2349, -0.0001].map(gdpShare), ['0%', 'under 0.001%', '0.001%', '0.0034%', '0.1%', '0.1%', '5.8%', '17.2%', '123.5%', '−0.01%']);
+  assert.deepEqual([0.0582490, 0.00001234567, 0].map(gdpShareExact), ['5.825%', '0.001235%', '0.000%']);
+});
+
+test('perHead(): an amount for each person is whole dollars from $100 up, cents below, and never $0 for an amount that is not zero', () => {
+  assert.deepEqual([15315.53, 99.5, 99.49, 12.3, 0.005, 0.004, 0, -5194.37, -0.5].map(perHead), ['$15,316', '$100', '$99.49', '$12.30', '$0.01', 'under $0.01', '$0', '−$5,194', '−$0.50']);
+  for (let c = 1; c <= 20000; c += 7) {
+    const v = c / 100, text = perHead(v), n = Number(text.replace(/[$,]/g, ''));
+    assert.ok(Math.abs(n - v) <= (v >= 99.5 ? 0.5 : 0.005) + 1e-9, `${v} prints ${text}`);
+  }
 });
 
 // ---- "vs last year" ---------------------------------------------------------------------------

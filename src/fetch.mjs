@@ -32,11 +32,14 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
-import { API, SOURCES, STATES, rawFile, downloadedAt, checkedAt } from './sources.mjs';
+import { API, SOURCES, STATES, rawFile, downloadedAt, checkedAt, OMB_EDITION, CBO_VINTAGES, CBO_COMMIT, cboUrl } from './sources.mjs';
 import { fetchExplorer, checkExplorer, unavailableLists, retryRecipientLists, fillList, RETRY } from './explorer.mjs';
 import { fetchStateDetail, checkStateDetail, post as search } from './state-detail.mjs';
 import { listStateTotals, fetchStateTotals, ROW_NUMBERS } from './census.mjs';
 import { missingStates, lostEntries, some, ENTRY, EXPLORER_FROM } from './validate.mjs';
+import { BEA_URL, fetchBea, BLS_URL, fetchBls, blsDecade, CENSUS_PINNED, newestVintage, fetchCensus, vintageOrder } from './context-fetch.mjs';
+import { fetchTable, fetchDatabase, probeEdition, TABLE_IDS, DATABASE_FILES } from './omb.mjs';
+import { fetchVintage, probeVintages } from './cbo.mjs';
 
 const UA = 'opengov-data-pipeline';
 
@@ -47,6 +50,16 @@ const FIELDS = {
     'record_date,parent_id,classification_id,classification_desc,current_fytd_gross_outly_amt,current_fytd_app_rcpt_amt,current_fytd_net_outly_amt,prior_fytd_net_outly_amt,src_line_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month',
   mts_table_1:
     'record_date,parent_id,classification_id,classification_desc,current_month_gross_rcpt_amt,current_month_gross_outly_amt,current_month_dfct_sur_amt,src_line_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month',
+  mts_table_6:
+    'record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month',
+  mts_table_6d:
+    'record_date,parent_id,classification_id,classification_desc,current_month_net_txn_amt,fytd_net_txn_amt,prior_fytd_net_txn_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month',
+  mts_table_8:
+    'record_date,parent_id,classification_id,classification_desc,current_month_rcpt_amt,current_month_outly_amt,current_month_excess_amt,fytd_rcpt_amt,fytd_outly_amt,fytd_excess_amt,begin_year_acct_bal_amt,close_month_acct_bal_amt,src_line_nbr,line_code_nbr,data_type_cd,record_type_cd,sequence_level_nbr,sequence_number_cd,record_fiscal_year,record_calendar_month',
+  interest_expense: 'record_date,expense_catg_desc,expense_group_desc,expense_type_desc,month_expense_amt,fytd_expense_amt,src_line_nbr,record_fiscal_year,record_calendar_month',
+  // Saved whole, one file each (see "Two tables saved whole" below).
+  avg_interest_rates: 'record_date,security_type_desc,security_desc,avg_interest_rate_amt,src_line_nbr',
+  ofs2_ownership: 'record_date,end_of_month,securities_owner,securities_bil_amt',
 };
 
 async function get(url, as = 'json') {
@@ -77,7 +90,11 @@ async function fetchAll(url) {
 
 const byLine = (a, b) => Number(a.src_line_nbr) - Number(b.src_line_nbr);
 
-const STATEMENT_TABLES = ['mts_table_9', 'mts_table_5', 'mts_table_1'];
+// Every table saved per statement: asked for on the same dates, and each given up table by table for a later month (see "Which months").
+// Interest Expense is not part of the statement, but Treasury publishes it for the same months, and it is checked against Table 5.
+export const STATEMENT_TABLES = ['mts_table_9', 'mts_table_5', 'mts_table_1', 'mts_table_6', 'mts_table_6d', 'mts_table_8', 'interest_expense'];
+// The tables of a statement a run can do without: a failure keeps what is saved and is reported.
+const OPTIONAL_TABLES = STATEMENT_TABLES.filter((t) => !['mts_table_9', 'mts_table_5'].includes(t));
 const isSeptember = (date) => date.slice(5, 7) === '09';
 /** The fiscal year a statement date falls in: October starts the next one. */
 const fiscalYearOf = (date) => Number(date.slice(0, 4)) + (Number(date.slice(5, 7)) >= 10 ? 1 : 0);
@@ -98,7 +115,7 @@ async function put(path, text) {
 
 /**
  * @param now  the time of this run as an ISO string; only tests pass it
- * @returns {{ manifest, changed, problems, notDue, compared, retried, unpublished, downloaded }}
+ * @returns {{ manifest, changed, problems, notDue, compared, retried, unpublished, downloaded, kept, newer, cpi_changed }}
  *   changed: files written because they are new or their contents differ, each with a kind: new, revised
  *   (the answer differs from the saved copy: the publisher changed it, or what is asked for or kept has
  *   changed since it was saved), or filled (a recipient list that had been unavailable was obtained);
@@ -109,7 +126,11 @@ async function put(path, text) {
  *   retried: { waiting, tried, failed } how many recipient lists are saved as unavailable, the ones asked
  *   for again ({ path, record_date, budget_function, federal_account, object_class, obtained }), and, per
  *   year downloaded in this run, how many lists USAspending failed on ({ record_date, kept, unavailable });
- *   unpublished: years a source has not published yet.
+ *   unpublished: years a source has not published yet;
+ *   kept: files of a source saved one per release, vintage or decade (see sources.mjs), and pinned files, carried into
+ *   the manifest as they were without being asked for: { path, source, record_date };
+ *   newer: a newer edition (OMB) or vintage (CBO) of a pinned source that a probe saw, reported and not downloaded: { source, message };
+ *   cpi_changed: months of CPI-U whose saved value FRED now gives differently: { month, was, now }.
  */
 export async function fetchAllSources(root, log = console.log, { now = new Date().toISOString() } = {}) {
   let previous = { files: [] };
@@ -128,6 +149,9 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
   const notDue = []; // saved years of USAspending detail that were not asked about in this run
   const compared = []; // older years of USAspending detail compared with the source in this run
   const unpublished = []; // years a source says it has not published yet
+  const kept = []; // earlier releases and pinned files carried into the manifest as they are, not asked for (see "Context" below)
+  const newer = []; // a newer pinned edition or vintage a probe has seen: reported only, never downloaded (see "OMB" and "CBO" below)
+  const cpiChanged = []; // months of CPI-U whose saved value FRED now gives differently
   let downloaded = 0;
 
   // A saved copy counts only while it is still the file the manifest recorded. One that is missing or
@@ -153,7 +177,7 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
    * `closed` is false for the awards of a year still in progress, whose entries can come and go; for
    * everything else an answer that has lost an entry of the saved copy is refused.
    */
-  async function save(src, date, url, { rows, labels, request }, { filled = false, closed = true } = {}) {
+  async function save(src, date, url, { rows, labels, request }, { filled = false, closed = true, more = {}, layout = null } = {}) {
     if (!rows.length) throw new Error(`No rows returned for ${src} ${date ?? ''}: ${url}`);
     const path = rawFile(src, date);
     const good = usable(path);
@@ -162,7 +186,11 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
       const lost = lostEntries((await readSaved(path)).rows, rows, ENTRY[src]);
       if (lost.length) throw new Error(`The answer has ${rows.length} rows and lacks ${lost.length} ${lost.length === 1 ? 'entry' : 'entries'} that the saved copy, ${path}, has (${some(lost)}). An answer that has lost an entry is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the answer.`);
     }
-    const text = JSON.stringify({ source: src, url, ...(request ? { request } : {}), record_date: date ?? null, labels, rows }, null, 1) + '\n';
+    const head = { source: src, url, ...(request ? { request } : {}), record_date: date ?? null, labels };
+    // A wide sheet (OMB's workbooks, up to 90 columns and 5,760 rows) and CBO's long files of three short fields (3,334
+    // rows) are saved one row to a line, which keeps them smaller and lets a change be seen row by row; everything else one
+    // field to a line.
+    const text = layout === 'rows' ? `${JSON.stringify(head, null, 1).replace(/\n}$/, () => `,\n "rows": [\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n ]\n}`)}\n` : JSON.stringify({ ...head, rows }, null, 1) + '\n';
     const sha256 = createHash('sha256').update(text).digest('hex');
     const old = before.get(path);
     const isNew = !old;
@@ -178,7 +206,7 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
     // A filled file is already listed in this run: its figures are as old, and it was last checked, as listed.
     // Otherwise the figures are this download's when it returned something new, and as old as before when it did not.
     const times = filled ? { downloaded_at: files[at].downloaded_at, checked_at: files[at].checked_at } : { downloaded_at: isNew || isChanged ? now : old.downloaded_at, checked_at: now };
-    const entry = { path, source: src, record_date: date ?? null, url, rows: rows.length, sha256, changed_at: isNew || isChanged ? now : (old.changed_at ?? previous.fetched_at), ...times };
+    const entry = { path, source: src, record_date: date ?? null, url, rows: rows.length, sha256, changed_at: isNew || isChanged ? now : (old.changed_at ?? previous.fetched_at), ...times, ...more };
     if (at < 0) files.push(entry);
     else files[at] = entry;
   }
@@ -194,9 +222,11 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
   // A request that failed after its retries, and a year not asked for because of one, are not refusals.
   const unanswered = (message) => / failed after \d+ attempts: /.test(message) || message.startsWith('not asked for');
   const refusedSince = (src, path, message) => (unanswered(message) ? {} : { refused_since: (previous.problems ?? []).find((p) => p.source === src && p.path === path)?.refused_since ?? now });
+  // A source saved one file per key has no path to name when nothing of it is saved and the run could not learn the key.
+  const pathOf = (src, date) => (SOURCES[src].per_statement && (date === null || date === undefined) ? null : rawFile(src, date));
   const problem = (src, date, message, kept) => {
-    problems.push({ source: src, record_date: date ?? null, path: rawFile(src, date), message, kept_previous: kept, ...refusedSince(src, rawFile(src, date), message) });
-    log(`  could not refresh ${rawFile(src, date)}: ${message}${kept ? '' : ' (and there is no saved copy to fall back on)'}`);
+    problems.push({ source: src, record_date: date ?? null, path: pathOf(src, date), message, kept_previous: kept, ...refusedSince(src, pathOf(src, date), message) });
+    log(`  could not refresh ${pathOf(src, date) ?? SOURCES[src].title}: ${message}${kept ? '' : ' (and there is no saved copy to fall back on)'}`);
   };
 
   // A source other than Treasury's statements and debt must not block them when it cannot be reached
@@ -244,12 +274,14 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
       got.rows.sort(byLine);
       await save(src, date, url, got);
     }
-    await optional('mts_table_1', date, async () => {
-      const url = `${API}${SOURCES.mts_table_1.endpoint}?filter=record_date:eq:${date}&fields=${FIELDS.mts_table_1}`;
-      const got = await fetchAll(url);
-      got.rows.sort(byLine);
-      await save('mts_table_1', date, url, got);
-    });
+    for (const src of OPTIONAL_TABLES) {
+      await optional(src, date, async () => {
+        const url = `${API}${SOURCES[src].endpoint}?filter=record_date:eq:${date}&fields=${FIELDS[src]}`;
+        const got = await fetchAll(url);
+        got.rows.sort(byLine);
+        await save(src, date, url, got);
+      });
+    }
   }
 
   // Federal award money by state, one request per fiscal year (October 1 through September 30).
@@ -464,6 +496,27 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
     await save('debt_to_penny_fy_end', null, url, await fetchAll(url));
   });
 
+  // Two tables saved whole, one file each, and downloaded in full on every run: the average interest rate on
+  // the debt at the end of every month since January 2001, and the Treasury Bulletin's estimate of who holds
+  // it (Table OFS-2) at the end of every quarter since March 2010. OFS-2 files each quarter under the issue of
+  // the Bulletin it was published in, and a later issue can take over quarters an earlier one had, so it is
+  // read by quarter, across every issue, never as the newest issue alone: a quarter that has moved to another
+  // issue is the same entry (see ENTRY in validate.mjs), and one that has gone is a lost entry. The rows are put
+  // in one order here, so an answer that comes back in another order is not taken for a revision.
+  const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  for (const [src, sort, order] of [
+    ['avg_interest_rates', 'record_date,src_line_nbr', (a, b) => byText(a.record_date, b.record_date) || Number(a.src_line_nbr) - Number(b.src_line_nbr)],
+    ['ofs2_ownership', 'end_of_month,securities_owner', (a, b) => byText(a.end_of_month, b.end_of_month) || byText(a.securities_owner, b.securities_owner) || byText(a.record_date, b.record_date)],
+  ]) {
+    await optional(src, null, async () => {
+      const url = `${API}${SOURCES[src].endpoint}?fields=${FIELDS[src]}&sort=${sort}`;
+      const got = await fetchAll(url);
+      got.rows.sort(order);
+      await save(src, null, url, got);
+    });
+  }
+
+  let fredCpi = null; // FRED's CPI-U as this run took it, for the decade BLS is asked for (see "BLS" below)
   for (const [src, s] of Object.entries(SOURCES).filter(([, s]) => s.series)) {
     await optional(src, null, async () => {
       const text = (await get(s.url, 'text')).replace(/\r/g, '').trim();
@@ -473,8 +526,187 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
         const [observation_date, value] = l.split(',');
         return { observation_date, value };
       });
+      const before = src === 'fred_CPIAUCNS' && usable(rawFile(src)) ? (await readSaved(rawFile(src))).rows : null;
       await save(src, null, s.url, { rows, labels: { observation_date: 'Observation date', value: `${s.subtitle}` } });
+      if (src === 'fred_CPIAUCNS') fredCpi = rows;
+      // CPI-U is not revised, so a month whose saved value FRED now gives differently is said in the run's summary.
+      if (before) {
+        const now_ = new Map(rows.map((r) => [r.observation_date, r.value]));
+        for (const r of before) if (now_.has(r.observation_date) && now_.get(r.observation_date) !== r.value) cpiChanged.push({ month: r.observation_date.slice(0, 7), was: r.value, now: now_.get(r.observation_date) });
+      }
     });
+  }
+
+  // ---- Context: GDP (BEA), CPI-U checked against BLS, and population (Census Bureau) ----
+  // Each is saved one file per key (see sources.mjs): BEA one per release, named by the day BEA last changed its file;
+  // BLS one per decade; the Census Bureau three pinned files and one per vintage since 2020. Only the newest is asked
+  // for. A new release, vintage or decade file is a new file, held first to the newest one saved (it may not have lost
+  // a quarter, a month or a place's year: ENTRY in validate.mjs); the earlier ones are carried into the manifest as
+  // they are, and listed in `kept`. A pinned file is downloaded only when it is not saved intact.
+  const keep = (f) => {
+    files.push(f);
+    kept.push({ path: f.path, source: f.source, record_date: f.record_date });
+  };
+  /**
+   * A new release, vintage or decade file, held to the newest saved before it: no fewer than half its rows, and none of
+   * its entries lost. A refused one is not saved, and the saved one is not to be deleted to make way for it: that is an
+   * earlier release the publisher may no longer serve (BEA serves only its newest file), so it may be gone for good.
+   */
+  const KEEP_SAVED = 'Keep the saved copy: it is an earlier release, which the publisher may no longer serve. Each run asks again, and saves the new file once the answer is whole. If the publisher\'s own file has really dropped what is missing, OpenGov has to be changed to accept that (heldTo in src/fetch.mjs).';
+  const heldTo = (src, f, savedRows, rows) => {
+    if (rows.length * 2 < savedRows.length) throw new Error(`The answer has ${rows.length} rows and the newest saved copy, ${f.path}, has ${savedRows.length}. Fewer than half is taken for a cut-off answer, so it is not saved as a new file. ${KEEP_SAVED}`);
+    const lost = lostEntries(savedRows, rows, ENTRY[src]);
+    if (lost.length) throw new Error(`The answer has ${rows.length} rows and lacks ${lost.length} ${lost.length === 1 ? 'entry' : 'entries'} that the newest saved copy, ${f.path}, has (${some(lost)}). An answer that has lost an entry is taken for a cut-off answer, so it is not saved as a new file. ${KEEP_SAVED}`);
+  };
+  const byKey = (a, b) => (a.record_date < b.record_date ? -1 : a.record_date > b.record_date ? 1 : 0);
+
+  // BEA: its file of every quarterly series (about 36 MB) is asked for only if it changed since the newest saved
+  // release's (If-Modified-Since, with the Last-Modified date noted on that release's manifest entry). A changed file
+  // is read as it arrives and only GDP (A191RC) is kept. A new release is saved only when those rows differ from the
+  // newest saved release; BEA serves only its newest, so an earlier release is kept and never asked for again.
+  {
+    const releases = previous.files.filter((f) => f.source === 'bea_nipa').sort(byKey);
+    const newestRelease = releases.at(-1);
+    for (const f of releases.slice(0, -1)) {
+      if (intact.has(f.path)) keep(f);
+      else problem('bea_nipa', f.record_date, 'an earlier release that BEA no longer serves: the saved copy is missing or damaged and cannot be downloaded again, so it is left out', false);
+    }
+    const good = newestRelease ? usable(newestRelease.path) : undefined;
+    try {
+      const got = await fetchBea(good?.http_last_modified ?? null);
+      // (An answer that the saved release is current counts as a download of it, as save() counts one that is the same.)
+      if (got.notModified) {
+        if (!good) throw new Error('BEA answered that its file has not changed, but no release is saved here');
+        files.push({ ...good, checked_at: now });
+        downloaded++;
+      } else {
+        const savedRows = good ? (await readSaved(good.path)).rows : null;
+        if (good && got.release < good.record_date) throw new Error(`BEA's file is dated ${got.release}, before the newest release saved here (${good.record_date}), so it is not taken for a new release`);
+        if (good && JSON.stringify(savedRows) === JSON.stringify(got.rows)) {
+          // A newer file whose GDP is as saved: no new file. Its date is noted, so the next run asks only if it changes again.
+          files.push({ ...good, checked_at: now, http_last_modified: got.last_modified });
+          downloaded++;
+        } else {
+          if (good && got.release !== good.record_date) heldTo('bea_nipa', good, savedRows, got.rows);
+          await save('bea_nipa', got.release, BEA_URL, { rows: got.rows, labels: { series: 'BEA series code (A191RC: gross domestic product, current dollars)', period: 'Quarter', value: 'Millions of dollars, seasonally adjusted at annual rates, as published' }, request: got.request }, { more: { http_last_modified: got.last_modified } });
+          if (good && got.release !== good.record_date) keep(good);
+        }
+      }
+    } catch (err) {
+      if (good) files.push(good);
+      problem('bea_nipa', newestRelease?.record_date ?? null, reason(err), Boolean(good));
+    }
+  }
+
+  // BLS: the current decade, on every run, through version 1 of its API (no key; ten years at most). The current decade
+  // is that of the newest month FRED's CPI-U has, as this run took it or else as saved (see blsDecade), not of today's
+  // date. A saved earlier decade is kept, and asked for again only if its file is not intact.
+  {
+    const cpi = fredCpi ?? (usable(rawFile('fred_CPIAUCNS')) ? (await readSaved(rawFile('fred_CPIAUCNS'))).rows : null);
+    const decade = blsDecade(cpi, now);
+    const decades = previous.files.filter((f) => f.source === 'bls_cpi').sort(byKey);
+    for (const f of decades.filter((f) => f.record_date !== decade && intact.has(f.path))) keep(f);
+    for (const d of [...new Set([...decades.filter((f) => !intact.has(f.path)).map((f) => f.record_date), decade])]) {
+      await optional('bls_cpi', d, async () => {
+        const got = await fetchBls(d);
+        await save('bls_cpi', d, BLS_URL, { rows: got.rows, labels: { year: 'Year', period: 'M01 to M12: the month; M13: the annual average', value: 'Index, 1982-84=100, not seasonally adjusted, as published ("-" where BLS published none)', footnotes: 'Footnotes as published' }, request: got.request });
+      });
+    }
+  }
+
+  // The Census Bureau: three pinned files, downloaded only when not saved intact, and the newest vintage since 2020,
+  // found in its listing on every run (two requests) and downloaded (one). Every earlier vintage is kept.
+  {
+    const labels = { line: 'Line of the published file', place: 'US, or the two-letter code of a state, DC or Puerto Rico', fips: 'FIPS code as published (00: the nation)', name: 'Name as published', year: 'The year of the 1 July the estimate is for', population: 'Population on 1 July, as published' };
+    const saved = previous.files.filter((f) => f.source === 'census_population');
+    for (const [key, pin] of Object.entries(CENSUS_PINNED)) {
+      const f = saved.find((x) => x.record_date === key);
+      if (f && intact.has(f.path)) { keep(f); continue; }
+      await optional('census_population', key, async () => {
+        const got = await fetchCensus(key, pin.url, pin.title);
+        await save('census_population', key, pin.url, { rows: got.rows, labels, request: got.request });
+      });
+    }
+    const vintages = saved.filter((f) => !CENSUS_PINNED[f.record_date]).sort((a, b) => vintageOrder(a.record_date) - vintageOrder(b.record_date));
+    let found = null;
+    try {
+      found = await newestVintage();
+      const newestSaved = vintages.at(-1);
+      if (newestSaved && vintageOrder(found.key) < vintageOrder(newestSaved.record_date)) throw new Error(`The Census Bureau's listing has vintage ${found.key.slice(1)} as its newest, older than vintage ${newestSaved.record_date.slice(1)} saved here, so it is taken for a cut-off listing`);
+    } catch (err) {
+      found = null;
+      for (const f of vintages.filter((f) => intact.has(f.path))) files.push(f);
+      problem('census_population', vintages.at(-1)?.record_date ?? null, reason(err), vintages.some((f) => intact.has(f.path)));
+    }
+    if (found) {
+      for (const f of vintages.filter((f) => f.record_date !== found.key)) {
+        if (intact.has(f.path)) { keep(f); continue; }
+        await optional('census_population', f.record_date, async () => {
+          const got = await fetchCensus(f.record_date, f.url, `Vintage ${f.record_date.slice(1)}`);
+          await save('census_population', f.record_date, f.url, { rows: got.rows, labels, request: got.request });
+        });
+      }
+      await optional('census_population', found.key, async () => {
+        const got = await fetchCensus(found.key, found.url, found.title);
+        const before = vintages.filter((f) => f.record_date !== found.key && intact.has(f.path)).at(-1);
+        if (before && !usable(rawFile('census_population', found.key))) heldTo('census_population', before, (await readSaved(before.path)).rows, got.rows);
+        await save('census_population', found.key, found.url, { rows: got.rows, labels, request: got.request });
+      });
+    }
+  }
+
+  // ---- OMB: the pinned edition (OMB_EDITION) of the Historical Tables and the Public Budget Database ----
+  // Each file is downloaded only when it is not saved intact; otherwise it is carried into the manifest as it is and listed
+  // in `kept`. A pinned file is never downloaded again to be compared: an edition is not revised once published, and a
+  // newer one restates history and is moved to by a person. Files of an edition the pin has moved from are kept, and not
+  // read by the build. Then two probes look for the next edition, and only report it (see omb.mjs).
+  {
+    const E = OMB_EDITION;
+    const labels = { line: 'Row of the published worksheet', cells: 'Each cell by its column letter, as the workbook holds it: the text, or the number as written (Excel writes up to 17 digits: 4.0999999999999996 is 4.1)' };
+    const wanted = [...TABLE_IDS.map((t) => ['omb_historical_tables', `${E}-${t}`, () => fetchTable(E, t)]), ...DATABASE_FILES.map((k) => ['omb_budget_database', `${E}-${k}`, () => fetchDatabase(E, k)])];
+    for (const f of previous.files.filter((f) => ['omb_historical_tables', 'omb_budget_database'].includes(f.source) && !wanted.some(([src, key]) => src === f.source && key === f.record_date))) {
+      if (intact.has(f.path)) keep(f);
+      else log(`  ${f.path}: a file of an edition OpenGov no longer reads is missing or damaged, so it is left out of the manifest`);
+    }
+    for (const [src, key, get] of wanted) {
+      const f = usable(rawFile(src, key));
+      if (f) { keep(f); continue; }
+      await optional(src, key, async () => {
+        const got = await get();
+        await save(src, key, got.request.url, { rows: got.rows, labels, request: got.request }, { layout: 'rows' });
+      });
+    }
+    const probe = await probeEdition(E);
+    newer.push(...probe.newer);
+    for (const n of probe.newer) log(`  newer edition: ${n.message}`);
+    for (const u of probe.unreachable) log(`  could not look for a newer OMB edition (this is not counted as a problem): ${u}`);
+  }
+
+  // ---- CBO: the pinned vintages of its ten-year baseline (CBO_VINTAGES), each at the pinned commit (CBO_COMMIT) ----
+  // A file at a commit does not change, so each vintage saved intact from the pinned commit is carried into the manifest as it
+  // is and listed in `kept`; it is never downloaded again to be compared. One that is missing or damaged is downloaded. So is
+  // one saved from another commit, after a person has moved CBO_COMMIT: that answer is held to the saved copy like any other
+  // (no fewer than half its rows, and no entry of it lost: ENTRY in validate.mjs), so a correction CBO has made comes in only
+  // whole. A saved vintage that is no longer listed is kept, and not read by the build. Then the probe looks for a newer
+  // vintage in CBO's catalog, and only reports it (see cbo.mjs).
+  {
+    const labels = { date: 'The fiscal year, as CBO writes it (FY2026)', variable: 'CBO\'s name for the series (the dataset\'s schema.json describes each)', value: 'As published: billions of dollars, or for a variable ending _gdp_share a percentage of GDP. The first year of a vintage is actual; the years after it are projections' };
+    for (const f of previous.files.filter((f) => f.source === 'cbo_baseline' && !CBO_VINTAGES.includes(f.record_date))) {
+      if (intact.has(f.path)) keep(f);
+      else log(`  ${f.path}: a vintage OpenGov no longer reads is missing or damaged, so it is left out of the manifest`);
+    }
+    for (const vintage of CBO_VINTAGES) {
+      const f = usable(rawFile('cbo_baseline', vintage));
+      if (f && f.url === cboUrl(vintage, CBO_COMMIT)) { keep(f); continue; }
+      await optional('cbo_baseline', vintage, async () => {
+        const got = await fetchVintage(vintage, CBO_COMMIT);
+        await save('cbo_baseline', vintage, got.request.url, { rows: got.rows, labels, request: got.request }, { layout: 'rows' });
+      });
+    }
+    const probe = await probeVintages(CBO_VINTAGES);
+    newer.push(...probe.newer);
+    for (const n of probe.newer) log(`  newer vintage: ${n.message}`);
+    for (const u of probe.unreachable) log(`  could not look for a newer CBO baseline (this is not counted as a problem): ${u}`);
   }
 
   // Only each September statement and the newest month are kept. Last month's statement is given up for a
@@ -510,5 +742,5 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
   }
 
   log(`${files.length} files in the manifest: ${downloaded} downloaded (${changed.filter((c) => c.kind === 'new').length} new, ${changed.filter((c) => c.kind === 'revised').length} revised), ${compared.filter((c) => c.same).length} compared with the source and unchanged, ${notDue.length} not due${problems.length ? `, ${problems.length} could not be refreshed` : ''}`);
-  return { manifest, changed, problems, notDue, compared, retried, unpublished, downloaded };
+  return { manifest, changed, problems, notDue, compared, retried, unpublished, downloaded, kept, newer, cpi_changed: cpiChanged };
 }

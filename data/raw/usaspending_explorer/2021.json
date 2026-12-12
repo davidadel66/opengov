@@ -18,7 +18,7 @@
    "classes_per_account": 3,
    "class_min_share": 0.01,
    "recipients_kept": 15,
-   "concurrency": 2
+   "concurrency": 4
   },
   "end_date": "2021-09-30T00:00:00Z"
  },
@@ -9169,7 +9169,7 @@
    "id": "5261",
    "code": "4236",
    "account_number": "070-4236",
-   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security",
+   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security.",
    "amount": 3958696887.26
   },
   {
@@ -20501,7 +20501,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 5855182116.22,
-   "recipient_count": 2181,
+   "recipient_count": 2182,
    "recipients_kept": 15
   },
   {
@@ -20838,8 +20838,7 @@
    "name": "All recipients",
    "amount": 547691986.36,
    "recipient_count": 4998,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient",
@@ -21010,7 +21009,7 @@
    "federal_account": "4175",
    "object_class": "30",
    "id": "dde47d6b-a165-dbed-d5bd-a6e55ca6e591",
-   "name": "HUNTINGTON INGALLS INCORPORATED",
+   "name": "HUNTINGTON INGALLS INC",
    "amount": 9595097.67
   },
   {
@@ -21029,7 +21028,7 @@
    "object_class": "30",
    "name": "All recipients",
    "amount": -620536946.98,
-   "recipient_count": 901,
+   "recipient_count": 902,
    "recipients_kept": 15
   },
   {
@@ -21175,8 +21174,7 @@
    "name": "All recipients",
    "amount": 4563743331.09,
    "recipient_count": 5249,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient",
@@ -21529,7 +21527,7 @@
    "object_class": "20",
    "id": "fe5366b4-84c8-12ff-126f-f123de29819c",
    "name": "AMENTUM SERVICES, INC.",
-   "amount": 76583667.21
+   "amount": 76778578.51
   },
   {
    "level": "recipient",
@@ -21610,7 +21608,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 11013391715.16,
-   "recipient_count": 926,
+   "recipient_count": 927,
    "recipients_kept": 15
   },
   {
@@ -22258,7 +22256,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1467314680.63,
-   "recipient_count": 2135,
+   "recipient_count": 2134,
    "recipients_kept": 15
   },
   {
@@ -24532,8 +24530,7 @@
    "name": "All recipients",
    "amount": 243372573040.18,
    "recipient_count": 4938,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient_summary",
@@ -26139,8 +26136,7 @@
    "name": "All recipients",
    "amount": 229826294277.91,
    "recipient_count": 4530,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient_summary",
@@ -26295,8 +26291,7 @@
    "name": "All recipients",
    "amount": 27089079244.87,
    "recipient_count": 9752,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient",
@@ -27186,8 +27181,7 @@
    "name": "All recipients",
    "amount": 3775309891,
    "recipient_count": 4383,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient",
@@ -27636,8 +27630,7 @@
    "name": "All recipients",
    "amount": 9713356584.24,
    "recipient_count": 11824,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient_summary",
@@ -27792,8 +27785,7 @@
    "name": "All recipients",
    "amount": 9057943669.48,
    "recipient_count": 12613,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient_summary",
@@ -30457,8 +30449,7 @@
    "name": "All recipients",
    "amount": 1783481985.01,
    "recipient_count": 4019,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient",
@@ -34421,7 +34412,7 @@
    "object_class": "40",
    "id": "8e554ad4-15a3-9810-1c5c-b6d69adea428",
    "name": "TEXAS DIVISION OF EMERGENCY MANAGEMENT",
-   "amount": 9461233187.07
+   "amount": 9978414088.13
   },
   {
    "level": "recipient",
@@ -34518,15 +34509,6 @@
    "budget_function": "450",
    "federal_account": "5237",
    "object_class": "40",
-   "id": "e138afe2-4289-9a88-a3c0-e32c7028a545",
-   "name": "TEXAS DEPARTMENT OF PUBLIC SAFETY",
-   "amount": 687871132.68
-  },
-  {
-   "level": "recipient",
-   "budget_function": "450",
-   "federal_account": "5237",
-   "object_class": "40",
    "id": "9977abea-332d-4428-8907-4acbc4621c90",
    "name": "ILLINOIS EMERGENCY MANAGEMENT AGENCY AND OFFICE OF HOMELAND SECURITY",
    "amount": 682093559.71
@@ -34548,6 +34530,15 @@
    "id": "b8ef73f1-2ec6-8808-9c20-add167e4b667",
    "name": "NORTH CAROLINA DEPARTMENT OF PUBLIC SAFETY",
    "amount": 541010854.21
+  },
+  {
+   "level": "recipient",
+   "budget_function": "450",
+   "federal_account": "5237",
+   "object_class": "40",
+   "id": "0224b1f8-50b3-78f2-6e14-d5db9575ecf1",
+   "name": "EMERGENCY MGMT DEPARTMENT OF",
+   "amount": 529264331.4
   },
   {
    "level": "recipient_summary",
@@ -41159,8 +41150,7 @@
    "name": "All recipients",
    "amount": 1816670723.05,
    "recipient_count": 21423,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient",
@@ -45583,7 +45573,8 @@
    "name": "All recipients",
    "amount": 1556997295.39,
    "recipient_count": 64,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-12-02T17:37:36.453Z"
   },
   {
    "level": "recipient",

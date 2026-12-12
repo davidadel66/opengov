@@ -1,7 +1,8 @@
 // The Census workbook reader, on a small workbook made here: an .xlsx is a zip of XML.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSheet, parseStateTotals, worksheetRows, ROW_NUMBERS } from '../src/census.mjs';
+import { parseStateTotals, worksheetRows, ROW_NUMBERS } from '../src/census.mjs';
+import { readSheet } from '../src/xlsx.mjs';
 import { budgetTree } from '../src/build.mjs';
 
 /** A zip archive with its files stored uncompressed. */

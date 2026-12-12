@@ -24,7 +24,7 @@ const span = (dates) => {
  */
 export function updateSummary(fetched, built, fresh) {
   const lines = ['What this run did'];
-  const { manifest, changed, problems, notDue = [], compared = [], retried = { waiting: 0, tried: [], failed: [] }, unpublished = [], downloaded = manifest.files.length - notDue.length - compared.filter((c) => !c.downloaded).length } = fetched;
+  const { manifest, changed, problems, notDue = [], compared = [], retried = { waiting: 0, tried: [], failed: [] }, unpublished = [], kept = [], newer = [], cpi_changed: cpiChanged = [], downloaded = manifest.files.length - notDue.length - compared.filter((c) => !c.downloaded).length - kept.length } = fetched;
   // "Changed" is a file whose answer differs from the copy saved before. Usually the publisher has revised it;
   // it is also what a file looks like the first time it is saved after OpenGov changes what it asks for or keeps.
   const fresh_ = changed.filter((c) => c.kind === 'new').length, revised = changed.filter((c) => c.kind === 'revised').length;
@@ -39,6 +39,19 @@ export function updateSummary(fetched, built, fresh) {
     lines.push(`  Not asked for again: ${plural(list.length, 'file')} of ${SOURCES[source].title}. A year takes hundreds of requests, so the two newest years are downloaded again weekly and the older ones are compared with USAspending one per run; last checked ${span(list.map((x) => x.checked_at?.slice(0, 10)))}.`);
   }
   for (const u of unpublished) lines.push(`  Not published yet: ${SOURCES[u.source].title}, fiscal year ${u.record_date}.`);
+  // Files saved one per release, vintage or decade, and pinned files: only the newest is asked for (see fetch.mjs). Informational.
+  for (const [source, list] of bySource(kept)) lines.push(`  Kept as saved: ${plural(list.length, 'file')} of ${SOURCES[source].title} (earlier releases or a pinned edition; they are not asked for again).`);
+  for (const n of newer) lines.push(`  Newer edition published: ${n.message}`);
+  // A new BEA release: which fiscal years' GDP it changed, from the checks the build made of it (revision.gdp.<fy>).
+  for (const c of changed.filter((c) => c.source === 'bea_nipa')) {
+    const moved = built.validations.filter((v) => v.check_id.startsWith('revision.gdp.') && ['revised', 'fail'].includes(v.status) && v.ours !== null && v.theirs !== null);
+    const share = (v) => (v.ours - v.theirs) / v.theirs;
+    const most = [...moved].sort((a, b) => Math.abs(share(b)) - Math.abs(share(a)))[0];
+    const years = span(moved.map((v) => String(v.fiscal_year)));
+    const compared = built.validations.some((v) => v.check_id.startsWith('revision.gdp.') && v.status !== 'skipped');
+    lines.push(moved.length ? `  GDP revised: BEA's release of ${c.record_date} changed fiscal year${moved.length === 1 ? '' : 's'} ${years} (largest change ${share(most) >= 0 ? '+' : ''}${(share(most) * 100).toFixed(2)}%, ${most.fiscal_year}).` : compared ? `  GDP: BEA's release of ${c.record_date} is saved. It changed no fiscal year whose four quarters the release before had.` : `  GDP: BEA's release of ${c.record_date} is saved, the first here, so there is no earlier release to compare it with.`);
+  }
+  if (cpiChanged.length) lines.push(`  CPI-U months changed in FRED: ${cpiChanged.slice(0, 6).map((c) => `${c.month} (${c.was === '' ? 'empty' : c.was} when saved, ${c.now === '' ? 'empty' : c.now} now)`).join('; ')}${cpiChanged.length > 6 ? `; and ${cpiChanged.length - 6} more` : ''}. CPI-U is not revised as a rule, so look at FRED's series.`);
 
   // Recipient lists USAspending fails to return: what a download in this run kept or left open, and what was asked for again.
   for (const f of retried.failed ?? []) {
@@ -76,13 +89,29 @@ export function updateSummary(fetched, built, fresh) {
     // detail is normal. When USAspending cannot be reached it is not known whether there is anything to
     // download yet: that is said, and is not counted as data the site is missing.
     const maybeUnpublished = source === 'usaspending_explorer';
-    if (lost.length) lines.push(`    For ${which || plural(lost.length, 'file')} there is no saved copy${!shown ? ': its checks were not run' : maybeUnpublished ? ". USAspending publishes a year's detail some months into the year, so there may be nothing to download yet; that could not be asked" : ': the site has nothing to show for it'}.`);
-    if (shown && lost.length && !maybeUnpublished) gone.push(`${SOURCES[source].title}${which ? ` (${which})` : ''}`);
+    // An optional source (see sources.mjs): the site draws what is built from it only when it is there.
+    const optional = Boolean(SOURCES[source].optional);
+    // A source saved one file per release or vintage (see sources.mjs): each revises the one before and covers what it
+    // covered, so a release or vintage newer than every saved one, and not saved, has the newest saved one standing in
+    // for it. (A decade of BLS months does not cover the next decade, and BLS is used only to cross-check.)
+    const standIn = (p) => {
+      if (!shown || !['release', 'vintage'].includes(SOURCES[source].versioned) || !p.record_date) return undefined;
+      const keys = manifest.files.filter((f) => f.source === source).map((f) => f.record_date).sort();
+      return keys.length && keys.at(-1) < p.record_date ? keys.at(-1) : undefined;
+    };
+    for (const p of lost.filter(standIn)) lines.push(`    For ${p.record_date} there is no saved copy: until it is downloaded, the newest saved file, ${standIn(p)}, stands in for it, and the checks of ${p.record_date} are not run.`);
+    const none = lost.filter((p) => !standIn(p));
+    const whichNone = span(none.map((p) => p.record_date));
+    if (none.length) lines.push(`    For ${whichNone || plural(none.length, 'file')} there is no saved copy${!shown ? ': its checks were not run' : maybeUnpublished ? ". USAspending publishes a year's detail some months into the year, so there may be nothing to download yet; that could not be asked" : optional ? ': the site leaves out what is built from it, and its checks were not run, until it is downloaded' : ': the site has nothing to show for it'}.`);
+    if (shown && lost.length && !maybeUnpublished && !optional) gone.push(`${SOURCES[source].title}${which ? ` (${which})` : ''}`);
     const repeated = list.filter(again);
     if (repeated.length) {
       const whichAgain = span(repeated.map((p) => p.record_date));
       const detail = source === 'usaspending_explorer' || source === 'usaspending_state_detail';
-      lines.push(`    ${repeated.length === list.length ? 'The answer was' : `For ${repeated.length}, the answer was`} refused in the run before as well (first refused ${span(repeated.map((p) => p.refused_since.slice(0, 10)))}). Look at the source. If it has really withdrawn what is missing, delete the saved file to accept its answer.${detail ? ' While a year is refused, no older year of this source is compared with USAspending.' : ''}`);
+      // A source saved one file per release, vintage or decade keeps earlier files its publisher may no longer serve, so
+      // deleting one is not the general answer for it (see heldTo in fetch.mjs).
+      const advice = SOURCES[source].versioned ? 'Look at the source. A saved file of it may be an earlier release that the publisher no longer serves, so delete one only where the reason above says to.' : 'Look at the source. If it has really withdrawn what is missing, delete the saved file to accept its answer.';
+      lines.push(`    ${repeated.length === list.length ? 'The answer was' : `For ${repeated.length}, the answer was`} refused in the run before as well (first refused ${span(repeated.map((p) => p.refused_since.slice(0, 10)))}). ${advice}${detail ? ' While a year is refused, no older year of this source is compared with USAspending.' : ''}`);
       refusedAgain.push(`${SOURCES[source].title}${whichAgain ? ` (${whichAgain})` : ''}`);
     }
   }
@@ -94,9 +123,12 @@ export function updateSummary(fetched, built, fresh) {
   lines.push(`  Checks: ${c.pass} pass, ${c.fail} fail, ${c.revised} revised by Treasury, ${plural(c.known, 'known discrepancy', 'known discrepancies')}, ${c.skipped} not run${c.skipped ? ` (${plural(reasons.length, 'reason')}, each listed above under "Validation")` : ''}.`);
   if (undownloaded) lines.push(`    ${plural(undownloaded, 'check')} could not be run because the source to compare with was not downloaded.`);
 
-  const stale = fresh.filter((r) => r.status === 'fail'), unknown = fresh.filter((r) => r.status === 'skipped');
-  const confirmed = fresh.length - stale.length - unknown.length;
-  lines.push(`  Freshness: ${confirmed} of ${fresh.length} Treasury datasets confirmed as the newest Treasury has published${stale.length ? `; ${stale.length} are behind (${stale.map((r) => r.title).join(', ')})` : ''}${unknown.length ? `; ${unknown.length} could not be checked (${unknown[0].detail})` : ''}.`);
+  // Behind Treasury because this run could not download it: an optional source (see status.mjs), already listed
+  // above as not refreshed. That is not a failure; the saved copy stands in until the next run gets it.
+  const held = fresh.filter((r) => r.status === 'skipped' && r.not_downloaded);
+  const stale = fresh.filter((r) => r.status === 'fail'), unknown = fresh.filter((r) => r.status === 'skipped' && !r.not_downloaded);
+  const confirmed = fresh.length - stale.length - unknown.length - held.length;
+  lines.push(`  Freshness: ${confirmed} of ${fresh.length} Treasury datasets confirmed as the newest Treasury has published${stale.length ? `; ${stale.length} are behind (${stale.map((r) => r.title).join(', ')})` : ''}${held.length ? `; ${held.length} ${held.length === 1 ? 'is' : 'are'} behind because ${held.length === 1 ? 'it' : 'they'} could not be downloaded in this run, as listed above (${held.map((r) => r.title).join(', ')})` : ''}${unknown.length ? `; ${unknown.length} could not be checked (${unknown[0].detail})` : ''}.`);
 
   const failures = [];
   if (c.fail) failures.push(`${plural(c.fail, 'check')} failed`);

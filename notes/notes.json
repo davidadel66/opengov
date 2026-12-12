@@ -9,10 +9,11 @@
   },
   {
     "id": "debt-vs-deficit",
-    "figures": ["debt.total", "debt.history.*", "balance", "flow.deficit"],
+    "figures": ["debt.total", "debt.history.*", "debt.public", "debt.intragov", "debt.public_budget", "financing.*", "balance", "flow.deficit"],
     "title": "The debt does not rise by exactly the deficit",
-    "body": "The deficit is one year's gap between money in and money out. The national debt shown here is total public debt outstanding, which also includes money the government owes to its own trust funds, and it moves with changes in the Treasury's cash balance and federal lending. In most years the debt rises by more than the deficit.",
+    "body": "The deficit is one year's gap between money in and money out. Table 6 of the Monthly Treasury Statement (means of financing) lists, line by line, what else the government had to borrow for or could borrow less because of: loans made through federal programs, changes in Treasury's cash and other assets, interest owed but not yet paid, and transactions not counted in the year's deficit. They take the deficit to borrowing from the public, the change in debt held by the public as the budget measures it. Total public debt outstanding moves by yet another amount, because it also counts what the government owes its own trust funds and other accounts.",
     "sources": [
+      { "label": "Monthly Treasury Statement, Table 6: Means of Financing the Deficit or Disposition of Surplus", "url": "https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/" },
       { "label": "Treasury, Understanding the National Deficit", "url": "https://fiscaldata.treasury.gov/americas-finance-guide/national-deficit/" },
       { "label": "Debt to the Penny, dataset notes", "url": "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/" }
     ],
@@ -21,9 +22,13 @@
   {
     "id": "not-inflation-adjusted",
     "figures": ["receipts.total", "outlays.total", "debt.history.*"],
-    "title": "Dollar amounts are not adjusted for inflation",
-    "body": "Every amount on this site is in the dollars of its own year, exactly as Treasury published it. A dollar in 2015 bought more than a dollar today, so comparisons across many years overstate real growth.",
-    "sources": [],
+    "title": "Dollar amounts are in the dollars of their own year unless converted",
+    "body": "Every amount is first given in the dollars of its own year, exactly as it was published. A dollar in 2015 bought more than a dollar today, so comparisons across many years overstate real growth. The site can convert an amount to the dollars of its base year with CPI-U (the Bureau of Labor Statistics' consumer price index, through FRED), to a share of GDP (the Bureau of Economic Analysis, the mean of the fiscal year's four quarters), or per person (the Census Bureau's estimate for 1 July of the fiscal year), and every converted amount says what it was converted with.",
+    "sources": [
+      { "label": "Bureau of Labor Statistics, CPI for All Urban Consumers (CPI-U), series CUUR0000SA0", "url": "https://data.bls.gov/timeseries/CUUR0000SA0" },
+      { "label": "Bureau of Economic Analysis, Gross Domestic Product", "url": "https://www.bea.gov/data/gdp/gross-domestic-product" },
+      { "label": "Census Bureau, Population Estimates Program", "url": "https://www.census.gov/programs-surveys/popest.html" }
+    ],
     "added": "2026-11-28"
   }
 ]

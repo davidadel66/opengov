@@ -6,9 +6,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { ROOT, skip, requireDatabase, one, all, exact, cents, abs } from './database.mjs';
-import { STATES, STATE_FIPS } from '../src/sources.mjs';
+import { ROOT, skip, requireDatabase, one, all, exact, cents, abs, excused, tableOneDone, unsaved } from './database.mjs';
+import { STATES, STATE_FIPS, OMB_EDITION, CBO_VINTAGES } from '../src/sources.mjs';
 import { PURPOSE_FIGURES } from '../src/build.mjs';
+import { readTable, subfunctionRows, columnCell, functionOf, FUNCTIONS } from '../src/history.mjs';
+import { ACCOUNTS_FROM } from '../src/accounts.mjs';
 
 requireDatabase();
 
@@ -17,11 +19,12 @@ test('no validation is failing', { skip }, () => {
   assert.deepEqual(failing, []);
 });
 
-test('no check went unrun because a source was not downloaded', { skip }, () => {
+test('no check went unrun because a source was not downloaded, unless the last download reported that it could not get it', { skip }, () => {
   // A check may be recorded as not run because the other source does not cover the year or has not
-  // published it yet. It may not be because a file that should have been downloaded is not there.
+  // published it yet. It may not be because a file that should have been downloaded is not there, unless the
+  // download said so: an optional source it could not get is listed in the manifest under `problems`.
   const missing = all("SELECT fiscal_year, check_id, detail FROM validations WHERE status = 'skipped' AND (detail LIKE '%not downloaded%' OR detail LIKE '%could not be downloaded%' OR detail LIKE '%not built%')");
-  assert.deepEqual(missing, []);
+  assert.deepEqual(missing.filter((v) => !excused(v)), []);
   assert.equal(one("SELECT COUNT(*) AS n FROM validations WHERE status = 'skipped' AND (detail IS NULL OR detail = '')").n, 0);
 });
 
@@ -30,17 +33,36 @@ test('every check that should exist for a year is recorded, run or not', { skip 
   const statements = one('SELECT COUNT(*) AS n FROM fiscal_years WHERE has_statement = 1').n;
   const finished = one('SELECT COUNT(*) AS n FROM fiscal_years WHERE has_statement = 1 AND complete = 1').n;
   assert.ok(statements >= 13 && finished >= 12);
-  // Per statement: 13 internal checks and Table 1 on the three totals, all run.
-  assert.equal(count("check_id LIKE 'internal.%' AND status = 'pass'"), statements * 13);
-  assert.equal(count("check_id LIKE 'cross_table.%' AND status = 'pass'"), statements * 3);
+  // Per statement: 13 internal checks and Table 1 on the three totals, all run. (Table 1's wait instead when the last
+  // download reported it could not get that statement's Table 1, and has no copy of it: see `tableOneDone`.)
+  assert.equal(count("check_id GLOB 'internal.[0-9]*' AND status = 'pass'"), statements * 13);
+  assert.equal(tableOneDone(all("SELECT fiscal_year, check_id, status, detail FROM validations WHERE kind = 'cross_table'")).length, statements * 3);
   assert.equal(count("kind = 'completeness'"), statements * 3);
+  // Per statement: Tables 6, 6-D and 8 and the split of the debt, 22 checks, each recorded. Every one runs, except the
+  // three that compare Table 6 with the debt at the close of a year, which wait for the year in progress to end.
+  // (Or a table the last download reported it could not get, and has no copy of: see `excused`.)
+  const DEBT = "(check_id LIKE 'internal.mts6.%' OR check_id IN ('cross_table.mts6.deficit', 'cross_dataset.mts6.public', 'cross_dataset.mts6.intragov', 'cross_dataset.mts6.total_change', 'internal.debt_split', 'internal.mts6d.levels', 'cross_table.mts6d.total', 'internal.mts8.excess', 'cross_table.mts8.receipts', 'cross_table.mts8.outlays', 'cross_table.mts8.oasi', 'cross_table.mts8.di', 'cross_table.mts8.hi', 'cross_table.mts8.smi', 'cross_table.mts8.holdings'))";
+  const debt = all(`SELECT v.fiscal_year, v.check_id, v.status, v.detail, y.complete FROM validations v JOIN fiscal_years y ON y.fiscal_year = v.fiscal_year WHERE ${DEBT}`);
+  const yearEnd = (v) => !v.complete && v.check_id.startsWith('cross_dataset.mts6.');
+  assert.equal(debt.length, statements * 22);
+  assert.equal(debt.filter((v) => yearEnd(v) && v.status === 'skipped').length, (statements - finished) * 3);
+  assert.deepEqual(debt.filter((v) => v.status === 'skipped' && !yearEnd(v) && !excused(v)), []);
+  assert.deepEqual(debt.filter((v) => v.status !== 'skipped' && !['pass', 'known'].includes(v.status)), []);
+  // Per statement: Interest Expense against Table 5, twice, and the average interest rates' missing second publisher.
+  assert.equal(count("check_id IN ('cross_dataset.interest_expense.public', 'cross_dataset.interest_expense.gas', 'cross_dataset.avg_rate')"), statements * 3);
+  assert.equal(count("check_id = 'cross_dataset.avg_rate' AND status = 'skipped' AND detail = 'No second publisher of this series.'"), statements);
+  // Table OFS-2: three checks for every fiscal year with a statement or a quarter of OFS-2.
+  const ofs2Years = one(`SELECT COUNT(*) AS n FROM (SELECT fiscal_year FROM fiscal_years WHERE has_statement = 1 UNION SELECT CAST(substr(period, 1, 4) AS INTEGER) + (CAST(substr(period, 6, 2) AS INTEGER) >= 10) FROM series_values WHERE source_id = 'ofs2_ownership')`).n;
+  assert.equal(count("check_id IN ('internal.ofs2.private', 'internal.ofs2.total', 'cross_dataset.ofs2.total')"), ofs2Years * 3);
   // Per finished year: three revision checks, four on the revised totals, three against FRED, each recorded.
-  assert.equal(count("kind = 'revision'"), finished * 3);
+  assert.equal(count("check_id IN ('revision.receipts', 'revision.outlays', 'revision.balance')"), finished * 3);
+  // And one for each type of receipt, purpose, and agency, against the next September statement.
+  assert.equal(count("kind = 'revision' AND check_id LIKE 'revision.part.%'"), one("SELECT COUNT(*) AS n FROM figures f JOIN fiscal_years y ON y.fiscal_year = f.fiscal_year AND y.complete = 1 AND y.has_statement = 1 WHERE f.kind IN ('receipt', 'function', 'agency')").n);
   assert.equal(count("check_id LIKE 'latest.%'"), finished * 4);
   assert.equal(count("check_id LIKE 'external.fred_FY%'"), finished * 3);
   // FRED's three totals have run for every finished year, except that the newest may not be published there yet.
   assert.ok(count("check_id LIKE 'external.fred_FY%' AND status = 'pass'") >= (finished - 1) * 3);
-  assert.equal(count("check_id LIKE 'external.fred_FY%' AND status = 'skipped' AND detail != 'FRED has not published this year yet.'"), 0);
+  assert.deepEqual(all("SELECT fiscal_year, check_id, detail FROM validations WHERE check_id LIKE 'external.fred_FY%' AND status = 'skipped' AND detail != 'FRED has not published this year yet.'").filter((v) => !excused(v)), []);
   // Every total published "as last revised" has been checked for consistency, and every one that comes
   // from a September statement has been confirmed by that statement's prior-year column.
   const latest = (where = '1') => one(`SELECT COUNT(*) AS n FROM figures WHERE kind = 'latest_total' AND ${where}`).n;
@@ -48,6 +70,36 @@ test('every check that should exist for a year is recorded, run or not', { skip 
   assert.equal(count("check_id = 'latest.consistent' AND status = 'pass'") * 3, latest());
   assert.equal(count("check_id IN ('latest.receipts', 'latest.outlays', 'latest.balance') AND status = 'pass'"), latest("substr(record_date, 6, 2) = '09'"));
   assert.ok(latest("substr(record_date, 6, 2) = '09'") >= 33);
+});
+
+test('each part of a finished year is checked against the next September statement, run wherever that statement exists', { skip }, () => {
+  // Worked out here from the stored figures: the same id's prior-year amount in the next fiscal year's September statement.
+  const parts = exact(`
+    SELECT f.fiscal_year, f.id, f.value_cents AS ours, n.prior_cents AS theirs, n.record_date AS later, v.status, v.ours_cents, v.theirs_cents, v.detail
+    FROM figures f
+    JOIN fiscal_years y ON y.fiscal_year = f.fiscal_year AND y.complete = 1 AND y.has_statement = 1
+    LEFT JOIN fiscal_years ny ON ny.fiscal_year = f.fiscal_year + 1 AND ny.complete = 1 AND ny.has_statement = 1
+    LEFT JOIN figures n ON n.fiscal_year = ny.fiscal_year AND n.id = f.id
+    LEFT JOIN validations v ON v.fiscal_year = f.fiscal_year AND v.check_id = 'revision.part.' || f.id
+    WHERE f.kind IN ('receipt', 'function', 'agency')`);
+  assert.ok(parts.length > 0);
+  const off = [];
+  let revised = 0;
+  for (const p of parts) {
+    const at = `FY${p.fiscal_year} ${p.id}`;
+    if (p.status === null) { off.push(`${at}: no check`); continue; }
+    if (p.theirs === null) {
+      // Nothing to compare with: recorded as not run, with the reason.
+      if (p.status !== 'skipped' || !p.detail) off.push(`${at}: ${p.status} with nothing to compare`);
+      continue;
+    }
+    if (p.ours_cents !== p.ours || p.theirs_cents !== p.theirs) off.push(`${at}: compared ${p.ours_cents} with ${p.theirs_cents}, not ${p.ours} with ${p.theirs}`);
+    const expected = p.ours === p.theirs ? 'pass' : 'revised';
+    if (p.status !== expected) off.push(`${at}: ${p.status}, expected ${expected}`);
+    if (p.status === 'revised') revised++;
+  }
+  assert.deepEqual(off, []);
+  assert.ok(revised > 0, 'no part of any year was restated');
 });
 
 test('every year-end debt figure has both of its checks recorded, and the ones that can run have run', { skip }, () => {
@@ -73,13 +125,21 @@ test('every year-end debt figure has both of its checks recorded, and the ones t
 });
 
 test('a known discrepancy names both amounts, and they are the amounts compared', { skip }, () => {
-  const known = JSON.parse(readFileSync(join(ROOT, 'validation/known-discrepancies.json'), 'utf8'));
+  // A grouped entry gives a pair of amounts for each fiscal year it covers, and one explanation for them all.
+  const file = JSON.parse(readFileSync(join(ROOT, 'validation/known-discrepancies.json'), 'utf8'));
+  const known = file.flatMap((k) => (k.years ? Object.entries(k.years).map(([fy, a]) => ({ ...k, fiscal_year: Number(fy), ours: a.ours, theirs: a.theirs, grouped: true })) : [k]));
   const rows = exact("SELECT fiscal_year, check_id, ours_cents, theirs_cents FROM validations WHERE status = 'known'");
   assert.equal(rows.length, known.length);
   for (const k of known) {
     const r = rows.find((r) => Number(r.fiscal_year) === k.fiscal_year && r.check_id === k.check_id);
     assert.ok(r, `FY${k.fiscal_year} ${k.check_id} is no longer a known discrepancy`);
     assert.deepEqual([r.ours_cents, r.theirs_cents], [cents(k.ours), cents(k.theirs)]);
+    // Each grouped entry says whether its cause was found, and its explanation says the same: what the cause is, or that it was not found.
+    if (k.grouped) {
+      assert.equal(typeof k.cause_found, 'boolean', k.check_id);
+      assert.match(k.explanation, k.cause_found ? /Cause: / : /Cause not found/, k.check_id);
+      continue;
+    }
     // The explanation quotes the same two figures it pins (FRED's in millions).
     const withCommas = (text) => Number(text).toLocaleString('en-US', { minimumFractionDigits: 2 });
     assert.ok(k.explanation.includes(`$${withCommas(k.ours)}`), `FY${k.fiscal_year}: the explanation does not quote ${k.ours}`);
@@ -95,6 +155,19 @@ test('every fiscal year with a statement has the headline figures', { skip }, ()
   // Money in minus money out is the published balance, to the cent.
   const value = (fy, id) => exact('SELECT value_cents FROM figures WHERE fiscal_year = ? AND id = ?', fy, id)[0].value_cents;
   for (const r of rows) assert.equal(value(r.fiscal_year, 'receipts.total') - value(r.fiscal_year, 'outlays.total'), value(r.fiscal_year, 'balance'), `FY${r.fiscal_year} balance`);
+});
+
+test('the summary gives the two parts of the debt, as the figures give them', { skip }, () => {
+  const rows = exact('SELECT fiscal_year, held_by_public_usd, intragov_usd FROM v_summary');
+  const value = new Map(exact("SELECT fiscal_year, id, value_cents FROM figures WHERE id IN ('debt.public', 'debt.intragov')").map((r) => [`${r.fiscal_year}|${r.id}`, r.value_cents]));
+  let years = 0;
+  for (const r of rows) {
+    const pub = value.get(`${r.fiscal_year}|debt.public`), gov = value.get(`${r.fiscal_year}|debt.intragov`);
+    assert.deepEqual([r.held_by_public_usd, r.intragov_usd], [pub === undefined ? null : Number(pub) / 100, gov === undefined ? null : Number(gov) / 100], `FY${r.fiscal_year}`);
+    if (pub !== undefined) years++;
+  }
+  // Every year with a statement has them.
+  assert.equal(BigInt(years), exact('SELECT COUNT(*) AS n FROM fiscal_years WHERE has_statement = 1')[0].n);
 });
 
 test('the summary gives the debt its own date: the statement’s in a finished year, a later day in the year in progress', { skip }, () => {
@@ -156,8 +229,39 @@ test('the amounts a check compared are stored with their exact difference, and F
 
 test('every check that must be exact has a tolerance of zero and a difference of zero', { skip }, () => {
   // Treasury's numbers against Treasury's, and FRED's annual totals: equal to the cent or not a pass.
-  const loose = all("SELECT fiscal_year, check_id, tolerance_cents, diff_cents FROM validations WHERE status = 'pass' AND check_id NOT LIKE 'external.fred_GFDEBTN' AND kind != 'completeness' AND (tolerance_cents != 0 OR diff_cents != 0)");
+  // (OMB's checks are held to OMB's rounding: see below.)
+  const loose = all("SELECT fiscal_year, check_id, tolerance_cents, diff_cents FROM validations WHERE status = 'pass' AND check_id NOT IN ('external.fred_GFDEBTN', 'cross_dataset.mts6.public', 'cross_dataset.mts6.total_change', 'internal.ofs2.private', 'internal.ofs2.total', 'cross_dataset.ofs2.total', 'external.gdp_omb') AND check_id NOT LIKE '%.omb.%' AND check_id NOT LIKE 'compilation.cbo.%' AND kind != 'completeness' AND (tolerance_cents != 0 OR diff_cents != 0)");
   assert.deepEqual(loose, []);
+  // CBO publishes billions of dollars to three decimals: its first, actual year against Treasury's totals within $1 million,
+  // one unit of its last digit. A difference beyond is a known discrepancy, never a wider tolerance.
+  for (const r of all("SELECT fiscal_year, check_id, tolerance_cents, diff_cents, status FROM validations WHERE check_id LIKE 'compilation.cbo.%' AND status != 'skipped'")) {
+    assert.equal(r.tolerance_cents, 100_000_000, `FY${r.fiscal_year} ${r.check_id}`);
+    assert.equal(r.status, Math.abs(r.diff_cents) <= r.tolerance_cents ? 'pass' : 'known', `FY${r.fiscal_year} ${r.check_id}`);
+  }
+  // OMB publishes millions of dollars: its sums within its rounding, its tables against each other exactly or within $1 million,
+  // and against Treasury within $3 million. A difference beyond is a known discrepancy, never a wider tolerance.
+  const OMB = { 'internal.omb.receipts_parts': 500_000_000, 'internal.omb.functions_parts': 1_000_000_000, 'internal.omb.balance': 100_000_000, 'cross_table.omb.totals': 0, 'cross_table.omb.functions_3_2': 100_000_000, 'internal.omb.pbd_functions': 100_000_000, 'internal.omb.pbd_subfunctions': 100_000_000, 'internal.omb.pbd_budget_authority': 100_000_000, 'compilation.omb.fed_holdings': 10_000_000_000 };
+  const omb = all("SELECT fiscal_year, check_id, tolerance_cents, diff_cents, status FROM validations WHERE (check_id LIKE 'internal.omb.%' OR check_id LIKE 'cross_table.omb.%' OR check_id LIKE 'compilation.omb.%') AND check_id != 'cross_table.omb.ratio_1_2' AND status != 'skipped'");
+  for (const r of omb) {
+    assert.equal(r.tolerance_cents, OMB[r.check_id] ?? 300_000_000, `FY${r.fiscal_year} ${r.check_id}`);
+    // A check of many rows passes when each row is within the tolerance; its amounts are the sums of them all.
+    if (!/functions_3_2|pbd_/.test(r.check_id)) assert.equal(r.status, Math.abs(r.diff_cents) <= r.tolerance_cents ? 'pass' : 'known', `FY${r.fiscal_year} ${r.check_id}`);
+  }
+  // Table OFS-2 publishes billions to one decimal: its own sums within its rounding ($0.2 billion over nine owners,
+  // $0.1 billion over two), and its total within half its last digit of Debt to the Penny's. Never wider.
+  const ROUNDING = { 'internal.ofs2.private': 20_000_000_000, 'internal.ofs2.total': 10_000_000_000, 'cross_dataset.ofs2.total': 5_000_000_000 };
+  const bulletin = all("SELECT fiscal_year, check_id, tolerance_cents, diff_cents, status FROM validations WHERE check_id IN ('internal.ofs2.private', 'internal.ofs2.total', 'cross_dataset.ofs2.total') AND status != 'skipped'");
+  for (const r of bulletin) {
+    assert.equal(r.tolerance_cents, ROUNDING[r.check_id], `FY${r.fiscal_year} ${r.check_id}`);
+    assert.equal(r.status, Math.abs(r.diff_cents) <= r.tolerance_cents ? 'pass' : 'known', `FY${r.fiscal_year} ${r.check_id}`);
+  }
+  // Table 6 against Debt to the Penny (held by the public) and Historical Debt Outstanding (the change in total debt): within a million dollars.
+  const million = all("SELECT fiscal_year, check_id, tolerance_cents, diff_cents, status FROM validations WHERE check_id IN ('cross_dataset.mts6.public', 'cross_dataset.mts6.total_change') AND status != 'skipped'");
+  assert.ok(million.length > 0);
+  for (const r of million) {
+    assert.equal(r.tolerance_cents, 100_000_000, `FY${r.fiscal_year} ${r.check_id}`);
+    assert.equal(r.status, Math.abs(r.diff_cents) <= 100_000_000 ? 'pass' : 'known', `FY${r.fiscal_year} ${r.check_id}`);
+  }
   // FRED's debt figure is in whole millions: within one of its units, and never by a share of the debt.
   const fred = all("SELECT fiscal_year, tolerance_cents, diff_cents, status FROM validations WHERE check_id = 'external.fred_GFDEBTN' AND status != 'skipped'");
   assert.ok(fred.length >= 49);
@@ -165,10 +269,46 @@ test('every check that must be exact has a tolerance of zero and a difference of
     assert.equal(r.tolerance_cents, 100_000_000, `FY${r.fiscal_year}`);
     assert.equal(r.status, Math.abs(r.diff_cents) <= 100_000_000 ? 'pass' : 'known', `FY${r.fiscal_year}`);
   }
-  // A revision is recorded as one only below 1% of the year's spending.
-  for (const r of all("SELECT v.fiscal_year, v.check_id, v.diff_cents, f.value_cents AS outlays FROM validations v JOIN figures f ON f.fiscal_year = v.fiscal_year AND f.id = 'outlays.total' WHERE v.status = 'revised'")) {
+  // A revision by Treasury is recorded as one only below 1% of the year's spending.
+  for (const r of all("SELECT v.fiscal_year, v.check_id, v.diff_cents, f.value_cents AS outlays FROM validations v JOIN figures f ON f.fiscal_year = v.fiscal_year AND f.id = 'outlays.total' WHERE v.status = 'revised' AND v.check_id NOT LIKE 'revision.gdp.%' AND v.check_id NOT LIKE 'revision.population.%' AND v.check_id != 'external.gdp_omb'")) {
     assert.ok(Math.abs(r.diff_cents) <= r.outlays * 0.01, `FY${r.fiscal_year} ${r.check_id}`);
   }
+  // BEA's GDP against OMB's Table 10.1: within $50 million a pass; beyond, BEA's revision since OMB's edition up to 5%; never wider.
+  const gdpOmb = all("SELECT fiscal_year, status, theirs_cents, diff_cents, tolerance_cents FROM validations WHERE check_id = 'external.gdp_omb' AND status != 'skipped'");
+  assert.ok(gdpOmb.length > 0);
+  for (const r of gdpOmb) {
+    assert.equal(r.tolerance_cents, 5_000_000_000, `FY${r.fiscal_year}`);
+    assert.equal(r.status, Math.abs(r.diff_cents) <= r.tolerance_cents ? 'pass' : Math.abs(r.diff_cents) <= r.theirs_cents * 0.05 ? 'revised' : 'fail', `FY${r.fiscal_year}`);
+  }
+  // One by BEA, only up to 5% of the fiscal year's GDP in the release before; and it is exact otherwise.
+  for (const r of all("SELECT fiscal_year, check_id, status, ours_cents, theirs_cents, diff_cents, tolerance_cents FROM validations WHERE check_id LIKE 'revision.gdp.%' AND status != 'skipped'")) {
+    assert.equal(r.tolerance_cents, 0, `FY${r.fiscal_year}`);
+    assert.equal(r.status, r.diff_cents === 0 ? 'pass' : Math.abs(r.diff_cents) <= r.theirs_cents * 0.05 ? 'revised' : 'fail', `FY${r.fiscal_year}`);
+  }
+});
+
+test('every value of a series is a published row of its saved file, with the same text', { skip }, () => {
+  // The names each series is published under, written out here from Treasury's tables, apart from src/debt.mjs; matched
+  // without regard to case, spaces or punctuation (Treasury once published "Total Marketable" as "TotalMarketable").
+  const NAMES = {
+    avg_interest_rates: { field: 'avg_interest_rate_amt', date: 'record_date', name: 'security_desc', series: { total: 'Total Interest-bearing Debt', marketable: 'Total Marketable', bills: 'Treasury Bills', notes: 'Treasury Notes', bonds: 'Treasury Bonds', tips: 'Treasury Inflation-Protected Securities (TIPS)', frn: 'Treasury Floating Rate Notes (FRN)', gas: 'Government Account Series' } },
+    ofs2_ownership: { field: 'securities_bil_amt', date: 'end_of_month', name: 'securities_owner', series: { total: 'Total Public Debt', fed_and_accounts: 'Federal Reserve And Government Accounts', privately_held: 'Total Privately Held', depository_institutions: 'Depository Institutions', savings_bonds: 'U.S. Savings Bonds', private_pensions: 'Pension Funds - Private', state_local_pensions: 'Pension Funds - State And Local Governments', insurance_companies: 'Insurance Companies', mutual_funds: 'Mutual Funds', state_local_governments: 'State And Local Governments', foreign_and_international: 'Foreign And International', other_investors: 'Other Investors' } },
+  };
+  const bare = (text) => String(text).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const off = [];
+  for (const [source, { field, date, name, series }] of Object.entries(NAMES)) {
+    const raw = Map.groupBy(all('SELECT data FROM raw_rows WHERE source_id = ?', source).map((r) => JSON.parse(r.data)), (r) => r[date]);
+    const values = all('SELECT series, period, value_text, raw_path FROM series_values WHERE source_id = ?', source);
+    for (const v of values) {
+      const rows = (raw.get(v.period) ?? []).filter((r) => bare(r[name]) === bare(series[v.series]));
+      const text = rows[0]?.[field] === 'null' ? null : rows[0]?.[field];
+      if (rows.length !== 1 || text !== v.value_text || v.raw_path !== `data/raw/${source}.json`) off.push(`${source} ${v.series} ${v.period}: stored ${v.value_text}, saved ${rows.map((r) => r[field]).join(' and ') || 'nothing'}`);
+    }
+    // And every saved row of a series followed is stored.
+    const followed = [...raw.values()].flat().filter((r) => Object.values(series).some((n) => bare(n) === bare(r[name])));
+    if (followed.length !== values.length) off.push(`${source}: ${followed.length} saved rows of the series followed, ${values.length} stored`);
+  }
+  assert.deepEqual(off, []);
 });
 
 test('every row a figure cites exists in the saved raw data with the same amount', { skip }, () => {
@@ -438,6 +578,70 @@ test('USAspending detail: every purpose with an amount has programs, and they ad
   assert.deepEqual(withMoney.filter((p) => p.programs === 0n || p.parts !== p.whole), []);
   // The only purposes without programs: "Unreported Data", which has no code, and a purpose with no amount.
   assert.deepEqual([...new Set(purposes.filter((p) => p.programs === 0n).map((p) => p.name))].sort(), ['Governmental Receipts', 'Unreported Data']);
+});
+
+test('OMB: every check of its tables against themselves and each other passes in every year; every comparison with Treasury is a pass or a known discrepancy', { skip }, () => {
+  const omb = all("SELECT fiscal_year, check_id, status, detail FROM validations WHERE check_id LIKE 'internal.omb.%' OR check_id LIKE 'cross_table.omb.%' OR check_id LIKE 'compilation.omb.%' OR check_id = 'external.gdp_omb'");
+  // Run only once the pinned edition is saved; until then each is recorded once, not run, naming what is missing.
+  if (omb.every((r) => r.fiscal_year === null)) return assert.ok(omb.every((r) => r.status === 'skipped' && /^Not run: .* not saved\.$/.test(r.detail)));
+  const own = omb.filter((r) => /^(internal|cross_table)\.omb\./.test(r.check_id));
+  assert.ok(own.length > 500);
+  assert.deepEqual(own.filter((r) => r.status !== 'pass').map((r) => [r.fiscal_year, r.check_id, r.status]), []);
+  // Each of the nine rules has a result for every year it covers, from 1940 or the table's first year.
+  for (const [id, from] of [['internal.omb.receipts_parts', 1940], ['internal.omb.functions_parts', 1940], ['internal.omb.balance', 1940], ['cross_table.omb.totals', 1940], ['cross_table.omb.ratio_1_2', 1940], ['cross_table.omb.functions_3_2', 1962], ['internal.omb.pbd_functions', 1962], ['internal.omb.pbd_budget_authority', 1976], ['internal.omb.pbd_subfunctions', 2015]]) {
+    const years = own.filter((r) => r.check_id === id).map((r) => r.fiscal_year);
+    assert.deepEqual(years, Array.from({ length: years.length }, (_, i) => from + i), id);
+  }
+  const compared = omb.filter((r) => r.check_id.startsWith('compilation.omb.'));
+  assert.deepEqual(compared.filter((r) => !['pass', 'known'].includes(r.status) && !(r.status === 'skipped' && /^No September statement/.test(r.detail ?? ''))).map((r) => [r.fiscal_year, r.check_id, r.status, r.detail]), []);
+  assert.deepEqual(omb.filter((r) => r.check_id === 'external.gdp_omb' && !['pass', 'revised', 'skipped'].includes(r.status)), []);
+});
+
+test('OMB accounts: stored for each year from 2015 to OMB\'s last actual year, each subfunction\'s within $1 million of Table 3.2; the request only as an estimate or a request, after the last actual year', { skip }, () => {
+  const table = (t) => all("SELECT data FROM raw_rows WHERE source_id = 'omb_historical_tables' AND record_date = ? ORDER BY line", `${OMB_EDITION}-${t}`).map((r) => JSON.parse(r.data));
+  const rows = table('3.2'), t11 = table('1.1');
+  if (!rows.length || !t11.length) return assert.deepEqual([one('SELECT COUNT(*) AS n FROM budget_accounts').n, one('SELECT COUNT(*) AS n FROM projections WHERE publisher = ?', 'Office of Management and Budget').n], [0, 0]);
+  const t32 = readTable('3.2', { rows }), last = readTable('1.1', { rows: t11 }).last;
+  const s32 = subfunctionRows(t32);
+  const sums = new Map(exact('SELECT fiscal_year, subfunction_code, SUM(outlays_cents) AS c FROM budget_accounts GROUP BY 1, 2').map((r) => [`${r.fiscal_year}|${r.subfunction_code}`, r.c]));
+  assert.deepEqual(all('SELECT DISTINCT fiscal_year AS y, edition FROM budget_accounts ORDER BY 1').map((r) => [r.y, r.edition]), Array.from({ length: last - ACCOUNTS_FROM + 1 }, (_, i) => [ACCOUNTS_FROM + i, OMB_EDITION]));
+  for (let fy = ACCOUNTS_FROM; fy <= last; fy++) {
+    for (const [code, row] of s32.subfunctions) {
+      if (!FUNCTIONS.find((f) => f.code === functionOf(code))?.id) continue;
+      const own = columnCell(t32, row, fy).cents ?? 0n, parts = sums.get(`${fy}|${code}`) ?? 0n;
+      assert.ok(abs(own - parts) <= 100_000_000n, `${fy} ${code}: Table 3.2 ${own} cents, accounts ${parts} cents`);
+    }
+  }
+  // An account's function is its subfunction's; none is stored without outlays or budget authority.
+  assert.deepEqual(all("SELECT * FROM budget_accounts WHERE function_code != substr(subfunction_code, 1, 2) || '0' OR (outlays_cents = 0 AND COALESCE(budget_authority_cents, 0) = 0) OR row_count < 1"), []);
+  const request = all('SELECT DISTINCT kind, fiscal_year FROM projections WHERE publisher = ? ORDER BY 2', 'Office of Management and Budget');
+  assert.deepEqual(request.map((r) => [r.kind, r.fiscal_year]), [['estimate', last + 1], ['request', OMB_EDITION]]);
+});
+
+test('CBO: each pinned vintage has the three checks of its first year, each a pass or a known discrepancy; its rows are its projected years only, each a row of its saved file; no projection is a figure or a year of history', { skip }, () => {
+  const checks = all("SELECT fiscal_year, check_id, status, detail FROM validations WHERE check_id LIKE 'compilation.cbo.%'");
+  assert.deepEqual(checks.map((c) => c.check_id).sort(), CBO_VINTAGES.flatMap((v) => ['receipts', 'outlays', 'balance'].map((k) => `compilation.cbo.${v}.${k}`)).sort());
+  for (const v of CBO_VINTAGES) {
+    const raw = all("SELECT data FROM raw_rows WHERE source_id = 'cbo_baseline' AND record_date = ?", v).map((r) => JSON.parse(r.data));
+    const mine = checks.filter((c) => c.check_id.startsWith(`compilation.cbo.${v}.`));
+    // Not saved: only because the last download said it could not get the vintage, and then its checks are recorded as not run.
+    if (!raw.length) {
+      assert.ok(unsaved(`data/raw/cbo_baseline/${v}.json`) && mine.every((c) => c.status === 'skipped' && c.fiscal_year === null), v);
+      continue;
+    }
+    const first = Math.min(...raw.map((r) => Number(r.date.slice(2))));
+    for (const c of mine) assert.ok(c.fiscal_year === first && ['pass', 'known'].includes(c.status), `${c.check_id}: ${c.fiscal_year} ${c.status} ${c.detail}`);
+    const text = new Map(raw.map((r) => [`${r.date} ${r.variable}`, r.value]));
+    const rows = all("SELECT * FROM projections WHERE publisher = 'Congressional Budget Office' AND vintage = ?", v);
+    assert.ok(rows.length >= 50, `${v}: ${rows.length} rows`);
+    for (const r of rows) {
+      const at = `${v} ${r.variable} ${r.fiscal_year}`;
+      assert.ok(r.kind === 'projection' && r.fiscal_year > first, at);
+      assert.deepEqual([r.value_text, r.unit, r.raw_path], [text.get(`FY${r.fiscal_year} ${r.variable}`), r.variable.endsWith('_gdp_share') ? 'percent of GDP' : 'billions', `data/raw/cbo_baseline/${v}.json`], at);
+    }
+  }
+  assert.equal(one("SELECT COUNT(*) AS n FROM figures WHERE source_id = 'cbo_baseline'").n, 0);
+  assert.ok(one('SELECT MAX(fiscal_year) AS y FROM history_years').y <= one('SELECT MAX(fiscal_year) AS y FROM fiscal_years WHERE has_statement = 1 AND complete = 1').y);
 });
 
 test('USAspending detail: object classes add up to their program, and a recipient list kept whole adds up to its total, to the cent', { skip }, () => {

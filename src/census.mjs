@@ -2,15 +2,15 @@
 // Annual Survey of State Government Finances ("ASFIN State Totals", Table 1).
 //
 // The Bureau publishes this table as an Excel workbook, one per year. An .xlsx file is a zip of
-// XML, so it is read here with Node's built-in zlib and no spreadsheet library.
+// XML, so it is read with Node's built-in zlib and no spreadsheet library (src/xlsx.mjs).
 // Amounts are in thousands of dollars, exactly as published. Some cells hold "X" in place of a number;
 // the workbook's own footnote reads "X - Not available." An "X" is kept as published and never read as zero.
 //
 // What is saved under data/raw/ for this source is the table as read here (one entry per row), not the
 // workbook itself. The workbook's SHA-256 is saved with it, so a later download can be compared.
 
-import { inflateRawSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
+import { readSheet } from './xlsx.mjs';
 
 export const CENSUS_DIR = 'https://www2.census.gov/programs-surveys/state/tables/';
 const UA = 'opengov-data-pipeline';
@@ -26,51 +26,6 @@ async function get(url, as) {
       await new Promise((r) => setTimeout(r, 1000 * attempt));
     }
   }
-}
-
-/** Read named files out of a zip archive. */
-export function unzip(buf) {
-  const files = new Map();
-  let end = buf.length - 22;
-  while (end >= 0 && buf.readUInt32LE(end) !== 0x06054b50) end--;
-  if (end < 0) throw new Error('Not a zip file');
-  let at = buf.readUInt32LE(end + 16);
-  for (let n = buf.readUInt16LE(end + 10); n > 0; n--) {
-    if (buf.readUInt32LE(at) !== 0x02014b50) throw new Error('Corrupt zip directory');
-    const method = buf.readUInt16LE(at + 10), size = buf.readUInt32LE(at + 20);
-    const nameLen = buf.readUInt16LE(at + 28), extraLen = buf.readUInt16LE(at + 30), commentLen = buf.readUInt16LE(at + 32);
-    const local = buf.readUInt32LE(at + 42);
-    const name = buf.toString('utf8', at + 46, at + 46 + nameLen);
-    const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
-    const data = buf.subarray(start, start + size);
-    files.set(name, method === 0 ? data : inflateRawSync(data));
-    at += 46 + nameLen + extraLen + commentLen;
-  }
-  return files;
-}
-
-const unescape = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-
-/**
- * The first worksheet of a workbook as [{ row, cells: { column letter: text } }].
- * `row` is the row's own number in the worksheet (its r attribute). A worksheet leaves out rows that
- * are empty, so a row's position in the file is not its number.
- */
-export function readSheet(xlsx) {
-  const files = unzip(xlsx);
-  const strings = [...files.get('xl/sharedStrings.xml').toString('utf8').matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => unescape(m[1].replace(/<[^>]+>/g, '')));
-  const sheet = files.get('xl/worksheets/sheet1.xml').toString('utf8');
-  let last = 0;
-  return [...sheet.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)].map(([, rowAttrs, body]) => {
-    // A row without a number of its own is the one after the row before it.
-    const row = (last = Number(/\br="(\d+)"/.exec(rowAttrs)?.[1] ?? last + 1));
-    const cells = {};
-    for (const [, col, attrs, cell] of (body ?? '').matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-      const v = /<v>([\s\S]*?)<\/v>/.exec(cell ?? '');
-      if (v) cells[col] = /t="s"/.test(attrs) ? strings[Number(v[1])] : unescape(v[1]);
-    }
-    return { row, cells };
-  });
 }
 
 /**

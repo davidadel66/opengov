@@ -23,7 +23,7 @@ import {
   realSetTimeout, realFetch, json, down, explorerAnswer, detailAnswer, network, roots,
   copyOfSaved, shaOf, rawOf, exportOf, run, fresh, manifestOf, fileOf,
   entryOf, editManifest, explorerAsked, detailAsked, FRESH, summaryOf, passing, SAVED_CHECKS,
-  buildAccepts, OLDER, RECENT, inTurn, PURPOSES,
+  buildAccepts, OLDER, RECENT, inTurn, PURPOSES, ROUTINE,
 } from './fetch-harness.mjs';
 
 // --- Keeping saved years of USAspending detail up to date ---
@@ -287,7 +287,7 @@ test('an answer refused once is reported; refused again in the next run it fails
   assert.equal(refusal.message, `USAspending answered without 1 purpose(s) that the saved copy of fiscal year ${fy} has (purpose ${empty.id}), so the saved copy could not be compared with it`);
   // It is marked as a refusal, with the run it began in. A source that did not answer (the canned Census Bureau) is not.
   assert.deepEqual([refusal.kept_previous, refusal.refused_since], [true, NOW]);
-  assert.deepEqual(one.problems.filter((p) => p !== refusal).map((p) => [p.source, 'refused_since' in p]), [['census_state_finances', false]]);
+  assert.deepEqual(one.problems.filter((p) => p !== refusal).map((p) => [p.source, p.record_date, 'refused_since' in p]), ROUTINE.map(([source, date]) => [source, date, false]));
   // Once is not a failure. The last line says not everything was refreshed.
   const s1 = summaryOf(SAVED_CHECKS, one);
   assert.equal(s1.failed, false);

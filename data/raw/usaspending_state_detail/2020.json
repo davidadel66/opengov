@@ -90,9 +90,9 @@
    "level": "county",
    "fips": "01015",
    "name": "Calhoun County",
-   "amount": 1063393043.94,
+   "amount": 1077074770.1,
    "population": 116441,
-   "per_capita": 9132.46
+   "per_capita": 9249.96
   },
   {
    "level": "county",
@@ -386,9 +386,9 @@
    "level": "county",
    "fips": "01089",
    "name": "Madison County",
-   "amount": 12361954034.98,
+   "amount": 13118267077.11,
    "population": 388153,
-   "per_capita": 31848.15
+   "per_capita": 33796.64
   },
   {
    "level": "county",
@@ -514,9 +514,9 @@
    "level": "county",
    "fips": "01121",
    "name": "Talladega County",
-   "amount": 632096388.54,
+   "amount": 639990747.92,
    "population": 82149,
-   "per_capita": 7694.51
+   "per_capita": 7790.61
   },
   {
    "level": "county",
@@ -586,9 +586,9 @@
    "level": "county",
    "fips": "02020",
    "name": "Anchorage Municipality",
-   "amount": 3304041797.05,
+   "amount": 3312234837.54,
    "population": 291247,
-   "per_capita": 11344.47
+   "per_capita": 11372.6
   },
   {
    "level": "county",
@@ -818,9 +818,9 @@
    "level": "county",
    "fips": "04003",
    "name": "Cochise County",
-   "amount": 1624167265.14,
+   "amount": 1691059150.44,
    "population": 125447,
-   "per_capita": 12947.04
+   "per_capita": 13480.27
   },
   {
    "level": "county",
@@ -866,9 +866,9 @@
    "level": "county",
    "fips": "04013",
    "name": "Maricopa County",
-   "amount": 65335835035.81,
+   "amount": 65895271668.92,
    "population": 4420568,
-   "per_capita": 14779.96
+   "per_capita": 14906.52
   },
   {
    "level": "county",
@@ -890,9 +890,9 @@
    "level": "county",
    "fips": "04019",
    "name": "Pima County",
-   "amount": 18952897460.7,
+   "amount": 19005741951.41,
    "population": 1043433,
-   "per_capita": 18163.98
+   "per_capita": 18214.63
   },
   {
    "level": "county",
@@ -922,9 +922,9 @@
    "level": "county",
    "fips": "04027",
    "name": "Yuma County",
-   "amount": 2675616154.48,
+   "amount": 2676595414.19,
    "population": 203881,
-   "per_capita": 13123.42
+   "per_capita": 13128.22
   },
   {
    "level": "county",
@@ -1202,9 +1202,9 @@
    "level": "county",
    "fips": "05069",
    "name": "Jefferson County",
-   "amount": 616744905.26,
+   "amount": 616790435.23,
    "population": 67260,
-   "per_capita": 9169.56
+   "per_capita": 9170.24
   },
   {
    "level": "county",
@@ -1338,9 +1338,9 @@
    "level": "county",
    "fips": "05103",
    "name": "Ouachita County",
-   "amount": 245678780.72,
+   "amount": 246674834.72,
    "population": 22650,
-   "per_capita": 10846.75
+   "per_capita": 10890.72
   },
   {
    "level": "county",
@@ -1530,9 +1530,9 @@
    "level": "county",
    "fips": "06001",
    "name": "Alameda County",
-   "amount": 17553247314.2,
+   "amount": 17553185981.9,
    "population": 1682353,
-   "per_capita": 10433.75
+   "per_capita": 10433.71
   },
   {
    "level": "county",
@@ -1578,9 +1578,9 @@
    "level": "county",
    "fips": "06013",
    "name": "Contra Costa County",
-   "amount": 7082207364.23,
+   "amount": 7082227364.23,
    "population": 1165927,
-   "per_capita": 6074.31
+   "per_capita": 6074.33
   },
   {
    "level": "county",
@@ -1666,17 +1666,17 @@
    "level": "county",
    "fips": "06035",
    "name": "Lassen County",
-   "amount": 199693785.15,
+   "amount": 200228847.5,
    "population": 32730,
-   "per_capita": 6101.25
+   "per_capita": 6117.59
   },
   {
    "level": "county",
    "fips": "06037",
    "name": "Los Angeles County",
-   "amount": 96671637938.69,
+   "amount": 96684256017.62,
    "population": 10014009,
-   "per_capita": 9653.64
+   "per_capita": 9654.9
   },
   {
    "level": "county",
@@ -1738,9 +1738,9 @@
    "level": "county",
    "fips": "06053",
    "name": "Monterey County",
-   "amount": 3311887363.87,
+   "amount": 3317470124.47,
    "population": 439035,
-   "per_capita": 7543.56
+   "per_capita": 7556.28
   },
   {
    "level": "county",
@@ -1762,9 +1762,9 @@
    "level": "county",
    "fips": "06059",
    "name": "Orange County",
-   "amount": 26168863111.55,
+   "amount": 26347009705.25,
    "population": 3186989,
-   "per_capita": 8211.16
+   "per_capita": 8267.05
   },
   {
    "level": "county",
@@ -1794,9 +1794,9 @@
    "level": "county",
    "fips": "06067",
    "name": "Sacramento County",
-   "amount": 32516837790.42,
+   "amount": 32517325989.42,
    "population": 1585055,
-   "per_capita": 20514.64
+   "per_capita": 20514.95
   },
   {
    "level": "county",
@@ -1810,25 +1810,25 @@
    "level": "county",
    "fips": "06071",
    "name": "San Bernardino County",
-   "amount": 12056473901.04,
+   "amount": 12070375750.45,
    "population": 2181654,
-   "per_capita": 5526.3
+   "per_capita": 5532.67
   },
   {
    "level": "county",
    "fips": "06073",
    "name": "San Diego County",
-   "amount": 35016586729.77,
+   "amount": 35710710606.94,
    "population": 3298634,
-   "per_capita": 10615.48
+   "per_capita": 10825.91
   },
   {
    "level": "county",
    "fips": "06075",
    "name": "San Francisco County",
-   "amount": 16380905833.26,
+   "amount": 16381905734.9,
    "population": 873965,
-   "per_capita": 18743.21
+   "per_capita": 18744.35
   },
   {
    "level": "county",
@@ -1858,17 +1858,17 @@
    "level": "county",
    "fips": "06083",
    "name": "Santa Barbara County",
-   "amount": 3632588204.92,
+   "amount": 3640011818.17,
    "population": 448229,
-   "per_capita": 8104.31
+   "per_capita": 8120.88
   },
   {
    "level": "county",
    "fips": "06085",
    "name": "Santa Clara County",
-   "amount": 16573119511.06,
+   "amount": 16574020888.96,
    "population": 1936259,
-   "per_capita": 8559.35
+   "per_capita": 8559.82
   },
   {
    "level": "county",
@@ -1970,9 +1970,9 @@
    "level": "county",
    "fips": "06111",
    "name": "Ventura County",
-   "amount": 5520289422.46,
+   "amount": 5542393600.7,
    "population": 843843,
-   "per_capita": 6541.84
+   "per_capita": 6568.04
   },
   {
    "level": "county",
@@ -2010,9 +2010,9 @@
    "level": "county",
    "fips": "08005",
    "name": "Arapahoe County",
-   "amount": 6643334680,
+   "amount": 6643986231.03,
    "population": 655070,
-   "per_capita": 10141.41
+   "per_capita": 10142.41
   },
   {
    "level": "county",
@@ -2042,9 +2042,9 @@
    "level": "county",
    "fips": "08013",
    "name": "Boulder County",
-   "amount": 3640631349.27,
+   "amount": 3641131349.27,
    "population": 330758,
-   "per_capita": 11006.93
+   "per_capita": 11008.45
   },
   {
    "level": "county",
@@ -2162,9 +2162,9 @@
    "level": "county",
    "fips": "08041",
    "name": "El Paso County",
-   "amount": 7671041772.5,
+   "amount": 7681467693.76,
    "population": 730395,
-   "per_capita": 10502.59
+   "per_capita": 10516.87
   },
   {
    "level": "county",
@@ -2234,9 +2234,9 @@
    "level": "county",
    "fips": "08059",
    "name": "Jefferson County",
-   "amount": 6535370133.91,
+   "amount": 6535923810.91,
    "population": 582910,
-   "per_capita": 11211.63
+   "per_capita": 11212.58
   },
   {
    "level": "county",
@@ -2402,9 +2402,9 @@
    "level": "county",
    "fips": "08101",
    "name": "Pueblo County",
-   "amount": 1568569763.61,
+   "amount": 1989700763.61,
    "population": 168162,
-   "per_capita": 9327.73
+   "per_capita": 11832.05
   },
   {
    "level": "county",
@@ -2506,17 +2506,17 @@
    "level": "county",
    "fips": "09001",
    "name": "Fairfield County",
-   "amount": 10768244400.73,
+   "amount": 10744475668.68,
    "population": 957419,
-   "per_capita": 11247.16
+   "per_capita": 11222.33
   },
   {
    "level": "county",
    "fips": "09003",
    "name": "Hartford County",
-   "amount": 57030309365.02,
+   "amount": 57029001688.45,
    "population": 899498,
-   "per_capita": 63402.37
+   "per_capita": 63400.92
   },
   {
    "level": "county",
@@ -2530,25 +2530,25 @@
    "level": "county",
    "fips": "09007",
    "name": "Middlesex County",
-   "amount": 1265531019.69,
+   "amount": 1265409767.19,
    "population": 164245,
-   "per_capita": 7705.14
+   "per_capita": 7704.4
   },
   {
    "level": "county",
    "fips": "09009",
    "name": "New Haven County",
-   "amount": 6872908155.56,
+   "amount": 6870431316.24,
    "population": 864835,
-   "per_capita": 7947.07
+   "per_capita": 7944.21
   },
   {
    "level": "county",
    "fips": "09011",
    "name": "New London County",
-   "amount": 13681785010.57,
+   "amount": 13681417130.78,
    "population": 268555,
-   "per_capita": 50945.93
+   "per_capita": 50944.56
   },
   {
    "level": "county",
@@ -2594,9 +2594,9 @@
    "level": "county",
    "fips": "11001",
    "name": "District Of Columbia",
-   "amount": 35334202753.13,
+   "amount": 35340130731.42,
    "population": 689545,
-   "per_capita": 51242.78
+   "per_capita": 51251.38
   },
   {
    "level": "county",
@@ -2634,17 +2634,17 @@
    "level": "county",
    "fips": "12009",
    "name": "Brevard County",
-   "amount": 9852264436.1,
+   "amount": 10039490773.93,
    "population": 606612,
-   "per_capita": 16241.46
+   "per_capita": 16550.1
   },
   {
    "level": "county",
    "fips": "12011",
    "name": "Broward County",
-   "amount": 13233389200.82,
+   "amount": 13277921926.82,
    "population": 1944375,
-   "per_capita": 6805.99
+   "per_capita": 6828.89
   },
   {
    "level": "county",
@@ -2714,9 +2714,9 @@
    "level": "county",
    "fips": "12031",
    "name": "Duval County",
-   "amount": 37081875807.75,
+   "amount": 37083214831.73,
    "population": 995567,
-   "per_capita": 37246.99
+   "per_capita": 37248.34
   },
   {
    "level": "county",
@@ -2818,9 +2818,9 @@
    "level": "county",
    "fips": "12057",
    "name": "Hillsborough County",
-   "amount": 31343541595.04,
+   "amount": 31346524040.28,
    "population": 1459762,
-   "per_capita": 21471.68
+   "per_capita": 21473.72
   },
   {
    "level": "county",
@@ -2882,17 +2882,17 @@
    "level": "county",
    "fips": "12073",
    "name": "Leon County",
-   "amount": 9594266870.24,
+   "amount": 9594324205.64,
    "population": 292198,
-   "per_capita": 32834.81
+   "per_capita": 32835.01
   },
   {
    "level": "county",
    "fips": "12075",
    "name": "Levy County",
-   "amount": 353579976.25,
+   "amount": 357812137.28,
    "population": 42915,
-   "per_capita": 8239.08
+   "per_capita": 8337.69
   },
   {
    "level": "county",
@@ -2938,9 +2938,9 @@
    "level": "county",
    "fips": "12086",
    "name": "Miami-Dade County",
-   "amount": 23970078029.42,
+   "amount": 23971835983.46,
    "population": 2701767,
-   "per_capita": 8872
+   "per_capita": 8872.65
   },
   {
    "level": "county",
@@ -2962,9 +2962,9 @@
    "level": "county",
    "fips": "12091",
    "name": "Okaloosa County",
-   "amount": 3073787134.99,
+   "amount": 3081297922.14,
    "population": 211668,
-   "per_capita": 14521.74
+   "per_capita": 14557.22
   },
   {
    "level": "county",
@@ -2978,9 +2978,9 @@
    "level": "county",
    "fips": "12095",
    "name": "Orange County",
-   "amount": 14128327960.71,
+   "amount": 14435616963.85,
    "population": 1429908,
-   "per_capita": 9880.59
+   "per_capita": 10095.49
   },
   {
    "level": "county",
@@ -3010,17 +3010,17 @@
    "level": "county",
    "fips": "12103",
    "name": "Pinellas County",
-   "amount": 10002783793.76,
+   "amount": 10187697717.9,
    "population": 959107,
-   "per_capita": 10429.27
+   "per_capita": 10622.07
   },
   {
    "level": "county",
    "fips": "12105",
    "name": "Polk County",
-   "amount": 4735472729.61,
+   "amount": 4736836063.21,
    "population": 725046,
-   "per_capita": 6531.27
+   "per_capita": 6533.15
   },
   {
    "level": "county",
@@ -3050,7 +3050,7 @@
    "level": "county",
    "fips": "12113",
    "name": "Santa Rosa County",
-   "amount": 1229950428.46,
+   "amount": 1229951428.46,
    "population": 188000,
    "per_capita": 6542.29
   },
@@ -3058,9 +3058,9 @@
    "level": "county",
    "fips": "12115",
    "name": "Sarasota County",
-   "amount": 4191917222.87,
+   "amount": 4192243776.87,
    "population": 434006,
-   "per_capita": 9658.66
+   "per_capita": 9659.41
   },
   {
    "level": "county",
@@ -3330,9 +3330,9 @@
    "level": "county",
    "fips": "13051",
    "name": "Chatham County",
-   "amount": 2805321322.47,
+   "amount": 2851907848.15,
    "population": 295291,
-   "per_capita": 9500.19
+   "per_capita": 9657.96
   },
   {
    "level": "county",
@@ -3378,9 +3378,9 @@
    "level": "county",
    "fips": "13063",
    "name": "Clayton County",
-   "amount": 1736884303.11,
+   "amount": 1750595939.01,
    "population": 297595,
-   "per_capita": 5836.4
+   "per_capita": 5882.48
   },
   {
    "level": "county",
@@ -3394,9 +3394,9 @@
    "level": "county",
    "fips": "13067",
    "name": "Cobb County",
-   "amount": 8700340719.06,
+   "amount": 8700354219.06,
    "population": 766149,
-   "per_capita": 11355.94
+   "per_capita": 11355.96
   },
   {
    "level": "county",
@@ -3434,9 +3434,9 @@
    "level": "county",
    "fips": "13077",
    "name": "Coweta County",
-   "amount": 708160778.19,
+   "amount": 708374732.72,
    "population": 146158,
-   "per_capita": 4845.17
+   "per_capita": 4846.64
   },
   {
    "level": "county",
@@ -3610,9 +3610,9 @@
    "level": "county",
    "fips": "13121",
    "name": "Fulton County",
-   "amount": 13373254222.4,
+   "amount": 13601591455.41,
    "population": 1066710,
-   "per_capita": 12536.92
+   "per_capita": 12750.97
   },
   {
    "level": "county",
@@ -3666,9 +3666,9 @@
    "level": "county",
    "fips": "13135",
    "name": "Gwinnett County",
-   "amount": 5097068137.37,
+   "amount": 5101371421.54,
    "population": 957062,
-   "per_capita": 5325.74
+   "per_capita": 5330.24
   },
   {
    "level": "county",
@@ -4098,9 +4098,9 @@
    "level": "county",
    "fips": "13245",
    "name": "Richmond County",
-   "amount": 2133944733.33,
+   "amount": 2148388446.02,
    "population": 206607,
-   "per_capita": 10328.52
+   "per_capita": 10398.43
   },
   {
    "level": "county",
@@ -4418,9 +4418,9 @@
    "level": "county",
    "fips": "15003",
    "name": "Honolulu County",
-   "amount": 11757061531.95,
+   "amount": 11761270705.91,
    "population": 1016508,
-   "per_capita": 11566.13
+   "per_capita": 11570.27
   },
   {
    "level": "county",
@@ -4442,9 +4442,9 @@
    "level": "county",
    "fips": "15009",
    "name": "Maui County",
-   "amount": 1116716979.33,
+   "amount": 1117250291.48,
    "population": 164754,
-   "per_capita": 6778.09
+   "per_capita": 6781.32
   },
   {
    "level": "county",
@@ -4922,9 +4922,9 @@
    "level": "county",
    "fips": "17031",
    "name": "Cook County",
-   "amount": 42650953224.37,
+   "amount": 42699774234.43,
    "population": 5275541,
-   "per_capita": 8084.66
+   "per_capita": 8093.91
   },
   {
    "level": "county",
@@ -5154,9 +5154,9 @@
    "level": "county",
    "fips": "17089",
    "name": "Kane County",
-   "amount": 3628517104.14,
+   "amount": 3629152360.47,
    "population": 516522,
-   "per_capita": 7024.9
+   "per_capita": 7026.13
   },
   {
    "level": "county",
@@ -5330,9 +5330,9 @@
    "level": "county",
    "fips": "17133",
    "name": "Monroe County",
-   "amount": 217720573.47,
+   "amount": 217722739.05,
    "population": 34962,
-   "per_capita": 6227.35
+   "per_capita": 6227.41
   },
   {
    "level": "county",
@@ -5442,17 +5442,17 @@
    "level": "county",
    "fips": "17161",
    "name": "Rock Island County",
-   "amount": 2524807090.41,
+   "amount": 2535346174.97,
    "population": 144672,
-   "per_capita": 17451.94
+   "per_capita": 17524.79
   },
   {
    "level": "county",
    "fips": "17163",
    "name": "St. Clair County",
-   "amount": 2457817262.32,
+   "amount": 2457815096.74,
    "population": 257400,
-   "per_capita": 9548.63
+   "per_capita": 9548.62
   },
   {
    "level": "county",
@@ -5594,17 +5594,17 @@
    "level": "county",
    "fips": "17199",
    "name": "Williamson County",
-   "amount": 714722841.49,
+   "amount": 769132187.29,
    "population": 67153,
-   "per_capita": 10643.2
+   "per_capita": 11453.43
   },
   {
    "level": "county",
    "fips": "17201",
    "name": "Winnebago County",
-   "amount": 2209626385.46,
+   "amount": 2222065941.66,
    "population": 285350,
-   "per_capita": 7743.57
+   "per_capita": 7787.16
   },
   {
    "level": "county",
@@ -5626,9 +5626,9 @@
    "level": "county",
    "fips": "18003",
    "name": "Allen County",
-   "amount": 2759798522.77,
+   "amount": 2834103953.19,
    "population": 385410,
-   "per_capita": 7160.68
+   "per_capita": 7353.48
   },
   {
    "level": "county",
@@ -5842,9 +5842,9 @@
    "level": "county",
    "fips": "18057",
    "name": "Hamilton County",
-   "amount": 2040817555.07,
+   "amount": 2042949713.65,
    "population": 347467,
-   "per_capita": 5873.41
+   "per_capita": 5879.55
   },
   {
    "level": "county",
@@ -5938,9 +5938,9 @@
    "level": "county",
    "fips": "18081",
    "name": "Johnson County",
-   "amount": 939720691.79,
+   "amount": 947546469.16,
    "population": 161765,
-   "per_capita": 5809.17
+   "per_capita": 5857.55
   },
   {
    "level": "county",
@@ -5986,9 +5986,9 @@
    "level": "county",
    "fips": "18093",
    "name": "Lawrence County",
-   "amount": 308410063.73,
+   "amount": 308419761.17,
    "population": 45011,
-   "per_capita": 6851.88
+   "per_capita": 6852.1
   },
   {
    "level": "county",
@@ -6002,9 +6002,9 @@
    "level": "county",
    "fips": "18097",
    "name": "Marion County",
-   "amount": 129725692919.79,
+   "amount": 129906886770.65,
    "population": 977203,
-   "per_capita": 132752.04
+   "per_capita": 132937.46
   },
   {
    "level": "county",
@@ -6082,9 +6082,9 @@
    "level": "county",
    "fips": "18117",
    "name": "Orange County",
-   "amount": 141042293.79,
+   "amount": 141032596.35,
    "population": 19867,
-   "per_capita": 7099.33
+   "per_capita": 7098.84
   },
   {
    "level": "county",
@@ -6178,9 +6178,9 @@
    "level": "county",
    "fips": "18141",
    "name": "St. Joseph County",
-   "amount": 2380459415.68,
+   "amount": 2389416379.68,
    "population": 272912,
-   "per_capita": 8722.44
+   "per_capita": 8755.26
   },
   {
    "level": "county",
@@ -6578,9 +6578,9 @@
    "level": "county",
    "fips": "19057",
    "name": "Des Moines County",
-   "amount": 620089495.99,
+   "amount": 699255206.64,
    "population": 38910,
-   "per_capita": 15936.51
+   "per_capita": 17971.09
   },
   {
    "level": "county",
@@ -6802,9 +6802,9 @@
    "level": "county",
    "fips": "19113",
    "name": "Linn County",
-   "amount": 3242566998.34,
+   "amount": 3355750944.74,
    "population": 230299,
-   "per_capita": 14079.81
+   "per_capita": 14571.28
   },
   {
    "level": "county",
@@ -7538,9 +7538,9 @@
    "level": "county",
    "fips": "20099",
    "name": "Labette County",
-   "amount": 167303724.32,
+   "amount": 175013486.16,
    "population": 20184,
-   "per_capita": 8288.93
+   "per_capita": 8670.9
   },
   {
    "level": "county",
@@ -7834,9 +7834,9 @@
    "level": "county",
    "fips": "20173",
    "name": "Sedgwick County",
-   "amount": 3955322973.47,
+   "amount": 3992975947.47,
    "population": 523824,
-   "per_capita": 7550.86
+   "per_capita": 7622.74
   },
   {
    "level": "county",
@@ -8354,9 +8354,9 @@
    "level": "county",
    "fips": "21093",
    "name": "Hardin County",
-   "amount": 1202140154.13,
+   "amount": 1208601762.67,
    "population": 110702,
-   "per_capita": 10859.25
+   "per_capita": 10917.61
   },
   {
    "level": "county",
@@ -8426,9 +8426,9 @@
    "level": "county",
    "fips": "21111",
    "name": "Jefferson County",
-   "amount": 81919332315.11,
+   "amount": 81919383909.11,
    "population": 782969,
-   "per_capita": 104626.53
+   "per_capita": 104626.6
   },
   {
    "level": "county",
@@ -8586,9 +8586,9 @@
    "level": "county",
    "fips": "21151",
    "name": "Madison County",
-   "amount": 853533781.71,
+   "amount": 1115652919.71,
    "population": 92701,
-   "per_capita": 9207.38
+   "per_capita": 12034.96
   },
   {
    "level": "county",
@@ -9298,9 +9298,9 @@
    "level": "county",
    "fips": "22089",
    "name": "St. Charles Parish",
-   "amount": 382745554.27,
+   "amount": 382566625.3,
    "population": 52549,
-   "per_capita": 7283.59
+   "per_capita": 7280.19
   },
   {
    "level": "county",
@@ -9578,9 +9578,9 @@
    "level": "county",
    "fips": "23031",
    "name": "York County",
-   "amount": 1889158843.39,
+   "amount": 1890802811.39,
    "population": 211972,
-   "per_capita": 8912.3
+   "per_capita": 8920.06
   },
   {
    "level": "county",
@@ -9594,17 +9594,17 @@
    "level": "county",
    "fips": "24003",
    "name": "Anne Arundel County",
-   "amount": 9076636331.11,
+   "amount": 9111290397.71,
    "population": 588261,
-   "per_capita": 15429.61
+   "per_capita": 15488.52
   },
   {
    "level": "county",
    "fips": "24005",
    "name": "Baltimore County",
-   "amount": 12178625648.7,
+   "amount": 12191433329.56,
    "population": 854535,
-   "per_capita": 14251.76
+   "per_capita": 14266.75
   },
   {
    "level": "county",
@@ -9674,17 +9674,17 @@
    "level": "county",
    "fips": "24025",
    "name": "Harford County",
-   "amount": 3837359778.19,
+   "amount": 4039385599.02,
    "population": 260924,
-   "per_capita": 14706.81
+   "per_capita": 15481.08
   },
   {
    "level": "county",
    "fips": "24027",
    "name": "Howard County",
-   "amount": 4624417032.8,
+   "amount": 4636329385.31,
    "population": 332317,
-   "per_capita": 13915.68
+   "per_capita": 13951.53
   },
   {
    "level": "county",
@@ -9698,17 +9698,17 @@
    "level": "county",
    "fips": "24031",
    "name": "Montgomery County",
-   "amount": 18484041147.89,
+   "amount": 18617129157.51,
    "population": 1062061,
-   "per_capita": 17403.94
+   "per_capita": 17529.25
   },
   {
    "level": "county",
    "fips": "24033",
    "name": "Prince George'S County",
-   "amount": 12958290791.44,
+   "amount": 12959390684.57,
    "population": 967201,
-   "per_capita": 13397.72
+   "per_capita": 13398.86
   },
   {
    "level": "county",
@@ -9770,9 +9770,9 @@
    "level": "county",
    "fips": "24510",
    "name": "Baltimore City",
-   "amount": 10816495997.44,
+   "amount": 10816671497.44,
    "population": 585708,
-   "per_capita": 18467.39
+   "per_capita": 18467.69
   },
   {
    "level": "county",
@@ -9794,9 +9794,9 @@
    "level": "county",
    "fips": "25005",
    "name": "Bristol County",
-   "amount": 4677035360.7,
+   "amount": 4797811643.56,
    "population": 579200,
-   "per_capita": 8074.99
+   "per_capita": 8283.51
   },
   {
    "level": "county",
@@ -9810,9 +9810,9 @@
    "level": "county",
    "fips": "25009",
    "name": "Essex County",
-   "amount": 9165611152.42,
+   "amount": 9287830472.08,
    "population": 809829,
-   "per_capita": 11317.96
+   "per_capita": 11468.88
   },
   {
    "level": "county",
@@ -9842,9 +9842,9 @@
    "level": "county",
    "fips": "25017",
    "name": "Middlesex County",
-   "amount": 27218992664.11,
+   "amount": 27259867340.18,
    "population": 1632002,
-   "per_capita": 16678.28
+   "per_capita": 16703.33
   },
   {
    "level": "county",
@@ -9858,9 +9858,9 @@
    "level": "county",
    "fips": "25021",
    "name": "Norfolk County",
-   "amount": 5534030448.79,
+   "amount": 5563944690.55,
    "population": 725981,
-   "per_capita": 7622.83
+   "per_capita": 7664.04
   },
   {
    "level": "county",
@@ -10130,9 +10130,9 @@
    "level": "county",
    "fips": "26061",
    "name": "Houghton County",
-   "amount": 305386608.57,
+   "amount": 315570256.59,
    "population": 37361,
-   "per_capita": 8173.94
+   "per_capita": 8446.52
   },
   {
    "level": "county",
@@ -10282,9 +10282,9 @@
    "level": "county",
    "fips": "26099",
    "name": "Macomb County",
-   "amount": 8597280505.32,
+   "amount": 10288767310.12,
    "population": 881217,
-   "per_capita": 9756.14
+   "per_capita": 11675.63
   },
   {
    "level": "county",
@@ -10370,7 +10370,7 @@
    "level": "county",
    "fips": "26121",
    "name": "Muskegon County",
-   "amount": 1380232126.55,
+   "amount": 1380232026.55,
    "population": 175824,
    "per_capita": 7850.08
   },
@@ -10386,9 +10386,9 @@
    "level": "county",
    "fips": "26125",
    "name": "Oakland County",
-   "amount": 12398501167.02,
+   "amount": 12397076800.58,
    "population": 1274395,
-   "per_capita": 9728.93
+   "per_capita": 9727.81
   },
   {
    "level": "county",
@@ -10522,33 +10522,33 @@
    "level": "county",
    "fips": "26159",
    "name": "Van Buren County",
-   "amount": 516995502,
+   "amount": 520950894,
    "population": 75587,
-   "per_capita": 6839.74
+   "per_capita": 6892.07
   },
   {
    "level": "county",
    "fips": "26161",
    "name": "Washtenaw County",
-   "amount": 3408290201.04,
+   "amount": 3409540198.7,
    "population": 372258,
-   "per_capita": 9155.72
+   "per_capita": 9159.08
   },
   {
    "level": "county",
    "fips": "26163",
    "name": "Wayne County",
-   "amount": 19439180649.15,
+   "amount": 19456054180.59,
    "population": 1793561,
-   "per_capita": 10838.32
+   "per_capita": 10847.72
   },
   {
    "level": "county",
    "fips": "26165",
    "name": "Wexford County",
-   "amount": 397018409.48,
+   "amount": 397532948.48,
    "population": 33673,
-   "per_capita": 11790.41
+   "per_capita": 11805.69
   },
   {
    "level": "county",
@@ -10762,9 +10762,9 @@
    "level": "county",
    "fips": "27053",
    "name": "Hennepin County",
-   "amount": 103107039274.42,
+   "amount": 103147269816.83,
    "population": 1281565,
-   "per_capita": 80454.01
+   "per_capita": 80485.4
   },
   {
    "level": "county",
@@ -11042,9 +11042,9 @@
    "level": "county",
    "fips": "27123",
    "name": "Ramsey County",
-   "amount": 6209105786.24,
+   "amount": 6209112555.38,
    "population": 552352,
-   "per_capita": 11241.21
+   "per_capita": 11241.22
   },
   {
    "level": "county",
@@ -11202,9 +11202,9 @@
    "level": "county",
    "fips": "27163",
    "name": "Washington County",
-   "amount": 1530376063.44,
+   "amount": 1530369294.3,
    "population": 267568,
-   "per_capita": 5719.58
+   "per_capita": 5719.55
   },
   {
    "level": "county",
@@ -11386,9 +11386,9 @@
    "level": "county",
    "fips": "28035",
    "name": "Forrest County",
-   "amount": 593048504.94,
+   "amount": 593094034.91,
    "population": 78158,
-   "per_capita": 7587.82
+   "per_capita": 7588.4
   },
   {
    "level": "county",
@@ -11530,9 +11530,9 @@
    "level": "county",
    "fips": "28071",
    "name": "Lafayette County",
-   "amount": 447333121.57,
+   "amount": 447339386.77,
    "population": 55813,
-   "per_capita": 8014.86
+   "per_capita": 8014.97
   },
   {
    "level": "county",
@@ -11666,9 +11666,9 @@
    "level": "county",
    "fips": "28105",
    "name": "Oktibbeha County",
-   "amount": 345418075.77,
+   "amount": 358062207.92,
    "population": 51788,
-   "per_capita": 6669.85
+   "per_capita": 6914
   },
   {
    "level": "county",
@@ -11706,9 +11706,9 @@
    "level": "county",
    "fips": "28115",
    "name": "Pontotoc County",
-   "amount": 181355594.36,
+   "amount": 181349329.16,
    "population": 31184,
-   "per_capita": 5815.66
+   "per_capita": 5815.46
   },
   {
    "level": "county",
@@ -12090,9 +12090,9 @@
    "level": "county",
    "fips": "29047",
    "name": "Clay County",
-   "amount": 1665664978.96,
+   "amount": 1667897081.24,
    "population": 253335,
-   "per_capita": 6574.95
+   "per_capita": 6583.76
   },
   {
    "level": "county",
@@ -12282,9 +12282,9 @@
    "level": "county",
    "fips": "29095",
    "name": "Jackson County",
-   "amount": 7304465653.54,
+   "amount": 7311717395.06,
    "population": 717204,
-   "per_capita": 10184.64
+   "per_capita": 10194.75
   },
   {
    "level": "county",
@@ -12666,17 +12666,17 @@
    "level": "county",
    "fips": "29189",
    "name": "St. Louis County",
-   "amount": 20524911567.02,
+   "amount": 20596640177.59,
    "population": 1004125,
-   "per_capita": 20440.59
+   "per_capita": 20512.03
   },
   {
    "level": "county",
    "fips": "29195",
    "name": "Saline County",
-   "amount": 184209047.95,
+   "amount": 185966437.95,
    "population": 23333,
-   "per_capita": 7894.79
+   "per_capita": 7970.1
   },
   {
    "level": "county",
@@ -14026,9 +14026,9 @@
    "level": "county",
    "fips": "32003",
    "name": "Clark County",
-   "amount": 15326124827.57,
+   "amount": 15326699424.57,
    "population": 2265461,
-   "per_capita": 6765.12
+   "per_capita": 6765.38
   },
   {
    "level": "county",
@@ -14130,9 +14130,9 @@
    "level": "county",
    "fips": "32031",
    "name": "Washoe County",
-   "amount": 4334324902.21,
+   "amount": 4352224602.21,
    "population": 486492,
-   "per_capita": 8909.34
+   "per_capita": 8946.14
   },
   {
    "level": "county",
@@ -14186,17 +14186,17 @@
    "level": "county",
    "fips": "33009",
    "name": "Grafton County",
-   "amount": 959262493.68,
+   "amount": 959745738.31,
    "population": 91118,
-   "per_capita": 10527.69
+   "per_capita": 10533
   },
   {
    "level": "county",
    "fips": "33011",
    "name": "Hillsborough County",
-   "amount": 4261067499.15,
+   "amount": 4463136424.74,
    "population": 422937,
-   "per_capita": 10074.95
+   "per_capita": 10552.72
   },
   {
    "level": "county",
@@ -14210,7 +14210,7 @@
    "level": "county",
    "fips": "33015",
    "name": "Rockingham County",
-   "amount": 2637166365.07,
+   "amount": 2637166545.07,
    "population": 314176,
    "per_capita": 8393.91
   },
@@ -14242,9 +14242,9 @@
    "level": "county",
    "fips": "34003",
    "name": "Bergen County",
-   "amount": 10576060559.84,
+   "amount": 10576663973.44,
    "population": 955732,
-   "per_capita": 11065.93
+   "per_capita": 11066.56
   },
   {
    "level": "county",
@@ -14298,9 +14298,9 @@
    "level": "county",
    "fips": "34017",
    "name": "Hudson County",
-   "amount": 3281470202.63,
+   "amount": 3287374746.32,
    "population": 724854,
-   "per_capita": 4527.08
+   "per_capita": 4535.22
   },
   {
    "level": "county",
@@ -14314,49 +14314,49 @@
    "level": "county",
    "fips": "34021",
    "name": "Mercer County",
-   "amount": 6637567248.56,
+   "amount": 6637865795.01,
    "population": 387340,
-   "per_capita": 17136.28
+   "per_capita": 17137.05
   },
   {
    "level": "county",
    "fips": "34023",
    "name": "Middlesex County",
-   "amount": 6063717246.25,
+   "amount": 6065247892.6,
    "population": 863162,
-   "per_capita": 7025
+   "per_capita": 7026.78
   },
   {
    "level": "county",
    "fips": "34025",
    "name": "Monmouth County",
-   "amount": 5537356399.96,
+   "amount": 5737374004.65,
    "population": 643615,
-   "per_capita": 8603.52
+   "per_capita": 8914.3
   },
   {
    "level": "county",
    "fips": "34027",
    "name": "Morris County",
-   "amount": 4172002504.33,
+   "amount": 4172973163.04,
    "population": 509285,
-   "per_capita": 8191.88
+   "per_capita": 8193.79
   },
   {
    "level": "county",
    "fips": "34029",
    "name": "Ocean County",
-   "amount": 4741929336.2,
+   "amount": 4750049565.68,
    "population": 637229,
-   "per_capita": 7441.48
+   "per_capita": 7454.23
   },
   {
    "level": "county",
    "fips": "34031",
    "name": "Passaic County",
-   "amount": 3414978097.01,
+   "amount": 3414971033.77,
    "population": 524118,
-   "per_capita": 6515.67
+   "per_capita": 6515.65
   },
   {
    "level": "county",
@@ -14370,9 +14370,9 @@
    "level": "county",
    "fips": "34035",
    "name": "Somerset County",
-   "amount": 2543232287.52,
+   "amount": 2550673923.89,
    "population": 345361,
-   "per_capita": 7363.98
+   "per_capita": 7385.53
   },
   {
    "level": "county",
@@ -14386,9 +14386,9 @@
    "level": "county",
    "fips": "34039",
    "name": "Union County",
-   "amount": 3413126875.51,
+   "amount": 3413146421.36,
    "population": 575345,
-   "per_capita": 5932.31
+   "per_capita": 5932.35
   },
   {
    "level": "county",
@@ -14402,9 +14402,9 @@
    "level": "county",
    "fips": "35001",
    "name": "Bernalillo County",
-   "amount": 10946678031.22,
+   "amount": 10946627595.49,
    "population": 676444,
-   "per_capita": 16182.68
+   "per_capita": 16182.61
   },
   {
    "level": "county",
@@ -14778,9 +14778,9 @@
    "level": "county",
    "fips": "36029",
    "name": "Erie County",
-   "amount": 9252634281.21,
+   "amount": 9275293174.79,
    "population": 954236,
-   "per_capita": 9696.38
+   "per_capita": 9720.12
   },
   {
    "level": "county",
@@ -14882,9 +14882,9 @@
    "level": "county",
    "fips": "36055",
    "name": "Monroe County",
-   "amount": 9011609112.55,
+   "amount": 9182902667.3,
    "population": 759443,
-   "per_capita": 11866.08
+   "per_capita": 12091.63
   },
   {
    "level": "county",
@@ -14898,23 +14898,23 @@
    "level": "county",
    "fips": "36059",
    "name": "Nassau County",
-   "amount": 11504841442.73,
+   "amount": 11509631595.98,
    "population": 1395774,
-   "per_capita": 8242.62
+   "per_capita": 8246.06
   },
   {
    "level": "county",
    "fips": "36061",
    "name": "New York County",
-   "amount": 35304112683.62,
+   "amount": 35304330951.95,
    "population": 1694251,
-   "per_capita": 20837.59
+   "per_capita": 20837.72
   },
   {
    "level": "county",
    "fips": "36063",
    "name": "Niagara County",
-   "amount": 1557003996.14,
+   "amount": 1557003496.05,
    "population": 212666,
    "per_capita": 7321.36
   },
@@ -14922,17 +14922,17 @@
    "level": "county",
    "fips": "36065",
    "name": "Oneida County",
-   "amount": 2059254147.59,
+   "amount": 2059779759.59,
    "population": 232125,
-   "per_capita": 8871.32
+   "per_capita": 8873.58
   },
   {
    "level": "county",
    "fips": "36067",
    "name": "Onondaga County",
-   "amount": 4736000359.66,
+   "amount": 4888176668.06,
    "population": 476516,
-   "per_capita": 9938.81
+   "per_capita": 10258.16
   },
   {
    "level": "county",
@@ -15074,9 +15074,9 @@
    "level": "county",
    "fips": "36103",
    "name": "Suffolk County",
-   "amount": 13317635254.17,
+   "amount": 13318387663.11,
    "population": 1525920,
-   "per_capita": 8727.61
+   "per_capita": 8728.1
   },
   {
    "level": "county",
@@ -15090,9 +15090,9 @@
    "level": "county",
    "fips": "36107",
    "name": "Tioga County",
-   "amount": 2118006818.96,
+   "amount": 2120793998.69,
    "population": 48455,
-   "per_capita": 43710.8
+   "per_capita": 43768.32
   },
   {
    "level": "county",
@@ -15234,17 +15234,17 @@
    "level": "county",
    "fips": "37019",
    "name": "Brunswick County",
-   "amount": 1371450651.03,
+   "amount": 1371488651.03,
    "population": 136693,
-   "per_capita": 10033.07
+   "per_capita": 10033.35
   },
   {
    "level": "county",
    "fips": "37021",
    "name": "Buncombe County",
-   "amount": 2135767796.56,
+   "amount": 2134640196.03,
    "population": 269452,
-   "per_capita": 7926.34
+   "per_capita": 7922.15
   },
   {
    "level": "county",
@@ -15354,17 +15354,17 @@
    "level": "county",
    "fips": "37049",
    "name": "Craven County",
-   "amount": 1618623858.28,
+   "amount": 1627373793.48,
    "population": 100720,
-   "per_capita": 16070.53
+   "per_capita": 16157.4
   },
   {
    "level": "county",
    "fips": "37051",
    "name": "Cumberland County",
-   "amount": 3965412376.12,
+   "amount": 3982185481.76,
    "population": 334728,
-   "per_capita": 11846.67
+   "per_capita": 11896.78
   },
   {
    "level": "county",
@@ -15482,9 +15482,9 @@
    "level": "county",
    "fips": "37081",
    "name": "Guilford County",
-   "amount": 3907283329.16,
+   "amount": 3909983329.16,
    "population": 541299,
-   "per_capita": 7218.35
+   "per_capita": 7223.33
   },
   {
    "level": "county",
@@ -15546,9 +15546,9 @@
    "level": "county",
    "fips": "37097",
    "name": "Iredell County",
-   "amount": 1176231065.01,
+   "amount": 1176768563.01,
    "population": 186693,
-   "per_capita": 6300.35
+   "per_capita": 6303.23
   },
   {
    "level": "county",
@@ -15634,9 +15634,9 @@
    "level": "county",
    "fips": "37119",
    "name": "Mecklenburg County",
-   "amount": 6547407111.65,
+   "amount": 6600518798.64,
    "population": 1115482,
-   "per_capita": 5869.58
+   "per_capita": 5917.19
   },
   {
    "level": "county",
@@ -15674,9 +15674,9 @@
    "level": "county",
    "fips": "37129",
    "name": "New Hanover County",
-   "amount": 1880780567.69,
+   "amount": 1882117067.69,
    "population": 225702,
-   "per_capita": 8333.03
+   "per_capita": 8338.95
   },
   {
    "level": "county",
@@ -15890,9 +15890,9 @@
    "level": "county",
    "fips": "37183",
    "name": "Wake County",
-   "amount": 10836535107.73,
+   "amount": 10837394354.73,
    "population": 1129410,
-   "per_capita": 9594.86
+   "per_capita": 9595.62
   },
   {
    "level": "county",
@@ -16394,9 +16394,9 @@
    "level": "county",
    "fips": "39003",
    "name": "Allen County",
-   "amount": 778391403.04,
+   "amount": 797528023.54,
    "population": 102206,
-   "per_capita": 7615.91
+   "per_capita": 7803.14
   },
   {
    "level": "county",
@@ -16418,9 +16418,9 @@
    "level": "county",
    "fips": "39009",
    "name": "Athens County",
-   "amount": 374426542.18,
+   "amount": 375076542.18,
    "population": 62431,
-   "per_capita": 5997.45
+   "per_capita": 6007.86
   },
   {
    "level": "county",
@@ -16442,17 +16442,17 @@
    "level": "county",
    "fips": "39015",
    "name": "Brown County",
-   "amount": 249127695.57,
+   "amount": 249130964.37,
    "population": 43676,
-   "per_capita": 5704
+   "per_capita": 5704.07
   },
   {
    "level": "county",
    "fips": "39017",
    "name": "Butler County",
-   "amount": 2485111983.67,
+   "amount": 2485171083.67,
    "population": 390357,
-   "per_capita": 6366.25
+   "per_capita": 6366.41
   },
   {
    "level": "county",
@@ -16466,9 +16466,9 @@
    "level": "county",
    "fips": "39021",
    "name": "Champaign County",
-   "amount": 218124875.63,
+   "amount": 218491266.74,
    "population": 38714,
-   "per_capita": 5634.26
+   "per_capita": 5643.73
   },
   {
    "level": "county",
@@ -16482,9 +16482,9 @@
    "level": "county",
    "fips": "39025",
    "name": "Clermont County",
-   "amount": 1329356115.89,
+   "amount": 1329352847.09,
    "population": 208601,
-   "per_capita": 6372.72
+   "per_capita": 6372.71
   },
   {
    "level": "county",
@@ -16562,9 +16562,9 @@
    "level": "county",
    "fips": "39045",
    "name": "Fairfield County",
-   "amount": 779697150.57,
+   "amount": 779718341.9,
    "population": 158921,
-   "per_capita": 4906.19
+   "per_capita": 4906.33
   },
   {
    "level": "county",
@@ -16578,9 +16578,9 @@
    "level": "county",
    "fips": "39049",
    "name": "Franklin County",
-   "amount": 13286721338.79,
+   "amount": 13287374778.17,
    "population": 1323807,
-   "per_capita": 10036.75
+   "per_capita": 10037.24
   },
   {
    "level": "county",
@@ -16610,9 +16610,9 @@
    "level": "county",
    "fips": "39057",
    "name": "Greene County",
-   "amount": 2763850971.06,
+   "amount": 2773318946.54,
    "population": 167966,
-   "per_capita": 16454.82
+   "per_capita": 16511.19
   },
   {
    "level": "county",
@@ -16626,9 +16626,9 @@
    "level": "county",
    "fips": "39061",
    "name": "Hamilton County",
-   "amount": 8867041395.78,
+   "amount": 8868247242.64,
    "population": 830639,
-   "per_capita": 10674.96
+   "per_capita": 10676.42
   },
   {
    "level": "county",
@@ -16738,9 +16738,9 @@
    "level": "county",
    "fips": "39089",
    "name": "Licking County",
-   "amount": 1063684673.72,
+   "amount": 1063663482.39,
    "population": 178519,
-   "per_capita": 5958.38
+   "per_capita": 5958.26
   },
   {
    "level": "county",
@@ -16754,9 +16754,9 @@
    "level": "county",
    "fips": "39093",
    "name": "Lorain County",
-   "amount": 1878758319.49,
+   "amount": 1878753481.49,
    "population": 312964,
-   "per_capita": 6003.11
+   "per_capita": 6003.1
   },
   {
    "level": "county",
@@ -16834,9 +16834,9 @@
    "level": "county",
    "fips": "39113",
    "name": "Montgomery County",
-   "amount": 5223107190.6,
+   "amount": 5239180612.73,
    "population": 537309,
-   "per_capita": 9720.86
+   "per_capita": 9750.78
   },
   {
    "level": "county",
@@ -16994,9 +16994,9 @@
    "level": "county",
    "fips": "39153",
    "name": "Summit County",
-   "amount": 6219574556.22,
+   "amount": 6222260556.72,
    "population": 540428,
-   "per_capita": 11508.61
+   "per_capita": 11513.58
   },
   {
    "level": "county",
@@ -17042,9 +17042,9 @@
    "level": "county",
    "fips": "39165",
    "name": "Warren County",
-   "amount": 1223153675.93,
+   "amount": 1224379214.93,
    "population": 242337,
-   "per_capita": 5047.33
+   "per_capita": 5052.38
   },
   {
    "level": "county",
@@ -17210,9 +17210,9 @@
    "level": "county",
    "fips": "40031",
    "name": "Comanche County",
-   "amount": 1113866566.68,
+   "amount": 1115157143.85,
    "population": 121125,
-   "per_capita": 9196.01
+   "per_capita": 9206.66
   },
   {
    "level": "county",
@@ -17522,9 +17522,9 @@
    "level": "county",
    "fips": "40109",
    "name": "Oklahoma County",
-   "amount": 9685954007.16,
+   "amount": 9692189241.3,
    "population": 796292,
-   "per_capita": 12163.82
+   "per_capita": 12171.65
   },
   {
    "level": "county",
@@ -17562,9 +17562,9 @@
    "level": "county",
    "fips": "40119",
    "name": "Payne County",
-   "amount": 541628047.46,
+   "amount": 542217240.78,
    "population": 81646,
-   "per_capita": 6633.86
+   "per_capita": 6641.08
   },
   {
    "level": "county",
@@ -17658,9 +17658,9 @@
    "level": "county",
    "fips": "40143",
    "name": "Tulsa County",
-   "amount": 5610544307.69,
+   "amount": 5619008566.17,
    "population": 669279,
-   "per_capita": 8382.97
+   "per_capita": 8395.61
   },
   {
    "level": "county",
@@ -17722,9 +17722,9 @@
    "level": "county",
    "fips": "41005",
    "name": "Clackamas County",
-   "amount": 3867464480.3,
+   "amount": 3875888948.3,
    "population": 421401,
-   "per_capita": 9177.63
+   "per_capita": 9197.63
   },
   {
    "level": "county",
@@ -17970,9 +17970,9 @@
    "level": "county",
    "fips": "41067",
    "name": "Washington County",
-   "amount": 3603010381.45,
+   "amount": 3609179165.45,
    "population": 600372,
-   "per_capita": 6001.3
+   "per_capita": 6011.57
   },
   {
    "level": "county",
@@ -18074,9 +18074,9 @@
    "level": "county",
    "fips": "42021",
    "name": "Cambria County",
-   "amount": 1585223444.95,
+   "amount": 1600944761.02,
    "population": 133472,
-   "per_capita": 11876.82
+   "per_capita": 11994.61
   },
   {
    "level": "county",
@@ -18170,9 +18170,9 @@
    "level": "county",
    "fips": "42045",
    "name": "Delaware County",
-   "amount": 4645668505.76,
+   "amount": 4771276351.69,
    "population": 576830,
-   "per_capita": 8053.79
+   "per_capita": 8271.55
   },
   {
    "level": "county",
@@ -18242,9 +18242,9 @@
    "level": "county",
    "fips": "42063",
    "name": "Indiana County",
-   "amount": 583866187.76,
+   "amount": 586469086.13,
    "population": 83246,
-   "per_capita": 7013.74
+   "per_capita": 7045.01
   },
   {
    "level": "county",
@@ -18266,17 +18266,17 @@
    "level": "county",
    "fips": "42069",
    "name": "Lackawanna County",
-   "amount": 1833184911.03,
+   "amount": 1835457536.03,
    "population": 215896,
-   "per_capita": 8491.06
+   "per_capita": 8501.58
   },
   {
    "level": "county",
    "fips": "42071",
    "name": "Lancaster County",
-   "amount": 3896121390.54,
+   "amount": 3896811303.54,
    "population": 552984,
-   "per_capita": 7045.63
+   "per_capita": 7046.88
   },
   {
    "level": "county",
@@ -18306,9 +18306,9 @@
    "level": "county",
    "fips": "42079",
    "name": "Luzerne County",
-   "amount": 2539496359.57,
+   "amount": 2542680072,
    "population": 325594,
-   "per_capita": 7799.58
+   "per_capita": 7809.36
   },
   {
    "level": "county",
@@ -18346,17 +18346,17 @@
    "level": "county",
    "fips": "42089",
    "name": "Monroe County",
-   "amount": 1109917802.31,
+   "amount": 1110488450.85,
    "population": 168327,
-   "per_capita": 6593.82
+   "per_capita": 6597.21
   },
   {
    "level": "county",
    "fips": "42091",
    "name": "Montgomery County",
-   "amount": 6795977260.44,
+   "amount": 6798077407.15,
    "population": 856553,
-   "per_capita": 7934.1
+   "per_capita": 7936.55
   },
   {
    "level": "county",
@@ -18370,9 +18370,9 @@
    "level": "county",
    "fips": "42095",
    "name": "Northampton County",
-   "amount": 2054895919.55,
+   "amount": 2055696000.83,
    "population": 312951,
-   "per_capita": 6566.19
+   "per_capita": 6568.75
   },
   {
    "level": "county",
@@ -18394,9 +18394,9 @@
    "level": "county",
    "fips": "42101",
    "name": "Philadelphia County",
-   "amount": 14589136706.82,
+   "amount": 14604763773.98,
    "population": 1603797,
-   "per_capita": 9096.62
+   "per_capita": 9106.37
   },
   {
    "level": "county",
@@ -18522,9 +18522,9 @@
    "level": "county",
    "fips": "42133",
    "name": "York County",
-   "amount": 4720576767.82,
+   "amount": 6134637851.81,
    "population": 456438,
-   "per_capita": 10342.21
+   "per_capita": 13440.24
   },
   {
    "level": "county",
@@ -18626,9 +18626,9 @@
    "level": "county",
    "fips": "45015",
    "name": "Berkeley County",
-   "amount": 1627101757.93,
+   "amount": 1627648401.63,
    "population": 229861,
-   "per_capita": 7078.63
+   "per_capita": 7081.01
   },
   {
    "level": "county",
@@ -18642,9 +18642,9 @@
    "level": "county",
    "fips": "45019",
    "name": "Charleston County",
-   "amount": 4888491613.23,
+   "amount": 4890342335.97,
    "population": 408235,
-   "per_capita": 11974.7
+   "per_capita": 11979.23
   },
   {
    "level": "county",
@@ -18746,9 +18746,9 @@
    "level": "county",
    "fips": "45045",
    "name": "Greenville County",
-   "amount": 3622483793.63,
+   "amount": 3634322800.29,
    "population": 525534,
-   "per_capita": 6892.96
+   "per_capita": 6915.49
   },
   {
    "level": "county",
@@ -18882,9 +18882,9 @@
    "level": "county",
    "fips": "45079",
    "name": "Richland County",
-   "amount": 85207208685.9,
+   "amount": 85220033585.9,
    "population": 416147,
-   "per_capita": 204752.67
+   "per_capita": 204783.49
   },
   {
    "level": "county",
@@ -19186,9 +19186,9 @@
    "level": "county",
    "fips": "46065",
    "name": "Hughes County",
-   "amount": 466683929.43,
+   "amount": 466703926.66,
    "population": 17765,
-   "per_capita": 26269.85
+   "per_capita": 26270.98
   },
   {
    "level": "county",
@@ -19650,9 +19650,9 @@
    "level": "county",
    "fips": "47047",
    "name": "Fayette County",
-   "amount": 286679964.41,
+   "amount": 288688899.41,
    "population": 41990,
-   "per_capita": 6827.34
+   "per_capita": 6875.18
   },
   {
    "level": "county",
@@ -20026,9 +20026,9 @@
    "level": "county",
    "fips": "47141",
    "name": "Putnam County",
-   "amount": 551052264.76,
+   "amount": 551053613.14,
    "population": 79854,
-   "per_capita": 6900.75
+   "per_capita": 6900.76
   },
   {
    "level": "county",
@@ -20114,9 +20114,9 @@
    "level": "county",
    "fips": "47163",
    "name": "Sullivan County",
-   "amount": 1531022810.32,
+   "amount": 1550922621.12,
    "population": 158163,
-   "per_capita": 9680.03
+   "per_capita": 9805.85
   },
   {
    "level": "county",
@@ -20202,9 +20202,9 @@
    "level": "county",
    "fips": "47185",
    "name": "White County",
-   "amount": 175037807.29,
+   "amount": 175036458.91,
    "population": 27351,
-   "per_capita": 6399.69
+   "per_capita": 6399.64
   },
   {
    "level": "county",
@@ -20274,9 +20274,9 @@
    "level": "county",
    "fips": "48013",
    "name": "Atascosa County",
-   "amount": 248707108.86,
+   "amount": 249655342.86,
    "population": 48981,
-   "per_capita": 5077.62
+   "per_capita": 5096.98
   },
   {
    "level": "county",
@@ -20330,17 +20330,17 @@
    "level": "county",
    "fips": "48027",
    "name": "Bell County",
-   "amount": 3525579158.4,
+   "amount": 3550798172.02,
    "population": 370647,
-   "per_capita": 9511.96
+   "per_capita": 9580
   },
   {
    "level": "county",
    "fips": "48029",
    "name": "Bexar County",
-   "amount": 15958050586.01,
+   "amount": 15959124876.16,
    "population": 2009324,
-   "per_capita": 7942
+   "per_capita": 7942.53
   },
   {
    "level": "county",
@@ -20386,9 +20386,9 @@
    "level": "county",
    "fips": "48041",
    "name": "Brazos County",
-   "amount": 1752829742.96,
+   "amount": 1753332691.76,
    "population": 233849,
-   "per_capita": 7495.56
+   "per_capita": 7497.71
   },
   {
    "level": "county",
@@ -20562,9 +20562,9 @@
    "level": "county",
    "fips": "48085",
    "name": "Collin County",
-   "amount": 6556739171.29,
+   "amount": 6720144205.96,
    "population": 1064465,
-   "per_capita": 6159.66
+   "per_capita": 6313.17
   },
   {
    "level": "county",
@@ -20618,9 +20618,9 @@
    "level": "county",
    "fips": "48099",
    "name": "Coryell County",
-   "amount": 652507982.48,
+   "amount": 659153983.14,
    "population": 83093,
-   "per_capita": 7852.74
+   "per_capita": 7932.73
   },
   {
    "level": "county",
@@ -20674,9 +20674,9 @@
    "level": "county",
    "fips": "48113",
    "name": "Dallas County",
-   "amount": 28897553257.49,
+   "amount": 29484725668.07,
    "population": 2613539,
-   "per_capita": 11056.87
+   "per_capita": 11281.53
   },
   {
    "level": "county",
@@ -20786,9 +20786,9 @@
    "level": "county",
    "fips": "48141",
    "name": "El Paso County",
-   "amount": 5637195490.31,
+   "amount": 5708278306.76,
    "population": 865657,
-   "per_capita": 6512.04
+   "per_capita": 6594.16
   },
   {
    "level": "county",
@@ -20954,9 +20954,9 @@
    "level": "county",
    "fips": "48183",
    "name": "Gregg County",
-   "amount": 880445549.58,
+   "amount": 880446858.72,
    "population": 124239,
-   "per_capita": 7086.71
+   "per_capita": 7086.72
   },
   {
    "level": "county",
@@ -21026,9 +21026,9 @@
    "level": "county",
    "fips": "48201",
    "name": "Harris County",
-   "amount": 30462353368.95,
+   "amount": 30450148830.05,
    "population": 4731145,
-   "per_capita": 6438.69
+   "per_capita": 6436.11
   },
   {
    "level": "county",
@@ -21146,9 +21146,9 @@
    "level": "county",
    "fips": "48231",
    "name": "Hunt County",
-   "amount": 2034035756.22,
+   "amount": 2033324785.26,
    "population": 99956,
-   "per_capita": 20349.31
+   "per_capita": 20342.2
   },
   {
    "level": "county",
@@ -21202,9 +21202,9 @@
    "level": "county",
    "fips": "48245",
    "name": "Jefferson County",
-   "amount": 2002232127.84,
+   "amount": 2005187407.81,
    "population": 256526,
-   "per_capita": 7805.18
+   "per_capita": 7816.7
   },
   {
    "level": "county",
@@ -21642,9 +21642,9 @@
    "level": "county",
    "fips": "48355",
    "name": "Nueces County",
-   "amount": 2527258743.88,
+   "amount": 2569105401.78,
    "population": 353178,
-   "per_capita": 7155.76
+   "per_capita": 7274.25
   },
   {
    "level": "county",
@@ -21978,9 +21978,9 @@
    "level": "county",
    "fips": "48439",
    "name": "Tarrant County",
-   "amount": 54884973454.4,
+   "amount": 55333732295.56,
    "population": 2110640,
-   "per_capita": 26003.95
+   "per_capita": 26216.57
   },
   {
    "level": "county",
@@ -22034,9 +22034,9 @@
    "level": "county",
    "fips": "48453",
    "name": "Travis County",
-   "amount": 20430488246.91,
+   "amount": 20433129493.77,
    "population": 1290188,
-   "per_capita": 15835.28
+   "per_capita": 15837.33
   },
   {
    "level": "county",
@@ -22058,9 +22058,9 @@
    "level": "county",
    "fips": "48459",
    "name": "Upshur County",
-   "amount": 225973692.45,
+   "amount": 225972383.31,
    "population": 40892,
-   "per_capita": 5526.11
+   "per_capita": 5526.08
   },
   {
    "level": "county",
@@ -22114,9 +22114,9 @@
    "level": "county",
    "fips": "48473",
    "name": "Waller County",
-   "amount": 385233526.94,
+   "amount": 386336026.94,
    "population": 56794,
-   "per_capita": 6783
+   "per_capita": 6802.41
   },
   {
    "level": "county",
@@ -22274,9 +22274,9 @@
    "level": "county",
    "fips": "49005",
    "name": "Cache County",
-   "amount": 850985462.44,
+   "amount": 851704701.91,
    "population": 133154,
-   "per_capita": 6390.99
+   "per_capita": 6396.39
   },
   {
    "level": "county",
@@ -22394,9 +22394,9 @@
    "level": "county",
    "fips": "49035",
    "name": "Salt Lake County",
-   "amount": 9144669933.63,
+   "amount": 9147410869.31,
    "population": 1185238,
-   "per_capita": 7715.47
+   "per_capita": 7717.78
   },
   {
    "level": "county",
@@ -22490,9 +22490,9 @@
    "level": "county",
    "fips": "50001",
    "name": "Addison County",
-   "amount": 351989196.59,
+   "amount": 360070332.29,
    "population": 37363,
-   "per_capita": 9420.8
+   "per_capita": 9637.08
   },
   {
    "level": "county",
@@ -22610,9 +22610,9 @@
    "level": "county",
    "fips": "51003",
    "name": "Albemarle County",
-   "amount": 792825444.65,
+   "amount": 802187605.65,
    "population": 112395,
-   "per_capita": 7053.92
+   "per_capita": 7137.22
   },
   {
    "level": "county",
@@ -22650,17 +22650,17 @@
    "level": "county",
    "fips": "51013",
    "name": "Arlington County",
-   "amount": 10792354670.45,
+   "amount": 10875504933.8,
    "population": 238643,
-   "per_capita": 45223.85
+   "per_capita": 45572.28
   },
   {
    "level": "county",
    "fips": "51015",
    "name": "Augusta County",
-   "amount": 540275152.18,
+   "amount": 552191737.4,
    "population": 77487,
-   "per_capita": 6972.46
+   "per_capita": 7126.25
   },
   {
    "level": "county",
@@ -22730,9 +22730,9 @@
    "level": "county",
    "fips": "51033",
    "name": "Caroline County",
-   "amount": 195516383.46,
+   "amount": 195655042.89,
    "population": 30887,
-   "per_capita": 6330.05
+   "per_capita": 6334.54
   },
   {
    "level": "county",
@@ -22826,9 +22826,9 @@
    "level": "county",
    "fips": "51059",
    "name": "Fairfax County",
-   "amount": 38953692090.19,
+   "amount": 39908611339.91,
    "population": 1150309,
-   "per_capita": 33863.68
+   "per_capita": 34693.82
   },
   {
    "level": "county",
@@ -23002,9 +23002,9 @@
    "level": "county",
    "fips": "51103",
    "name": "Lancaster County",
-   "amount": 176276804.94,
+   "amount": 209685458.83,
    "population": 10919,
-   "per_capita": 16144.04
+   "per_capita": 19203.72
   },
   {
    "level": "county",
@@ -23018,9 +23018,9 @@
    "level": "county",
    "fips": "51107",
    "name": "Loudoun County",
-   "amount": 5965443923.38,
+   "amount": 5976952616.73,
    "population": 420959,
-   "per_capita": 14171.08
+   "per_capita": 14198.42
   },
   {
    "level": "county",
@@ -23122,9 +23122,9 @@
    "level": "county",
    "fips": "51137",
    "name": "Orange County",
-   "amount": 261582540.79,
+   "amount": 264282713.79,
    "population": 36254,
-   "per_capita": 7215.27
+   "per_capita": 7289.75
   },
   {
    "level": "county",
@@ -23170,17 +23170,17 @@
    "level": "county",
    "fips": "51149",
    "name": "Prince George County",
-   "amount": 402454911.27,
+   "amount": 404400326.27,
    "population": 43010,
-   "per_capita": 9357.24
+   "per_capita": 9402.47
   },
   {
    "level": "county",
    "fips": "51153",
    "name": "Prince William County",
-   "amount": 4778176334.65,
+   "amount": 4835951997.81,
    "population": 482204,
-   "per_capita": 9909.04
+   "per_capita": 10028.85
   },
   {
    "level": "county",
@@ -23194,9 +23194,9 @@
    "level": "county",
    "fips": "51157",
    "name": "Rappahannock County",
-   "amount": 55085829.39,
+   "amount": 58016579.39,
    "population": 7348,
-   "per_capita": 7496.71
+   "per_capita": 7895.56
   },
   {
    "level": "county",
@@ -23282,9 +23282,9 @@
    "level": "county",
    "fips": "51179",
    "name": "Stafford County",
-   "amount": 1209130463.82,
+   "amount": 1216913464.63,
    "population": 156927,
-   "per_capita": 7705.05
+   "per_capita": 7754.65
   },
   {
    "level": "county",
@@ -23354,17 +23354,17 @@
    "level": "county",
    "fips": "51199",
    "name": "York County",
-   "amount": 542791897.22,
+   "amount": 544993455.87,
    "population": 70045,
-   "per_capita": 7749.19
+   "per_capita": 7780.62
   },
   {
    "level": "county",
    "fips": "51510",
    "name": "Alexandria City",
-   "amount": 4192834684.02,
+   "amount": 4258296959.43,
    "population": 159467,
-   "per_capita": 26292.8
+   "per_capita": 26703.31
   },
   {
    "level": "county",
@@ -23434,9 +23434,9 @@
    "level": "county",
    "fips": "51600",
    "name": "Fairfax City",
-   "amount": 665935925.56,
+   "amount": 667727647.29,
    "population": 24146,
-   "per_capita": 27579.55
+   "per_capita": 27653.76
   },
   {
    "level": "county",
@@ -23514,9 +23514,9 @@
    "level": "county",
    "fips": "51683",
    "name": "Manassas City",
-   "amount": 335927342.5,
+   "amount": 336175470.81,
    "population": 42772,
-   "per_capita": 7853.91
+   "per_capita": 7859.71
   },
   {
    "level": "county",
@@ -23546,9 +23546,9 @@
    "level": "county",
    "fips": "51710",
    "name": "Norfolk City",
-   "amount": 4622968592.13,
+   "amount": 4624117041.21,
    "population": 238005,
-   "per_capita": 19423.83
+   "per_capita": 19428.66
   },
   {
    "level": "county",
@@ -23586,9 +23586,9 @@
    "level": "county",
    "fips": "51750",
    "name": "Radford City",
-   "amount": 382544261.06,
+   "amount": 402912312.73,
    "population": 16070,
-   "per_capita": 23804.87
+   "per_capita": 25072.33
   },
   {
    "level": "county",
@@ -23634,9 +23634,9 @@
    "level": "county",
    "fips": "51810",
    "name": "Virginia Beach City",
-   "amount": 9679062085.05,
+   "amount": 9680311274.81,
    "population": 459470,
-   "per_capita": 21065.71
+   "per_capita": 21068.43
   },
   {
    "level": "county",
@@ -23794,9 +23794,9 @@
    "level": "county",
    "fips": "53033",
    "name": "King County",
-   "amount": 22516925286.12,
+   "amount": 22517757124.12,
    "population": 2269675,
-   "per_capita": 9920.77
+   "per_capita": 9921.14
   },
   {
    "level": "county",
@@ -24202,9 +24202,9 @@
    "level": "county",
    "fips": "54057",
    "name": "Mineral County",
-   "amount": 294008591.44,
+   "amount": 298847798.44,
    "population": 26938,
-   "per_capita": 10914.27
+   "per_capita": 11093.91
   },
   {
    "level": "county",
@@ -24218,9 +24218,9 @@
    "level": "county",
    "fips": "54061",
    "name": "Monongalia County",
-   "amount": 906326916.91,
+   "amount": 907126916.91,
    "population": 105822,
-   "per_capita": 8564.64
+   "per_capita": 8572.2
   },
   {
    "level": "county",
@@ -24514,9 +24514,9 @@
    "level": "county",
    "fips": "55025",
    "name": "Dane County",
-   "amount": 67897806349.97,
+   "amount": 67902109742.21,
    "population": 561504,
-   "per_capita": 120921.32
+   "per_capita": 120928.99
   },
   {
    "level": "county",
@@ -24738,17 +24738,17 @@
    "level": "county",
    "fips": "55079",
    "name": "Milwaukee County",
-   "amount": 6911267169.43,
+   "amount": 6911594983.94,
    "population": 939489,
-   "per_capita": 7356.41
+   "per_capita": 7356.76
   },
   {
    "level": "county",
    "fips": "55081",
    "name": "Monroe County",
-   "amount": 489095960.63,
+   "amount": 499256099.08,
    "population": 46274,
-   "per_capita": 10569.56
+   "per_capita": 10789.13
   },
   {
    "level": "county",
@@ -24842,9 +24842,9 @@
    "level": "county",
    "fips": "55105",
    "name": "Rock County",
-   "amount": 1130428387.48,
+   "amount": 1141453421.08,
    "population": 163687,
-   "per_capita": 6906.04
+   "per_capita": 6973.39
   },
   {
    "level": "county",
@@ -24978,9 +24978,9 @@
    "level": "county",
    "fips": "55139",
    "name": "Winnebago County",
-   "amount": 4206484212.67,
+   "amount": 4206989559.06,
    "population": 171730,
-   "per_capita": 24494.75
+   "per_capita": 24497.7
   },
   {
    "level": "county",
@@ -25090,9 +25090,9 @@
    "level": "county",
    "fips": "56025",
    "name": "Natrona County",
-   "amount": 560126968.16,
+   "amount": 561809021.66,
    "population": 79955,
-   "per_capita": 7005.53
+   "per_capita": 7026.57
   },
   {
    "level": "county",
@@ -25290,9 +25290,9 @@
    "level": "county",
    "fips": "72013",
    "name": "Arecibo Municipio",
-   "amount": 568133457.61,
+   "amount": 568266486.41,
    "population": 87754,
-   "per_capita": 6474.16
+   "per_capita": 6475.68
   },
   {
    "level": "county",
@@ -25890,19 +25890,19 @@
    "level": "contracts_total",
    "state": "AK",
    "name": "Alaska",
-   "amount": 1968538791.92
+   "amount": 1976731832.41
   },
   {
    "level": "contracts_total",
    "state": "AL",
    "name": "Alabama",
-   "amount": 12921116698.37
+   "amount": 13699005826.04
   },
   {
    "level": "contracts_total",
    "state": "AR",
    "name": "Arkansas",
-   "amount": 1532129824.29
+   "amount": 1533171408.26
   },
   {
    "level": "contracts_total",
@@ -25914,31 +25914,31 @@
    "level": "contracts_total",
    "state": "AZ",
    "name": "Arizona",
-   "amount": 27761846052.24
+   "amount": 28441998321.07
   },
   {
    "level": "contracts_total",
    "state": "CA",
    "name": "California",
-   "amount": 59517877400.16
+   "amount": 60454661560.05
   },
   {
    "level": "contracts_total",
    "state": "CO",
    "name": "Colorado",
-   "amount": 12166639126.02
+   "amount": 12599901275.31
   },
   {
    "level": "contracts_total",
    "state": "CT",
    "name": "Connecticut",
-   "amount": 22968858712.4
+   "amount": 23242610444.62
   },
   {
    "level": "contracts_total",
    "state": "DC",
    "name": "District Of Columbia",
-   "amount": 27325835614.93
+   "amount": 27331763593.22
   },
   {
    "level": "contracts_total",
@@ -25950,13 +25950,13 @@
    "level": "contracts_total",
    "state": "FL",
    "name": "Florida",
-   "amount": 24646684449.29
+   "amount": 25390217034.84
   },
   {
    "level": "contracts_total",
    "state": "GA",
    "name": "Georgia",
-   "amount": 14382471222.73
+   "amount": 14690081068.71
   },
   {
    "level": "contracts_total",
@@ -25968,13 +25968,13 @@
    "level": "contracts_total",
    "state": "HI",
    "name": "Hawaii",
-   "amount": 2827639381.46
+   "amount": 2832381867.57
   },
   {
    "level": "contracts_total",
    "state": "IA",
    "name": "Iowa",
-   "amount": 2807432492.42
+   "amount": 2999782149.47
   },
   {
    "level": "contracts_total",
@@ -25986,67 +25986,67 @@
    "level": "contracts_total",
    "state": "IL",
    "name": "Illinois",
-   "amount": 11700321955.32
+   "amount": 11827166208.27
   },
   {
    "level": "contracts_total",
    "state": "IN",
    "name": "Indiana",
-   "amount": 4534417762.91
+   "amount": 4808831944.14
   },
   {
    "level": "contracts_total",
    "state": "KS",
    "name": "Kansas",
-   "amount": 3029437292.5
+   "amount": 3074800028.34
   },
   {
    "level": "contracts_total",
    "state": "KY",
    "name": "Kentucky",
-   "amount": 10375690770.26
+   "amount": 10644323110.8
   },
   {
    "level": "contracts_total",
    "state": "LA",
    "name": "Louisiana",
-   "amount": 3971577181.71
+   "amount": 3971398252.74
   },
   {
    "level": "contracts_total",
    "state": "MA",
    "name": "Massachusetts",
-   "amount": 21039199024.24
+   "amount": 21352983544.59
   },
   {
    "level": "contracts_total",
    "state": "MD",
    "name": "Maryland",
-   "amount": 43909656472.6
+   "amount": 44305419796.15
   },
   {
    "level": "contracts_total",
    "state": "ME",
    "name": "Maine",
-   "amount": 2848123467.36
+   "amount": 2849767435.36
   },
   {
    "level": "contracts_total",
    "state": "MI",
    "name": "Michigan",
-   "amount": 7300068295.18
+   "amount": 9022907841.66
   },
   {
    "level": "contracts_total",
    "state": "MN",
    "name": "Minnesota",
-   "amount": 2903901297.9
+   "amount": 2944131840.31
   },
   {
    "level": "contracts_total",
    "state": "MO",
    "name": "Missouri",
-   "amount": 15809704516.07
+   "amount": 15893316392.44
   },
   {
    "level": "contracts_total",
@@ -26058,7 +26058,7 @@
    "level": "contracts_total",
    "state": "MS",
    "name": "Mississippi",
-   "amount": 6774851397.67
+   "amount": 6787541059.79
   },
   {
    "level": "contracts_total",
@@ -26070,7 +26070,7 @@
    "level": "contracts_total",
    "state": "NC",
    "name": "North Carolina",
-   "amount": 8961799723.84
+   "amount": 9044778096.14
   },
   {
    "level": "contracts_total",
@@ -26088,61 +26088,61 @@
    "level": "contracts_total",
    "state": "NH",
    "name": "New Hampshire",
-   "amount": 2073591174.45
+   "amount": 2276143524.67
   },
   {
    "level": "contracts_total",
    "state": "NJ",
    "name": "New Jersey",
-   "amount": 7594462609.2
+   "amount": 7819362371.15
   },
   {
    "level": "contracts_total",
    "state": "NM",
    "name": "New Mexico",
-   "amount": 10444103530.9
+   "amount": 10444053095.17
   },
   {
    "level": "contracts_total",
    "state": "NV",
    "name": "Nevada",
-   "amount": 3000640932.65
+   "amount": 3019115229.65
   },
   {
    "level": "contracts_total",
    "state": "NY",
    "name": "New York",
-   "amount": 13945008280.88
+   "amount": 14300210159.77
   },
   {
    "level": "contracts_total",
    "state": "OH",
    "name": "Ohio",
-   "amount": 9377140723.45
+   "amount": 9428660220.41
   },
   {
    "level": "contracts_total",
    "state": "OK",
    "name": "Oklahoma",
-   "amount": 4399200978.76
+   "amount": 4415780241.87
   },
   {
    "level": "contracts_total",
    "state": "OR",
    "name": "Oregon",
-   "amount": 1862136432.42
+   "amount": 1876729684.42
   },
   {
    "level": "contracts_total",
    "state": "PA",
    "name": "Pennsylvania",
-   "amount": 17970590194.9
+   "amount": 19553827533.38
   },
   {
    "level": "contracts_total",
    "state": "PR",
    "name": "Puerto Rico",
-   "amount": 1120561025.52
+   "amount": 1120694054.32
   },
   {
    "level": "contracts_total",
@@ -26154,37 +26154,37 @@
    "level": "contracts_total",
    "state": "SC",
    "name": "South Carolina",
-   "amount": 6528363238.61
+   "amount": 6555424511.71
   },
   {
    "level": "contracts_total",
    "state": "SD",
    "name": "South Dakota",
-   "amount": 978969818.43
+   "amount": 978989815.66
   },
   {
    "level": "contracts_total",
    "state": "TN",
    "name": "Tennessee",
-   "amount": 9994264477.55
+   "amount": 10016173223.35
   },
   {
    "level": "contracts_total",
    "state": "TX",
    "name": "Texas",
-   "amount": 80851737252.62
+   "amount": 82192177017.58
   },
   {
    "level": "contracts_total",
    "state": "UT",
    "name": "Utah",
-   "amount": 2608465792.87
+   "amount": 2611925968.02
   },
   {
    "level": "contracts_total",
    "state": "VA",
    "name": "Virginia",
-   "amount": 68589210152.64
+   "amount": 69859218795.18
   },
   {
    "level": "contracts_total",
@@ -26196,31 +26196,31 @@
    "level": "contracts_total",
    "state": "VT",
    "name": "Vermont",
-   "amount": 601268423.4
+   "amount": 609349559.1
   },
   {
    "level": "contracts_total",
    "state": "WA",
    "name": "Washington",
-   "amount": 12753218807.19
+   "amount": 12754050645.19
   },
   {
    "level": "contracts_total",
    "state": "WI",
    "name": "Wisconsin",
-   "amount": 5806473638.7
+   "amount": 5832795363.89
   },
   {
    "level": "contracts_total",
    "state": "WV",
    "name": "West Virginia",
-   "amount": 1809056577.66
+   "amount": 1814695784.66
   },
   {
    "level": "contracts_total",
    "state": "WY",
    "name": "Wyoming",
-   "amount": 384762632.98
+   "amount": 386444686.48
   },
   {
    "level": "program",
@@ -26507,7 +26507,7 @@
    "state": "AL",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 9145715793.29
+   "amount": 9923604920.96
   },
   {
    "level": "contract_agency",
@@ -26591,7 +26591,14 @@
    "state": "AL",
    "code": "SML4NN2CT556",
    "name": "THE BOEING COMPANY",
-   "amount": 2092368979.09
+   "amount": 2094967854.85
+  },
+  {
+   "level": "contract_recipient",
+   "state": "AL",
+   "code": "NWKQVQED4C81",
+   "name": "DEFENSE SYSTEMS AND SOLUTIONS",
+   "amount": 861807716.52
   },
   {
    "level": "contract_recipient",
@@ -26603,6 +26610,13 @@
   {
    "level": "contract_recipient",
    "state": "AL",
+   "code": "YA63J5PVEZE6",
+   "name": "TORCH TECHNOLOGIES INC",
+   "amount": 549564301.86
+  },
+  {
+   "level": "contract_recipient",
+   "state": "AL",
    "code": "PNAFHATW8BD7",
    "name": "M1 SUPPORT SERVICES, L.P.",
    "amount": 537659099.68
@@ -26610,23 +26624,16 @@
   {
    "level": "contract_recipient",
    "state": "AL",
-   "code": "YA63J5PVEZE6",
-   "name": "TORCH TECHNOLOGIES INC",
-   "amount": 490179629.64
-  },
-  {
-   "level": "contract_recipient",
-   "state": "AL",
-   "code": "NWKQVQED4C81",
-   "name": "DEFENSE SYSTEMS AND SOLUTIONS",
-   "amount": 477061973.13
-  },
-  {
-   "level": "contract_recipient",
-   "state": "AL",
    "code": "FH7ML8E9EWJ7",
    "name": "DYNETICS, INC.",
    "amount": 378332501.77
+  },
+  {
+   "level": "contract_recipient",
+   "state": "AL",
+   "code": "FNBAMFZ3GD53",
+   "name": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+   "amount": 340472030.49
   },
   {
    "level": "contract_recipient",
@@ -26645,9 +26652,9 @@
   {
    "level": "contract_recipient",
    "state": "AL",
-   "code": "FNBAMFZ3GD53",
-   "name": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
-   "amount": 273888811.11
+   "code": "E3D7U1KNNJC8",
+   "name": "SCIENCE AND ENGINEERING SERVICES, LLC",
+   "amount": 263555322.71
   },
   {
    "level": "contract_recipient",
@@ -26676,13 +26683,6 @@
    "code": "KNV8E5VRLHT9",
    "name": "KBR WYLE SERVICES, LLC",
    "amount": 186916377.4
-  },
-  {
-   "level": "contract_recipient",
-   "state": "AL",
-   "code": "E3D7U1KNNJC8",
-   "name": "SCIENCE AND ENGINEERING SERVICES, LLC",
-   "amount": 178186410.89
   },
   {
    "level": "contract_recipient",
@@ -26976,7 +26976,7 @@
    "state": "AK",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 1471713523.41
+   "amount": 1479906563.9
   },
   {
    "level": "contract_agency",
@@ -27445,7 +27445,7 @@
    "state": "AZ",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 17249398765.15
+   "amount": 17929551033.98
   },
   {
    "level": "contract_agency",
@@ -27536,7 +27536,14 @@
    "state": "AZ",
    "code": "VTEWM5QSE598",
    "name": "RAYTHEON COMPANY",
-   "amount": 7295752562.31
+   "amount": 7346229156.46
+  },
+  {
+   "level": "contract_recipient",
+   "state": "AZ",
+   "code": "LAJJQWA1PF31",
+   "name": "THE BOEING COMPANY",
+   "amount": 1793521700.87
   },
   {
    "level": "contract_recipient",
@@ -27544,13 +27551,6 @@
    "code": "DGT8NKKG9NR3",
    "name": "FISHER SAND & GRAVEL CO",
    "amount": 1768986259.48
-  },
-  {
-   "level": "contract_recipient",
-   "state": "AZ",
-   "code": "LAJJQWA1PF31",
-   "name": "THE BOEING COMPANY",
-   "amount": 1760924597.74
   },
   {
    "level": "contract_recipient",
@@ -27569,6 +27569,27 @@
   {
    "level": "contract_recipient",
    "state": "AZ",
+   "code": "NJVNVWQJMPA4",
+   "name": "THE BOEING COMPANY",
+   "amount": 653952370.81
+  },
+  {
+   "level": "contract_recipient",
+   "state": "AZ",
+   "code": "MWDRZJ2ZVPV7",
+   "name": "GENERAL DYNAMICS MISSION SYSTEMS, INC.",
+   "amount": 512877042.82
+  },
+  {
+   "level": "contract_recipient",
+   "state": "AZ",
+   "code": "KBL6XLDCXKG8",
+   "name": "HONEYWELL INTERNATIONAL INC.",
+   "amount": 474872548.19
+  },
+  {
+   "level": "contract_recipient",
+   "state": "AZ",
    "code": "WGB7GAKM7A68",
    "name": "RAYTHEON/LOCKHEED MARTIN JAVELIN JV",
    "amount": 423841708.43
@@ -27576,30 +27597,16 @@
   {
    "level": "contract_recipient",
    "state": "AZ",
-   "code": "MWDRZJ2ZVPV7",
-   "name": "GENERAL DYNAMICS MISSION SYSTEMS, INC.",
-   "amount": 408541633.98
-  },
-  {
-   "level": "contract_recipient",
-   "state": "AZ",
-   "code": "NJVNVWQJMPA4",
-   "name": "THE BOEING COMPANY",
-   "amount": 376123140.71
-  },
-  {
-   "level": "contract_recipient",
-   "state": "AZ",
-   "code": "KBL6XLDCXKG8",
-   "name": "HONEYWELL INTERNATIONAL INC.",
-   "amount": 359904490.63
-  },
-  {
-   "level": "contract_recipient",
-   "state": "AZ",
    "code": "TZJ1G18YHW83",
    "name": "ORBITAL SCIENCES LLC",
    "amount": 305139641.28
+  },
+  {
+   "level": "contract_recipient",
+   "state": "AZ",
+   "code": "WNFAAJU8F1X1",
+   "name": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+   "amount": 136162779.08
   },
   {
    "level": "contract_recipient",
@@ -27621,13 +27628,6 @@
    "code": "ZLHMCNLMEYK1",
    "name": "HONEYWELL INTERNATIONAL INC.",
    "amount": 93272762.42
-  },
-  {
-   "level": "contract_recipient",
-   "state": "AZ",
-   "code": "S77SW52LCR57",
-   "name": "IRIDIUM GOVERNMENT SERVICES LLC",
-   "amount": 91876667.37
   },
   {
    "level": "program",
@@ -27914,7 +27914,7 @@
    "state": "AR",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 592867284.8
+   "amount": 593908868.77
   },
   {
    "level": "contract_agency",
@@ -28383,7 +28383,7 @@
    "state": "CA",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 34902135397.53
+   "amount": 35838980889.72
   },
   {
    "level": "contract_agency",
@@ -28486,16 +28486,16 @@
   {
    "level": "contract_recipient",
    "state": "CA",
-   "code": "PM52LCJH72T9",
-   "name": "LAWRENCE LIVERMORE NATIONAL SECURITY, LLC",
-   "amount": 2380697387.09
+   "code": "ZH4NVFG3Z526",
+   "name": "GENERAL ATOMICS AERONAUTICAL SYSTEMS, INC.",
+   "amount": 2547951993.46
   },
   {
    "level": "contract_recipient",
    "state": "CA",
-   "code": "ZH4NVFG3Z526",
-   "name": "GENERAL ATOMICS AERONAUTICAL SYSTEMS, INC.",
-   "amount": 1858751825.59
+   "code": "PM52LCJH72T9",
+   "name": "LAWRENCE LIVERMORE NATIONAL SECURITY, LLC",
+   "amount": 2380697387.09
   },
   {
    "level": "contract_recipient",
@@ -28544,7 +28544,7 @@
    "state": "CA",
    "code": "NBSLHP77ZJQ1",
    "name": "RAYTHEON COMPANY",
-   "amount": 898272572.41
+   "amount": 900102007.41
   },
   {
    "level": "contract_recipient",
@@ -28852,7 +28852,7 @@
    "state": "CO",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 7157869299.65
+   "amount": 7591131448.94
   },
   {
    "level": "contract_agency",
@@ -28948,6 +28948,13 @@
   {
    "level": "contract_recipient",
    "state": "CO",
+   "code": "HGF7H89MA3D9",
+   "name": "BECHTEL NATIONAL, INC.",
+   "amount": 840429603.47
+  },
+  {
+   "level": "contract_recipient",
+   "state": "CO",
    "code": "DD2QET4D27T3",
    "name": "SIERRA NEVADA COMPANY, LLC",
    "amount": 657667109.27
@@ -28958,13 +28965,6 @@
    "code": "DVGLNXBURMP3",
    "name": "ALLIANCE FOR ENERGY INNOVATION, LLC",
    "amount": 574709761.81
-  },
-  {
-   "level": "contract_recipient",
-   "state": "CO",
-   "code": "HGF7H89MA3D9",
-   "name": "BECHTEL NATIONAL, INC.",
-   "amount": 419298603.47
   },
   {
    "level": "contract_recipient",
@@ -29321,7 +29321,7 @@
    "state": "CT",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 22501186520.07
+   "amount": 22774938252.29
   },
   {
    "level": "contract_agency",
@@ -29419,7 +29419,7 @@
    "state": "CT",
    "code": "UTJWTSLMFNG4",
    "name": "SIKORSKY AIRCRAFT CORPORATION",
-   "amount": 4047263934.94
+   "amount": 4317313102.99
   },
   {
    "level": "contract_recipient",
@@ -29482,7 +29482,7 @@
    "state": "CT",
    "code": "N188YZJK1LL1",
    "name": "TRIUMPH ENGINE CONTROL SYSTEMS LLC",
-   "amount": 28818987.34
+   "amount": 31669777.34
   },
   {
    "level": "contract_recipient",
@@ -30259,7 +30259,7 @@
    "state": "DC",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 4912404255.42
+   "amount": 4918337233.71
   },
   {
    "level": "contract_agency",
@@ -30350,7 +30350,7 @@
    "state": "DC",
    "code": "C47BNA8GM833",
    "name": "ACCENTURE FEDERAL SERVICES LLC",
-   "amount": 754605533.03
+   "amount": 757461714.23
   },
   {
    "level": "contract_recipient",
@@ -30364,7 +30364,7 @@
    "state": "DC",
    "code": "JCBMLGPE6Z71",
    "name": "BOOZ ALLEN HAMILTON INC",
-   "amount": 631851544.74
+   "amount": 633001125.62
   },
   {
    "level": "contract_recipient",
@@ -30728,7 +30728,7 @@
    "state": "FL",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 17636858340.31
+   "amount": 18380390925.86
   },
   {
    "level": "contract_agency",
@@ -30812,7 +30812,7 @@
    "state": "FL",
    "code": "H7PNSVNN5827",
    "name": "LOCKHEED MARTIN CORPORATION",
-   "amount": 3273583937.71
+   "amount": 3529564704.4
   },
   {
    "level": "contract_recipient",
@@ -30852,6 +30852,13 @@
   {
    "level": "contract_recipient",
    "state": "FL",
+   "code": "MC27B7LGBL34",
+   "name": "DRS NETWORK & IMAGING SYSTEMS LLC",
+   "amount": 484822418.6
+  },
+  {
+   "level": "contract_recipient",
+   "state": "FL",
    "code": "JCBMLGPE6Z71",
    "name": "BOOZ ALLEN HAMILTON INC",
    "amount": 434571367.67
@@ -30859,16 +30866,23 @@
   {
    "level": "contract_recipient",
    "state": "FL",
-   "code": "MC27B7LGBL34",
-   "name": "DRS NETWORK & IMAGING SYSTEMS LLC",
-   "amount": 411536715.49
+   "code": "E98VT6T8R7E1",
+   "name": "HARRIS CORPORATION",
+   "amount": 364026435.74
   },
   {
    "level": "contract_recipient",
    "state": "FL",
-   "code": "E98VT6T8R7E1",
-   "name": "HARRIS CORPORATION",
-   "amount": 364026435.74
+   "code": "QM4EZDV15JL8",
+   "name": "L3HARRIS TECHNOLOGIES, INC.",
+   "amount": 324958410.67
+  },
+  {
+   "level": "contract_recipient",
+   "state": "FL",
+   "code": "NKALELNK6F48",
+   "name": "LONGBOW LLC",
+   "amount": 283494184.31
   },
   {
    "level": "contract_recipient",
@@ -30894,23 +30908,9 @@
   {
    "level": "contract_recipient",
    "state": "FL",
-   "code": "QM4EZDV15JL8",
-   "name": "L3HARRIS TECHNOLOGIES, INC.",
-   "amount": 263634666.99
-  },
-  {
-   "level": "contract_recipient",
-   "state": "FL",
-   "code": "NKALELNK6F48",
-   "name": "LONGBOW LLC",
-   "amount": 233309188.27
-  },
-  {
-   "level": "contract_recipient",
-   "state": "FL",
-   "code": "GMBYU6KAN9J3",
-   "name": "RAYTHEON COMPANY",
-   "amount": 223326112.92
+   "code": "FNEJKBCACXL1",
+   "name": "GENERAL DYNAMICS ORDNANCE AND TACTICAL SYSTEMS, INC.",
+   "amount": 237383887.96
   },
   {
    "level": "program",
@@ -31197,7 +31197,7 @@
    "state": "GA",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 8183056596.06
+   "amount": 8490666442.04
   },
   {
    "level": "contract_agency",
@@ -31286,6 +31286,13 @@
   {
    "level": "contract_recipient",
    "state": "GA",
+   "code": "L3G5SBQ2PLK5",
+   "name": "GEORGIA TECH APPLIED RESEARCH CORP",
+   "amount": 689114475.81
+  },
+  {
+   "level": "contract_recipient",
+   "state": "GA",
    "code": "PWFVQLA9SX78",
    "name": "PHILIPS NORTH AMERICA LLC",
    "amount": 646678603.68
@@ -31296,13 +31303,6 @@
    "code": "N4J9QNT6TNN7",
    "name": "HAMILTON MEDICAL, INC",
    "amount": 525045839.88
-  },
-  {
-   "level": "contract_recipient",
-   "state": "GA",
-   "code": "L3G5SBQ2PLK5",
-   "name": "GEORGIA TECH APPLIED RESEARCH CORP",
-   "amount": 474846772.8
   },
   {
    "level": "contract_recipient",
@@ -31666,7 +31666,7 @@
    "state": "HI",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 2426828622.77
+   "amount": 2431571108.88
   },
   {
    "level": "contract_agency",
@@ -32604,7 +32604,7 @@
    "state": "IL",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 6457151971.06
+   "amount": 6583996224.01
   },
   {
    "level": "contract_agency",
@@ -32695,7 +32695,7 @@
    "state": "IL",
    "code": "E4X3BLZPPPX3",
    "name": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
-   "amount": 903382753.03
+   "amount": 946207231.2
   },
   {
    "level": "contract_recipient",
@@ -32749,6 +32749,13 @@
   {
    "level": "contract_recipient",
    "state": "IL",
+   "code": "D6BENLPTJ8H6",
+   "name": "GENERAL DYNAMICS ORDNANCE & TACTICAL SYSTEMS, INC.",
+   "amount": 265493707.5
+  },
+  {
+   "level": "contract_recipient",
+   "state": "IL",
    "code": "C9C6HPQLL4A8",
    "name": "CATERPILLAR INC",
    "amount": 258015809.28
@@ -32766,13 +32773,6 @@
    "code": "DMPAKJ9N9K66",
    "name": "MEDLINE INDUSTRIES, LP",
    "amount": 214333600.35
-  },
-  {
-   "level": "contract_recipient",
-   "state": "IL",
-   "code": "D6BENLPTJ8H6",
-   "name": "GENERAL DYNAMICS ORDNANCE & TACTICAL SYSTEMS, INC.",
-   "amount": 211084361.7
   },
   {
    "level": "contract_recipient",
@@ -33073,7 +33073,7 @@
    "state": "IN",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 3635245403.67
+   "amount": 3909659584.9
   },
   {
    "level": "contract_agency",
@@ -33164,7 +33164,14 @@
    "state": "IN",
    "code": "NWM1JWVDA853",
    "name": "AM GENERAL LLC",
-   "amount": 420586886.56
+   "amount": 429543850.56
+  },
+  {
+   "level": "contract_recipient",
+   "state": "IN",
+   "code": "CBQZMN7QV9N5",
+   "name": "ALLISON TRANSMISSION INC",
+   "amount": 371586487.01
   },
   {
    "level": "contract_recipient",
@@ -33176,9 +33183,9 @@
   {
    "level": "contract_recipient",
    "state": "IN",
-   "code": "CBQZMN7QV9N5",
-   "name": "ALLISON TRANSMISSION INC",
-   "amount": 206329195.01
+   "code": "GJJCW7W8HCF5",
+   "name": "RAYTHEON COMPANY",
+   "amount": 249283565.86
   },
   {
    "level": "contract_recipient",
@@ -33186,13 +33193,6 @@
    "code": "YHJKT5C6J4B6",
    "name": "AMERIQUAL GROUP LLC",
    "amount": 178426142.93
-  },
-  {
-   "level": "contract_recipient",
-   "state": "IN",
-   "code": "GJJCW7W8HCF5",
-   "name": "RAYTHEON COMPANY",
-   "amount": 174978135.44
   },
   {
    "level": "contract_recipient",
@@ -33225,6 +33225,13 @@
   {
    "level": "contract_recipient",
    "state": "IN",
+   "code": "K1H5GGQPBLV5",
+   "name": "RAYTHEON COMPANY",
+   "amount": 82883899.1
+  },
+  {
+   "level": "contract_recipient",
+   "state": "IN",
    "code": "NLXHVL2Z2967",
    "name": "HIGHPOINT DIGITAL, INC.",
    "amount": 77131614.3
@@ -33235,13 +33242,6 @@
    "code": "DTSXKA2BGMD9",
    "name": "CUMMINS INC.",
    "amount": 68618420.76
-  },
-  {
-   "level": "contract_recipient",
-   "state": "IN",
-   "code": "K1H5GGQPBLV5",
-   "name": "RAYTHEON COMPANY",
-   "amount": 67497340.24
   },
   {
    "level": "contract_recipient",
@@ -33542,7 +33542,7 @@
    "state": "IA",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 2090634635.97
+   "amount": 2282984293.02
   },
   {
    "level": "contract_agency",
@@ -33626,7 +33626,7 @@
    "state": "IA",
    "code": "J4Q3HP6NHK47",
    "name": "ROCKWELL COLLINS, INC.",
-   "amount": 588914032.57
+   "amount": 705850367.17
   },
   {
    "level": "contract_recipient",
@@ -33638,16 +33638,16 @@
   {
    "level": "contract_recipient",
    "state": "IA",
-   "code": "SWBKVD2EKUH7",
-   "name": "ROCKWELL COLLINS, INC.",
-   "amount": 307531049.97
+   "code": "QHL5DNL1NUK3",
+   "name": "AMERICAN ORDNANCE LLC",
+   "amount": 325639638.25
   },
   {
    "level": "contract_recipient",
    "state": "IA",
-   "code": "QHL5DNL1NUK3",
-   "name": "AMERICAN ORDNANCE LLC",
-   "amount": 256348123.25
+   "code": "SWBKVD2EKUH7",
+   "name": "ROCKWELL COLLINS, INC.",
+   "amount": 303112200.97
   },
   {
    "level": "contract_recipient",
@@ -34009,16 +34009,16 @@
   {
    "level": "contract_agency",
    "state": "KS",
-   "code": "VA",
-   "name": "Department of Veterans Affairs",
-   "amount": 1126218035.7
+   "code": "DOD",
+   "name": "Department of Defense",
+   "amount": 1160923562.62
   },
   {
    "level": "contract_agency",
    "state": "KS",
-   "code": "DOD",
-   "name": "Department of Defense",
-   "amount": 1115560826.78
+   "code": "VA",
+   "name": "Department of Veterans Affairs",
+   "amount": 1126218035.7
   },
   {
    "level": "contract_agency",
@@ -34107,16 +34107,16 @@
   {
    "level": "contract_recipient",
    "state": "KS",
-   "code": "E3HYKKLT5ZT1",
-   "name": "GENERAL ELECTRIC COMPANY",
-   "amount": 81780530.29
+   "code": "LH8RF2CKLWK5",
+   "name": "TEXTRON AVIATION INC",
+   "amount": 117291167.63
   },
   {
    "level": "contract_recipient",
    "state": "KS",
-   "code": "LH8RF2CKLWK5",
-   "name": "TEXTRON AVIATION INC",
-   "amount": 79638193.63
+   "code": "E3HYKKLT5ZT1",
+   "name": "GENERAL ELECTRIC COMPANY",
+   "amount": 81780530.29
   },
   {
    "level": "contract_recipient",
@@ -34191,9 +34191,9 @@
   {
    "level": "contract_recipient",
    "state": "KS",
-   "code": "Q7YGUF7AVHZ4",
-   "name": "ROBINSON AVIATION (RVA), INC.",
-   "amount": 28183154.53
+   "code": "FBGTZWY8VVQ1",
+   "name": "DAY AND ZIMMERMANN, INCORPORATED",
+   "amount": 29238036.49
   },
   {
    "level": "program",
@@ -34480,7 +34480,7 @@
    "state": "KY",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 9651232799.8
+   "amount": 9919865140.34
   },
   {
    "level": "contract_agency",
@@ -34578,7 +34578,7 @@
    "state": "KY",
    "code": "DS75LBB3UZJ6",
    "name": "BECHTEL PARSONS BLUE GRASS, A JOINT VENTURE",
-   "amount": 262119138
+   "amount": 524238276
   },
   {
    "level": "contract_recipient",
@@ -34949,7 +34949,7 @@
    "state": "LA",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 2547426286.08
+   "amount": 2547247357.11
   },
   {
    "level": "contract_agency",
@@ -35418,7 +35418,7 @@
    "state": "ME",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 2687942268.53
+   "amount": 2689586236.53
   },
   {
    "level": "contract_agency",
@@ -35523,7 +35523,7 @@
    "state": "ME",
    "code": "Q9SBTF8ELUP4",
    "name": "GENERAL DYNAMICS-OTS, INC.",
-   "amount": 77262881.45
+   "amount": 78906849.45
   },
   {
    "level": "contract_recipient",
@@ -35887,7 +35887,7 @@
    "state": "MD",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 19897524346.25
+   "amount": 20293287669.8
   },
   {
    "level": "contract_agency",
@@ -35985,7 +35985,7 @@
    "state": "MD",
    "code": "C1HBCJ9RMBV3",
    "name": "THE JOHNS HOPKINS UNIVERSITY APPLIED PHYSICS LABORATORY LLC",
-   "amount": 1320358471.85
+   "amount": 1321742518.85
   },
   {
    "level": "contract_recipient",
@@ -36004,16 +36004,16 @@
   {
    "level": "contract_recipient",
    "state": "MD",
-   "code": "MYKLJHTX3MM7",
-   "name": "LEIDOS, INC.",
-   "amount": 848398391.97
+   "code": "JCBMLGPE6Z71",
+   "name": "BOOZ ALLEN HAMILTON INC",
+   "amount": 879022424.58
   },
   {
    "level": "contract_recipient",
    "state": "MD",
-   "code": "JCBMLGPE6Z71",
-   "name": "BOOZ ALLEN HAMILTON INC",
-   "amount": 848379518.75
+   "code": "MYKLJHTX3MM7",
+   "name": "LEIDOS, INC.",
+   "amount": 848398391.97
   },
   {
    "level": "contract_recipient",
@@ -36034,7 +36034,21 @@
    "state": "MD",
    "code": "LX3BSV6NNW58",
    "name": "BAE SYSTEMS TECHNOLOGY SOLUTIONS & SERVICES INC.",
-   "amount": 604720968.31
+   "amount": 610582468.31
+  },
+  {
+   "level": "contract_recipient",
+   "state": "MD",
+   "code": "VV9KH3L99VE3",
+   "name": "INTERNATIONAL BUSINESS MACHINES CORPORATION",
+   "amount": 582024837.57
+  },
+  {
+   "level": "contract_recipient",
+   "state": "MD",
+   "code": "SNJ8YY61GB95",
+   "name": "TEXTRON SYSTEMS CORPORATION",
+   "amount": 526142707.69
   },
   {
    "level": "contract_recipient",
@@ -36046,23 +36060,9 @@
   {
    "level": "contract_recipient",
    "state": "MD",
-   "code": "SNJ8YY61GB95",
-   "name": "TEXTRON SYSTEMS CORPORATION",
-   "amount": 516280751.83
-  },
-  {
-   "level": "contract_recipient",
-   "state": "MD",
-   "code": "VV9KH3L99VE3",
-   "name": "INTERNATIONAL BUSINESS MACHINES CORPORATION",
-   "amount": 504007073.63
-  },
-  {
-   "level": "contract_recipient",
-   "state": "MD",
    "code": "H9M6J1PND9M3",
    "name": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
-   "amount": 491630719.55
+   "amount": 509480719.55
   },
   {
    "level": "contract_recipient",
@@ -36356,7 +36356,7 @@
    "state": "MA",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 16122133694.33
+   "amount": 16435918214.68
   },
   {
    "level": "contract_agency",
@@ -36454,14 +36454,14 @@
    "state": "MA",
    "code": "E3HYKKLT5ZT1",
    "name": "GENERAL ELECTRIC COMPANY",
-   "amount": 2088164942.34
+   "amount": 2164798719.34
   },
   {
    "level": "contract_recipient",
    "state": "MA",
    "code": "XSV6AZJ6SDJ7",
    "name": "RAYTHEON COMPANY",
-   "amount": 1100802793.17
+   "amount": 1107325881.43
   },
   {
    "level": "contract_recipient",
@@ -36473,16 +36473,16 @@
   {
    "level": "contract_recipient",
    "state": "MA",
-   "code": "YD6LTFVUZNG1",
-   "name": "RAYTHEON COMPANY",
-   "amount": 723825730.87
+   "code": "JHY6AZA6H191",
+   "name": "GENERAL DYNAMICS MISSION SYSTEMS, INC.",
+   "amount": 749794439.63
   },
   {
    "level": "contract_recipient",
    "state": "MA",
-   "code": "JHY6AZA6H191",
-   "name": "GENERAL DYNAMICS MISSION SYSTEMS, INC.",
-   "amount": 629018156.77
+   "code": "YD6LTFVUZNG1",
+   "name": "RAYTHEON COMPANY",
+   "amount": 732551264.67
   },
   {
    "level": "contract_recipient",
@@ -36503,7 +36503,7 @@
    "state": "MA",
    "code": "GTJHZE4M7YK1",
    "name": "THE CHARLES STARK DRAPER LABORATORY, INC.",
-   "amount": 456136028.19
+   "amount": 458776128.85
   },
   {
    "level": "contract_recipient",
@@ -36517,7 +36517,7 @@
    "state": "MA",
    "code": "LWF3QUSCDNG1",
    "name": "RAYTHEON COMPANY",
-   "amount": 369188382.03
+   "amount": 379890670.78
   },
   {
    "level": "contract_recipient",
@@ -36536,9 +36536,9 @@
   {
    "level": "contract_recipient",
    "state": "MA",
-   "code": "YLE5AAYNVPK6",
-   "name": "NOBLE SUPPLY & LOGISTICS, LLC",
-   "amount": 228284602.7
+   "code": "KLW3ZYL15493",
+   "name": "RAYTHEON COMPANY",
+   "amount": 233553364.52
   },
   {
    "level": "program",
@@ -36713,7 +36713,7 @@
    "state": "MI",
    "code": "14.195",
    "name": "Project-Based Rental Assistance (PBRA)",
-   "amount": 424113989.18
+   "amount": 424113889.18
   },
   {
    "level": "program",
@@ -36825,7 +36825,7 @@
    "state": "MI",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 4482825404.29
+   "amount": 6205664950.77
   },
   {
    "level": "contract_agency",
@@ -36909,7 +36909,7 @@
    "state": "MI",
    "code": "HAWKSQF848W7",
    "name": "GENERAL DYNAMICS LAND SYSTEMS INC.",
-   "amount": 2140561245.19
+   "amount": 3625231931.66
   },
   {
    "level": "contract_recipient",
@@ -36928,6 +36928,13 @@
   {
    "level": "contract_recipient",
    "state": "MI",
+   "code": "D2ETMTLWJCJ1",
+   "name": "BAE SYSTEMS LAND AND ARMAMENTS L.P.",
+   "amount": 369405309.82
+  },
+  {
+   "level": "contract_recipient",
+   "state": "MI",
    "code": "GVAKTC49BNJ8",
    "name": "FCA US LLC",
    "amount": 269096401.7
@@ -36942,16 +36949,16 @@
   {
    "level": "contract_recipient",
    "state": "MI",
-   "code": "D2ETMTLWJCJ1",
-   "name": "BAE SYSTEMS LAND AND ARMAMENTS L.P.",
-   "amount": 184702654.91
+   "code": "DG8EN42LYHL6",
+   "name": "GENERAL MOTORS LLC",
+   "amount": 180215128
   },
   {
    "level": "contract_recipient",
    "state": "MI",
-   "code": "DG8EN42LYHL6",
-   "name": "GENERAL MOTORS LLC",
-   "amount": 180215128
+   "code": "JT4FKJQPH454",
+   "name": "LOC PERFORMANCE PRODUCTS LLC",
+   "amount": 162427863.81
   },
   {
    "level": "contract_recipient",
@@ -36966,13 +36973,6 @@
    "code": "GQ8KLBKHZ2V3",
    "name": "GRAND RIVER ASEPTIC MANUFACTURING, INC.",
    "amount": 160000000
-  },
-  {
-   "level": "contract_recipient",
-   "state": "MI",
-   "code": "JT4FKJQPH454",
-   "name": "LOC PERFORMANCE PRODUCTS LLC",
-   "amount": 145554332.37
   },
   {
    "level": "contract_recipient",
@@ -37294,7 +37294,7 @@
    "state": "MN",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 1565079538.84
+   "amount": 1605310081.25
   },
   {
    "level": "contract_agency",
@@ -37378,7 +37378,7 @@
    "state": "MN",
    "code": "RZUVNJBJ3LC3",
    "name": "ALLIANT TECHSYSTEMS OPERATIONS LLC",
-   "amount": 482452663.41
+   "amount": 521867991.13
   },
   {
    "level": "contract_recipient",
@@ -37763,7 +37763,7 @@
    "state": "MS",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 5991261645.09
+   "amount": 6003951307.21
   },
   {
    "level": "contract_agency",
@@ -37929,6 +37929,13 @@
   {
    "level": "contract_recipient",
    "state": "MS",
+   "code": "NTXJM52SHKS7",
+   "name": "MISSISSIPPI STATE UNIVERSITY",
+   "amount": 25521747.5
+  },
+  {
+   "level": "contract_recipient",
+   "state": "MS",
    "code": "URLHLRNCAU75",
    "name": "AMERICAN MEDICAL RESPONSE, INC.",
    "amount": 24779262.43
@@ -37939,13 +37946,6 @@
    "code": "H8L4SLLMSV15",
    "name": "ASRC FEDERAL DATA NETWORX, LLC",
    "amount": 24355969.65
-  },
-  {
-   "level": "contract_recipient",
-   "state": "MS",
-   "code": "WXRTZLL25AE5",
-   "name": "KARMAN SPACE & DEFENSE GULFPORT, LLC",
-   "amount": 23259010.87
   },
   {
    "level": "program",
@@ -38218,7 +38218,7 @@
    "state": "MO",
    "code": "14.195",
    "name": "Project-Based Rental Assistance (PBRA)",
-   "amount": 137610037.3
+   "amount": 136968005.3
   },
   {
    "level": "program",
@@ -38232,7 +38232,7 @@
    "state": "MO",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 12938425524.19
+   "amount": 13022037400.56
   },
   {
    "level": "contract_agency",
@@ -38330,7 +38330,7 @@
    "state": "MO",
    "code": "MF2LE5RK6L84",
    "name": "THE BOEING COMPANY",
-   "amount": 1282524508.76
+   "amount": 1283677828.76
   },
   {
    "level": "contract_recipient",
@@ -38351,7 +38351,14 @@
    "state": "MO",
    "code": "HCFGYBJNH9S5",
    "name": "OLIN WINCHESTER LLC",
-   "amount": 236395805.12
+   "amount": 243647546.64
+  },
+  {
+   "level": "contract_recipient",
+   "state": "MO",
+   "code": "FG7HKV9NTDK5",
+   "name": "DRS SUSTAINMENT SYSTEMS, INC",
+   "amount": 210032914.03
   },
   {
    "level": "contract_recipient",
@@ -38363,16 +38370,9 @@
   {
    "level": "contract_recipient",
    "state": "MO",
-   "code": "FG7HKV9NTDK5",
-   "name": "DRS SUSTAINMENT SYSTEMS, INC",
-   "amount": 146524153.37
-  },
-  {
-   "level": "contract_recipient",
-   "state": "MO",
    "code": "QL4CHNKHQQF4",
    "name": "BOEING AEROSPACE OPERATIONS, INC.",
-   "amount": 86397917.5
+   "amount": 94106479.41
   },
   {
    "level": "contract_recipient",
@@ -39639,7 +39639,7 @@
    "state": "NV",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 1739381196.17
+   "amount": 1757855493.17
   },
   {
    "level": "contract_agency",
@@ -39730,7 +39730,7 @@
    "state": "NV",
    "code": "DD2QET4D27T3",
    "name": "SIERRA NEVADA COMPANY, LLC",
-   "amount": 556922585.76
+   "amount": 574822285.76
   },
   {
    "level": "contract_recipient",
@@ -40108,7 +40108,7 @@
    "state": "NH",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 1679546621.61
+   "amount": 1882098971.83
   },
   {
    "level": "contract_agency",
@@ -40192,7 +40192,7 @@
    "state": "NH",
    "code": "F9AVUZ8YBGQ6",
    "name": "BAE SYSTEMS INFORMATION AND ELECTRONIC SYSTEMS INTEGRATION INC.",
-   "amount": 687843989.04
+   "amount": 889912914.63
   },
   {
    "level": "contract_recipient",
@@ -40234,14 +40234,14 @@
    "state": "NH",
    "code": "JDKYAKDT4TT6",
    "name": "CREARE LLC",
-   "amount": 47992135.3
+   "amount": 48475379.93
   },
   {
    "level": "contract_recipient",
    "state": "NH",
    "code": "GC4VPMT6ML85",
    "name": "SIG SAUER, INC",
-   "amount": 40861166.29
+   "amount": 40861346.29
   },
   {
    "level": "contract_recipient",
@@ -40577,7 +40577,7 @@
    "state": "NJ",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 5282687132.29
+   "amount": 5507586894.24
   },
   {
    "level": "contract_agency",
@@ -40673,6 +40673,13 @@
   {
    "level": "contract_recipient",
    "state": "NJ",
+   "code": "YJCQHLKKG3W5",
+   "name": "MAG DS CORP",
+   "amount": 408051584.12
+  },
+  {
+   "level": "contract_recipient",
+   "state": "NJ",
    "code": "KHK6E1JW9C15",
    "name": "BOOZ ALLEN HAMILTON INC",
    "amount": 286878851.05
@@ -40683,13 +40690,6 @@
    "code": "ENMFLGV87MS4",
    "name": "L3HARRIS TECHNOLOGIES, INC.",
    "amount": 274510056.82
-  },
-  {
-   "level": "contract_recipient",
-   "state": "NJ",
-   "code": "YJCQHLKKG3W5",
-   "name": "MAG DS CORP",
-   "amount": 227382983.49
   },
   {
    "level": "contract_recipient",
@@ -40717,7 +40717,7 @@
    "state": "NJ",
    "code": "CK77N4SCAJD3",
    "name": "CELLCO PARTNERSHIP",
-   "amount": 68642565.97
+   "amount": 68737424.06
   },
   {
    "level": "contract_recipient",
@@ -40731,7 +40731,7 @@
    "state": "NJ",
    "code": "VJPHJTGAVHD4",
    "name": "BAE SYSTEMS INFORMATION AND ELECTRONIC SYSTEMS INTEGRATION INC.",
-   "amount": 63874513.8
+   "amount": 63867450.56
   },
   {
    "level": "contract_recipient",
@@ -41053,7 +41053,7 @@
    "state": "NM",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 1883138867.44
+   "amount": 1883088431.71
   },
   {
    "level": "contract_agency",
@@ -41515,7 +41515,7 @@
    "state": "NY",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 8671534288.39
+   "amount": 9026736167.28
   },
   {
    "level": "contract_agency",
@@ -41599,14 +41599,21 @@
    "state": "NY",
    "code": "HJP4JZG1FUL9",
    "name": "LOCKHEED MARTIN CORPORATION",
-   "amount": 1767260253.2
+   "amount": 1770047432.93
   },
   {
    "level": "contract_recipient",
    "state": "NY",
    "code": "LB5KVANFKPY7",
    "name": "L3HARRIS TECHNOLOGIES, INC.",
-   "amount": 793244654.84
+   "amount": 928827212.07
+  },
+  {
+   "level": "contract_recipient",
+   "state": "NY",
+   "code": "H11HD5VHGHN3",
+   "name": "LOCKHEED MARTIN CORPORATION",
+   "amount": 788504525.45
   },
   {
    "level": "contract_recipient",
@@ -41614,13 +41621,6 @@
    "code": "R85KZ9JP3NM3",
    "name": "BROOKHAVEN SCIENCE ASSOCIATES LLC",
    "amount": 699912100.99
-  },
-  {
-   "level": "contract_recipient",
-   "state": "NY",
-   "code": "H11HD5VHGHN3",
-   "name": "LOCKHEED MARTIN CORPORATION",
-   "amount": 668947656.76
   },
   {
    "level": "contract_recipient",
@@ -41634,7 +41634,7 @@
    "state": "NY",
    "code": "LJNAJVPB3MW1",
    "name": "L3HARRIS GLOBAL COMMUNICATIONS, INC.",
-   "amount": 459954570.83
+   "amount": 495665568.35
   },
   {
    "level": "contract_recipient",
@@ -41984,7 +41984,7 @@
    "state": "NC",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 5969940528.36
+   "amount": 6052918900.66
   },
   {
    "level": "contract_agency",
@@ -42124,7 +42124,7 @@
    "state": "NC",
    "code": "K4QFQ421JT93",
    "name": "DUKE ENERGY PROGRESS, LLC",
-   "amount": 199915476.74
+   "amount": 200275476.74
   },
   {
    "level": "contract_recipient",
@@ -42922,7 +42922,7 @@
    "state": "OH",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 6504657406
+   "amount": 6551920985.83
   },
   {
    "level": "contract_agency",
@@ -42943,7 +42943,7 @@
    "state": "OH",
    "code": "GSA",
    "name": "General Services Administration",
-   "amount": 472280294.51
+   "amount": 476536211.64
   },
   {
    "level": "contract_agency",
@@ -43006,7 +43006,7 @@
    "state": "OH",
    "code": "J1T1FEN3PWX6",
    "name": "GENERAL ELECTRIC COMPANY",
-   "amount": 1789320127.99
+   "amount": 1789960783.99
   },
   {
    "level": "contract_recipient",
@@ -43069,7 +43069,7 @@
    "state": "OH",
    "code": "GLW6HHK4F3M3",
    "name": "GE AVIATION SYSTEMS LLC",
-   "amount": 136215225.38
+   "amount": 140878021.38
   },
   {
    "level": "contract_recipient",
@@ -43391,7 +43391,7 @@
    "state": "OK",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 3243145294.06
+   "amount": 3259724557.17
   },
   {
    "level": "contract_agency",
@@ -43860,7 +43860,7 @@
    "state": "OR",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 863669980.89
+   "amount": 878263232.89
   },
   {
    "level": "contract_agency",
@@ -43958,7 +43958,7 @@
    "state": "OR",
    "code": "NJ2RRT5BMCX1",
    "name": "VIGOR WORKS LLC",
-   "amount": 83266147.92
+   "amount": 91690615.92
   },
   {
    "level": "contract_recipient",
@@ -44329,7 +44329,7 @@
    "state": "PA",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 13314846486.85
+   "amount": 14898083825.33
   },
   {
    "level": "contract_agency",
@@ -44425,6 +44425,13 @@
   {
    "level": "contract_recipient",
    "state": "PA",
+   "code": "DMHSJF9K3XP9",
+   "name": "BAE SYSTEMS LAND & ARMAMENTS L.P.",
+   "amount": 2051896188.46
+  },
+  {
+   "level": "contract_recipient",
+   "state": "PA",
    "code": "MTKMVNVK1MH6",
    "name": "BECHTEL PLANT MACHINERY, INC.",
    "amount": 1290836805
@@ -44432,23 +44439,16 @@
   {
    "level": "contract_recipient",
    "state": "PA",
-   "code": "DMHSJF9K3XP9",
-   "name": "BAE SYSTEMS LAND & ARMAMENTS L.P.",
-   "amount": 1098586174.76
-  },
-  {
-   "level": "contract_recipient",
-   "state": "PA",
    "code": "D2ETMTLWJCJ1",
    "name": "BAE SYSTEMS LAND AND ARMAMENTS L.P.",
-   "amount": 750520371.22
+   "amount": 1211271441.51
   },
   {
    "level": "contract_recipient",
    "state": "PA",
    "code": "E466BXU4KJH8",
    "name": "THE BOEING COMPANY",
-   "amount": 605612263.43
+   "amount": 730255267.02
   },
   {
    "level": "contract_recipient",
@@ -44502,16 +44502,16 @@
   {
    "level": "contract_recipient",
    "state": "PA",
-   "code": "G4P3TF8PFH73",
-   "name": "CARNEGIE MELLON UNIVERSITY",
-   "amount": 136278399.12
+   "code": "V1TVADBWD4E9",
+   "name": "GENERAL DYNAMICS OTS (WILKES BARRE), LLC",
+   "amount": 137248213.47
   },
   {
    "level": "contract_recipient",
    "state": "PA",
-   "code": "V1TVADBWD4E9",
-   "name": "GENERAL DYNAMICS OTS (WILKES BARRE), LLC",
-   "amount": 134064501.04
+   "code": "G4P3TF8PFH73",
+   "name": "CARNEGIE MELLON UNIVERSITY",
+   "amount": 136278399.12
   },
   {
    "level": "program",
@@ -45267,7 +45267,7 @@
    "state": "SC",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 2758692124.44
+   "amount": 2785753397.54
   },
   {
    "level": "contract_agency",
@@ -45447,9 +45447,9 @@
   {
    "level": "contract_recipient",
    "state": "SC",
-   "code": "M9LFLA6K8HE4",
-   "name": "GREAT LAKES DREDGE & DOCK CO, LLC",
-   "amount": 58375887.27
+   "code": "EQGGN3DKP8K3",
+   "name": "FN AMERICA LLC",
+   "amount": 59704494.77
   },
   {
    "level": "program",
@@ -45743,7 +45743,7 @@
    "state": "SD",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 279301246.22
+   "amount": 279321243.45
   },
   {
    "level": "contract_agency",
@@ -46212,7 +46212,7 @@
    "state": "TN",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 2249486830.63
+   "amount": 2271395576.43
   },
   {
    "level": "contract_agency",
@@ -46317,7 +46317,7 @@
    "state": "TN",
    "code": "XLPYCXG31TV7",
    "name": "BAE SYSTEMS ORDNANCE SYSTEMS INC.",
-   "amount": 290539442.58
+   "amount": 310439253.38
   },
   {
    "level": "contract_recipient",
@@ -46674,7 +46674,7 @@
    "state": "TX",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 71887084753.59
+   "amount": 73227524518.55
   },
   {
    "level": "contract_agency",
@@ -46765,7 +46765,7 @@
    "state": "TX",
    "code": "XFJMYSYFJEK4",
    "name": "LOCKHEED MARTIN CORPORATION",
-   "amount": 9516766233.09
+   "amount": 10084500178.93
   },
   {
    "level": "contract_recipient",
@@ -46786,7 +46786,7 @@
    "state": "TX",
    "code": "RDFKNPZNQ8E3",
    "name": "L3HARRIS TECHNOLOGIES INTEGRATED SYSTEMS L.P.",
-   "amount": 1488924114.24
+   "amount": 1488213143.28
   },
   {
    "level": "contract_recipient",
@@ -46807,7 +46807,7 @@
    "state": "TX",
    "code": "HEBCLD22EJD1",
    "name": "RAYTHEON COMPANY",
-   "amount": 815011828.72
+   "amount": 898061023.39
   },
   {
    "level": "contract_recipient",
@@ -46828,7 +46828,14 @@
    "state": "TX",
    "code": "N5QUZAYGPKM3",
    "name": "BELL TEXTRON INC",
-   "amount": 530971445.6
+   "amount": 530909370.23
+  },
+  {
+   "level": "contract_recipient",
+   "state": "TX",
+   "code": "KDFTJG6RK5A8",
+   "name": "AIRBUS US SPACE & DEFENSE INC",
+   "amount": 516946562.58
   },
   {
    "level": "contract_recipient",
@@ -46847,16 +46854,9 @@
   {
    "level": "contract_recipient",
    "state": "TX",
-   "code": "HLWWEH2CCXW5",
-   "name": "THE BOEING COMPANY",
-   "amount": 384202674.43
-  },
-  {
-   "level": "contract_recipient",
-   "state": "TX",
-   "code": "CQXWTJPKQJ73",
-   "name": "VALERO MARKETING AND SUPPLY CO",
-   "amount": 353745223.89
+   "code": "KLW3ZYL15493",
+   "name": "RAYTHEON COMPANY",
+   "amount": 397930173.92
   },
   {
    "level": "program",
@@ -47143,7 +47143,7 @@
    "state": "UT",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 1843742665.27
+   "amount": 1847202840.42
   },
   {
    "level": "contract_agency",
@@ -47227,7 +47227,7 @@
    "state": "UT",
    "code": "FRJQGQHDX4J3",
    "name": "L3 TECHNOLOGIES, INC.",
-   "amount": 309881107.53
+   "amount": 312622043.21
   },
   {
    "level": "contract_recipient",
@@ -47612,7 +47612,7 @@
    "state": "VT",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 465857237.05
+   "amount": 473938372.75
   },
   {
    "level": "contract_agency",
@@ -47703,7 +47703,7 @@
    "state": "VT",
    "code": "SYALZ4FMVK93",
    "name": "SIMMONDS PRECISION PRODUCTS INC",
-   "amount": 47141069.9
+   "amount": 48094205.6
   },
   {
    "level": "contract_recipient",
@@ -47711,6 +47711,13 @@
    "code": "HZKNBLF9FAR8",
    "name": "MARVELL GOVERNMENT SOLUTIONS LLC",
    "amount": 35161166
+  },
+  {
+   "level": "contract_recipient",
+   "state": "VT",
+   "code": "XABLLJ8N8UQ3",
+   "name": "SIMMONDS PRECISION PRODUCTS INC",
+   "amount": 18787121.96
   },
   {
    "level": "contract_recipient",
@@ -47732,13 +47739,6 @@
    "code": "QBYKN4NQ6GQ9",
    "name": "INTERNATIONAL BUSINESS MACHINES CORPORATION",
    "amount": 14304960.32
-  },
-  {
-   "level": "contract_recipient",
-   "state": "VT",
-   "code": "XABLLJ8N8UQ3",
-   "name": "SIMMONDS PRECISION PRODUCTS INC",
-   "amount": 11659121.96
   },
   {
    "level": "contract_recipient",
@@ -48081,7 +48081,7 @@
    "state": "VA",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 40199223486.9
+   "amount": 41469232129.44
   },
   {
    "level": "contract_agency",
@@ -48164,7 +48164,7 @@
    "level": "contract_recipient",
    "state": "VA",
    "code": "WMXDDH6HJNA5",
-   "name": "HUNTINGTON INGALLS INCORPORATED",
+   "name": "HUNTINGTON INGALLS INC",
    "amount": 3354217045.33
   },
   {
@@ -48172,14 +48172,14 @@
    "state": "VA",
    "code": "GJMSFBCNMSK3",
    "name": "ATLANTIC DIVING SUPPLY, INC.",
-   "amount": 3109765332.09
+   "amount": 3109772911.85
   },
   {
    "level": "contract_recipient",
    "state": "VA",
    "code": "JCBMLGPE6Z71",
    "name": "BOOZ ALLEN HAMILTON INC",
-   "amount": 2133932129.19
+   "amount": 2183212755.22
   },
   {
    "level": "contract_recipient",
@@ -48191,6 +48191,13 @@
   {
    "level": "contract_recipient",
    "state": "VA",
+   "code": "C47BNA8GM833",
+   "name": "ACCENTURE FEDERAL SERVICES LLC",
+   "amount": 1199171165.49
+  },
+  {
+   "level": "contract_recipient",
+   "state": "VA",
    "code": "DMHDNDCPWUD1",
    "name": "THE MITRE CORPORATION",
    "amount": 1151648190.15
@@ -48198,30 +48205,23 @@
   {
    "level": "contract_recipient",
    "state": "VA",
-   "code": "C47BNA8GM833",
-   "name": "ACCENTURE FEDERAL SERVICES LLC",
-   "amount": 1133863573.47
+   "code": "DJUCEANK2KP4",
+   "name": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+   "amount": 1005834017.67
   },
   {
    "level": "contract_recipient",
    "state": "VA",
    "code": "SMNWM6HN79X5",
    "name": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
-   "amount": 973528368.5
-  },
-  {
-   "level": "contract_recipient",
-   "state": "VA",
-   "code": "DJUCEANK2KP4",
-   "name": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
-   "amount": 962889866.08
+   "amount": 977443204.18
   },
   {
    "level": "contract_recipient",
    "state": "VA",
    "code": "N3PBJAVNKF61",
    "name": "CACI, INC. - FEDERAL",
-   "amount": 926182643.64
+   "amount": 947105507.33
   },
   {
    "level": "contract_recipient",
@@ -48261,9 +48261,9 @@
   {
    "level": "contract_recipient",
    "state": "VA",
-   "code": "MMLKPW9JLX64",
-   "name": "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
-   "amount": 755445908.29
+   "code": "KTMAJCY6JXM3",
+   "name": "LEIDOS, INC.",
+   "amount": 762525913.62
   },
   {
    "level": "program",
@@ -48550,7 +48550,7 @@
    "state": "WA",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 7023290972.78
+   "amount": 7024122810.78
   },
   {
    "level": "contract_agency",
@@ -48634,7 +48634,7 @@
    "state": "WA",
    "code": "WZWRLY4G3PL8",
    "name": "THE BOEING COMPANY",
-   "amount": 3389011405.28
+   "amount": 3389843243.28
   },
   {
    "level": "contract_recipient",
@@ -49019,7 +49019,7 @@
    "state": "WV",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 549861816.77
+   "amount": 555501023.77
   },
   {
    "level": "contract_agency",
@@ -49117,7 +49117,7 @@
    "state": "WV",
    "code": "HDM5WRBME2K7",
    "name": "ALLIANT TECHSYSTEMS OPERATIONS LLC",
-   "amount": 76699588.59
+   "amount": 81538795.59
   },
   {
    "level": "contract_recipient",
@@ -49488,7 +49488,7 @@
    "state": "WI",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 4326681044.9
+   "amount": 4353002770.09
   },
   {
    "level": "contract_agency",
@@ -49572,7 +49572,7 @@
    "state": "WI",
    "code": "ZMXAHH8M8VL8",
    "name": "OSHKOSH DEFENSE LLC",
-   "amount": 2375492132.77
+   "amount": 2375997479.16
   },
   {
    "level": "contract_recipient",
@@ -49612,6 +49612,13 @@
   {
    "level": "contract_recipient",
    "state": "WI",
+   "code": "Y6PYN1Q8UKY7",
+   "name": "AMTEC CORPORATION",
+   "amount": 71660122.95
+  },
+  {
+   "level": "contract_recipient",
+   "state": "WI",
    "code": "ZHMHC2YER1X3",
    "name": "PIERCE MANUFACTURING INC",
    "amount": 68504329.47
@@ -49622,13 +49629,6 @@
    "code": "PAZHQEMYTSD8",
    "name": "KRUEGER INTERNATIONAL, INC.",
    "amount": 61491178.32
-  },
-  {
-   "level": "contract_recipient",
-   "state": "WI",
-   "code": "Y6PYN1Q8UKY7",
-   "name": "AMTEC CORPORATION",
-   "amount": 60635089.35
   },
   {
    "level": "contract_recipient",
@@ -49957,7 +49957,7 @@
    "state": "WY",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 86819067.35
+   "amount": 88501120.85
   },
   {
    "level": "contract_agency",
@@ -50123,6 +50123,13 @@
   {
    "level": "contract_recipient",
    "state": "WY",
+   "code": "EZ1HW7B3JTL7",
+   "name": "DEFENSE TECHNOLOGY, LLC",
+   "amount": 5524107
+  },
+  {
+   "level": "contract_recipient",
+   "state": "WY",
    "code": "X9KAZVW9BDL1",
    "name": "FAITH ENTERPRISES INCORPORATED",
    "amount": 4714458.53
@@ -50133,13 +50140,6 @@
    "code": "EJDQQK6CAHM7",
    "name": "HI-TECH BED SYSTEMS, CORPORATION",
    "amount": 4521019.23
-  },
-  {
-   "level": "contract_recipient",
-   "state": "WY",
-   "code": "EZ1HW7B3JTL7",
-   "name": "DEFENSE TECHNOLOGY, LLC",
-   "amount": 3842053.5
   }
  ]
 }

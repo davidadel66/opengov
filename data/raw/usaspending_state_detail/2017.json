@@ -10370,9 +10370,9 @@
    "level": "county",
    "fips": "26121",
    "name": "Muskegon County",
-   "amount": 917817828.87,
+   "amount": 918958256.87,
    "population": 175824,
-   "per_capita": 5220.09
+   "per_capita": 5226.58
   },
   {
    "level": "county",
@@ -10538,9 +10538,9 @@
    "level": "county",
    "fips": "26163",
    "name": "Wayne County",
-   "amount": 14009292672.66,
+   "amount": 14009374178.66,
    "population": 1793561,
-   "per_capita": 7810.88
+   "per_capita": 7810.93
   },
   {
    "level": "county",
@@ -12666,9 +12666,9 @@
    "level": "county",
    "fips": "29189",
    "name": "St. Louis County",
-   "amount": 12517099662.44,
+   "amount": 12517287622.44,
    "population": 1004125,
-   "per_capita": 12465.68
+   "per_capita": 12465.87
   },
   {
    "level": "county",
@@ -36664,7 +36664,7 @@
    "state": "MI",
    "code": "14.195",
    "name": "Project-Based Rental Assistance (PBRA)",
-   "amount": 331949637
+   "amount": 333090065
   },
   {
    "level": "program",
@@ -38120,7 +38120,7 @@
    "state": "MO",
    "code": "14.195",
    "name": "Project-Based Rental Assistance (PBRA)",
-   "amount": 149818034
+   "amount": 150005994
   },
   {
    "level": "program",

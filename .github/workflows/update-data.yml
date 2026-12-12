@@ -2,11 +2,16 @@
 #
 # Treasury publishes the debt every business day and the Monthly Treasury Statement
 # on the 8th business day of each month, so a daily run picks both up within a day.
+# GitHub may start a scheduled run late: the runs scheduled for 2 and 3 December 2026 started
+# 23 and 13 hours after 22:17 UTC. Nothing here depends on the hour.
 #
-# If a validation fails, Treasury has data this run could not save, data the site shows could
-# not be downloaded and has no saved copy, Treasury's own statements, debt history, or list of
-# published months come back short, or a source's answer for the same file is refused in two runs
-# running, the job fails and nothing is committed. GitHub then notifies the repository's watchers.
+# If a validation fails, Treasury has data this run could not save (apart from an optional table that
+# could not be downloaded, which is reported instead), data the site shows could not be downloaded and
+# has no saved copy (unless its source is optional: the site then leaves it out), Treasury's own statements, debt history, or list of published months come back
+# short, or a source's answer for the same file is refused in two runs running, the job fails and
+# nothing is committed. GitHub then notifies the repository's watchers. A source not yet published, a
+# newer OMB edition or CBO vintage (only reported; a person moves the pins, see CONTRIBUTING), and the
+# weeks between releases never fail it.
 
 name: Update data
 
@@ -25,22 +30,35 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    # Most runs are short: Treasury, 13 years of state totals, one older year of each kind of
-    # USAspending detail compared with the source (about 22 requests), and up to about four minutes
-    # asking again for four recipient lists USAspending did not return. The long ones are the weekly
-    # download of the two newest years of detail, and a day on which an older year is found changed
-    # and is downloaded again: a year of the Spending Explorer is about 570 requests, two at a time,
-    # and every recipient list USAspending fails on costs three tries of a minute each. When the saved
-    # years were first downloaded (28 November 2026, four requests at a time) a year took 6 to 16
-    # minutes. No run has been timed since the downloader went to two at a time, so the estimate for a
-    # long run is 30 to 45 minutes, and the limit is twice that. A run cut off here commits nothing and
-    # does the same work again the next day, so too low a limit would fail every day. Too high a one
-    # costs little: a request that hangs is given up on. Every request to USAspending, those for
-    # state totals included, is given up on after two minutes, and one to the Census Bureau after one
-    # minute; each is then tried again (three tries in all for USAspending's award search, up to five
-    # for the Spending Explorer, four for the Census Bureau). Requests to Treasury and FRED have no
-    # limit of their own and fall under Node's default of five minutes.
-    timeout-minutes: 90
+    # How long the job takes. Measured on 5 December 2026 with the real command on the real sources, in scratch
+    # copies of the project on a laptop, and on GitHub for the job before the federal additions:
+    # - An ordinary day: the statement's seven monthly tables on 13 dates, the debt, the average rates and Table OFS-2,
+    #   13 years of state totals, FRED, BLS, the Census listing, BEA (answered 304: its 36 MB file had not changed),
+    #   the OMB and CBO probes, and four recipient lists USAspending did not return, asked for again. 150 requests.
+    #   The update took 5 minutes 31 seconds, four of them the recipient lists (each given up on after two tries of
+    #   a minute), and npm test 55 seconds (567 tests). On GitHub, before the additions, the update took 6 minutes
+    #   42 to 46 seconds and the tests 43 to 69 seconds (2, 3 and 4 December). The additions add about 70 small
+    #   requests, and the tests' CPU time went from about 106 to 320 seconds, so on GitHub's runner expect the tests
+    #   to take two to three minutes.
+    # - The longest ordinary day: the weekly download of the newest years of both kinds of USAspending detail (the
+    #   Spending Explorer's newest year, about 570 requests in 13 and a half minutes, three of its recipient lists
+    #   failing three tries each; awards within states for 2027 and 2026, about 150 requests each, in 45 and 95
+    #   seconds), on the day BEA publishes a release (its whole 36 MB file downloaded, in seconds, a new release saved,
+    #   the GDP revisions checked) and OMB a new edition (only reported). The BEA release and the OMB edition were
+    #   stand-ins on the real network; the rest was real. 1,012 requests. The update took 21 minutes 31 seconds, and
+    #   npm test 56 seconds. On the schedule the two weekly downloads fall on consecutive days; they meet on one day
+    #   after a missed run. On any other day an older year that has changed may be downloaded again instead (one year
+    #   of awards within states took about 80 seconds on GitHub on 3 December).
+    # The limit, 60 minutes, is about twice the longest ordinary day with GitHub's slower tests and set-up (about 26
+    # minutes); it was 90 before any run had been timed. A run cut off here commits nothing and does the same work again
+    # the next day, so too low a limit would fail every day. Too high a one costs little: a request that hangs is
+    # given up on. A request is given up on after two minutes (USAspending, those for state totals included; the Census
+    # Bureau's population files and listing; BLS; OMB's and CBO's files), one minute (the Census Bureau's state finance
+    # workbooks; the probes for a newer OMB edition or CBO vintage) or ten minutes (BEA's whole file), and then tried
+    # again: three tries in all for USAspending's award search, up to five for the Spending Explorer, four for the
+    # others, and none for a probe. Requests to Treasury and FRED have no limit of their own and fall under Node's
+    # default of five minutes.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -76,9 +94,11 @@ jobs:
           # award figures is the download that last returned different figures). The manifest's times
           # change on every run, so the manifest alone is not a reason to commit: it is put back, and
           # the next run then compares the same older year and asks for the same recipient lists again.
-          # (The manifest also carries which answers the last run refused. An answer refused again fails
-          # the next run only when the manifest that recorded the first refusal was committed, which it
-          # is on any day the data changed.)
+          # (The manifest also carries which answers the last run refused, and the Last-Modified date of
+          # BEA's file that the next run asks BEA about. An answer refused again fails the next run only
+          # when the manifest that recorded the first refusal was committed, which it is on any day the
+          # data changed; a newer BEA date noted on a day nothing changed costs the next run one more
+          # download of BEA's file.)
           if git diff --cached --quiet -- data/raw ':!data/raw/manifest.json' data/export; then
             echo "No data changes."
             git reset -q

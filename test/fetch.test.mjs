@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { fetchExplorer, checkExplorer, RETRY } from '../src/explorer.mjs';
 import { fetchStateDetail, checkStateDetail } from '../src/state-detail.mjs';
 import { compute } from '../src/build.mjs';
-import { downloadedAt, STATES } from '../src/sources.mjs';
+import { downloadedAt, STATES, SOURCES } from '../src/sources.mjs';
 import {
   SAVED, read, saved, AS_SAVED, fiscalYearOf, NEWEST_FY, MANIFEST, asListed,
   NOW, DAY, later, listed, MONTHS, NEWEST, SEPTEMBERS, STATE_FILES,
@@ -24,8 +24,12 @@ import {
   realSetTimeout, realFetch, json, down, explorerAnswer, detailAnswer, network, roots,
   copyOfSaved, shaOf, rawOf, exportOf, run, fresh, manifestOf, fileOf,
   entryOf, editManifest, explorerAsked, detailAsked, FRESH, summaryOf, passing, SAVED_CHECKS,
-  buildAccepts, OLDER, RECENT, inTurn, PURPOSES,
+  buildAccepts, OLDER, RECENT, inTurn, PURPOSES, WHOLE, newestOf, UNSAVED, HELD, ROUTINE, routine, problemsOf, KEPT,
 } from './fetch-harness.mjs';
+import { TABLE_1_CHECKS, tableOneDone, excusedBy } from './database.mjs';
+// The FRED series, each downloaded in full on every run: the four cross-checks and CPI-U.
+const FRED_SERIES = Object.keys(SOURCES).filter((id) => SOURCES[id].series);
+// (The two tables saved whole, the average interest rates and Table OFS-2, are tested in fetch-whole.test.mjs.)
 
 test('a run in which every source answers as before changes nothing, and reports what it left alone', async () => {
   const root = await copyOfSaved();
@@ -35,7 +39,8 @@ test('a run in which every source answers as before changes nothing, and reports
   // Nothing is rewritten.
   assert.deepEqual(r.changed, []);
   // The Census Bureau was down: its files are reported, and kept, each still with the time it was last downloaded.
-  assert.deepEqual(r.problems.map((p) => [p.source, p.kept_previous]), [['census_state_finances', true]]);
+  // (So is any table of the newest month the last real run could not download: Treasury answers 503 for it here too.)
+  assert.deepEqual(problemsOf(r), ROUTINE);
   assert.deepEqual(r.manifest.files.filter((f) => f.source === 'census_state_finances'), CENSUS.map(asListed));
   assert.ok(CENSUS.length >= 2);
   // No saved year of USAspending detail is a week old yet: none was downloaded or compared, and none was asked about.
@@ -45,9 +50,12 @@ test('a run in which every source answers as before changes nothing, and reports
   assert.deepEqual(net.asked.detail, []);
   assert.ok(net.asked.explorer.every((b) => b.type === 'recipient' || !has(`usaspending_explorer/${b.filters.fy}.json`)), 'only missing recipient lists, and years not saved yet, were asked for');
   // A year with a statement but no Spending Explorer detail yet is a fact about the source, not a failure.
-  const awaited = MONTHS.map(fiscalYearOf).filter((fy) => fy >= 2017 && !has(`usaspending_explorer/${fy}.json`)).map((fy) => ({ source: 'usaspending_explorer', record_date: String(fy) }));
+  const awaited = [...new Set(MONTHS.map(fiscalYearOf))].filter((fy) => fy >= 2017 && !has(`usaspending_explorer/${fy}.json`)).map((fy) => ({ source: 'usaspending_explorer', record_date: String(fy) }));
   assert.deepEqual(r.unpublished, awaited);
-  assert.equal(r.downloaded, MANIFEST.files.length - WEEKLY.length - CENSUS.length);
+  // Nor was any file saved one per release, vintage or decade but the newest, or a pinned file: each is kept as it is.
+  assert.deepEqual(r.kept.map((k) => k.path).sort(), KEPT.map((f) => f.path).sort());
+  for (const f of KEPT) assert.deepEqual(entryOf(r.manifest, f.path), asListed(f), f.path);
+  assert.equal(r.downloaded, MANIFEST.files.length - WEEKLY.length - CENSUS.length - HELD.length - KEPT.length);
   // Every file on disk is the file the new manifest records, so the build accepts it.
   for (const f of r.manifest.files) assert.equal(shaOf(root, f.path), f.sha256, f.path);
   assert.equal(await buildAccepts(root), MANIFEST.files.length);
@@ -66,7 +74,7 @@ test('a run in which no source has changed leaves data/raw and data/export exact
   const r = await run(root, { states: 'whole' }, day2);
   assert.deepEqual(r.changed, []);
   assert.deepEqual(rawOf(root), raw);
-  const notAsked = new Set([...WEEKLY, ...CENSUS].map((f) => f.path));
+  const notAsked = new Set([...WEEKLY, ...CENSUS, ...HELD, ...KEPT].map((f) => f.path));
   for (const f of r.manifest.files) {
     const was = entryOf(first.manifest, f.path);
     // When the figures were downloaded does not move: the download returned the figures that were there.
@@ -168,7 +176,7 @@ test('an answer with fewer than half the rows of the saved copy is refused', asy
   const root = await copyOfSaved();
   const r = await run(root, { states: 'whole', fred: 10 });
   const fred = r.problems.filter((p) => p.source.startsWith('fred_'));
-  assert.equal(fred.length, 4);
+  assert.equal(fred.length, FRED_SERIES.length);
   assert.ok(fred.every((p) => p.kept_previous && /^The answer has 10 rows and the saved copy, data\/raw\/fred_\w+\.json, has \d+\. Fewer than half/.test(p.message)), fred[0].message);
   for (const f of listed('fred_GFDEBTN')) assert.equal(shaOf(root, f.path), f.sha256);
   assert.match(summaryOf(SAVED_CHECKS, r).lines.join('\n'), /Could not be refreshed: FRED series FYFR \(used only to cross-check; 1 file\)\. The answer has 10 rows/);
@@ -207,7 +215,7 @@ test('a short list of published months from Treasury costs no saved statement: t
   await refused(() => [], new RegExp(`^Treasury's list of published months has 0 month\\(s\\)\\. It lacks ${MONTHS.length} saved here`));
   // The saved downloads still build, with every fiscal year they had.
   assert.equal(await buildAccepts(root), MANIFEST.files.length);
-  assert.deepEqual((await manifestOf(root)).files.filter((f) => f.source === 'mts_table_9').map((f) => f.record_date).sort(), MONTHS);
+  assert.deepEqual((await manifestOf(root)).files.filter((f) => f.source === 'mts_table_9').map((f) => f.record_date).sort(), listed('mts_table_9').map((f) => f.record_date).sort());
 
   // The month of a year in progress is given up only for a later month of the same fiscal year.
   if (NEWEST.slice(5, 7) === '09') return t.diagnostic('the newest saved statement is a September one, so no month of a year in progress is saved');
@@ -215,8 +223,10 @@ test('a short list of published months from Treasury costs no saved statement: t
   const nextMonth = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10), nextYear = `${fiscalYearOf(NEWEST)}-10-31`;
   // A list without it, although a later month of its year is listed, is still a list that lacks a saved month.
   await refused((months) => [...months.slice(0, -1), nextMonth], new RegExp(`the latest ${nextMonth}\\. It lacks 1 saved here \\(${NEWEST}\\)\\.`));
-  // A list that jumps to the next fiscal year without this one's September would leave it with nothing in its place.
-  await refused((months) => [...months, nextYear], new RegExp(`has ${MONTHS.length + 1} month\\(s\\), the latest ${nextYear}\\. It has no later month of the same fiscal year to take the place of ${NEWEST}, saved here\\.`));
+  // A list that jumps to the next fiscal year without this one's September would leave it with nothing in its place:
+  // the newest month, and any earlier month of its year still saved because a table of the newest was not downloaded.
+  const inProgress = MONTHS.filter((d) => fiscalYearOf(d) === fiscalYearOf(NEWEST) && d.slice(5, 7) !== '09');
+  await refused((months) => [...months, nextYear], new RegExp(`has ${MONTHS.length + 1} month\\(s\\), the latest ${nextYear}\\. It has no later month of the same fiscal year to take the place of ${SOME(inProgress)}, saved here\\.`));
 });
 
 test('an answer without a territory the saved copy has is refused: the saved file stays, and the run does not end clean', async () => {
@@ -255,7 +265,7 @@ test('the same for every list that is saved: an answer that has lost an entry th
   const series = saved('fred_GFDEBTN.json').rows;
   const r = await run(root, { states: 'whole', fred: (rows) => rows.slice(1) });
   const fred = r.problems.filter((p) => p.source.startsWith('fred_'));
-  assert.equal(fred.length, 4);
+  assert.equal(fred.length, FRED_SERIES.length);
   assert.equal(fred.find((p) => p.source === 'fred_GFDEBTN').message, `The answer has ${series.length - 1} rows and lacks 1 entry that the saved copy, data/raw/fred_GFDEBTN.json, has (${series[0].observation_date}). An answer that has lost an entry is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the answer.`);
   for (const p of fred) assert.equal(shaOf(root, p.path), entryOf(MANIFEST, p.path).sha256, p.path);
 
@@ -397,6 +407,25 @@ test('detail for a year USAspending may not have published yet is reported when 
   // The same for state totals is a failure: every year with a statement has them from its first month.
   const states = summaryOf(SAVED_CHECKS, { ...fetched, problems: [{ ...fetched.problems[0], source: 'usaspending_states' }] });
   assert.equal(states.failed, true);
+  // A source the site draws only when it is there (optional, in sources.mjs) is reported, and does not fail the run.
+  for (const source of ['mts_table_6', 'mts_table_6d', 'mts_table_8', 'debt_to_penny_fy_end']) {
+    assert.equal(SOURCES[source].optional, true, source);
+    const optional = summaryOf(SAVED_CHECKS, { ...fetched, problems: [{ source, record_date: '2031-10-31', path: `data/raw/${source}/2031-10-31.json`, message: 'HTTP 503', kept_previous: false }] });
+    assert.equal(optional.failed, false, source);
+    assert.match(optional.lines.join('\n'), /\n    For 2031-10-31 there is no saved copy: the site leaves out what is built from it, and its checks were not run, until it is downloaded\./, source);
+  }
+  // The same for the two tables saved whole, each one file.
+  for (const source of WHOLE) {
+    assert.equal(SOURCES[source].optional, true, source);
+    const optional = summaryOf(SAVED_CHECKS, { ...fetched, problems: [{ source, record_date: null, path: `data/raw/${source}.json`, message: 'HTTP 503', kept_previous: false }] });
+    assert.equal(optional.failed, false, source);
+    assert.match(optional.lines.join('\n'), /\n    For 1 file there is no saved copy: the site leaves out what is built from it, and its checks were not run, until it is downloaded\./, source);
+  }
+  // Interest Expense is a cross-check: without it the run fails no more than without any other.
+  assert.equal(SOURCES.interest_expense.optional, true);
+  const check = summaryOf(SAVED_CHECKS, { ...fetched, problems: [{ source: 'interest_expense', record_date: '2031-10-31', path: 'data/raw/interest_expense/2031-10-31.json', message: 'HTTP 503', kept_previous: false }] });
+  assert.equal(check.failed, false);
+  assert.match(check.lines.join('\n'), /Could not be refreshed: Interest Expense on the Public Debt Outstanding, 2031-10-31 \(used only to cross-check; 1 file\)\. HTTP 503\.\n    For 2031-10-31 there is no saved copy: its checks were not run\./);
 });
 
 test('a saved file that was altered on disk is put back from the source, and is not called a revision', async () => {
@@ -419,6 +448,16 @@ test('a saved file that was altered on disk is put back from the source, and is 
   assert.equal(await buildAccepts(root), MANIFEST.files.length);
 });
 
+// Every table saved with each statement (and Interest Expense, saved for the same months), and the ones a run can do
+// without (a failure keeps what is saved and is reported).
+const TABLES = ['mts_table_9', 'mts_table_5', 'mts_table_1', 'mts_table_6', 'mts_table_6d', 'mts_table_8', 'interest_expense'];
+const OPTIONAL = TABLES.filter((table) => !['mts_table_9', 'mts_table_5'].includes(table));
+// Each table's own newest saved month: the newest month, unless that month's table could not be downloaded (see UNSAVED).
+const last = (table) => newestOf(table);
+const removedLine = (table, month) => `  removed  data/raw/${table}/${last(table)}.json (no longer the newest month: ${month} takes its place)`;
+// A September statement is kept for good, so only a table whose newest saved month is not a September loses it.
+const replaced = (tables) => tables.filter((table) => last(table).slice(5, 7) !== '09');
+
 test('when Treasury publishes a new month, last month’s statement is replaced, not kept beside it', async (t) => {
   // Each September statement is kept for good; only a month in between is ever replaced.
   if (NEWEST.slice(5, 7) === '09') return t.skip('the newest saved statement is a September one, which is kept');
@@ -427,19 +466,22 @@ test('when Treasury publishes a new month, last month’s statement is replaced,
   const month = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10); // the last day of the month after
   assert.equal(fiscalYearOf(month), fiscalYearOf(NEWEST));
   const r = await run(root, { states: 'whole', month });
-  for (const table of ['mts_table_9', 'mts_table_5', 'mts_table_1']) {
+  for (const table of TABLES) {
     assert.ok(existsSync(join(root, `data/raw/${table}/${month}.json`)), `${table} ${month} saved`);
-    assert.equal(existsSync(join(root, `data/raw/${table}/${NEWEST}.json`)), false, `${table} ${NEWEST} removed`);
-    assert.equal(r.manifest.files.some((f) => f.path === `data/raw/${table}/${NEWEST}.json`), false);
+    if (replaced([table]).length) {
+      assert.equal(existsSync(join(root, `data/raw/${table}/${last(table)}.json`)), false, `${table} ${last(table)} removed`);
+      assert.equal(r.manifest.files.some((f) => f.path === `data/raw/${table}/${last(table)}.json`), false);
+    }
     // Every September statement is where it was, on disk and in the manifest.
     for (const date of SEPTEMBERS) {
       const f = entryOf(MANIFEST, `data/raw/${table}/${date}.json`);
+      assert.ok(f, `${table} ${date} is saved`);
       assert.equal(shaOf(root, f.path), f.sha256, f.path);
       assert.equal(entryOf(r.manifest, f.path).sha256, f.sha256, f.path);
     }
   }
-  // Nothing but last month's three tables was removed, and each removal names the month that took its place.
-  assert.deepEqual(r.log.filter((l) => l.includes('removed')).sort(), ['mts_table_1', 'mts_table_5', 'mts_table_9'].map((table) => `  removed  data/raw/${table}/${NEWEST}.json (no longer the newest month: ${month} takes its place)`));
+  // Nothing but last month's tables was removed, and each removal names the month that took its place.
+  assert.deepEqual(r.log.filter((l) => l.includes('removed')).sort(), replaced(TABLES).sort().map((table) => removedLine(table, month)));
   assert.equal(r.manifest.latest_statement, month);
   // The build has that fiscal year once, from the new month. Read from the folder, as it once was, two months
   // of one fiscal year would have collided and stopped every build until the old file was deleted by hand.
@@ -447,22 +489,79 @@ test('when Treasury publishes a new month, last month’s statement is replaced,
   assert.deepEqual(data.years.filter((x) => x.fiscal_year === fiscalYearOf(month)).map((x) => x.record_date), [month]);
   assert.deepEqual(data.unlisted, []);
 
-  // A request that fails removes nothing. Here the new month's Table 1 gets HTTP 503: the two tables that were
-  // saved replace last month's, and last month's Table 1 stays, listed, until the new month's is saved.
-  const other = await copyOfSaved(), old1 = `data/raw/mts_table_1/${NEWEST}.json`;
-  const partly = await run(other, { states: 'whole', month, failed: (table, date) => table === 'mts_table_1' && date === month });
-  assert.deepEqual(partly.problems.filter((p) => p.source === 'mts_table_1').map((p) => [p.record_date, p.kept_previous]), [[month, false]]);
-  assert.deepEqual(partly.log.filter((l) => l.includes('removed')).sort(), ['mts_table_5', 'mts_table_9'].map((table) => `  removed  data/raw/${table}/${NEWEST}.json (no longer the newest month: ${month} takes its place)`));
-  assert.equal(shaOf(other, old1), entryOf(MANIFEST, old1).sha256);
-  assert.deepEqual(entryOf(partly.manifest, old1), asListed(entryOf(MANIFEST, old1)));
+  // A request that fails removes nothing. Here the new month's Tables 1, 6, 6-D and 8 get HTTP 503: the two tables
+  // that were saved replace last month's, and last month's other tables stay, listed, until the new month's are saved.
+  const other = await copyOfSaved();
+  const partly = await run(other, { states: 'whole', month, failed: (table, date) => OPTIONAL.includes(table) && date === month });
+  assert.deepEqual(partly.problems.filter((p) => TABLES.includes(p.source) && p.record_date === month).map((p) => [p.source, p.record_date, p.kept_previous]), OPTIONAL.map((table) => [table, month, false]));
+  assert.deepEqual(partly.log.filter((l) => l.includes('removed')).sort(), replaced(['mts_table_5', 'mts_table_9']).map((table) => removedLine(table, month)));
+  for (const table of OPTIONAL) {
+    const old = `data/raw/${table}/${last(table)}.json`;
+    assert.equal(shaOf(other, old), entryOf(MANIFEST, old).sha256, old);
+    assert.deepEqual(entryOf(partly.manifest, old), asListed(entryOf(MANIFEST, old)), old);
+  }
   assert.equal(await buildAccepts(other), MANIFEST.files.length);
+  const s = summaryOf(SAVED_CHECKS, partly), text = s.lines.join('\n');
   // Table 1 is more than a cross-check, and the summary says so: a finished year's totals "as last revised" come from it.
-  assert.ok(summaryOf(SAVED_CHECKS, partly).lines.some((l) => l.startsWith(`  Could not be refreshed: Monthly Treasury Statement, Table 1, ${month} (used to cross-check, and for the totals "as last revised"; 1 file). `)), summaryOf(SAVED_CHECKS, partly).lines.join('\n'));
+  assert.ok(s.lines.some((l) => l.startsWith(`  Could not be refreshed: Monthly Treasury Statement, Table 1, ${month} (used to cross-check, and for the totals "as last revised"; 1 file). `)), text);
   // (The build goes on reading it, for the year before: see "a Table 1 kept from a month that a newer month has replaced" in integrity.test.mjs.)
-  // The next run gets it, and only then is last month's taken away.
+  // Tables 6, 6-D and 8 are shown on the site, which leaves out what is built from them until they are downloaded. That is said, and does not fail the run.
+  for (const table of ['mts_table_6', 'mts_table_6d', 'mts_table_8']) {
+    assert.ok(text.includes(`  Could not be refreshed: ${SOURCES[table].title}, ${month} (shown on the site; 1 file). `), `${table}\n${text}`);
+  }
+  assert.equal((text.match(new RegExp(`For ${month} there is no saved copy: the site leaves out what is built from it, and its checks were not run, until it is downloaded\\.`, 'g')) ?? []).length, 3, text);
+  assert.equal(s.failed, false);
+  assert.match(s.lines.at(-1), /^Finished\. No check that ran failed, but not every source could be refreshed/);
+  // The next run gets them, and only then is last month's taken away.
   const next = await run(other, { states: 'whole', month }, later(1, NOW));
-  assert.deepEqual(next.log.filter((l) => l.includes('removed')), [`  removed  ${old1} (no longer the newest month: ${month} takes its place)`]);
-  assert.deepEqual([existsSync(join(other, old1)), existsSync(join(other, `data/raw/mts_table_1/${month}.json`)), next.manifest.files.some((f) => f.path === old1)], [false, true, false]);
+  assert.deepEqual(next.log.filter((l) => l.includes('removed')).sort(), replaced([...OPTIONAL]).sort().map((table) => removedLine(table, month)));
+  for (const table of replaced(OPTIONAL)) {
+    const old = `data/raw/${table}/${last(table)}.json`;
+    assert.deepEqual([existsSync(join(other, old)), existsSync(join(other, `data/raw/${table}/${month}.json`)), next.manifest.files.some((f) => f.path === old)], [false, true, false], table);
+  }
+});
+
+test('a new month whose Table 1 could not be downloaded: its three checks against Table 1 are recorded as not run, and the database tests excuse them', async () => {
+  // The month after the newest saved, in whichever fiscal year it falls.
+  const [y, m] = NEWEST.split('-').map(Number);
+  const month = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10);
+  const root = await copyOfSaved();
+  const r = await run(root, { states: 'whole', month, failed: (table, date) => table === 'mts_table_1' && date === month });
+  assert.deepEqual(r.problems.filter((p) => p.source === 'mts_table_1' && p.record_date === month).map((p) => p.kept_previous), [false]);
+  const data = await compute(root);
+  const checks = data.validations.filter((v) => TABLE_1_CHECKS.includes(v.check_id));
+  assert.deepEqual(checks.filter((v) => v.fiscal_year === fiscalYearOf(month)).map((v) => [v.status, v.detail]), TABLE_1_CHECKS.map(() => ['skipped', 'Table 1 for this statement was not downloaded.']));
+  // database.test.mjs holds the built database to this, with the problems the last download reported.
+  assert.equal(tableOneDone(checks, excusedBy(r.problems)).length, data.years.length * 3);
+});
+
+test('Tables 6, 6-D and 8 and Interest Expense: an answer that has lost a line of the saved copy is refused, the saved copy is kept, and the run goes on', async () => {
+  const root = await copyOfSaved();
+  const date = SEPTEMBERS.at(-1), NEW = ['mts_table_6', 'mts_table_6d', 'mts_table_8', 'interest_expense'];
+  const r = await run(root, { states: 'whole', lines: (table, d, rows) => (NEW.includes(table) && d === date ? rows.slice(0, -1) : rows) });
+  for (const table of NEW) {
+    const path = `data/raw/${table}/${date}.json`, rows = saved(`${table}/${date}.json`).rows;
+    assert.ok(rows.length > 10, path);
+    const p = r.problems.find((x) => x.path === path);
+    assert.equal(p?.message, `The answer has ${rows.length - 1} rows and lacks 1 entry that the saved copy, ${path}, has (line ${rows.at(-1).src_line_nbr}). An answer that has lost an entry is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the answer.`, path);
+    assert.equal(p.kept_previous, true);
+    // The saved copy is untouched, and listed as it was.
+    assert.equal(shaOf(root, path), entryOf(MANIFEST, path).sha256, path);
+    assert.deepEqual(entryOf(r.manifest, path), asListed(entryOf(MANIFEST, path)), path);
+  }
+  // Nothing else was refused, every other statement table was saved as before, and the run went on to the sources after them.
+  assert.deepEqual(r.problems.filter((p) => !routine(p)).map((p) => p.source).sort(), NEW.sort());
+  assert.deepEqual(r.changed, []);
+  assert.ok(r.manifest.files.some((f) => f.source === 'fred_GFDEBTN' && f.checked_at === NOW));
+  // (Without the problems every run here has, such as a table of the newest month the last real run could not get.)
+  const s = summaryOf(SAVED_CHECKS, { ...r, problems: r.problems.filter((p) => !routine(p)) });
+  assert.equal(s.failed, false);
+  assert.ok(s.lines.join('\n').includes(`Could not be refreshed: ${SOURCES.mts_table_6.title}, ${date} (shown on the site; 1 file). The answer has`), s.lines.join('\n'));
+  // Refused again in the next run, it is a failure: a person has to look.
+  const again = await run(root, { states: 'whole', lines: (table, d, rows) => (NEW.includes(table) && d === date ? rows.slice(0, -1) : rows) }, later(1, NOW));
+  const twice = summaryOf(SAVED_CHECKS, again);
+  assert.equal(twice.failed, true);
+  assert.match(twice.lines.at(-1), /an answer was refused in two runs running, so a person has to look at the source: .*Monthly Treasury Statement, Table 6/);
 });
 
 test('the summary of a run with nothing wrong says so, and one with freshness unknown does not', async () => {

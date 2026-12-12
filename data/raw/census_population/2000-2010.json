@@ -1,0 +1,107 @@
+{
+ "source": "census_population",
+ "url": "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/national/us-est00int-tot.csv",
+ "request": {
+  "url": "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/national/us-est00int-tot.csv",
+  "title": "Intercensal Estimates of the Resident Population of the United States, monthly, April 2000 to July 2010"
+ },
+ "record_date": "2000-2010",
+ "labels": {
+  "line": "Line of the published file",
+  "place": "US, or the two-letter code of a state, DC or Puerto Rico",
+  "fips": "FIPS code as published (00: the nation)",
+  "name": "Name as published",
+  "year": "The year of the 1 July the estimate is for",
+  "population": "Population on 1 July, as published"
+ },
+ "rows": [
+  {
+   "line": 5,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2000",
+   "population": "282162411"
+  },
+  {
+   "line": 17,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2001",
+   "population": "284968955"
+  },
+  {
+   "line": 29,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2002",
+   "population": "287625193"
+  },
+  {
+   "line": 41,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2003",
+   "population": "290107933"
+  },
+  {
+   "line": 53,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2004",
+   "population": "292805298"
+  },
+  {
+   "line": 65,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2005",
+   "population": "295516599"
+  },
+  {
+   "line": 77,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2006",
+   "population": "298379912"
+  },
+  {
+   "line": 89,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2007",
+   "population": "301231207"
+  },
+  {
+   "line": 101,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2008",
+   "population": "304093966"
+  },
+  {
+   "line": 113,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2009",
+   "population": "306771529"
+  },
+  {
+   "line": 123,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "2010",
+   "population": "309349689"
+  }
+ ]
+}

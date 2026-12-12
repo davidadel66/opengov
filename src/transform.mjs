@@ -27,12 +27,18 @@ const abs = (n) => (n < 0n ? -n : n);
 /** The rows each figure's prior-year amount was added up from, for figures that group other figures. */
 const PRIOR_ROWS = new WeakMap();
 
+/** The published rows a figure's prior-year amount was added up from: those with an amount in that column. */
+export const priorRowsOf = (fig, priorField) => (PRIOR_ROWS.get(fig) ?? []).filter((r) => hasAmount(r, priorField));
+
+/** The column of each statement table that gives the same months of the year before. */
+export const PRIOR_FIELD = { mts_table_9: 'prior_fytd_rcpt_outly_amt', mts_table_5: 'prior_fytd_net_outly_amt' };
+
 /**
  * One figure from published rows. `rows` are added up for this year's amount. Last year's amount is
  * added up from `priorRows` (the same rows unless given): a row that is blank last year counts as
  * nothing, and the figure has no prior amount only when every one of them is blank.
  */
-function figure({ id, label, desc, src, date, field, priorField, rows, priorRows = rows, calc = rows.length > 1 ? 'sum' : 'row', sign = 1, formula }) {
+export function figure({ id, label, desc, src, date, field, priorField, rows, priorRows = rows, calc = rows.length > 1 ? 'sum' : 'row', sign = 1, formula }) {
   let cents = 0n;
   for (const r of rows) {
     const c = toCents(r[field]);
@@ -78,7 +84,7 @@ const hasAmount = (r, field) => toCents(r[field]) !== null;
 function table9(rows, date, figures) {
   const src = 'mts_table_9';
   const field = 'current_fytd_rcpt_outly_amt';
-  const priorField = 'prior_fytd_rcpt_outly_amt';
+  const priorField = PRIOR_FIELD.mts_table_9;
   const kids = childrenIndex(rows);
   const top = (name) => {
     const r = rows.find((x) => x.sequence_level_nbr === '1' && cleanName(x.classification_desc) === name);
@@ -125,7 +131,7 @@ function table9(rows, date, figures) {
 function table5(rows, date, figures) {
   const src = 'mts_table_5';
   const field = 'current_fytd_net_outly_amt';
-  const priorField = 'prior_fytd_net_outly_amt';
+  const priorField = PRIOR_FIELD.mts_table_5;
   const kids = childrenIndex(rows);
   const totalRow = (r, col) => (kids.get(r.classification_id) ?? []).find((k) => isTotal(k) && hasAmount(k, col));
   const partsOf = (r) => (kids.get(r.classification_id) ?? []).filter((k) => !isTotal(k));

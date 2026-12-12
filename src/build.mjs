@@ -1,22 +1,32 @@
 // Rebuilds the database and the JSON export from data/raw/.
 // Runs offline. Same raw files in, same output out.
 
-import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { existsSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { join } from 'node:path';
-import { API, SOURCES, rawFile, verifyUrl, downloadedAt, checkedAt, numberToCents, unitsToCents, toDollars, withCents } from './sources.mjs';
-import { buildYear, debtFigure, debtFiscalYear, fiscalYearSpan } from './transform.mjs';
+import { join, sep } from 'node:path';
+import { API, SOURCES, rawFile, verifyUrl, downloadedAt, checkedAt, numberToCents, unitsToCents, toDollars, withCents, OMB_EDITION, CBO_VINTAGES, CBO_COMMIT } from './sources.mjs';
+import { buildYear, debtFigure, debtFiscalYear, fiscalYearSpan, priorRowsOf, PRIOR_FIELD } from './transform.mjs';
 import { validate, summarize, skippedReasons, latestRestatement } from './validate.mjs';
 import { worksheetRows } from './census.mjs';
+import { FUNDS, table6Figures, table8Figures, pennySplit, yearEndRow, govAccounts, debtHolders, interestRates, ownershipValues, rateValues } from './debt.mjs';
+import { perspectiveOf, statePopulation, perPerson, vintageOrder, FIRST_YEAR } from './perspective.mjs';
+import { readTables, historyOf, editionOf, rowCell, TABLE_IDS } from './history.mjs';
+import { DATABASE_FILES } from './omb.mjs';
+import { accountsOf, requestOf } from './accounts.mjs';
+import { projectionsOf, SERIES } from './projections.mjs';
 
 export const DB_PATH = 'data/opengov.sqlite';
 
 function kindOf(id) {
   if (id.endsWith('_latest')) return ['latest_total', null];
   if (id === 'balance') return ['balance', null];
-  if (id === 'debt.total') return ['debt', null];
+  if (id === 'debt.total' || id === 'debt.public_budget') return ['debt', null];
+  // The two parts of the total debt: held by the public, and by government accounts.
+  if (id === 'debt.public' || id === 'debt.intragov') return ['debt', 'debt.total'];
+  if (id.startsWith('financing.')) return ['financing', null];
+  if (id.startsWith('trust.')) return ['trust_fund', null];
   if (id.startsWith('flow.')) return ['flow', null];
   if (id.startsWith('receipts.')) return [id === 'receipts.total' ? 'total' : 'receipt', null];
   if (id.startsWith('outlays.')) return ['total', null];
@@ -136,16 +146,50 @@ export async function compute(root) {
     }
   }
 
+  // The debt, how it was financed, and the trust funds (see debt.mjs). Tables 6, 6-D and 8 come with each
+  // statement; a table that was not downloaded leaves its figures out, and its checks say why.
+  // The split of the debt is Debt to the Penny's: on the last day of a finished year (or the Friday before,
+  // for a year-end on a weekend), and on its newest day for the year in progress. Last year's amount is the
+  // split at the end of the fiscal year before.
+  const pennyFyEnd = saved('debt_to_penny_fy_end')?.rows ?? null;
+  const statements = new Map();
+  for (const y of years) {
+    const tables = {};
+    // Interest Expense is not part of the statement; it is saved for the same months and checked against Table 5.
+    for (const table of ['mts_table_6', 'mts_table_6d', 'mts_table_8', 'interest_expense']) {
+      const file = saved(table, y.record_date);
+      if (file) tables[table] = file.rows;
+    }
+    statements.set(y.record_date, tables);
+    if (tables.mts_table_6) Object.assign(y.figures, table6Figures(tables.mts_table_6, y.record_date));
+    if (tables.mts_table_8) Object.assign(y.figures, table8Figures(tables.mts_table_8, y.record_date));
+    y.gov_accounts = tables.mts_table_6d ? govAccounts(tables.mts_table_6d, y.record_date) : null;
+    const endOf = (fy) => (pennyFyEnd && debtByFy.has(fy) ? yearEndRow(pennyFyEnd, debtByFy.get(fy).record_date) : null);
+    const row = y.complete ? endOf(y.fiscal_year) : penny.rows[0];
+    if (row) Object.assign(y.figures, pennySplit({ src: y.complete ? 'debt_to_penny_fy_end' : 'debt_to_penny', row, prior: endOf(y.fiscal_year - 1) }));
+  }
+
   // Years before the Monthly Treasury Statement data begins only have the year-end debt.
   // `prior` is the closing debt of the fiscal year before, however long that year was (see fiscalYearSpan).
   const withStatement = new Set(years.map((y) => y.fiscal_year));
   const debtOnly = [...debtByFy.keys()].filter((fy) => !withStatement.has(fy)).sort((a, b) => a - b).map((fy) => ({ fiscal_year: fy, ...fiscalYearSpan(fy), figure: debtFigure(debtByFy.get(fy), debtByFy.get(fy - 1)) }));
 
-  // Federal award money by state (a different measure from the budget totals; see sources.mjs).
+  // What amounts are converted with (see perspective.mjs): BEA's GDP, one saved file per release, oldest first; FRED's
+  // CPI-U; the Census Bureau's population, one file per vintage or pinned file, earliest vintage first; and BLS's CPI-U,
+  // one file per decade, which is only a check of FRED's.
+  const bea = listed('bea_nipa').map((key) => ({ key, file: saved('bea_nipa', key) }));
+  const cpi = saved('fred_CPIAUCNS');
+  const census = listed('census_population').map((key) => ({ key, file: saved('census_population', key) })).sort((a, b) => vintageOrder(a.key) - vintageOrder(b.key));
+  const bls = listed('bls_cpi').map((key) => ({ key, file: saved('bls_cpi', key) }));
+
+  // Federal award money by state (a different measure from the budget totals; see sources.mjs). USAspending divides by
+  // the 2020 census count in every year; beside it, each state's population on 1 July of the fiscal year, as the Census
+  // Bureau estimates it, and the amount per person that gives (calculated).
   const states = [];
   for (const y of years) {
     const file = saved('usaspending_states', String(y.fiscal_year));
     if (!file) continue;
+    const estimate = statePopulation(census, y.fiscal_year);
     states.push({
       fiscal_year: y.fiscal_year,
       complete: y.complete,
@@ -154,7 +198,11 @@ export async function compute(root) {
       url: file.url,
       request: file.request,
       raw_path: rawFile('usaspending_states', String(y.fiscal_year)),
-      states: file.rows.map((r) => ({ code: r.shape_code, name: r.display_name, amount: r.aggregated_amount, population: r.population, per_person: r.per_capita })),
+      population_estimates: estimate ? { file: estimate.file, vintage: estimate.vintage, title: estimate.title, url: estimate.url, raw_path: estimate.raw_path, date: estimate.date, substitute: estimate.substitute } : null,
+      states: file.rows.map((r) => {
+        const people = estimate?.byPlace.get(r.shape_code) ?? null;
+        return { code: r.shape_code, name: r.display_name, amount: r.aggregated_amount, population: r.population, per_person: r.per_capita, population_estimate: people, per_person_estimate: perPerson(r.aggregated_amount, people) };
+      }),
     });
   }
 
@@ -180,18 +228,113 @@ export async function compute(root) {
     const file = saved(id);
     if (file) fred[s.series] = file.rows;
   }
+  // Who holds the debt (Table OFS-2 of the Treasury Bulletin) and the average interest rate on it, each saved
+  // whole in one file. A file that was not downloaded leaves its export file out (see debt.mjs).
+  const ofs2 = saved('ofs2_ownership')?.rows ?? null;
+  const rates = saved('avg_interest_rates')?.rows ?? null;
+  // OMB's Historical Tables and Public Budget Database, the pinned edition only (OMB_EDITION): files of any other edition
+  // the manifest lists are checked against their checksums like every file, and not read here.
+  const E = OMB_EDITION;
+  const ombTables = readTables(Object.fromEntries(TABLE_IDS.map((t) => [t, saved('omb_historical_tables', `${E}-${t}`)])));
+  const ombDatabase = Object.fromEntries(DATABASE_FILES.map((k) => [k, saved('omb_budget_database', `${E}-${k}`)]));
+  const explanations = await readIf('validation/omb-explanations.json');
+  // GDP, CPI-U and the population for every fiscal year from 1940, and the base year of "dollars of one year". GDP before
+  // fiscal year 1948, which BEA's quarters do not reach, is OMB's (Table 10.1).
+  const t101 = ombTables['10.1'];
+  const gdpEarly = t101 ? { cells: new Map(Array.from({ length: 1948 - FIRST_YEAR }, (_, i) => [FIRST_YEAR + i, rowCell(t101, FIRST_YEAR + i, 'gdp')])), source: { source: 'omb_historical_tables', table: '10.1', edition: E, url: t101.url, raw_path: rawFile('omb_historical_tables', `${E}-10.1`) } } : null;
+  const perspective = perspectiveOf({ years, debtOnly, bea, cpi, census, gdpEarly });
+  // The gap year by year since 1940: OMB's before 2015, Treasury's after (history.json). The year-end debt of every year.
+  const debtOf = new Map([...debtOnly.map((d) => [d.fiscal_year, d.figure]), ...years.filter((y) => y.complete && y.figures['debt.total']).map((y) => [y.fiscal_year, y.figures['debt.total']])]);
+  const history = historyOf({ tables: ombTables, years, debt: debtOf, edition: editionOf(E), span: fiscalYearSpan });
+  // Beneath each purpose, OMB's accounts (net outlays) for 2015 to OMB's last actual year, and the President's request
+  // (see accounts.mjs). Both from the pinned edition only.
+  const accounts = accountsOf({ tables: ombTables, database: ombDatabase, years, edition: editionOf(E) });
+  const request = requestOf({ tables: ombTables, years, edition: editionOf(E) });
+  // CBO's ten-year baseline (projections.json): the vintages in CBO_VINTAGES, each only as saved at the pinned commit
+  // (CBO_COMMIT). A vintage saved from another commit is kept by the download and not read here, like an OMB edition the pin
+  // has moved from. A projection is never a figure: nothing of it goes into `years`, the flow or history.json.
+  const cbo = {
+    commit: CBO_COMMIT,
+    vintages: CBO_VINTAGES.map((vintage) => {
+      const file = saved('cbo_baseline', vintage);
+      const at = file?.request?.commit ?? null;
+      return { vintage, raw_path: rawFile('cbo_baseline', vintage), file: at === CBO_COMMIT ? file : null, ...(file && at !== CBO_COMMIT ? { other_commit: at } : {}) };
+    }),
+  };
+  const projections = projectionsOf({ vintages: cbo.vintages, commit: CBO_COMMIT, years });
+  const contextYears = [...debtOnly.filter((d) => d.fiscal_year >= FIRST_YEAR), ...years].map((y) => ({ fiscal_year: y.fiscal_year, months: y.months })).sort((a, b) => a.fiscal_year - b.fiscal_year);
   const validations = validate({
     years,
     table1,
     debt: [...debtByFy].map(([fy, r]) => ({ fiscal_year: fy, record_date: r.record_date, amount: r.debt_outstanding_amt })),
-    pennyFyEnd: saved('debt_to_penny_fy_end')?.rows ?? null,
+    pennyFyEnd,
+    pennyNewest: penny.rows,
     fred,
     known: (await readIf('validation/known-discrepancies.json')) ?? [],
     awards: { states, detail, stateDetail },
+    statements,
+    ofs2,
+    omb: { edition: E, tables: ombTables, database: ombDatabase, entities: explanations?.entities ?? [], gdp: new Map((perspective?.years ?? []).filter((p) => p.gdp_source === 'bea_nipa').map((p) => [p.fiscal_year, p.gdp_cents])) },
+    cbo,
+    context: {
+      years: contextYears,
+      cpi: cpi?.rows ?? null,
+      bls: bls.map(({ key, file }) => ({ key, rows: file.rows })),
+      census: census.map(({ key, file }) => ({ key, rows: file.rows, title: file.request?.title ?? null })),
+      bea: bea.map(({ key, file }) => ({ key, rows: file.rows })),
+    },
   });
+  restate(years, validations);
+  const holders = ofs2 ? debtHolders(ofs2, pennyFyEnd) : null;
+  const interest = rates ? interestRates(rates) : null;
+  // The published values behind both, as stored in the database's series_values.
+  // And those of GDP, CPI-U (FRED's and BLS's) and the population, each from the saved file it was read from.
+  const series = [
+    ...(rates ? rateValues(rates).map((v) => ({ ...v, source: 'avg_interest_rates', unit: 'percent' })) : []),
+    ...(ofs2 ? ownershipValues(ofs2).map((v) => ({ ...v, source: 'ofs2_ownership', unit: 'billions' })) : []),
+    ...bea.flatMap(({ key, file }) => file.rows.map((r) => ({ source: 'bea_nipa', file: key, series: r.series, period: r.period, text: r.value, unit: 'millions' }))),
+    ...(cpi ? cpi.rows.map((r) => ({ source: 'fred_CPIAUCNS', series: SOURCES.fred_CPIAUCNS.series, period: r.observation_date.slice(0, 7), text: r.value === '' || r.value === '.' ? null : r.value, unit: 'index' })) : []),
+    ...bls.flatMap(({ key, file }) => file.rows.map((r) => ({ source: 'bls_cpi', file: key, series: 'CUUR0000SA0', period: `${r.year}-${r.period === 'M13' ? 'M13' : r.period.slice(1)}`, text: r.value === '-' || r.value === '' ? null : r.value, unit: 'index' }))),
+    ...census.flatMap(({ key, file }) => file.rows.map((r) => ({ source: 'census_population', file: key, series: r.place, period: r.year, text: r.population, unit: 'persons' }))),
+  ];
 
-  return { manifest, raw, unlisted, years, debtOnly, validations, states, detail, stateDetail, budgets };
+  // What each trust fund took in, paid out and holds, year by year: the figures of Table 8 (see debt.mjs).
+  // `published_as` is the fund's name in the newest Table 8 saved.
+  const newest8 = years.filter((y) => statements.get(y.record_date).mts_table_8).at(-1);
+  const trustFunds = newest8
+    ? {
+        funds: FUNDS.map((f) => ({ key: f.key, label: f.label, short: f.short, published_as: statements.get(newest8.record_date).mts_table_8.find((r) => String(r.line_code_nbr) === f.line_code).classification_desc, line_code: f.line_code, table5: f.table5 })),
+        years: years.filter((y) => statements.get(y.record_date).mts_table_8),
+      }
+    : null;
+
+  return { manifest, raw, unlisted, years, debtOnly, validations, states, detail, stateDetail, budgets, trustFunds, holders, interest, series, perspective, history, accounts, request, projections };
 }
+
+/**
+ * A part of a finished year (a type of receipt, a purpose, an agency) that Treasury has since restated
+ * carries `restated`: the amount the next September statement gives it in its prior-year column, with that
+ * statement's date and a request that returns exactly the rows it was added up from. It is there exactly
+ * when the check revision.part.<id> is `revised` (see validate.mjs), and its value is that check's `theirs`.
+ * The figure itself stays the September statement's, whose parts add up to its totals.
+ */
+function restate(years, validations) {
+  const PREFIX = 'revision.part.';
+  for (const v of validations.filter((v) => v.check_id.startsWith(PREFIX) && v.status === 'revised')) {
+    const id = v.check_id.slice(PREFIX.length);
+    const fig = years.find((y) => y.fiscal_year === v.fiscal_year).figures[id];
+    const later = years.find((y) => y.fiscal_year === v.fiscal_year + 1 && y.months === 12).figures[id];
+    const field = PRIOR_FIELD[later.src];
+    const rows = priorRowsOf(later, field).map((r) => [r.src_line_nbr, r.classification_desc, r[field]]);
+    fig.restated = { value: v.theirs, date: later.date, field, verify_url: verifyUrl({ src: later.src, date: later.date, field, rows }), raw_path: rawFile(later.src, later.date) };
+  }
+}
+
+/**
+ * The export files beyond the fiscal years, the debt and the state data, each named once it is written,
+ * and null until then. The site draws a section only when its file is named here.
+ */
+const FILE_KEYS = ['trust_funds', 'debt_holders', 'interest_rates', 'perspective', 'history', 'request', 'projections'];
 
 // The Census table is in thousands of dollars. "X" is its mark for a cell with no figure.
 const thousands = (v) => (v === null || v === undefined || v === 'X' ? null : Number(v) * 1000);
@@ -430,7 +573,7 @@ export function buildDetail(year, file, downloaded = null) {
   };
 }
 
-export async function writeDatabase(root, { manifest, raw, years, debtOnly, validations, states, detail, stateDetail, budgets }) {
+export async function writeDatabase(root, { manifest, raw, years, debtOnly, validations, states, detail, stateDetail, budgets, series = [], perspective = null, history = null, accounts = null, request = null, projections = null }) {
   const read = async (p) => JSON.parse(await readFile(join(root, p), 'utf8'));
   const tmp = join(root, `${DB_PATH}.tmp`);
   rmSync(tmp, { force: true });
@@ -458,8 +601,49 @@ export async function writeDatabase(root, { manifest, raw, years, debtOnly, vali
     // The rows come from the copy compute() read and checked against this checksum, not from a second read of the disk.
     if (!raw?.has(f.path)) throw new Error(`${f.path} was not read and checked against its checksum, so its rows cannot be stored`);
     raw.get(f.path).rows.forEach((r, i) => {
-      rawRow.run(f.source, r.record_date ?? r.observation_date ?? f.record_date, Number(r.src_line_nbr ?? i + 1), typeof r.name === 'string' ? r.name : (r.classification_desc ?? r.display_name ?? null), JSON.stringify(r));
+      rawRow.run(f.source, r.record_date ?? r.observation_date ?? f.record_date, Number(r.src_line_nbr ?? i + 1), typeof r.name === 'string' ? r.name : (r.classification_desc ?? r.display_name ?? r.security_desc ?? r.securities_owner ?? r.expense_type_desc ?? r.cells?.A ?? null), JSON.stringify(r));
     });
+  }
+
+  // Published values that are not money in cents (interest rates in percent), or money in a larger unit
+  // (Table OFS-2's billions), as published.
+  const seriesRow = ins('series_values', ['source_id', 'file', 'series', 'period', 'value_text', 'unit', 'raw_path']);
+  for (const v of series) seriesRow(v.source, v.file ?? null, v.series, v.period, v.text, v.unit, rawFile(v.source, v.file));
+
+  // What each fiscal year's amounts are converted with (perspective.json). GDP in exact cents: the mean of four quarters,
+  // each a whole number of millions. The CPI as the number perspective.json gives, in text.
+  const contextRow = ins('fiscal_year_context', ['fiscal_year', 'gdp_cents', 'gdp_complete', 'gdp_source', 'gdp_release', 'cpi_text', 'cpi_months', 'cpi_complete', 'population', 'population_date', 'population_file', 'population_substitute']);
+  for (const p of perspective?.years ?? []) contextRow(p.fiscal_year, p.gdp_cents, p.gdp_complete, p.gdp_source, p.gdp_release, p.cpi === null ? null : String(p.cpi), p.cpi_months.length, p.cpi_complete, p.population, p.population_date, p.population_file, p.population_substitute);
+
+  // The gap year by year since 1940 (history.json): what the chart draws for each year, and where it is drawn from.
+  const historyRow = ins('history_years', ['fiscal_year', 'drawn_from', 'receipts_cents', 'outlays_cents', 'balance_cents', 'debt_public_budget_cents', 'net_interest_cents', 'omb_edition']);
+  for (const h of history?.years ?? []) historyRow(h.fiscal_year, h.drawn_from, h.cents.receipts, h.cents.outlays, h.cents.balance, h.cents.debt_public_budget, h.cents.net_interest, history.edition.budget_year);
+
+  // OMB's accounts beneath each purpose (accounts/<fy>.json): one row per account and subfunction, net outlays and budget
+  // authority in exact cents, added up from the database's rows in thousands of dollars.
+  const accountRow = ins('budget_accounts', ['edition', 'fiscal_year', 'function_code', 'subfunction_code', 'account_key', 'treasury_account', 'name', 'outlays_cents', 'budget_authority_cents', 'row_count']);
+  for (const a of accounts ?? []) {
+    for (const f of Object.values(a.functions)) for (const s of f.subfunctions) for (const x of s.accounts) accountRow(a.edition, a.fiscal_year, f.code, s.code, x.key, x.treasury_account, x.name, x.cents.value, x.cents.budget_authority, x.cents.row_count);
+  }
+  // The President's request (request.json), as OMB publishes it: its estimate for the year in progress at release, and the
+  // request for the year the Budget is for. Never an actual amount; kept apart from every figure.
+  const projectionRow = ins('projections', ['publisher', 'vintage', 'kind', 'fiscal_year', 'variable', 'value_text', 'unit', 'raw_path']);
+  if (request) {
+    const variable = (f) => f.figure_id ?? `function.${f.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+    const rows = [...request.functions.map((f) => [variable(f), f]), ['outlays.total', request.totals.outlays], ['receipts.total', request.totals.receipts]];
+    for (const [kind, key, fy] of [['estimate', 'estimate', request.estimate_year], ['request', 'request', request.request_year]]) {
+      for (const [name, r] of rows) projectionRow('Office of Management and Budget', String(request.edition), kind, fy, name, r[key].text, r[key].unit, r[key].raw_path);
+    }
+  }
+  // CBO's baseline (projections.json): every projected year of each series OpenGov reads, in each saved vintage, newest
+  // vintage first. The text as CBO wrote it, in billions of dollars or as a percentage of GDP; never the first, actual year.
+  for (const v of projections?.vintages ?? []) {
+    for (const [key] of SERIES) {
+      for (const [k, unit] of [[key, 'billions'], [`${key}_share`, 'percent of GDP']]) {
+        const s = v.series[k];
+        for (const x of s.values) projectionRow(projections.publisher, v.vintage, 'projection', x.fiscal_year, s.variable, x.text, unit, v.raw_path);
+      }
+    }
   }
 
   const fyRow = ins('fiscal_years', ['fiscal_year', 'has_statement', 'record_date', 'months', 'complete', 'period']);
@@ -489,8 +673,8 @@ export async function writeDatabase(root, { manifest, raw, years, debtOnly, vali
     flowRow(y.fiscal_year, 'center', 1, y.flow.center, null);
   }
 
-  const stateRow = ins('state_awards', ['fiscal_year', 'state_code', 'state_name', 'amount_cents', 'population', 'per_person_cents', 'raw_path']);
-  for (const s of states) for (const r of s.states) stateRow(s.fiscal_year, r.code, r.name, numberToCents(r.amount), r.population, numberToCents(r.per_person), s.raw_path);
+  const stateRow = ins('state_awards', ['fiscal_year', 'state_code', 'state_name', 'amount_cents', 'population', 'per_person_cents', 'raw_path', 'population_estimate', 'population_date', 'population_file']);
+  for (const s of states) for (const r of s.states) stateRow(s.fiscal_year, r.code, r.name, numberToCents(r.amount), r.population, numberToCents(r.per_person), s.raw_path, r.population_estimate, r.population_estimate == null ? null : s.population_estimates.date, r.population_estimate == null ? null : s.population_estimates.file);
 
   const awardYear = ins('award_years', ['fiscal_year', 'source_id', 'fiscal_year_end', 'downloaded_at', 'settled', 'raw_path']);
   for (const a of [...states, ...stateDetail]) awardYear(a.fiscal_year, a.source, a.fiscal_year_end, a.downloaded_at, a.awards_settled, a.raw_path);
@@ -534,10 +718,14 @@ export async function writeDatabase(root, { manifest, raw, years, debtOnly, vali
 }
 
 /** Plain JSON copies of the same data, for a static site that cannot open a database. */
-export async function writeExport(root, { manifest, years, debtOnly, validations, states, detail, stateDetail, budgets }) {
+export async function writeExport(root, { manifest, years, debtOnly, validations, states, detail, stateDetail, budgets, trustFunds = null, holders = null, interest = null, perspective = null, history = null, accounts = null, request = null, projections = null }) {
   const dir = join(root, 'data/export');
   await mkdir(join(dir, 'fiscal-years'), { recursive: true });
-  const write = (p, obj) => writeFile(join(dir, p), JSON.stringify(obj) + '\n');
+  const written = new Set();
+  const write = (p, obj) => {
+    written.add(p);
+    return writeFile(join(dir, p), JSON.stringify(obj) + '\n');
+  };
   const withLinks = (f) => ({ ...f, verify_url: verifyUrl(f), raw_path: rawFile(f.src, f.date) });
 
   for (const y of years) {
@@ -568,6 +756,61 @@ export async function writeExport(root, { manifest, years, debtOnly, validations
   }
   await mkdir(join(dir, 'state-budgets'), { recursive: true });
   for (const { rows, names, ...b } of budgets) await write(`state-budgets/${b.year}.json`, b);
+  // The other files, by their key in index.json `files`.
+  const files = {};
+  if (trustFunds) {
+    // Each figure is the one in that year's fiscal-years file, links and all.
+    const fig = (y, id) => (y.figures[id] ? withLinks(y.figures[id]) : null);
+    await write('trust-funds.json', {
+      source: 'mts_table_8',
+      title: SOURCES.mts_table_8.title,
+      dataset_page: SOURCES.mts_table_8.dataset_page,
+      funds: trustFunds.funds,
+      years: trustFunds.years.map((y) => ({
+        fiscal_year: y.fiscal_year,
+        complete: y.complete,
+        record_date: y.record_date,
+        period: y.period,
+        raw_path: rawFile('mts_table_8', y.record_date),
+        funds: Object.fromEntries(trustFunds.funds.map((f) => [f.key, Object.fromEntries(['in', 'out', 'excess', 'held_start', 'held_end'].map((part) => [part, fig(y, `trust.${f.key}.${part}`)]))])),
+        totals: { in: fig(y, 'trust.total.in'), out: fig(y, 'trust.total.out') },
+      })),
+    });
+    files.trust_funds = 'trust-funds.json';
+  }
+  // Who holds the debt, quarter by quarter, and the average interest rate on it, month by month (see debt.mjs).
+  if (holders) {
+    await write('debt-holders.json', holders);
+    files.debt_holders = 'debt-holders.json';
+  }
+  if (interest) {
+    await write('interest-rates.json', interest);
+    files.interest_rates = 'interest-rates.json';
+  }
+  // GDP, CPI-U and the population of each fiscal year, from 1940: what the site converts an amount with (see perspective.mjs).
+  if (perspective) {
+    await write('perspective.json', perspective);
+    files.perspective = 'perspective.json';
+  }
+  // The gap year by year since 1940, from OMB's Historical Tables before 2015 and Treasury's statements after (see history.mjs).
+  if (history) {
+    await write('history.json', history);
+    files.history = 'history.json';
+  }
+  // Beneath each purpose, OMB's accounts for each year from 2015 to OMB's last actual year, and the President's request
+  // (see accounts.mjs).
+  if (accounts?.length) await mkdir(join(dir, 'accounts'), { recursive: true });
+  for (const a of accounts ?? []) await write(`accounts/${a.fiscal_year}.json`, a);
+  if (request) {
+    await write('request.json', request);
+    files.request = 'request.json';
+  }
+  // CBO's ten-year baseline, each pinned vintage, and how each vintage's first projected year compared with Treasury's figure
+  // once that year was over (see projections.mjs). Projections only: no figure, total or year of history comes from it.
+  if (projections) {
+    await write('projections.json', projections);
+    files.projections = 'projections.json';
+  }
   await write('validations.json', validations);
   await write('index.json', {
     // When the saved government data last changed (not when it was last checked), so this file only changes when data does.
@@ -588,12 +831,25 @@ export async function writeExport(root, { manifest, years, debtOnly, validations
       file: `fiscal-years/${y.fiscal_year}.json`,
       states_file: states.some((s) => s.fiscal_year === y.fiscal_year) ? `states/${y.fiscal_year}.json` : null,
       detail_file: detail.some((d) => d.fiscal_year === y.fiscal_year) ? `detail/${y.fiscal_year}.json` : null,
+      // OMB's accounts beneath each purpose: from 2015 to OMB's last actual year only (OMB publishes a year's accounts with
+      // the next President's budget).
+      accounts_file: (accounts ?? []).some((a) => a.fiscal_year === y.fiscal_year) ? `accounts/${y.fiscal_year}.json` : null,
     })),
     state_detail_years: stateDetail.map((d) => d.fiscal_year),
     state_budget_years: budgets.map((b) => b.year),
+    files: Object.fromEntries(FILE_KEYS.map((key) => [key, files[key] ?? null])),
+    // The edition of OMB's Historical Tables and Public Budget Database read (OMB_EDITION), once its tables are saved.
+    omb_edition: history ? { budget_year: history.edition.budget_year, title: history.edition.title, released: history.edition.released } : null,
     validation_summary: summarize(validations),
     sources: SOURCES,
   });
+  // A file an earlier build wrote and this one did not is removed, so no page of stale numbers is left that the index no
+  // longer names: history.json and request.json when a table of OMB's pinned edition is not saved, an accounts file when
+  // the database files are not, and the like.
+  for (const p of await readdir(dir, { recursive: true })) {
+    const path = p.split(sep).join('/');
+    if (path.endsWith('.json') && !written.has(path)) await rm(join(dir, p));
+  }
 }
 
 export async function build(root, log = console.log) {

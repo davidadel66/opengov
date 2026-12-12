@@ -62,5 +62,1353 @@
     "theirs": "16738180000000.00",
     "explanation": "FRED reports the debt at the end of September 2013 as 16,738,180 million dollars, $3,526,697.32 below Treasury's Historical Debt Outstanding figure of $16,738,183,526,697.32. Treasury's Debt to the Penny for 2013-09-30 agrees with Historical Debt Outstanding to the cent, so FRED's figure is the one that differs. OpenGov publishes Treasury's figure. The cause is not documented by FRED.",
     "added": "2026-12-01"
+  },
+  {
+    "fiscal_year": 2020,
+    "check_id": "cross_table.mts6.deficit",
+    "ours": "3131917381874.55",
+    "theirs": "3131917248888.30",
+    "explanation": "Table 6 of the September 2020 statement finances a deficit of $3,131,917,381,874.55 (its line 49), $132,986.25 more than the deficit of $3,131,917,248,888.30 that Tables 1, 5, 8 and 9 of the same statement all give. Table 6's own lines add up to its line 49, so the bridge from the deficit to borrowing from the public closes on line 16 from Table 6's figure, not from the headline deficit. OpenGov shows each table's own figure. Cause not found: Treasury does not explain the difference.",
+    "added": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2022,
+    "check_id": "cross_table.mts6.deficit",
+    "ours": "1375388558999.27",
+    "theirs": "1375388552955.00",
+    "explanation": "Table 6 of the September 2022 statement finances a deficit of $1,375,388,558,999.27 (its line 49), $6,044.27 more than the deficit of $1,375,388,552,955.00 that Tables 1, 5, 8 and 9 of the same statement all give. Table 6's own lines add up to its line 49, so the bridge from the deficit to borrowing from the public closes on line 16 from Table 6's figure, not from the headline deficit. OpenGov shows each table's own figure. Cause not found: Treasury does not explain the difference.",
+    "added": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2023,
+    "check_id": "cross_table.mts6.deficit",
+    "ours": "1695148300506.47",
+    "theirs": "1695148300530.77",
+    "explanation": "Table 6 of the September 2023 statement finances a deficit of $1,695,148,300,506.47 (its line 49), $24.30 less than the deficit of $1,695,148,300,530.77 that Tables 1, 5, 8 and 9 of the same statement all give. Table 6's own lines add up to its line 49, so the bridge from the deficit to borrowing from the public closes on line 16 from Table 6's figure, not from the headline deficit. OpenGov shows each table's own figure. Cause not found: Treasury does not explain the difference.",
+    "added": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2024,
+    "check_id": "cross_table.mts6.deficit",
+    "ours": "1832816135978.04",
+    "theirs": "1832815989074.04",
+    "explanation": "Table 6 of the September 2024 statement finances a deficit of $1,832,816,135,978.04 (its line 49), $146,904.00 more than the deficit of $1,832,815,989,074.04 that Tables 1, 5, 8 and 9 of the same statement all give. Table 6's own lines add up to its line 49, so the bridge from the deficit to borrowing from the public closes on line 16 from Table 6's figure, not from the headline deficit. OpenGov shows each table's own figure. Cause not found: Treasury does not explain the difference.",
+    "added": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2021,
+    "check_id": "internal.mts6.49",
+    "ours": "2772181596961.63",
+    "theirs": "2772178788289.42",
+    "explanation": "In Table 6 of the September 2021 statement, line 47 (Excess of Liabilities, $2,772,110,975,349.25) plus line 48 (Transactions Not Applied to Current Year's Surplus or Deficit, $70,621,612.38) add up to $2,772,181,596,961.63, $2,808,672.21 more than line 49, $2,772,178,788,289.42, which is the deficit every other table of the statement gives. So in fiscal year 2021 the bridge built from Table 6's published lines, starting from line 49, comes to $2,808,672.21 less than line 16 (total borrowing from the public). Cause not found: Treasury does not explain the difference.",
+    "added": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2024,
+    "check_id": "cross_table.mts8.hi",
+    "ours": "410025402178.38",
+    "theirs": "410025376234.67",
+    "explanation": "Table 8 of the September 2024 statement gives the Federal Hospital Insurance trust fund's outlays as $410,025,402,178.38. Table 5 of the same statement lists that fund ($407,377,882,840.05) and Health Care Fraud and Abuse Control ($2,647,493,394.62), which the fund pays for, apart; together they come to $410,025,376,234.67, $25,943.71 less. OpenGov shows each table's own figure. Cause not found: Treasury does not explain the difference.",
+    "added": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2025,
+    "check_id": "cross_table.mts8.hi",
+    "ours": "447463091736.51",
+    "theirs": "447462979440.30",
+    "explanation": "Table 8 of the September 2025 statement gives the Federal Hospital Insurance trust fund's outlays as $447,463,091,736.51. Table 5 of the same statement lists that fund ($444,832,699,854.51) and Health Care Fraud and Abuse Control ($2,630,279,585.79), which the fund pays for, apart; together they come to $447,462,979,440.30, $112,296.21 less. OpenGov shows each table's own figure. The same $112,296.21 separates the net outlays of the Centers for Medicare and Medicaid Services in Treasury's Combined Statement for fiscal year 2025, which includes adjustments reported through October 17, 2025, from Table 5's, so it is probably an adjustment made after the September statement that Table 8 includes and Table 5 does not; Treasury does not say so.",
+    "added": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2026,
+    "check_id": "cross_table.mts8.hi",
+    "ours": "470774280035.00",
+    "theirs": "470774272311.14",
+    "explanation": "Table 8 of the September 2026 statement gives the Federal Hospital Insurance trust fund's outlays as $470,774,280,035.00. Table 5 of the same statement lists that fund ($468,276,922,757.69) and Health Care Fraud and Abuse Control ($2,497,349,553.45), which the fund pays for, apart; together they come to $470,774,272,311.14, $7,723.86 less. OpenGov shows each table's own figure. Cause not found: Treasury does not explain the difference.",
+    "added": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2015,
+    "check_id": "cross_dataset.interest_expense.gas",
+    "ours": "154265529997.22",
+    "theirs": "154265665661.68",
+    "explanation": "Treasury's Interest Expense dataset gives the interest on the Government Account Series (the securities government accounts hold) for fiscal year 2015 as $154,265,529,997.22. Table 5 of the September 2015 statement gives the interest on special issues as $154,014,371,661.68, and Interest Expense's own \"Restoration of Interest\" rows come to $251,294,000.00; together $154,265,665,661.68, $135,664.46 more. From fiscal year 2017 on the two agree to the cent. OpenGov shows Table 5's figures. Cause not found: Treasury does not explain the difference.",
+    "added": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2016,
+    "check_id": "cross_dataset.interest_expense.gas",
+    "ours": "164924132810.38",
+    "theirs": "164924170342.59",
+    "explanation": "Treasury's Interest Expense dataset gives the interest on the Government Account Series (the securities government accounts hold) for fiscal year 2016 as $164,924,132,810.38. Table 5 of the September 2016 statement gives the interest on special issues as $162,237,030,494.35, and Interest Expense's own \"Restoration of Interest\" rows come to $2,687,139,848.24; together $164,924,170,342.59, $37,532.21 more. From fiscal year 2017 on the two agree to the cent. OpenGov shows Table 5's figures. Cause not found: Treasury does not explain the difference.",
+    "added": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2023,
+    "check_id": "cross_dataset.ofs2.total",
+    "ours": "33167400000000.00",
+    "theirs": "33167334044723.16",
+    "explanation": "Table OFS-2 of the Treasury Bulletin gives the total public debt at the end of September 2023 as 33,167.4 billion dollars ($33,167,400,000,000.00). Debt to the Penny gives $33,167,334,044,723.16 for 29 September 2023, the last business day before the year-end (a Saturday), and Historical Debt Outstanding the same for 30 September; rounded to the Bulletin's $0.1 billion that is 33,167.3 billion, so the Bulletin's figure is $65,955,276.84 higher, more than its rounding. In the other 16 year-ends from 2010 to 2026 the two agree to within half of the Bulletin's last digit. OpenGov shows each publisher's own figure. Cause not found: Treasury does not explain the difference.",
+    "added": "2026-12-02"
+  },
+  {
+    "check_id": "compilation.omb.balance",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "-438845791713.37",
+        "theirs": "-441960000000.00"
+      },
+      "2016": {
+        "ours": "-585338328521.45",
+        "theirs": "-584650000000.00"
+      },
+      "2017": {
+        "ours": "-665589060437.34",
+        "theirs": "-665450000000.00"
+      },
+      "2018": {
+        "ours": "-778768119045.40",
+        "theirs": "-779074000000.00"
+      },
+      "2019": {
+        "ours": "-984165589555.52",
+        "theirs": "-983588000000.00"
+      },
+      "2020": {
+        "ours": "-3131618245643.30",
+        "theirs": "-3095653000000.00"
+      },
+      "2021": {
+        "ours": "-2775217881310.02",
+        "theirs": "-2773594000000.00"
+      },
+      "2022": {
+        "ours": "-1375125030775.97",
+        "theirs": "-1374171000000.00"
+      },
+      "2023": {
+        "ours": "-1694574736018.67",
+        "theirs": "-1687467000000.00"
+      },
+      "2024": {
+        "ours": "-1816385199628.21",
+        "theirs": "-1815377000000.00"
+      },
+      "2025": {
+        "ours": "-1774873189818.35",
+        "theirs": "-1774684000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's surplus or deficit (Table 1.1) counts the receipts and outlays of the eight budget entities that do not bank with Treasury, which OpenGov adds to Treasury's surplus or deficit as last revised (validation/omb-explanations.json). The difference that remains is 2015 +$3,114.2M, 2016 −$688.3M, 2017 −$139.1M, 2018 +$305.9M, 2019 −$577.6M, 2020 −$35,965.2M, 2021 −$1,623.9M, 2022 −$954.0M, 2023 −$7,107.7M, 2024 −$1,008.2M, 2025 −$189.2M. Of it, the Foreign Military Sales trust fund (International Assistance Programs, Military Sales Program: OMB's Public Budget Database agency 184, bureau 70) accounts for −$120.7M in 2018 (Treasury $565.3M net receipts, OMB $686.0M net receipts), +$296.7M in 2019 (Treasury $1,204.3M, OMB $1,501.0M), −$36,742.6M in 2020 (Treasury $2,252.4M net receipts, OMB $38,995.0M net receipts), −$1,750.6M in 2021 (Treasury $1,573.4M net receipts, OMB $3,324.0M net receipts), −$1,143.6M in 2022 (Treasury $5,050.4M net receipts, OMB $6,194.0M net receipts) and −$6,256.5M in 2023 (Treasury $12,949.5M net receipts, OMB $19,206.0M net receipts): OMB carries corrections in agency reporting that Treasury's statements did not take up. The rest, 2015 +$3,114.6M, 2016 −$687.2M, 2017 −$138.9M, 2018 +$426.6M, 2019 −$874.3M, 2020 +$777.3M, 2021 +$126.7M, 2022 +$189.6M, 2023 −$851.3M, 2024 −$1,007.3M, 2025 −$189.8M, is not traced to an account (OMB corrections in agency reporting after Treasury's statement; not traced). Cause not found for the rest; the receipts side is recorded under compilation.omb.receipts.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.debt_public",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "13116601770737.26",
+        "theirs": "13116692000000.00"
+      },
+      "2016": {
+        "ours": "14168424745804.10",
+        "theirs": "14167624000000.00"
+      },
+      "2017": {
+        "ours": "14666725260575.41",
+        "theirs": "14665439000000.00"
+      },
+      "2018": {
+        "ours": "15751183078894.56",
+        "theirs": "15749567000000.00"
+      },
+      "2019": {
+        "ours": "16802791538561.38",
+        "theirs": "16800700000000.00"
+      },
+      "2020": {
+        "ours": "21019071496985.86",
+        "theirs": "21016669000000.00"
+      },
+      "2021": {
+        "ours": "22287019283469.64",
+        "theirs": "22284040000000.00"
+      },
+      "2022": {
+        "ours": "24256834538146.09",
+        "theirs": "24253445000000.00"
+      },
+      "2023": {
+        "ours": "26239503859339.75",
+        "theirs": "26235592000000.00"
+      },
+      "2024": {
+        "ours": "28199313310667.92",
+        "theirs": "28193866000000.00"
+      },
+      "2025": {
+        "ours": "30172402105220.94",
+        "theirs": "30167224000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. Both are debt held by the public as the budget measures it at the end of September: Treasury securities net of unamortized premium and discount, plus agency securities, less what government accounts hold (Treasury: Monthly Treasury Statement, Table 6, line 16, closing balance; OMB: Table 7.1, \"Held by the Public, Total\"). Treasury's is −$90.2M to +$5,447.3M more than OMB's: 2015 −$90.2M, 2016 +$800.7M, 2017 +$1,286.3M, 2018 +$1,616.1M, 2019 +$2,091.5M, 2020 +$2,402.5M, 2021 +$2,979.3M, 2022 +$3,389.5M, 2023 +$3,911.9M, 2024 +$5,447.3M, 2025 +$5,178.1M. Same budget concept; the residual is not traced. Cause not found.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.fed_holdings",
+    "edition": 2027,
+    "years": {
+      "2012": {
+        "ours": "1650144392653.43",
+        "theirs": "1645285000000.00"
+      }
+    },
+    "explanation": "Treasury's side is calculated by OpenGov: Table OFS-2's \"Federal Reserve and Government Accounts\" at the end of September (published to $0.1 billion) less Debt to the Penny's intragovernmental holdings on the last business day of the fiscal year, against OMB's Table 7.1, \"Federal Reserve System\", within $0.1 billion. In 2012 (+$4,859.4M) the two differ by far more than OFS-2's rounding. 30 September 2012 was a Sunday, so Debt to the Penny's figure is that of Friday 28 September; whether that, a revision of OFS-2's quarter, or OMB's source explains the gap is not known. Cause not found.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.administration_of_justice",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "53581737774.71",
+        "theirs": "51906000000.00"
+      },
+      "2016": {
+        "ours": "57147129833.36",
+        "theirs": "55768000000.00"
+      },
+      "2017": {
+        "ours": "58943634886.81",
+        "theirs": "57944000000.00"
+      },
+      "2018": {
+        "ours": "61473669929.79",
+        "theirs": "60418000000.00"
+      },
+      "2019": {
+        "ours": "65990474897.40",
+        "theirs": "65832000000.00"
+      },
+      "2020": {
+        "ours": "72102351855.48",
+        "theirs": "71997000000.00"
+      },
+      "2021": {
+        "ours": "72151912146.55",
+        "theirs": "71430000000.00"
+      },
+      "2022": {
+        "ours": "72090892981.50",
+        "theirs": "71323000000.00"
+      },
+      "2023": {
+        "ours": "81173433144.50",
+        "theirs": "80432000000.00"
+      },
+      "2024": {
+        "ours": "85034006029.70",
+        "theirs": "83793000000.00"
+      },
+      "2025": {
+        "ours": "85182170006.25",
+        "theirs": "83146000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Administration of Justice (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 +$1,675.7M, 2016 +$1,379.1M, 2017 +$999.6M, 2018 +$1,055.7M, 2019 +$158.5M, 2020 +$105.4M, 2021 +$721.9M, 2022 +$767.9M, 2023 +$741.4M, 2024 +$1,241.0M, 2025 +$2,036.2M. 2019: +$27.7M of it is Treasury's own restatement: its statement of 2020-09-30 gives this year $65,990.5M in its prior-year column, against $65,962.8M in its statement of 2019-09-30; the rest is +$130.8M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.agriculture",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "20229097369.54",
+        "theirs": "18500000000.00"
+      },
+      "2016": {
+        "ours": "20174987360.06",
+        "theirs": "18344000000.00"
+      },
+      "2017": {
+        "ours": "20761652848.18",
+        "theirs": "18872000000.00"
+      },
+      "2018": {
+        "ours": "23746909489.49",
+        "theirs": "21789000000.00"
+      },
+      "2019": {
+        "ours": "40157741444.93",
+        "theirs": "38257000000.00"
+      },
+      "2020": {
+        "ours": "49152682966.88",
+        "theirs": "47298000000.00"
+      },
+      "2021": {
+        "ours": "49505203226.21",
+        "theirs": "47398000000.00"
+      },
+      "2022": {
+        "ours": "34881927617.06",
+        "theirs": "33065000000.00"
+      },
+      "2023": {
+        "ours": "35554318672.58",
+        "theirs": "33651000000.00"
+      },
+      "2024": {
+        "ours": "34746670947.90",
+        "theirs": "32841000000.00"
+      },
+      "2025": {
+        "ours": "49357616988.14",
+        "theirs": "47447000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Agriculture (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 +$1,729.1M, 2016 +$1,831.0M, 2017 +$1,889.7M, 2018 +$1,957.9M, 2019 +$1,900.7M, 2020 +$1,854.7M, 2021 +$2,107.2M, 2022 +$1,816.9M, 2023 +$1,903.3M, 2024 +$1,905.7M, 2025 +$1,910.6M. 2018: +$7.5M of it is Treasury's own restatement: its statement of 2019-09-30 gives this year $23,746.9M in its prior-year column, against $23,739.4M in its statement of 2018-09-30; the rest is +$1,950.4M. 2025: +$19.9M of it is Treasury's own restatement: its statement of 2026-09-30 gives this year $49,357.6M in its prior-year column, against $49,337.7M in its statement of 2025-09-30; the rest is +$1,890.7M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.commerce_and_housing_credit",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "-38335201849.05",
+        "theirs": "-37905000000.00"
+      },
+      "2016": {
+        "ours": "-34468775645.87",
+        "theirs": "-34077000000.00"
+      },
+      "2017": {
+        "ours": "-27123305281.34",
+        "theirs": "-26685000000.00"
+      },
+      "2018": {
+        "ours": "-9857539440.26",
+        "theirs": "-9470000000.00"
+      },
+      "2019": {
+        "ours": "-26139159453.70",
+        "theirs": "-25715000000.00"
+      },
+      "2020": {
+        "ours": "571656751609.85",
+        "theirs": "572071000000.00"
+      },
+      "2021": {
+        "ours": "307450365230.19",
+        "theirs": "307847000000.00"
+      },
+      "2022": {
+        "ours": "-19493545470.07",
+        "theirs": "-19075000000.00"
+      },
+      "2023": {
+        "ours": "100309808712.14",
+        "theirs": "100765000000.00"
+      },
+      "2024": {
+        "ours": "35568011037.58",
+        "theirs": "36032000000.00"
+      },
+      "2025": {
+        "ours": "-28626424521.59",
+        "theirs": "-28131000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Commerce and Housing Credit (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 −$430.2M, 2016 −$391.8M, 2017 −$438.3M, 2018 −$387.5M, 2019 −$424.2M, 2020 −$414.2M, 2021 −$396.6M, 2022 −$418.5M, 2023 −$455.2M, 2024 −$464.0M, 2025 −$495.4M. 2015: −$466.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$35.8M. 2016: −$429.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$37.2M. 2017: −$490.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$51.7M. 2018: −$424.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$36.5M. 2019: −$467.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$42.8M. 2020: −$459.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$44.8M. 2021: −$474.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$77.4M. 2022: −$508.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$89.5M. 2023: −$559.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$103.8M. 2024: −$608.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$144.0M. 2025: −$5.9M of it is Treasury's own restatement: its statement of 2026-09-30 gives this year $28,626.4M in its prior-year column, against $28,620.5M in its statement of 2025-09-30; −$623.0M of it is the outlays of budget entities that do not bank with Treasury (FFIEC Appraisal Subcommittee, PCAOB, FASB/GASB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$133.5M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.community_and_regional_development",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "21648628410.51",
+        "theirs": "20669000000.00"
+      },
+      "2016": {
+        "ours": "21051938355.95",
+        "theirs": "20140000000.00"
+      },
+      "2017": {
+        "ours": "26415626473.41",
+        "theirs": "24907000000.00"
+      },
+      "2018": {
+        "ours": "44250688003.89",
+        "theirs": "42159000000.00"
+      },
+      "2019": {
+        "ours": "29147825843.47",
+        "theirs": "26784000000.00"
+      },
+      "2020": {
+        "ours": "83619153717.85",
+        "theirs": "81878000000.00"
+      },
+      "2021": {
+        "ours": "46517131963.19",
+        "theirs": "44655000000.00"
+      },
+      "2022": {
+        "ours": "72062522229.93",
+        "theirs": "69963000000.00"
+      },
+      "2023": {
+        "ours": "88904859613.16",
+        "theirs": "86553000000.00"
+      },
+      "2024": {
+        "ours": "87766196368.41",
+        "theirs": "85215000000.00"
+      },
+      "2025": {
+        "ours": "84529870131.32",
+        "theirs": "82374000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Community and Regional Development (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 +$979.6M, 2016 +$911.9M, 2017 +$1,508.6M, 2018 +$2,091.7M, 2019 +$2,363.8M, 2020 +$1,741.2M, 2021 +$1,862.1M, 2022 +$2,099.5M, 2023 +$2,351.9M, 2024 +$2,551.2M, 2025 +$2,155.9M. Cause not found: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.education_training_employment_and_social_services",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "120390729335.20",
+        "theirs": "122035000000.00"
+      },
+      "2016": {
+        "ours": "108057798196.10",
+        "theirs": "109709000000.00"
+      },
+      "2017": {
+        "ours": "142156579659.55",
+        "theirs": "143953000000.00"
+      },
+      "2018": {
+        "ours": "93877338560.89",
+        "theirs": "95503000000.00"
+      },
+      "2019": {
+        "ours": "134907627486.35",
+        "theirs": "136700000000.00"
+      },
+      "2020": {
+        "ours": "236722701674.61",
+        "theirs": "237754000000.00"
+      },
+      "2021": {
+        "ours": "296663226900.02",
+        "theirs": "298406000000.00"
+      },
+      "2022": {
+        "ours": "676593525192.98",
+        "theirs": "677305000000.00"
+      },
+      "2023": {
+        "ours": "-3106356856.29",
+        "theirs": "-2189000000.00"
+      },
+      "2024": {
+        "ours": "304591069423.43",
+        "theirs": "306370000000.00"
+      },
+      "2025": {
+        "ours": "71013796301.08",
+        "theirs": "72042000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Education, Training, Employment, and Social Services (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 −$1,644.3M, 2016 −$1,651.2M, 2017 −$1,796.4M, 2018 −$1,625.7M, 2019 −$1,792.4M, 2020 −$1,031.3M, 2021 −$1,742.8M, 2022 −$711.5M, 2023 −$917.4M, 2024 −$1,778.9M, 2025 −$1,028.2M. 2019: −$58.3M of it is Treasury's own restatement: its statement of 2020-09-30 gives this year $134,907.6M in its prior-year column, against $134,965.9M in its statement of 2019-09-30; the rest is −$1,734.1M. 2024: −$435.1M of it is Treasury's own restatement: its statement of 2025-09-30 gives this year $304,591.1M in its prior-year column, against $305,026.2M in its statement of 2024-09-30; the rest is −$1,343.8M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.energy",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "6909770961.59",
+        "theirs": "6841000000.00"
+      },
+      "2016": {
+        "ours": "3748706890.45",
+        "theirs": "3721000000.00"
+      },
+      "2017": {
+        "ours": "3952381781.74",
+        "theirs": "3856000000.00"
+      },
+      "2018": {
+        "ours": "2220889406.03",
+        "theirs": "2169000000.00"
+      },
+      "2019": {
+        "ours": "5108741690.03",
+        "theirs": "5041000000.00"
+      },
+      "2020": {
+        "ours": "7167805888.48",
+        "theirs": "7083000000.00"
+      },
+      "2021": {
+        "ours": "6073949307.02",
+        "theirs": "5977000000.00"
+      },
+      "2022": {
+        "ours": "-9057949948.31",
+        "theirs": "-9132000000.00"
+      },
+      "2023": {
+        "ours": "-334128106.88",
+        "theirs": "-406000000.00"
+      },
+      "2024": {
+        "ours": "13789670148.44",
+        "theirs": "13571000000.00"
+      },
+      "2025": {
+        "ours": "20892010637.80",
+        "theirs": "20765000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Energy (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 +$68.8M, 2016 +$27.7M, 2017 +$96.4M, 2018 +$51.9M, 2019 +$67.7M, 2020 +$84.8M, 2021 +$96.9M, 2022 +$74.1M, 2023 +$71.9M, 2024 +$218.7M, 2025 +$127.0M. 2015: −$100.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$168.8M. 2016: −$100.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$127.7M. 2017: −$100.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$196.4M. 2018: −$100.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$151.9M. 2019: −$100.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$167.7M. 2020: −$100.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$184.8M. 2021: −$83.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$179.9M. 2022: −$89.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$163.1M. 2023: −$101.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$172.9M. 2024: −$112.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$330.7M. 2025: −$116.0M of it is the outlays of budget entities that do not bank with Treasury (Electric Reliability Organization), which OMB counts in this function and Treasury's statement does not; the rest is +$243.0M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.general_government",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "16921538237.55",
+        "theirs": "20956000000.00"
+      },
+      "2016": {
+        "ours": "18636571303.22",
+        "theirs": "23146000000.00"
+      },
+      "2017": {
+        "ours": "19739555439.37",
+        "theirs": "23821000000.00"
+      },
+      "2018": {
+        "ours": "19819450157.00",
+        "theirs": "23885000000.00"
+      },
+      "2019": {
+        "ours": "19465708723.77",
+        "theirs": "23488000000.00"
+      },
+      "2020": {
+        "ours": "175960828100.50",
+        "theirs": "180109000000.00"
+      },
+      "2021": {
+        "ours": "269590999883.52",
+        "theirs": "273941000000.00"
+      },
+      "2022": {
+        "ours": "128653452756.64",
+        "theirs": "133216000000.00"
+      },
+      "2023": {
+        "ours": "33572363963.52",
+        "theirs": "38199000000.00"
+      },
+      "2024": {
+        "ours": "29663364136.20",
+        "theirs": "35316000000.00"
+      },
+      "2025": {
+        "ours": "34454151111.89",
+        "theirs": "40546000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for General Government (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 −$4,034.5M, 2016 −$4,509.4M, 2017 −$4,081.4M, 2018 −$4,065.5M, 2019 −$4,022.3M, 2020 −$4,148.2M, 2021 −$4,350.0M, 2022 −$4,562.5M, 2023 −$4,626.6M, 2024 −$5,652.6M, 2025 −$6,091.8M. 2017: −$94.0M of it is Treasury's own restatement: its statement of 2018-09-30 gives this year $19,739.6M in its prior-year column, against $19,833.5M in its statement of 2017-09-30; −$31.0M of it is the outlays of budget entities that do not bank with Treasury (Puerto Rico Oversight Board), which OMB counts in this function and Treasury's statement does not; the rest is −$3,956.5M. 2018: −$60.0M of it is the outlays of budget entities that do not bank with Treasury (Puerto Rico Oversight Board), which OMB counts in this function and Treasury's statement does not; the rest is −$4,005.5M. 2019: −$65.0M of it is the outlays of budget entities that do not bank with Treasury (Puerto Rico Oversight Board), which OMB counts in this function and Treasury's statement does not; the rest is −$3,957.3M. 2020: −$864.0M of it is Treasury's own restatement: its statement of 2021-09-30 gives this year $175,960.8M in its prior-year column, against $176,824.8M in its statement of 2020-09-30; −$58.0M of it is the outlays of budget entities that do not bank with Treasury (Puerto Rico Oversight Board), which OMB counts in this function and Treasury's statement does not; the rest is −$3,226.2M. 2021: −$58.0M of it is the outlays of budget entities that do not bank with Treasury (Puerto Rico Oversight Board), which OMB counts in this function and Treasury's statement does not; the rest is −$4,292.0M. 2022: −$60.0M of it is the outlays of budget entities that do not bank with Treasury (Puerto Rico Oversight Board), which OMB counts in this function and Treasury's statement does not; the rest is −$4,502.5M. 2023: −$60.0M of it is the outlays of budget entities that do not bank with Treasury (Puerto Rico Oversight Board), which OMB counts in this function and Treasury's statement does not; the rest is −$4,566.6M. 2024: −$264.9M of it is Treasury's own restatement: its statement of 2025-09-30 gives this year $29,663.4M in its prior-year column, against $29,928.3M in its statement of 2024-09-30; −$59.0M of it is the outlays of budget entities that do not bank with Treasury (Puerto Rico Oversight Board), which OMB counts in this function and Treasury's statement does not; the rest is −$5,328.7M. 2025: −$1,824.5M of it is Treasury's own restatement: its statement of 2026-09-30 gives this year $34,454.2M in its prior-year column, against $36,278.6M in its statement of 2025-09-30; −$59.0M of it is the outlays of budget entities that do not bank with Treasury (Puerto Rico Oversight Board), which OMB counts in this function and Treasury's statement does not; the rest is −$4,208.4M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.general_science_space_and_technology",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "29468354193.34",
+        "theirs": "29412000000.00"
+      },
+      "2016": {
+        "ours": "30230316084.43",
+        "theirs": "30174000000.00"
+      },
+      "2017": {
+        "ours": "30453853217.48",
+        "theirs": "30398000000.00"
+      },
+      "2018": {
+        "ours": "31590872541.13",
+        "theirs": "31536000000.00"
+      },
+      "2019": {
+        "ours": "32463548570.31",
+        "theirs": "32414000000.00"
+      },
+      "2020": {
+        "ours": "34058562158.16",
+        "theirs": "34022000000.00"
+      },
+      "2021": {
+        "ours": "35597874988.25",
+        "theirs": "35534000000.00"
+      },
+      "2022": {
+        "ours": "37481994712.02",
+        "theirs": "37404000000.00"
+      },
+      "2023": {
+        "ours": "41376198693.09",
+        "theirs": "41276000000.00"
+      },
+      "2024": {
+        "ours": "41562428368.18",
+        "theirs": "41476000000.00"
+      },
+      "2025": {
+        "ours": "42084415598.41",
+        "theirs": "41966000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for General Science, Space, and Technology (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 +$56.4M, 2016 +$56.3M, 2017 +$55.9M, 2018 +$54.9M, 2019 +$49.5M, 2020 +$36.6M, 2021 +$63.9M, 2022 +$78.0M, 2023 +$100.2M, 2024 +$86.4M, 2025 +$118.4M. 2021: +$21.7M of it is Treasury's own restatement: its statement of 2022-09-30 gives this year $35,597.9M in its prior-year column, against $35,576.1M in its statement of 2021-09-30; the rest is +$42.1M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.health",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "482162069685.14",
+        "theirs": "482257000000.00"
+      },
+      "2016": {
+        "ours": "511905769208.60",
+        "theirs": "511325000000.00"
+      },
+      "2017": {
+        "ours": "502017345773.25",
+        "theirs": "533152000000.00"
+      },
+      "2018": {
+        "ours": "551195043641.10",
+        "theirs": "551219000000.00"
+      },
+      "2019": {
+        "ours": "584769902664.96",
+        "theirs": "584816000000.00"
+      },
+      "2020": {
+        "ours": "749158713040.69",
+        "theirs": "747582000000.00"
+      },
+      "2021": {
+        "ours": "796762880836.61",
+        "theirs": "796450000000.00"
+      },
+      "2022": {
+        "ours": "914493788417.80",
+        "theirs": "914081000000.00"
+      },
+      "2023": {
+        "ours": "889296703140.77",
+        "theirs": "888555000000.00"
+      },
+      "2024": {
+        "ours": "911685115488.33",
+        "theirs": "911290000000.00"
+      },
+      "2025": {
+        "ours": "978878238387.16",
+        "theirs": "978511000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Health (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 −$94.9M, 2016 +$580.8M, 2017 −$31,134.7M, 2018 −$24.0M, 2019 −$46.1M, 2020 +$1,576.7M, 2021 +$312.9M, 2022 +$412.8M, 2023 +$741.7M, 2024 +$395.1M, 2025 +$367.2M. 2015: −$25.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is −$69.9M. 2016: +$585.6M of it is Treasury's own restatement: its statement of 2017-09-30 gives this year $511,905.8M in its prior-year column, against $511,320.1M in its statement of 2016-09-30; −$25.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is +$20.1M. 2017: −$31,041.3M of it is Treasury's own restatement: its statement of 2018-09-30 gives this year $502,017.3M in its prior-year column, against $533,058.7M in its statement of 2017-09-30; −$81.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is −$12.3M. 2018: −$19.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is −$5.0M. 2019: −$18.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is −$28.1M. 2020: +$866.0M of it is Treasury's own restatement: its statement of 2021-09-30 gives this year $749,158.7M in its prior-year column, against $748,292.7M in its statement of 2020-09-30; −$13.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is +$723.7M. 2021: −$13.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is +$325.9M. 2022: +$27.5M of it is Treasury's own restatement: its statement of 2023-09-30 gives this year $914,493.8M in its prior-year column, against $914,466.3M in its statement of 2022-09-30; −$12.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is +$397.3M. 2023: +$310.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is +$431.7M. 2024: −$9.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is +$404.1M. 2025: −$9.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds), which OMB counts in this function and Treasury's statement does not; the rest is +$376.2M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.income_security",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "509432297161.96",
+        "theirs": "508800000000.00"
+      },
+      "2016": {
+        "ours": "514582983291.10",
+        "theirs": "514098000000.00"
+      },
+      "2017": {
+        "ours": "504013992231.39",
+        "theirs": "503443000000.00"
+      },
+      "2018": {
+        "ours": "495812033669.52",
+        "theirs": "495289000000.00"
+      },
+      "2019": {
+        "ours": "515391631696.60",
+        "theirs": "514787000000.00"
+      },
+      "2020": {
+        "ours": "1262558242934.46",
+        "theirs": "1263639000000.00"
+      },
+      "2021": {
+        "ours": "1648844849395.31",
+        "theirs": "1647729000000.00"
+      },
+      "2022": {
+        "ours": "865948804791.16",
+        "theirs": "866097000000.00"
+      },
+      "2023": {
+        "ours": "774151713309.23",
+        "theirs": "774656000000.00"
+      },
+      "2024": {
+        "ours": "671075997542.26",
+        "theirs": "670548000000.00"
+      },
+      "2025": {
+        "ours": "701583598129.63",
+        "theirs": "701609000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Income Security (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 +$632.3M, 2016 +$485.0M, 2017 +$571.0M, 2018 +$523.0M, 2019 +$604.6M, 2020 −$1,080.8M, 2021 +$1,115.8M, 2022 −$148.2M, 2023 −$504.3M, 2024 +$528.0M, 2025 −$25.4M. 2015: +$3.1M of it is Treasury's own restatement: its statement of 2016-09-30 gives this year $509,432.3M in its prior-year column, against $509,429.2M in its statement of 2015-09-30; −$319.0M of it is the outlays of budget entities that do not bank with Treasury (FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is +$948.2M. 2016: −$360.0M of it is the outlays of budget entities that do not bank with Treasury (FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is +$845.0M. 2017: −$392.0M of it is the outlays of budget entities that do not bank with Treasury (FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is +$963.0M. 2018: +$9.8M of it is Treasury's own restatement: its statement of 2019-09-30 gives this year $495,812.0M in its prior-year column, against $495,802.3M in its statement of 2018-09-30; −$412.0M of it is the outlays of budget entities that do not bank with Treasury (FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is +$925.3M. 2019: −$352.0M of it is the outlays of budget entities that do not bank with Treasury (FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is +$956.6M. 2020: −$343.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds and FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is −$737.8M. 2021: −$224.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds and FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is +$1,339.8M. 2022: −$277.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds and FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is +$128.8M. 2023: −$16.7M of it is Treasury's own restatement: its statement of 2024-09-30 gives this year $774,151.7M in its prior-year column, against $774,168.4M in its statement of 2023-09-30; −$698.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds and FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is +$210.4M. 2024: −$729.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds and FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is +$1,257.0M. 2025: −$650.0M of it is the outlays of budget entities that do not bank with Treasury (UMWA benefit funds and FHLBank Affordable Housing Program), which OMB counts in this function and Treasury's statement does not; the rest is +$624.6M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.international_affairs",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "48783937072.71",
+        "theirs": "52040000000.00"
+      },
+      "2017": {
+        "ours": "46315786374.15",
+        "theirs": "46308000000.00"
+      },
+      "2018": {
+        "ours": "48998432300.43",
+        "theirs": "48875000000.00"
+      },
+      "2019": {
+        "ours": "52738323916.30",
+        "theirs": "53035000000.00"
+      },
+      "2020": {
+        "ours": "67660337378.36",
+        "theirs": "30923000000.00"
+      },
+      "2021": {
+        "ours": "46945792210.06",
+        "theirs": "45195000000.00"
+      },
+      "2022": {
+        "ours": "71697997228.43",
+        "theirs": "70555000000.00"
+      },
+      "2023": {
+        "ours": "69306106586.44",
+        "theirs": "63055000000.00"
+      },
+      "2024": {
+        "ours": "56390123864.18",
+        "theirs": "56396000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for International Affairs (Table 3.1) differ from Treasury's, as its next September statement restates them, in 9 of the years compared: 2015 −$3,256.1M, 2017 +$7.8M, 2018 +$123.4M, 2019 −$296.7M, 2020 +$36,737.3M, 2021 +$1,750.8M, 2022 +$1,143.0M, 2023 +$6,251.1M, 2024 −$5.9M. 2018: +$23.6M of it is Treasury's own restatement: its statement of 2019-09-30 gives this year $48,998.4M in its prior-year column, against $48,974.9M in its statement of 2018-09-30; +$120.7M of it is the Foreign Military Sales trust fund (Treasury $565.3M net receipts, OMB's Public Budget Database agency 184, bureau 70, Military Sales Program $686.0M net receipts), which OMB corrected after Treasury's statement; the rest is −$20.9M. 2019: −$9.2M of it is Treasury's own restatement: its statement of 2020-09-30 gives this year $52,738.3M in its prior-year column, against $52,747.5M in its statement of 2019-09-30; −$296.7M of it is the Foreign Military Sales trust fund (Treasury $1,204.3M net receipts, OMB's Public Budget Database agency 184, bureau 70, Military Sales Program $1,501.0M net receipts), which OMB corrected after Treasury's statement; the rest is +$9.3M. 2020: +$36,742.6M of it is the Foreign Military Sales trust fund (Treasury $2,252.4M net receipts, OMB's Public Budget Database agency 184, bureau 70, Military Sales Program $38,995.0M net receipts), which OMB corrected after Treasury's statement; the rest is −$5.2M. 2021: +$1,750.6M of it is the Foreign Military Sales trust fund (Treasury $1,573.4M net receipts, OMB's Public Budget Database agency 184, bureau 70, Military Sales Program $3,324.0M net receipts), which OMB corrected after Treasury's statement; the rest is +$0.2M. 2022: +$20.3M of it is Treasury's own restatement: its statement of 2023-09-30 gives this year $71,698.0M in its prior-year column, against $71,677.7M in its statement of 2022-09-30; +$1,143.6M of it is the Foreign Military Sales trust fund (Treasury $5,050.4M net receipts, OMB's Public Budget Database agency 184, bureau 70, Military Sales Program $6,194.0M net receipts), which OMB corrected after Treasury's statement; the rest is −$20.9M. 2023: +$6,256.5M of it is the Foreign Military Sales trust fund (Treasury $12,949.5M net receipts, OMB's Public Budget Database agency 184, bureau 70, Military Sales Program $19,206.0M net receipts), which OMB corrected after Treasury's statement; the rest is −$5.4M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.medicare",
+    "edition": 2027,
+    "years": {
+      "2016": {
+        "ours": "593949521487.22",
+        "theirs": "594536000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Medicare (Table 3.1) differ from Treasury's, as its next September statement restates them, in 1 of the years compared: 2016 −$586.5M. 2016: −$585.6M of it is Treasury's own restatement: its statement of 2017-09-30 gives this year $593,949.5M in its prior-year column, against $594,535.2M in its statement of 2016-09-30; the rest is −$0.8M. Cause: Treasury's own restatement, as above; what remains is within OMB's rounding.",
+    "cause_found": true,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.national_defense",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "591372205224.07",
+        "theirs": "589659000000.00"
+      },
+      "2016": {
+        "ours": "595303439435.41",
+        "theirs": "593372000000.00"
+      },
+      "2017": {
+        "ours": "631339562246.70",
+        "theirs": "598723000000.00"
+      },
+      "2018": {
+        "ours": "631942724740.94",
+        "theirs": "631251000000.00"
+      },
+      "2019": {
+        "ours": "687611585139.41",
+        "theirs": "685707000000.00"
+      },
+      "2020": {
+        "ours": "726151468010.10",
+        "theirs": "724589000000.00"
+      },
+      "2021": {
+        "ours": "754848780278.63",
+        "theirs": "753897000000.00"
+      },
+      "2022": {
+        "ours": "766712970480.60",
+        "theirs": "765649000000.00"
+      },
+      "2023": {
+        "ours": "820734311984.06",
+        "theirs": "820263000000.00"
+      },
+      "2024": {
+        "ours": "874040585085.73",
+        "theirs": "873523000000.00"
+      },
+      "2025": {
+        "ours": "916648676662.05",
+        "theirs": "916140000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for National Defense (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 +$1,713.2M, 2016 +$1,931.4M, 2017 +$32,616.6M, 2018 +$691.7M, 2019 +$1,904.6M, 2020 +$1,562.5M, 2021 +$951.8M, 2022 +$1,064.0M, 2023 +$471.3M, 2024 +$517.6M, 2025 +$508.7M. 2017: +$31,061.6M of it is Treasury's own restatement: its statement of 2018-09-30 gives this year $631,339.6M in its prior-year column, against $600,277.9M in its statement of 2017-09-30; the rest is +$1,554.9M. 2019: +$8.8M of it is Treasury's own restatement: its statement of 2020-09-30 gives this year $687,611.6M in its prior-year column, against $687,602.8M in its statement of 2019-09-30; the rest is +$1,895.8M. 2022: +$55.5M of it is Treasury's own restatement: its statement of 2023-09-30 gives this year $766,713.0M in its prior-year column, against $766,657.4M in its statement of 2022-09-30; the rest is +$1,008.4M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.natural_resources_and_environment",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "33987667636.24",
+        "theirs": "36033000000.00"
+      },
+      "2016": {
+        "ours": "37792268568.36",
+        "theirs": "39081000000.00"
+      },
+      "2017": {
+        "ours": "36142389792.93",
+        "theirs": "37896000000.00"
+      },
+      "2018": {
+        "ours": "37320659128.29",
+        "theirs": "39075000000.00"
+      },
+      "2019": {
+        "ours": "35874379909.12",
+        "theirs": "37836000000.00"
+      },
+      "2020": {
+        "ours": "40690620067.97",
+        "theirs": "42445000000.00"
+      },
+      "2021": {
+        "ours": "42073470154.73",
+        "theirs": "44151000000.00"
+      },
+      "2022": {
+        "ours": "39626171166.35",
+        "theirs": "40951000000.00"
+      },
+      "2023": {
+        "ours": "45889922526.17",
+        "theirs": "47387000000.00"
+      },
+      "2024": {
+        "ours": "56890640450.37",
+        "theirs": "58469000000.00"
+      },
+      "2025": {
+        "ours": "88312257165.92",
+        "theirs": "89834000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Natural Resources and Environment (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 −$2,045.3M, 2016 −$1,288.7M, 2017 −$1,753.6M, 2018 −$1,754.3M, 2019 −$1,961.6M, 2020 −$1,754.4M, 2021 −$2,077.5M, 2022 −$1,324.8M, 2023 −$1,497.1M, 2024 −$1,578.4M, 2025 −$1,521.7M. 2018: −$8.8M of it is Treasury's own restatement: its statement of 2019-09-30 gives this year $37,320.7M in its prior-year column, against $37,329.5M in its statement of 2018-09-30; the rest is −$1,745.5M. 2022: −$5.0M of it is Treasury's own restatement: its statement of 2023-09-30 gives this year $39,626.2M in its prior-year column, against $39,631.2M in its statement of 2022-09-30; the rest is −$1,319.8M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.net_interest",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "223329693084.78",
+        "theirs": "223181000000.00"
+      },
+      "2016": {
+        "ours": "240721540897.61",
+        "theirs": "240033000000.00"
+      },
+      "2017": {
+        "ours": "262746761714.60",
+        "theirs": "262551000000.00"
+      },
+      "2018": {
+        "ours": "324697247981.35",
+        "theirs": "324975000000.00"
+      },
+      "2019": {
+        "ours": "375604788169.83",
+        "theirs": "375158000000.00"
+      },
+      "2020": {
+        "ours": "344704683968.99",
+        "theirs": "345470000000.00"
+      },
+      "2021": {
+        "ours": "352264012863.77",
+        "theirs": "352338000000.00"
+      },
+      "2022": {
+        "ours": "475120812162.87",
+        "theirs": "475887000000.00"
+      },
+      "2023": {
+        "ours": "659182313583.33",
+        "theirs": "658267000000.00"
+      },
+      "2024": {
+        "ours": "881019516352.72",
+        "theirs": "879879000000.00"
+      },
+      "2025": {
+        "ours": "970358886994.32",
+        "theirs": "970065000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Net Interest (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 +$148.7M, 2016 +$688.5M, 2017 +$195.8M, 2018 −$277.8M, 2019 +$446.8M, 2020 −$765.3M, 2021 −$74.0M, 2022 −$766.2M, 2023 +$915.3M, 2024 +$1,140.5M, 2025 +$293.9M. 2015: +$27.0M of it is the outlays of budget entities that do not bank with Treasury (SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$121.7M. 2016: +$15.0M of it is the outlays of budget entities that do not bank with Treasury (SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$673.5M. 2017: +$37.0M of it is the outlays of budget entities that do not bank with Treasury (PCAOB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$158.8M. 2018: +$67.0M of it is the outlays of budget entities that do not bank with Treasury (PCAOB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is −$344.8M. 2019: +$77.0M of it is the outlays of budget entities that do not bank with Treasury (PCAOB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$369.8M. 2020: +$62.0M of it is the outlays of budget entities that do not bank with Treasury (PCAOB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is −$827.3M. 2021: +$72.0M of it is the outlays of budget entities that do not bank with Treasury (SIPC), which OMB counts in this function and Treasury's statement does not; the rest is −$146.0M. 2022: +$80.0M of it is the outlays of budget entities that do not bank with Treasury (SIPC), which OMB counts in this function and Treasury's statement does not; the rest is −$846.2M. 2023: +$106.0M of it is the outlays of budget entities that do not bank with Treasury (PCAOB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$809.3M. 2024: +$136.0M of it is the outlays of budget entities that do not bank with Treasury (PCAOB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$1,004.5M. 2025: +$156.0M of it is the outlays of budget entities that do not bank with Treasury (PCAOB and SIPC), which OMB counts in this function and Treasury's statement does not; the rest is +$137.9M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.social_security",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "887748249463.99",
+        "theirs": "887753000000.00"
+      },
+      "2016": {
+        "ours": "916077987132.59",
+        "theirs": "916067000000.00"
+      },
+      "2018": {
+        "ours": "987795949710.47",
+        "theirs": "987791000000.00"
+      },
+      "2019": {
+        "ours": "1044415951892.30",
+        "theirs": "1044409000000.00"
+      },
+      "2021": {
+        "ours": "1134592529731.97",
+        "theirs": "1134586000000.00"
+      },
+      "2022": {
+        "ours": "1218674437413.83",
+        "theirs": "1218663000000.00"
+      },
+      "2024": {
+        "ours": "1460913705752.69",
+        "theirs": "1460918000000.00"
+      },
+      "2025": {
+        "ours": "1580685783033.83",
+        "theirs": "1580673000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Social Security (Table 3.1) differ from Treasury's, as its next September statement restates them, in 8 of the years compared: 2015 −$4.8M, 2016 +$11.0M, 2018 +$4.9M, 2019 +$7.0M, 2021 +$6.5M, 2022 +$11.4M, 2024 −$4.3M, 2025 +$12.8M. Cause not found: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.transportation",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "90020630283.71",
+        "theirs": "89533000000.00"
+      },
+      "2016": {
+        "ours": "92940730983.02",
+        "theirs": "92566000000.00"
+      },
+      "2017": {
+        "ours": "93943349015.08",
+        "theirs": "93552000000.00"
+      },
+      "2018": {
+        "ours": "93170089549.13",
+        "theirs": "92785000000.00"
+      },
+      "2019": {
+        "ours": "96220213803.14",
+        "theirs": "95756000000.00"
+      },
+      "2020": {
+        "ours": "146156220373.84",
+        "theirs": "145623000000.00"
+      },
+      "2021": {
+        "ours": "154792242419.20",
+        "theirs": "154291000000.00"
+      },
+      "2022": {
+        "ours": "131573173362.58",
+        "theirs": "131024000000.00"
+      },
+      "2023": {
+        "ours": "126971070387.54",
+        "theirs": "126417000000.00"
+      },
+      "2024": {
+        "ours": "137122247910.19",
+        "theirs": "136582000000.00"
+      },
+      "2025": {
+        "ours": "145804369616.67",
+        "theirs": "145320000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Transportation (Table 3.1) differ from Treasury's, as its next September statement restates them, in 11 of the years compared: 2015 +$487.6M, 2016 +$374.7M, 2017 +$391.3M, 2018 +$385.1M, 2019 +$464.2M, 2020 +$533.2M, 2021 +$501.2M, 2022 +$549.2M, 2023 +$554.1M, 2024 +$540.2M, 2025 +$484.4M. Cause not found: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.undistributed_offsetting_receipts",
+    "edition": 2027,
+    "years": {
+      "2025": {
+        "ours": "-150224771558.67",
+        "theirs": "-150254000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Undistributed Offsetting Receipts (Table 3.1) differ from Treasury's, as its next September statement restates them, in 1 of the years compared: 2025 +$29.2M. Cause not found: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.function.veterans_benefits_and_services",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "159739333048.38",
+        "theirs": "159781000000.00"
+      },
+      "2016": {
+        "ours": "174514511683.73",
+        "theirs": "174557000000.00"
+      },
+      "2017": {
+        "ours": "176542429396.10",
+        "theirs": "176584000000.00"
+      },
+      "2018": {
+        "ours": "178852393335.84",
+        "theirs": "178895000000.00"
+      },
+      "2019": {
+        "ours": "200077727238.15",
+        "theirs": "199843000000.00"
+      },
+      "2020": {
+        "ours": "218673996984.90",
+        "theirs": "218655000000.00"
+      },
+      "2021": {
+        "ours": "234277678862.47",
+        "theirs": "234282000000.00"
+      },
+      "2022": {
+        "ours": "274409836598.50",
+        "theirs": "274404000000.00"
+      },
+      "2023": {
+        "ours": "301606396605.34",
+        "theirs": "301600000000.00"
+      },
+      "2024": {
+        "ours": "325639822418.70",
+        "theirs": "325645000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's outlays for Veterans Benefits and Services (Table 3.1) differ from Treasury's, as its next September statement restates them, in 10 of the years compared: 2015 −$41.7M, 2016 −$42.5M, 2017 −$41.6M, 2018 −$42.6M, 2019 +$234.7M, 2020 +$19.0M, 2021 −$4.3M, 2022 +$5.8M, 2023 +$6.4M, 2024 −$5.2M. 2019: +$41.5M of it is Treasury's own restatement: its statement of 2020-09-30 gives this year $200,077.7M in its prior-year column, against $200,036.3M in its statement of 2019-09-30; the rest is +$193.3M. Cause not found for what remains: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.outlays",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "3688673198639.97",
+        "theirs": "3691850000000.00"
+      },
+      "2016": {
+        "ours": "3853319459373.80",
+        "theirs": "3852615000000.00"
+      },
+      "2017": {
+        "ours": "3981776964961.52",
+        "theirs": "3981634000000.00"
+      },
+      "2018": {
+        "ours": "4108691816047.28",
+        "theirs": "4108981000000.00"
+      },
+      "2019": {
+        "ours": "4447536013126.17",
+        "theirs": "4446952000000.00"
+      },
+      "2020": {
+        "ours": "6552785235707.64",
+        "theirs": "6516817000000.00"
+      },
+      "2021": {
+        "ours": "6822333740037.43",
+        "theirs": "6820705000000.00"
+      },
+      "2022": {
+        "ours": "6272466204978.90",
+        "theirs": "6271510000000.00"
+      },
+      "2023": {
+        "ours": "6135527719857.94",
+        "theirs": "6128415000000.00"
+      },
+      "2024": {
+        "ours": "6736276725143.06",
+        "theirs": "6735261000000.00"
+      },
+      "2025": {
+        "ours": "7011286661849.26",
+        "theirs": "7011105000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's total outlays (Table 1.1) include the outlays of the eight budget entities that do not bank with Treasury, which OpenGov adds to Treasury's outlays as last revised (validation/omb-explanations.json). The difference that remains is 2015 −$3,176.8M, 2016 +$704.5M, 2017 +$143.0M, 2018 −$289.2M, 2019 +$584.0M, 2020 +$35,968.2M, 2021 +$1,628.7M, 2022 +$956.2M, 2023 +$7,112.7M, 2024 +$1,015.7M, 2025 +$181.7M. Of it, the Foreign Military Sales trust fund (International Assistance Programs, Military Sales Program: OMB's Public Budget Database agency 184, bureau 70) accounts for +$120.7M in 2018 (Treasury $565.3M net receipts, OMB $686.0M net receipts), −$296.7M in 2019 (Treasury $1,204.3M, OMB $1,501.0M), +$36,742.6M in 2020 (Treasury $2,252.4M net receipts, OMB $38,995.0M net receipts), +$1,750.6M in 2021 (Treasury $1,573.4M net receipts, OMB $3,324.0M net receipts), +$1,143.6M in 2022 (Treasury $5,050.4M net receipts, OMB $6,194.0M net receipts) and +$6,256.5M in 2023 (Treasury $12,949.5M net receipts, OMB $19,206.0M net receipts): OMB carries corrections in agency reporting that Treasury's statements did not take up. The rest, 2015 −$3,177.2M, 2016 +$703.3M, 2017 +$142.8M, 2018 −$409.9M, 2019 +$880.8M, 2020 −$774.3M, 2021 −$121.8M, 2022 −$187.4M, 2023 +$856.2M, 2024 +$1,014.8M, 2025 +$182.2M, is not traced to an account (OMB corrections in agency reporting after Treasury's statement; not traced). Cause not found for the rest.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.receipts",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "3249827406926.60",
+        "theirs": "3249890000000.00"
+      },
+      "2016": {
+        "ours": "3267981130852.35",
+        "theirs": "3267965000000.00"
+      },
+      "2017": {
+        "ours": "3316187904524.18",
+        "theirs": "3316184000000.00"
+      },
+      "2018": {
+        "ours": "3329923697001.88",
+        "theirs": "3329907000000.00"
+      },
+      "2019": {
+        "ours": "3463370423570.65",
+        "theirs": "3463364000000.00"
+      },
+      "2021": {
+        "ours": "4047115858727.41",
+        "theirs": "4047111000000.00"
+      },
+      "2023": {
+        "ours": "4440952983839.27",
+        "theirs": "4440948000000.00"
+      },
+      "2024": {
+        "ours": "4919891525514.85",
+        "theirs": "4919884000000.00"
+      },
+      "2025": {
+        "ours": "5236413472030.91",
+        "theirs": "5236421000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's total receipts include those of the eight budget entities that do not bank with Treasury, which OpenGov adds to Treasury's receipts as last revised (validation/omb-explanations.json); what remains is 2015 −$62.6M, 2016 +$16.1M, 2017 +$3.9M, 2018 +$16.7M, 2019 +$6.4M, 2021 +$4.9M, 2023 +$5.0M, 2024 +$7.5M, 2025 −$7.5M. Every type of receipt except miscellaneous receipts (and excise taxes in 2016 and 2024) agrees with OMB within its rounding in these years, so the remainder sits in miscellaneous receipts. Cause not found.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.receipts.excise_taxes",
+    "edition": 2027,
+    "years": {
+      "2016": {
+        "ours": "95045415455.04",
+        "theirs": "95026000000.00"
+      },
+      "2024": {
+        "ours": "101435326697.24",
+        "theirs": "101426000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OMB's excise taxes (Table 2.1) differ from Treasury's, as its next September statement restates them, in 2 of the years compared: 2016 +$19.4M, 2024 +$9.3M. Cause not found: OMB classifies some accounts differently, or carries corrections Treasury's statements did not take up, and the accounts have not been traced.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.omb.receipts.miscellaneous_receipts",
+    "edition": 2027,
+    "years": {
+      "2015": {
+        "ours": "147421193775.68",
+        "theirs": "147482000000.00"
+      },
+      "2017": {
+        "ours": "128960088630.61",
+        "theirs": "128954000000.00"
+      },
+      "2018": {
+        "ours": "111683553173.63",
+        "theirs": "111667000000.00"
+      },
+      "2019": {
+        "ours": "85783698454.90",
+        "theirs": "85779000000.00"
+      },
+      "2021": {
+        "ours": "134422449480.19",
+        "theirs": "134416000000.00"
+      },
+      "2022": {
+        "ours": "136619619618.14",
+        "theirs": "136615000000.00"
+      },
+      "2023": {
+        "ours": "40625725850.53",
+        "theirs": "40619000000.00"
+      },
+      "2024": {
+        "ours": "44942615046.62",
+        "theirs": "44946000000.00"
+      },
+      "2025": {
+        "ours": "49721659101.75",
+        "theirs": "49729000000.00"
+      }
+    },
+    "explanation": "OpenGov compares Treasury's figure with OMB's Historical Tables (Budget for Fiscal Year 2027) to within $3 million, OMB's rounding; the differences below are Treasury's (as OpenGov compares it) minus OMB's. OpenGov adds the receipts of the eight budget entities that do not bank with Treasury (validation/omb-explanations.json) to Treasury's miscellaneous receipts as its next September statement restates them; what remains is 2015 −$60.8M, 2017 +$6.1M, 2018 +$16.6M, 2019 +$4.7M, 2021 +$6.4M, 2022 +$4.6M, 2023 +$6.7M, 2024 −$3.4M, 2025 −$7.3M, the same amounts, within a few million, as the difference in total receipts. Cause not found.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.cbo.2024-06.receipts",
+    "vintage": "2024-06",
+    "years": {
+      "2023": {
+        "ours": "4439285983839.27",
+        "theirs": "4440947000000.00"
+      }
+    },
+    "explanation": "CBO's baseline of June 2024 gives fiscal year 2023, its actual year, receipts of $4,440.947 billion: exactly OMB's Historical Tables of the Budget for Fiscal Year 2025 (March 2024), Table 1.1, row 130 (\"2023\") (https://www.govinfo.gov/content/pkg/BUDGET-2025-TAB/xls/BUDGET-2025-TAB-2-1.xlsx, read on 4 December 2026; that edition is not saved here), $4,440,947 million. OMB's is a second compilation of the same agency reports, and it counts the $1,667M received by the eight budget entities that do not bank with Treasury (validation/omb-explanations.json), which Treasury's statements do not. Treasury's receipts as last revised, $4,439,285,983,839.27 (statement of 2024-09-30), are $1,661.0M below CBO's $4,440,947,000,000.00; with those entities' receipts added they are $5.98M above it, about the $5.0M by which they are above OMB's later edition (compilation.omb.receipts, 2023, not traced). Cause: CBO took its actual year from OMB's compilation in the Budget for 2025, not from Treasury's statement.",
+    "cause_found": true,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.cbo.2024-06.outlays",
+    "vintage": "2024-06",
+    "years": {
+      "2023": {
+        "ours": "6134525719857.94",
+        "theirs": "6134672000000.00"
+      }
+    },
+    "explanation": "CBO's baseline of June 2024 gives fiscal year 2023, its actual year, outlays of $6,134.672 billion: exactly OMB's Historical Tables of the Budget for Fiscal Year 2025 (March 2024), Table 1.1, row 130 (\"2023\") (https://www.govinfo.gov/content/pkg/BUDGET-2025-TAB/xls/BUDGET-2025-TAB-2-1.xlsx, read on 4 December 2026; that edition is not saved here), $6,134,672 million. OMB's is a second compilation of the same agency reports: it counts the $1,002M paid out by the eight budget entities that do not bank with Treasury (validation/omb-explanations.json), and with them Treasury's figure is $855.7M above OMB's, the same difference OpenGov records, not traced, against OMB's later edition once Foreign Military Sales is set aside (compilation.omb.outlays, 2023: $856.2M). OMB's Budget for 2027 lowered 2023 outlays by a further $6,257M, its correction of Foreign Military Sales, after this baseline was made. Treasury's outlays as last revised, $6,134,525,719,857.94 (statement of 2024-09-30), are $146.3M below CBO's $6,134,672,000,000.00. Cause: CBO took its actual year from OMB's compilation in the Budget for 2025, not from Treasury's statement.",
+    "cause_found": true,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.cbo.2024-06.balance",
+    "vintage": "2024-06",
+    "years": {
+      "2023": {
+        "ours": "-1695239736018.67",
+        "theirs": "-1693725000000.00"
+      }
+    },
+    "explanation": "CBO's baseline of June 2024 gives fiscal year 2023, its actual year, a deficit of $1,693.725 billion (written -1693.7249999999995, its receipts minus its outlays): exactly OMB's Historical Tables of the Budget for Fiscal Year 2025 (March 2024), Table 1.1, row 130 (\"2023\") (https://www.govinfo.gov/content/pkg/BUDGET-2025-TAB/xls/BUDGET-2025-TAB-2-1.xlsx, read on 4 December 2026; that edition is not saved here), a deficit of $1,693,725 million. Treasury's deficit as last revised, $1,695,239,736,018.67 (statement of 2024-09-30; OpenGov writes it -1695239736018.67), is $1,514.7M larger than CBO's $1,693,725,000,000.00 (-1693725000000.00), the difference in receipts ($1,661.0M) less the difference in outlays ($146.3M), each recorded under compilation.cbo.2024-06.receipts and .outlays. Cause: CBO took its actual year from OMB's compilation in the Budget for 2025, not from Treasury's statement.",
+    "cause_found": true,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.cbo.2025-01.receipts",
+    "vintage": "2025-01",
+    "years": {
+      "2024": {
+        "ours": "4918105525514.85",
+        "theirs": "4918104000000.00"
+      }
+    },
+    "explanation": "CBO's baseline of January 2025 gives fiscal year 2024, its actual year, receipts of $4,918.104 billion. Treasury's statement of September 2024 gave $4,918,735,644,738.25, and its statement of September 2025 restated the year as $4,918,105,525,514.85, the figure as last revised that OpenGov compares. CBO's $4,918,104,000,000.00 is $631.6M below the first and $1.53M below the second, more than CBO's rounding of $1 million. OpenGov saves only each September statement and the newest month, so whether CBO took a figure Treasury published between the two is not known. Cause not found.",
+    "cause_found": false,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.cbo.2025-01.outlays",
+    "vintage": "2025-01",
+    "years": {
+      "2024": {
+        "ours": "6734895725143.06",
+        "theirs": "6750485000000.00"
+      }
+    },
+    "explanation": "CBO's baseline of January 2025 was made before Treasury restated fiscal year 2024. Treasury's statement of September 2024 gave outlays of $6,751,551,633,812.29; its statement of September 2025 restated them as $6,734,895,725,143.06, $16,655.9M lower, of which $15,602.3M is International Assistance Programs, where the Military Sales Program's proprietary receipts from the public (Foreign Military Sales) were restated by $15,603.6M (Table 5 of the two statements; OpenGov records the change as revision.part.function.international_affairs, 2024). CBO's $6,750,485,000,000.00 is $1,066.6M below the September 2024 figure and $15,589.3M above the restated one. Cause: CBO predates Treasury's restatement of Foreign Military Sales. Treasury's other restatements of 2024 outlays come to $1,053.7M; the $13.0M between that and CBO's figure is not traced.",
+    "cause_found": true,
+    "added": "2026-12-04"
+  },
+  {
+    "check_id": "compilation.cbo.2025-01.balance",
+    "vintage": "2025-01",
+    "years": {
+      "2024": {
+        "ours": "-1816790199628.21",
+        "theirs": "-1832381000000.00"
+      }
+    },
+    "explanation": "CBO's baseline of January 2025 gives fiscal year 2024, its actual year, a deficit of $1,832.381 billion (written -1832.3809999999994, its receipts minus its outlays). Treasury's deficit as last revised, $1,816,790,199,628.21 (statement of 2025-09-30; OpenGov writes it -1816790199628.21), is $15,590.8M smaller than CBO's $1,832,381,000,000.00 (-1832381000000.00): CBO's outlays are $15,589.3M and its receipts $1.53M from Treasury's, as recorded under compilation.cbo.2025-01.outlays and .receipts. Cause: CBO predates Treasury's restatement of Foreign Military Sales in its statement of September 2025; the rest is not traced (see those two entries).",
+    "cause_found": true,
+    "added": "2026-12-04"
   }
 ]

@@ -1,0 +1,819 @@
+{
+ "source": "census_population",
+ "url": "https://www2.census.gov/programs-surveys/popest/tables/1900-1980/national/totals/popclockest.txt",
+ "request": {
+  "url": "https://www2.census.gov/programs-surveys/popest/tables/1900-1980/national/totals/popclockest.txt",
+  "title": "Historical National Population Estimates: July 1, 1900 to July 1, 1999"
+ },
+ "record_date": "1900-1999",
+ "labels": {
+  "line": "Line of the published file",
+  "place": "US, or the two-letter code of a state, DC or Puerto Rico",
+  "fips": "FIPS code as published (00: the nation)",
+  "name": "Name as published",
+  "year": "The year of the 1 July the estimate is for",
+  "population": "Population on 1 July, as published"
+ },
+ "rows": [
+  {
+   "line": 11,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1999",
+   "population": "272,690,813"
+  },
+  {
+   "line": 12,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1998",
+   "population": "270,248,003"
+  },
+  {
+   "line": 13,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1997",
+   "population": "267,783,607"
+  },
+  {
+   "line": 14,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1996",
+   "population": "265,228,572"
+  },
+  {
+   "line": 15,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1995",
+   "population": "262,803,276"
+  },
+  {
+   "line": 16,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1994",
+   "population": "260,327,021"
+  },
+  {
+   "line": 17,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1993",
+   "population": "257,782,608"
+  },
+  {
+   "line": 18,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1992",
+   "population": "255,029,699"
+  },
+  {
+   "line": 19,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1991",
+   "population": "252,153,092"
+  },
+  {
+   "line": 20,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1990",
+   "population": "249,464,396"
+  },
+  {
+   "line": 22,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1989",
+   "population": "246,819,230"
+  },
+  {
+   "line": 23,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1988",
+   "population": "244,498,982"
+  },
+  {
+   "line": 24,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1987",
+   "population": "242,288,918"
+  },
+  {
+   "line": 25,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1986",
+   "population": "240,132,887"
+  },
+  {
+   "line": 26,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1985",
+   "population": "237,923,795"
+  },
+  {
+   "line": 27,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1984",
+   "population": "235,824,902"
+  },
+  {
+   "line": 28,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1983",
+   "population": "233,791,994"
+  },
+  {
+   "line": 29,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1982",
+   "population": "231,664,458"
+  },
+  {
+   "line": 30,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1981",
+   "population": "229,465,714"
+  },
+  {
+   "line": 31,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1980",
+   "population": "227,224,681"
+  },
+  {
+   "line": 33,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1979",
+   "population": "225,055,487"
+  },
+  {
+   "line": 34,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1978",
+   "population": "222,584,545"
+  },
+  {
+   "line": 35,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1977",
+   "population": "220,239,425"
+  },
+  {
+   "line": 36,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1976",
+   "population": "218,035,164"
+  },
+  {
+   "line": 37,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1975",
+   "population": "215,973,199"
+  },
+  {
+   "line": 38,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1974",
+   "population": "213,853,928"
+  },
+  {
+   "line": 39,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1973",
+   "population": "211,908,788"
+  },
+  {
+   "line": 40,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1972",
+   "population": "209,896,021"
+  },
+  {
+   "line": 41,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1971",
+   "population": "207,660,677"
+  },
+  {
+   "line": 42,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1970",
+   "population": "205,052,174"
+  },
+  {
+   "line": 44,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1969",
+   "population": "202,676,946"
+  },
+  {
+   "line": 45,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1968",
+   "population": "200,706,052"
+  },
+  {
+   "line": 46,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1967",
+   "population": "198,712,056"
+  },
+  {
+   "line": 47,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1966",
+   "population": "196,560,338"
+  },
+  {
+   "line": 48,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1965",
+   "population": "194,302,963"
+  },
+  {
+   "line": 49,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1964",
+   "population": "191,888,791"
+  },
+  {
+   "line": 50,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1963",
+   "population": "189,241,798"
+  },
+  {
+   "line": 51,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1962",
+   "population": "186,537,737"
+  },
+  {
+   "line": 52,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1961",
+   "population": "183,691,481"
+  },
+  {
+   "line": 53,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1960",
+   "population": "180,671,158"
+  },
+  {
+   "line": 55,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1959",
+   "population": "177,829,628"
+  },
+  {
+   "line": 56,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1958",
+   "population": "174,881,904"
+  },
+  {
+   "line": 57,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1957",
+   "population": "171,984,130"
+  },
+  {
+   "line": 58,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1956",
+   "population": "168,903,031"
+  },
+  {
+   "line": 59,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1955",
+   "population": "165,931,202"
+  },
+  {
+   "line": 60,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1954",
+   "population": "163,025,854"
+  },
+  {
+   "line": 61,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1953",
+   "population": "160,184,192"
+  },
+  {
+   "line": 62,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1952",
+   "population": "157,552,740"
+  },
+  {
+   "line": 63,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1951",
+   "population": "154,877,889"
+  },
+  {
+   "line": 64,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1950",
+   "population": "152,271,417"
+  },
+  {
+   "line": 66,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1949",
+   "population": "149,188,130"
+  },
+  {
+   "line": 67,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1948",
+   "population": "146,631,302"
+  },
+  {
+   "line": 68,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1947",
+   "population": "144,126,071"
+  },
+  {
+   "line": 69,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1946",
+   "population": "141,388,566"
+  },
+  {
+   "line": 70,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1945",
+   "population": "139,928,165"
+  },
+  {
+   "line": 71,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1944",
+   "population": "138,397,345"
+  },
+  {
+   "line": 72,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1943",
+   "population": "136,739,353"
+  },
+  {
+   "line": 73,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1942",
+   "population": "134,859,553"
+  },
+  {
+   "line": 74,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1941",
+   "population": "133,402,471"
+  },
+  {
+   "line": 75,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1940",
+   "population": "132,122,446"
+  },
+  {
+   "line": 77,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1939",
+   "population": "130,879,718"
+  },
+  {
+   "line": 78,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1938",
+   "population": "129,824,939"
+  },
+  {
+   "line": 79,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1937",
+   "population": "128,824,829"
+  },
+  {
+   "line": 80,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1936",
+   "population": "128,053,180"
+  },
+  {
+   "line": 81,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1935",
+   "population": "127,250,232"
+  },
+  {
+   "line": 82,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1934",
+   "population": "126,373,773"
+  },
+  {
+   "line": 83,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1933",
+   "population": "125,578,763"
+  },
+  {
+   "line": 84,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1932",
+   "population": "124,840,471"
+  },
+  {
+   "line": 85,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1931",
+   "population": "124,039,648"
+  },
+  {
+   "line": 86,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1930",
+   "population": "123,076,741"
+  },
+  {
+   "line": 88,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1929",
+   "population": "121,767,000"
+  },
+  {
+   "line": 89,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1928",
+   "population": "120,509,000"
+  },
+  {
+   "line": 90,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1927",
+   "population": "119,035,000"
+  },
+  {
+   "line": 91,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1926",
+   "population": "117,397,000"
+  },
+  {
+   "line": 92,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1925",
+   "population": "115,829,000"
+  },
+  {
+   "line": 93,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1924",
+   "population": "114,109,000"
+  },
+  {
+   "line": 94,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1923",
+   "population": "111,947,000"
+  },
+  {
+   "line": 95,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1922",
+   "population": "110,049,000"
+  },
+  {
+   "line": 96,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1921",
+   "population": "108,538,000"
+  },
+  {
+   "line": 97,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1920",
+   "population": "106,461,000"
+  },
+  {
+   "line": 99,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1919",
+   "population": "104,514,000"
+  },
+  {
+   "line": 100,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1918",
+   "population": "103,208,000"
+  },
+  {
+   "line": 101,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1917",
+   "population": "103,268,000"
+  },
+  {
+   "line": 102,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1916",
+   "population": "101,961,000"
+  },
+  {
+   "line": 103,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1915",
+   "population": "100,546,000"
+  },
+  {
+   "line": 104,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1914",
+   "population": "99,111,000"
+  },
+  {
+   "line": 105,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1913",
+   "population": "97,225,000"
+  },
+  {
+   "line": 106,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1912",
+   "population": "95,335,000"
+  },
+  {
+   "line": 107,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1911",
+   "population": "93,863,000"
+  },
+  {
+   "line": 108,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1910",
+   "population": "92,407,000"
+  },
+  {
+   "line": 110,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1909",
+   "population": "90,490,000"
+  },
+  {
+   "line": 111,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1908",
+   "population": "88,710,000"
+  },
+  {
+   "line": 112,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1907",
+   "population": "87,008,000"
+  },
+  {
+   "line": 113,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1906",
+   "population": "85,450,000"
+  },
+  {
+   "line": 114,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1905",
+   "population": "83,822,000"
+  },
+  {
+   "line": 115,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1904",
+   "population": "82,166,000"
+  },
+  {
+   "line": 116,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1903",
+   "population": "80,632,000"
+  },
+  {
+   "line": 117,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1902",
+   "population": "79,163,000"
+  },
+  {
+   "line": 118,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1901",
+   "population": "77,584,000"
+  },
+  {
+   "line": 119,
+   "place": "US",
+   "fips": "00",
+   "name": "United States",
+   "year": "1900",
+   "population": "76,094,000"
+  }
+ ]
+}

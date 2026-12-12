@@ -39,18 +39,44 @@ export function stateTotal(st, fy, states) {
 }
 
 // USAspending.gov gives one population for each place, the same in every year's file: the April 2020 Census count.
-// So every year's money is divided by the 2020 population, and each place that shows a per-person figure says so.
+// Counties are divided by it in every year, and each place that shows a county's per-person figure says so.
 export const POPULATION = 'Per-person figures divide by the 2020 Census population, the one count USAspending.gov reports, in every year.';
+/** The same, under a state's county map or list, where the state's own figure divides by another population. */
+export const COUNTY_POPULATION = 'Per-person figures for counties divide by the 2020 Census population, the one count USAspending.gov reports for them, in every year.';
 const perPerson = (population) => (population > 0 ? `Per person divides by the 2020 Census population (${population.toLocaleString('en-US')}), which USAspending.gov uses for every year.` : 'Per person divides by the 2020 Census population, which USAspending.gov uses for every year.');
+
+// A state is divided by the Census Bureau's estimate of its population on the July 1 of the fiscal year (states/<fy>.json,
+// `population_estimates` and each state's `population_estimate`), or the newest July 1 published when that one is not.
+// A file without estimates, and a place without one, keep USAspending.gov's figure on the 2020 count.
+const newest = ', the newest it had published when OpenGov last downloaded its estimates';
+/** What a state's per-person figures divide by, for the note under the national map. */
+export function populationNote(states) {
+  const e = states.population_estimates;
+  if (!e) return POPULATION;
+  return `Per-person figures divide by the Census Bureau's estimate of each state's population on ${day(e.date)} (Vintage ${e.vintage})${e.substitute ? newest : ''}.`;
+}
+/** A state's federal money per person, and the sentence that says what it divides by; null where there is no figure. */
+export function statePerPerson(st, states) {
+  const e = states.population_estimates;
+  // One measure on the map: where the file has estimates, a place without one (a territory) has no per-person figure.
+  if (e) return st.population_estimate > 0 ? { value: st.amount / st.population_estimate, words: `Per person divides by the Census Bureau's estimate of ${st.name}'s population on ${day(e.date)} (${st.population_estimate.toLocaleString('en-US')}; Vintage ${e.vintage}${e.substitute ? newest : ''}).` } : null;
+  return typeof st.per_person === 'number' ? { value: st.per_person, words: perPerson(st.population) } : null;
+}
+/** The rows the national map is drawn from: a state's per-person figure is the one its page gives (statePerPerson). */
+export const mapRows = (states) => states.states.map((st) => ({ ...st, per_person: statePerPerson(st, states)?.value ?? null }));
 
 /** The pop-up behind a state's headline numbers. */
 export function stateSheet(st, fy, states, rank, of) {
-  return { label: `Federal money in ${st.name}`, color: C.blue, value: st.amount, chips: [`${dollars(st.per_person)} per person`, `#${rank} of ${of} by total`], desc: `Federal award money used in ${st.name} in fiscal year ${fy}: contracts, grants, benefits, and other assistance. A different measure from total federal spending. ${perPerson(st.population)}`, ...stateTotal(st, fy, states) };
+  const each = statePerPerson(st, states);
+  return { label: `Federal money in ${st.name}`, color: C.blue, value: st.amount, chips: [each ? `${dollars(each.value)} per person` : null, `#${rank} of ${of} by total`].filter(Boolean), desc: `Federal award money used in ${st.name} in fiscal year ${fy}: contracts, grants, benefits, and other assistance. A different measure from total federal spending.${each ? ` ${each.words}` : ''}`, ...stateTotal(st, fy, states) };
 }
 
-/** The pop-up behind a county on a state's map. `d` is the county as the map holds it; `counties` is the export for the year. */
-export function countySheet(d, st, fy, counties, mode) {
-  return { label: `${d.name}, ${st.name}`, color: C.blue, value: d.amount, chips: [`${dollars(d.per_person)} per person`, `#${d.rank} of ${d.of} counties ${mode === 'total' ? 'by total' : 'per person'}`], desc: `Federal award money used in ${d.name} in fiscal year ${fy}. Money is often recorded where an organisation is based, so one county, often the one with the state capital or a large contractor, can hold much of a state's total. ${perPerson(d.population)}`, src: [`Exactly ${exact(d.amount)} · USAspending.gov, awards by county (FIPS ${d.key}), fiscal year ${fy}${awardsWhen(counties)} · `, saved(counties.raw_path)] };
+/** Where a county's per-person figure and its state's differ in what they divide by, the sentence that names the state's. */
+const stateEstimate = (st, states) => (states?.population_estimates && st.population_estimate > 0 ? ` ${st.name}'s own per-person figure divides by the Census Bureau's estimate of its population on ${day(states.population_estimates.date)} (${st.population_estimate.toLocaleString('en-US')}).` : '');
+
+/** The pop-up behind a county on a state's map. `d` is the county as the map holds it; `counties` is the export for the year, `states` the state totals. */
+export function countySheet(d, st, fy, counties, mode, states = null) {
+  return { label: `${d.name}, ${st.name}`, color: C.blue, value: d.amount, chips: [`${dollars(d.per_person)} per person`, `#${d.rank} of ${d.of} counties ${mode === 'total' ? 'by total' : 'per person'}`], desc: `Federal award money used in ${d.name} in fiscal year ${fy}. Money is often recorded where an organisation is based, so one county, often the one with the state capital or a large contractor, can hold much of a state's total. ${perPerson(d.population)}${stateEstimate(st, states)}`, src: [`Exactly ${exact(d.amount)} · USAspending.gov, awards by county (FIPS ${d.key}), fiscal year ${fy}${awardsWhen(counties)} · `, saved(counties.raw_path)] };
 }
 
 // How many of the agencies saved for a state's contracts are listed one by one on the Contracts card.
@@ -252,7 +278,7 @@ export function landNote(states, has, late) {
     off.length ? `${off.length === 1 ? 'One territory is' : `The ${off.length} territories are`} not drawn. ${off.length === 1 ? 'It adds' : 'Together they add'} another ${money(rest)}: ${off.map((s) => `${s.name} ${money(s.amount)}`).join(', ')}.` : null,
     'Award money is a different measure from total spending and leaves out items with no location, such as interest on the debt. A state can stand out because a nationwide program is paid through an organisation based there, so a high figure does not always mean the state’s own residents received the money.',
     late,
-    POPULATION,
+    populationNote(states),
     'Click a state to see what its money was for.',
   ].filter(Boolean).join(' ');
   return { text, on, off, drawn, rest };
@@ -286,7 +312,7 @@ export function countyCoverage(st, rows, has) {
  * The note under a state's county map or list: how much of the state's total the counties shown add
  * up to, and what the rest is. `capped` is what the map reports when its colours stop below the largest value.
  */
-export function countyNote(st, fy, rows, has, { plan = 'map', mode = 'total', capped = null, format = money } = {}) {
+export function countyNote(st, fy, rows, has, { plan = 'map', mode = 'total', capped = null, format = money, states = null } = {}) {
   const c = countyCoverage(st, rows, has);
   const regions = c.on.length > 0 && c.on.every((r) => CT.region(r.key));
   const [one, many] = regions ? ['planning region', 'planning regions'] : ['county', 'counties'];
@@ -297,7 +323,7 @@ export function countyNote(st, fy, rows, has, { plan = 'map', mode = 'total', ca
     mode === 'total' ? `The list is what is still recorded under the old county codes: ${money(c.shown)}${share}` : `The list is what is still recorded under the old county codes, per resident. In total that is ${money(c.shown)}${share}`,
     c.rest > 0 ? `The other ${money(c.rest)} is recorded under the planning regions or with no county.` : null,
     'The Total / Per person switch above the national map changes the measure.',
-    mode === 'total' ? null : POPULATION,
+    mode === 'total' ? null : `${COUNTY_POPULATION}${stateEstimate(st, states)}`,
   ] : [
     `Federal award money by ${one}, ${mode === 'total' ? 'in total' : 'per resident'}.`,
     `${c.on.length === 1 ? 'The one area on this map adds up to' : `The ${many} on this map add up to`} ${money(c.shown)}${share}`,
@@ -308,7 +334,8 @@ export function countyNote(st, fy, rows, has, { plan = 'map', mode = 'total', ca
     n ? `${n === 1 ? `One ${one} is` : `${n} ${many} are`} below zero, because more was cancelled than newly awarded there, and ${n === 1 ? 'is' : 'are'} hatched.` : null,
     capNote(capped, format),
     'Money is often recorded where an organisation is based, not where people benefit. The Total / Per person switch above the national map changes the measure.',
-    mode === 'total' ? null : POPULATION,
+    // Per person, the counties and the state's own figure above them divide by different populations, and both are named.
+    mode === 'total' ? null : `${COUNTY_POPULATION}${stateEstimate(st, states)}`,
   ];
   return { ...c, text: text.filter(Boolean).join(' ') };
 }

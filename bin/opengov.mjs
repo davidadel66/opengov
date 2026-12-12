@@ -51,7 +51,8 @@ try {
     console.log('2/3 Building and validating');
     const built = await build(ROOT);
     console.log('3/3 Checking freshness');
-    const fresh = await status(ROOT);
+    // A source this run could not download, and does without, is not failed again for being behind (see status.mjs).
+    const fresh = await status(ROOT, { problems: fetched.problems });
     // Says exactly what was and was not refreshed and checked. Fails on a failed check, on data Treasury
     // has that is not saved here, on data the site shows that could not be downloaded and has no saved copy,
     // and on an answer for the same file refused in two runs running.

@@ -1,0 +1,287 @@
+{
+  "about": "The budget entities that do not bank with Treasury: OMB's budget counts their receipts and outlays, and Treasury's Monthly Treasury Statement does not. The build adds what the Public Budget Database of the pinned edition gives for exactly these accounts (agency, bureau and account code) to Treasury's receipts, miscellaneous receipts and outlays before comparing them with OMB's Historical Tables (src/validate.mjs, ombChecks). They were found by name in the database's receipts and outlays files of the Budget for Fiscal Year 2027; check the names again when OMB_EDITION is moved.",
+  "edition": 2027,
+  "found_in": [
+    "data/raw/omb_budget_database/2027-receipts.json",
+    "data/raw/omb_budget_database/2027-outlays.json"
+  ],
+  "entities": [
+    {
+      "name": "Securities Investor Protection Corporation",
+      "short": "SIPC",
+      "agency_code": "576",
+      "agency_name": "Securities Investor Protection Corporation",
+      "receipts": [
+        {
+          "bureau": "00",
+          "account": "560010",
+          "name": "Assessments, SIPC"
+        }
+      ],
+      "outlays": [
+        {
+          "bureau": "00",
+          "account": "5600",
+          "name": "Securities Investor Protection Corporation"
+        },
+        {
+          "bureau": "00",
+          "account": "560020",
+          "name": "Earnings on Investments, SIPC"
+        }
+      ]
+    },
+    {
+      "name": "Affordable Housing Program of the Federal Home Loan Banks",
+      "short": "FHLBank Affordable Housing Program",
+      "agency_code": "530",
+      "agency_name": "Affordable Housing Program",
+      "receipts": [
+        {
+          "bureau": "00",
+          "account": "552810",
+          "name": "Contributions, Federal Home Loan Banks, Affordable Housing Program"
+        }
+      ],
+      "outlays": [
+        {
+          "bureau": "00",
+          "account": "5528",
+          "name": "Affordable Housing Program"
+        }
+      ]
+    },
+    {
+      "name": "Public Company Accounting Oversight Board",
+      "short": "PCAOB",
+      "agency_code": "526",
+      "agency_name": "Public Company Accounting Oversight Board",
+      "receipts": [
+        {
+          "bureau": "00",
+          "account": "537610",
+          "name": "Accounting Support Fees, Public Company Accounting Oversight Board"
+        },
+        {
+          "bureau": "00",
+          "account": "537630",
+          "name": "Registration Fees, Public Company Accounting Oversight Board"
+        },
+        {
+          "bureau": "00",
+          "account": "537650",
+          "name": "Civil Penalties, Public Company Accounting Oversight Board"
+        }
+      ],
+      "outlays": [
+        {
+          "bureau": "00",
+          "account": "5376",
+          "name": "Public Company Accounting Oversight Board"
+        },
+        {
+          "bureau": "00",
+          "account": "537620",
+          "name": "Interest on Investments"
+        },
+        {
+          "bureau": "00",
+          "account": "537660",
+          "name": "Civil Monetary Penalties, Public Company Accounting Oversight Board"
+        }
+      ]
+    },
+    {
+      "name": "Electric Reliability Organization",
+      "short": "Electric Reliability Organization",
+      "agency_code": "531",
+      "agency_name": "Electric Reliability Organization",
+      "receipts": [
+        {
+          "bureau": "00",
+          "account": "552210",
+          "name": "Fees, Electric Reliability Organization"
+        }
+      ],
+      "outlays": [
+        {
+          "bureau": "00",
+          "account": "5522",
+          "name": "Electric Reliability Organization"
+        }
+      ]
+    },
+    {
+      "name": "Standard Setting Body (the Financial Accounting Standards Board and the Governmental Accounting Standards Board)",
+      "short": "FASB/GASB",
+      "agency_code": "527",
+      "agency_name": "Standard Setting Body",
+      "receipts": [
+        {
+          "bureau": "00",
+          "account": "537710",
+          "name": "Accounting Support Fees, Standard Setting Body"
+        }
+      ],
+      "outlays": [
+        {
+          "bureau": "00",
+          "account": "5377",
+          "name": "Payment to Standard Setting Body"
+        },
+        {
+          "bureau": "00",
+          "account": "537720",
+          "name": "Interest on Investments"
+        }
+      ]
+    },
+    {
+      "name": "United Mine Workers of America Benefit Funds",
+      "short": "UMWA benefit funds",
+      "agency_code": "476",
+      "agency_name": "United Mine Workers of America Benefit Funds",
+      "receipts": [
+        {
+          "bureau": "00",
+          "account": "829510",
+          "name": "Premiums, Combined Fund and 1992 Plan, UMWA"
+        },
+        {
+          "bureau": "00",
+          "account": "829520",
+          "name": "Transfers from UMWA Pension Plan, Combined Benefit Fund, UMWA"
+        }
+      ],
+      "outlays": [
+        {
+          "bureau": "00",
+          "account": "8260",
+          "name": "United Mine Workers of America 1992 Benefit Plan"
+        },
+        {
+          "bureau": "00",
+          "account": "8295",
+          "name": "United Mine Workers of America Combined Benefit Fund"
+        },
+        {
+          "bureau": "00",
+          "account": "829530",
+          "name": "Transfers from Abandoned Mine Reclamation Fund"
+        },
+        {
+          "bureau": "00",
+          "account": "829540",
+          "name": "Federal Payment to United Mine Workers of America"
+        },
+        {
+          "bureau": "00",
+          "account": "8535",
+          "name": "United Mine Workers of America 1993 Benefit Plan"
+        },
+        {
+          "bureau": "00",
+          "account": "8553",
+          "name": "United Mine Workers of America Pension Funds"
+        }
+      ]
+    },
+    {
+      "name": "Federal Financial Institutions Examination Council (its Appraisal Subcommittee and its assessments)",
+      "short": "FFIEC Appraisal Subcommittee",
+      "agency_code": "362",
+      "agency_name": "Federal Financial Institutions Examination Council",
+      "receipts": [
+        {
+          "bureau": "00",
+          "account": "502600",
+          "name": "Registry Fees, Appraisal Subcommittee, Federal Institution Examination Council"
+        },
+        {
+          "bureau": "00",
+          "account": "502630",
+          "name": "Incremental Registry Fees (Dodd-Frank Act) Appraisal Subcommittee"
+        },
+        {
+          "bureau": "00",
+          "account": "554702",
+          "name": "Assessments, Federal Financial Institutions Examination Council Activities"
+        }
+      ],
+      "outlays": [
+        {
+          "bureau": "00",
+          "account": "5026",
+          "name": "Registry Fees"
+        },
+        {
+          "bureau": "10",
+          "account": "5547",
+          "name": "Federal Financial Institutions Examination Council Activities"
+        },
+        {
+          "bureau": "20",
+          "account": "5026",
+          "name": "Registry Fees"
+        }
+      ]
+    },
+    {
+      "name": "Financial Oversight and Management Board for Puerto Rico",
+      "short": "Puerto Rico Oversight Board",
+      "agency_code": "328",
+      "agency_name": "Payment to Puerto Rico Oversight Board",
+      "receipts": [
+        {
+          "bureau": "00",
+          "account": "561910",
+          "name": "Payment from Puerto Rico, Puerto Rico Oversight Board"
+        }
+      ],
+      "outlays": [
+        {
+          "bureau": "00",
+          "account": "5619",
+          "name": "Payment to Puerto Rico Oversight Board"
+        }
+      ]
+    }
+  ],
+  "foreign_military_sales": {
+    "about": "The Foreign Military Sales trust fund, which OMB's database files under International Assistance Programs, bureau Military Sales Program. Cited by the known discrepancies of International Affairs and total outlays; not added to anything.",
+    "agency_code": "184",
+    "agency_name": "International Assistance Programs",
+    "bureau_code": "70",
+    "bureau_name": "Military Sales Program",
+    "accounts": [
+      {
+        "account": "",
+        "name": "Receipts, International financial programs"
+      },
+      {
+        "account": "4116",
+        "name": "Special Defense Acquisition Fund"
+      },
+      {
+        "account": "4117",
+        "name": "Liquidation of foreign military sales fund"
+      },
+      {
+        "account": "8238",
+        "name": "Kuwait civil reconstruction trust fund"
+      },
+      {
+        "account": "823810",
+        "name": "Kuwait Civil Reconstruction Trust Fund"
+      },
+      {
+        "account": "8242",
+        "name": "Foreign Military Sales Trust Fund"
+      },
+      {
+        "account": "824210",
+        "name": "Deposits, Advances, Foreign Military Sales Trust Fund"
+      }
+    ]
+  }
+}
