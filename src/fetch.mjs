@@ -2,9 +2,15 @@
 // Nothing here changes a number. All calculation happens in transform.mjs and validate.mjs.
 //
 // Treasury's API rows are saved as returned. The other sources are saved as rows read from the
-// response, with each amount as published: FRED's CSV lines, the USAspending results that are kept
-// (see explorer.mjs and state-detail.mjs), and the Census workbook's table (see census.mjs; the
-// workbook itself is not kept, only its SHA-256).
+// response, with each amount as published: the USAspending results that are kept (see explorer.mjs and
+// state-detail.mjs), BEA's, BLS's and the Census Bureau's rows (see context-fetch.mjs), Treasury's yield
+// curves (see yields.mjs), the Federal Reserve Board's series pinned from its releases' data files (see
+// fed-ddp.mjs; the zip itself is not kept, only its SHA-256), and the Census workbook's table (see census.mjs;
+// the workbook itself is not kept, only its SHA-256), the Census Bureau's economic indicators pinned from its releases' data sets
+// (see census-indicators.mjs) and its Table H-5 of household income (see census-income.mjs), and FHFA's house price index read from
+// its master file (see fhfa.mjs), each with the SHA-256 of what was downloaded. The Daily Treasury Statement's rows (see dts.mjs) are
+// Treasury's API rows, saved as returned.
+// Every source is its publisher's own: nothing is downloaded from a copy another site republishes.
 //
 // Each run re-downloads everything, so a revision Treasury makes to an old month is picked up. The one
 // exception is the USAspending detail by year, which takes hundreds of requests a year: see "The
@@ -25,7 +31,8 @@
 // or a purpose's list is refused: the saved copy stays, and the run reports what could not be refreshed.
 // For Treasury's statements and debt history, which everything else is built on, the run stops instead.
 // Nothing saved is ever removed because an answer was short or a request failed; see "Which months" below
-// for the one case in which a saved statement is replaced.
+// for the one case in which a saved statement is replaced, and "The Federal Reserve Board's series" for a
+// release's file whose rows are now saved one file per year.
 // The run returns what it downloaded, what it only compared with the source, what it left alone because
 // it was not due, and what it could not get.
 
@@ -37,9 +44,16 @@ import { fetchExplorer, checkExplorer, unavailableLists, retryRecipientLists, fi
 import { fetchStateDetail, checkStateDetail, post as search } from './state-detail.mjs';
 import { listStateTotals, fetchStateTotals, ROW_NUMBERS } from './census.mjs';
 import { missingStates, lostEntries, some, ENTRY, EXPLORER_FROM } from './validate.mjs';
-import { BEA_URL, fetchBea, BLS_URL, fetchBls, blsDecade, CENSUS_PINNED, newestVintage, fetchCensus, vintageOrder } from './context-fetch.mjs';
+import { BEA_MONTHLY_URL, BEA_MONTHLY, fetchBeaMonthly, beaMonthlyOf, BEA_URL, BEA_SERIES, BEA_REFERENCE_YEAR, fetchBea, beaSeriesOf, BLS_URL, fetchBls, parseBls, parseBlsSeries, blsDecades, blsBackfill, hasPreliminary, BLS_PER_RUN, BLS_SERIES, CPI_SERIES, CENSUS_PINNED, newestVintage, fetchCensus, vintageOrder } from './context-fetch.mjs';
 import { fetchTable, fetchDatabase, probeEdition, TABLE_IDS, DATABASE_FILES } from './omb.mjs';
 import { fetchVintage, probeVintages } from './cbo.mjs';
+import { YIELD_SOURCES, yieldYears, fetchYields } from './yields.mjs';
+import { FED_RELEASES, fetchFed, fedRows, fedFiles, isDaily, releaseOfKey } from './fed-ddp.mjs';
+import { dtsYears, dtsUrl, dtsClosing } from './dts.mjs';
+import { FED_DDP, CENSUS_INDICATORS, INCOME_TABLE, FHFA_HPI } from './sources.mjs';
+import { CENSUS_PROGRAMS, fetchIndicators } from './census-indicators.mjs';
+import { fetchIncome } from './census-income.mjs';
+import { fetchFhfa } from './fhfa.mjs';
 
 const UA = 'opengov-data-pipeline';
 
@@ -130,7 +144,7 @@ async function put(path, text) {
  *   kept: files of a source saved one per release, vintage or decade (see sources.mjs), and pinned files, carried into
  *   the manifest as they were without being asked for: { path, source, record_date };
  *   newer: a newer edition (OMB) or vintage (CBO) of a pinned source that a probe saw, reported and not downloaded: { source, message };
- *   cpi_changed: months of CPI-U whose saved value FRED now gives differently: { month, was, now }.
+ *   cpi_changed: months of CPI-U whose saved value BLS now gives differently: { month, was, now }.
  */
 export async function fetchAllSources(root, log = console.log, { now = new Date().toISOString() } = {}) {
   let previous = { files: [] };
@@ -151,7 +165,7 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
   const unpublished = []; // years a source says it has not published yet
   const kept = []; // earlier releases and pinned files carried into the manifest as they are, not asked for (see "Context" below)
   const newer = []; // a newer pinned edition or vintage a probe has seen: reported only, never downloaded (see "OMB" and "CBO" below)
-  const cpiChanged = []; // months of CPI-U whose saved value FRED now gives differently
+  const cpiChanged = []; // months of CPI-U whose saved value BLS now gives differently
   let downloaded = 0;
 
   // A saved copy counts only while it is still the file the manifest recorded. One that is missing or
@@ -177,19 +191,22 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
    * `closed` is false for the awards of a year still in progress, whose entries can come and go; for
    * everything else an answer that has lost an entry of the saved copy is refused.
    */
-  async function save(src, date, url, { rows, labels, request }, { filled = false, closed = true, more = {}, layout = null } = {}) {
+  // `held`: the answer has already been held to the saved copy by the caller, as a whole of which this file is a part (the Federal
+  // Reserve Board's release saved in a file per year), so it is not held again file by file.
+  async function save(src, date, url, { rows, labels, request }, { filled = false, closed = true, more = {}, layout = null, held = false } = {}) {
     if (!rows.length) throw new Error(`No rows returned for ${src} ${date ?? ''}: ${url}`);
     const path = rawFile(src, date);
     const good = usable(path);
-    if (good && rows.length * 2 < good.rows) throw new Error(`The answer has ${rows.length} rows and the saved copy, ${path}, has ${good.rows}. Fewer than half is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the shorter one.`);
-    if (good && closed && ENTRY[src]) {
+    if (good && !held && rows.length * 2 < good.rows) throw new Error(`The answer has ${rows.length} rows and the saved copy, ${path}, has ${good.rows}. Fewer than half is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the shorter one.`);
+    if (good && closed && !held && ENTRY[src]) {
       const lost = lostEntries((await readSaved(path)).rows, rows, ENTRY[src]);
       if (lost.length) throw new Error(`The answer has ${rows.length} rows and lacks ${lost.length} ${lost.length === 1 ? 'entry' : 'entries'} that the saved copy, ${path}, has (${some(lost)}). An answer that has lost an entry is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the answer.`);
     }
     const head = { source: src, url, ...(request ? { request } : {}), record_date: date ?? null, labels };
-    // A wide sheet (OMB's workbooks, up to 90 columns and 5,760 rows) and CBO's long files of three short fields (3,334
-    // rows) are saved one row to a line, which keeps them smaller and lets a change be seen row by row; everything else one
-    // field to a line.
+    // A wide sheet (OMB's workbooks, up to 90 columns and 5,760 rows) and the long files of a few short fields (CBO's 3,334
+    // rows; the Federal Reserve Board's, the Daily Treasury Statement's, the Census Bureau's indicators and Table H-5, and
+    // FHFA's index) are saved one row to a line (`layout: 'rows'`), which keeps them smaller and lets a change be seen row by
+    // row; everything else one field to a line.
     const text = layout === 'rows' ? `${JSON.stringify(head, null, 1).replace(/\n}$/, () => `,\n "rows": [\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n ]\n}`)}\n` : JSON.stringify({ ...head, rows }, null, 1) + '\n';
     const sha256 = createHash('sha256').update(text).digest('hex');
     const old = before.get(path);
@@ -219,8 +236,9 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
   // year of USAspending detail no older year of its source is compared meanwhile. So a refused answer is
   // marked with the run in which its file was first refused, carried on from the manifest for as long as
   // every run since has refused it too, and summary.mjs fails a run in which a refusal is not the first.
-  // A request that failed after its retries, and a year not asked for because of one, are not refusals.
-  const unanswered = (message) => / failed after \d+ attempts: /.test(message) || message.startsWith('not asked for');
+  // A request that failed after its retries (or at once, for an answer that asking again would not change, such as BLS's
+  // daily limit), and a year not asked for because of one, are not refusals.
+  const unanswered = (message) => / failed after \d+ attempts?: /.test(message) || message.startsWith('not asked for');
   const refusedSince = (src, path, message) => (unanswered(message) ? {} : { refused_since: (previous.problems ?? []).find((p) => p.source === src && p.path === path)?.refused_since ?? now });
   // A source saved one file per key has no path to name when nothing of it is saved and the run could not learn the key.
   const pathOf = (src, date) => (SOURCES[src].per_statement && (date === null || date === undefined) ? null : rawFile(src, date));
@@ -516,28 +534,7 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
     });
   }
 
-  let fredCpi = null; // FRED's CPI-U as this run took it, for the decade BLS is asked for (see "BLS" below)
-  for (const [src, s] of Object.entries(SOURCES).filter(([, s]) => s.series)) {
-    await optional(src, null, async () => {
-      const text = (await get(s.url, 'text')).replace(/\r/g, '').trim();
-      const [header, ...lines] = text.split('\n');
-      if (header !== `observation_date,${s.series}`) throw new Error(`Unexpected FRED header: ${header.slice(0, 80)}`);
-      const rows = lines.map((l) => {
-        const [observation_date, value] = l.split(',');
-        return { observation_date, value };
-      });
-      const before = src === 'fred_CPIAUCNS' && usable(rawFile(src)) ? (await readSaved(rawFile(src))).rows : null;
-      await save(src, null, s.url, { rows, labels: { observation_date: 'Observation date', value: `${s.subtitle}` } });
-      if (src === 'fred_CPIAUCNS') fredCpi = rows;
-      // CPI-U is not revised, so a month whose saved value FRED now gives differently is said in the run's summary.
-      if (before) {
-        const now_ = new Map(rows.map((r) => [r.observation_date, r.value]));
-        for (const r of before) if (now_.has(r.observation_date) && now_.get(r.observation_date) !== r.value) cpiChanged.push({ month: r.observation_date.slice(0, 7), was: r.value, now: now_.get(r.observation_date) });
-      }
-    });
-  }
-
-  // ---- Context: GDP (BEA), CPI-U checked against BLS, and population (Census Bureau) ----
+  // ---- Context: GDP (BEA), CPI-U (BLS), and population (Census Bureau) ----
   // Each is saved one file per key (see sources.mjs): BEA one per release, named by the day BEA last changed its file;
   // BLS one per decade; the Census Bureau three pinned files and one per vintage since 2020. Only the newest is asked
   // for. A new release, vintage or decade file is a new file, held first to the newest one saved (it may not have lost
@@ -560,26 +557,58 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
   };
   const byKey = (a, b) => (a.record_date < b.record_date ? -1 : a.record_date > b.record_date ? 1 : 0);
 
-  // BEA: its file of every quarterly series (about 36 MB) is asked for only if it changed since the newest saved
-  // release's (If-Modified-Since, with the Last-Modified date noted on that release's manifest entry). A changed file
-  // is read as it arrives and only GDP (A191RC) is kept. A new release is saved only when those rows differ from the
-  // newest saved release; BEA serves only its newest, so an earlier release is kept and never asked for again.
+  // BEA: its file of every quarterly series (about 36 MB) is asked for only if it changed since the file the saved releases
+  // were last brought up to date with (If-Modified-Since, with the Last-Modified date noted on the newest release's manifest
+  // entry of each source). A changed file is read as it arrives, once, and two sources are kept from it, each in files of
+  // its own: GDP (A191RC) as bea_nipa, whose saved files are as they always were, and the Charts tab's series (BEA_SERIES)
+  // as bea_series. Each is saved as a new release only when its rows differ from its newest saved release, and held to it;
+  // BEA serves only its newest file, so an earlier release is kept and never asked for again.
+  //   - The date asked from is the earlier of the two sources' dates, so a source refused in one run (its date stays) is
+  //     read again in full in the next, where it is refused again or taken; on an ordinary day both have the same date
+  //     and one request answered 304 covers both.
+  //   - While no bea_series file is saved, BEA is asked without a date: one full download, the first time (BEA's file of
+  //     the release GDP is saved from is not served any more once BEA has a newer one, so there is no other way to read it).
+  //   - A release that lacks a series the newest saved bea_series has is refused. A series BEA's file has never had is
+  //     left out (nothing of it is saved, so the Charts tab does not list it) and said in the summary.
+  //   - When BEA does not answer, its monthly file (below) is not asked for in this run.
+  let beaSilent = false;
   {
-    const releases = previous.files.filter((f) => f.source === 'bea_nipa').sort(byKey);
-    const newestRelease = releases.at(-1);
-    for (const f of releases.slice(0, -1)) {
-      if (intact.has(f.path)) keep(f);
-      else problem('bea_nipa', f.record_date, 'an earlier release that BEA no longer serves: the saved copy is missing or damaged and cannot be downloaded again, so it is left out', false);
+    const KEEP_EARLIER = 'an earlier release that BEA no longer serves: the saved copy is missing or damaged and cannot be downloaded again, so it is left out';
+    const releasesOf = (src) => previous.files.filter((f) => f.source === src).sort(byKey);
+    const releases = releasesOf('bea_nipa'), seriesReleases = releasesOf('bea_series');
+    const newestRelease = releases.at(-1), newestSeries = seriesReleases.at(-1);
+    for (const [src, list] of [['bea_nipa', releases], ['bea_series', seriesReleases]]) {
+      for (const f of list.slice(0, -1)) {
+        if (intact.has(f.path)) keep(f);
+        else problem(src, f.record_date, KEEP_EARLIER, false);
+      }
     }
     const good = newestRelease ? usable(newestRelease.path) : undefined;
+    const goodSeries = newestSeries ? usable(newestSeries.path) : undefined;
+    const noted = [good?.http_last_modified, goodSeries?.http_last_modified];
+    const since = noted.every(Boolean) ? noted.sort((a, b) => Date.parse(a) - Date.parse(b))[0] : null;
+    let got = null;
     try {
-      const got = await fetchBea(good?.http_last_modified ?? null);
-      // (An answer that the saved release is current counts as a download of it, as save() counts one that is the same.)
-      if (got.notModified) {
-        if (!good) throw new Error('BEA answered that its file has not changed, but no release is saved here');
-        files.push({ ...good, checked_at: now });
-        downloaded++;
-      } else {
+      got = await fetchBea(since);
+      if (got.notModified && !(good && goodSeries)) throw new Error('BEA answered that its file has not changed, but no release is saved here');
+    } catch (err) {
+      got = null;
+      for (const [src, f, newest] of [['bea_nipa', good, newestRelease], ['bea_series', goodSeries, newestSeries]]) {
+        if (f) files.push(f);
+        problem(src, newest?.record_date ?? null, reason(err), Boolean(f));
+      }
+      if (unanswered(reason(err)) && !err.final) {
+        beaSilent = true;
+        log('  BEA did not answer, so its monthly file is not asked for in this run');
+      }
+    }
+    if (got?.notModified) {
+      // (An answer that the saved releases are current counts as a download of each, as save() counts one that is the same.)
+      files.push({ ...good, checked_at: now }, { ...goodSeries, checked_at: now });
+      downloaded += 2;
+    } else if (got) {
+      // GDP.
+      try {
         const savedRows = good ? (await readSaved(good.path)).rows : null;
         if (good && got.release < good.record_date) throw new Error(`BEA's file is dated ${got.release}, before the newest release saved here (${good.record_date}), so it is not taken for a new release`);
         if (good && JSON.stringify(savedRows) === JSON.stringify(got.rows)) {
@@ -591,26 +620,415 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
           await save('bea_nipa', got.release, BEA_URL, { rows: got.rows, labels: { series: 'BEA series code (A191RC: gross domestic product, current dollars)', period: 'Quarter', value: 'Millions of dollars, seasonally adjusted at annual rates, as published' }, request: got.request }, { more: { http_last_modified: got.last_modified } });
           if (good && got.release !== good.record_date) keep(good);
         }
+      } catch (err) {
+        if (good) files.push(good);
+        problem('bea_nipa', newestRelease?.record_date ?? null, reason(err), Boolean(good));
       }
-    } catch (err) {
-      if (good) files.push(good);
-      problem('bea_nipa', newestRelease?.record_date ?? null, reason(err), Boolean(good));
+      // The Charts tab's series, from the same file.
+      try {
+        const { rows, missing } = beaSeriesOf(got);
+        const savedRows = goodSeries ? (await readSaved(goodSeries.path)).rows : null;
+        const kept = [...new Set((savedRows ?? []).map((r) => r.series))];
+        const lacking = kept.filter((c) => missing.includes(c));
+        if (lacking.length) throw new Error(`BEA's file of ${got.release} has no line of ${lacking.join(', ')}, which the newest saved release, ${goodSeries.path}, has. A release that lacks a series kept here is taken for a cut-off or changed file, so it is not saved as a new file. ${KEEP_SAVED}`);
+        const never = missing.filter((c) => !kept.includes(c));
+        if (never.length) {
+          unpublished.push({ source: 'bea_series', record_date: got.release, series: never });
+          log(`  BEA's file has no line of ${never.join(', ')}; nothing of ${never.length === 1 ? 'it' : 'them'} is saved, and the Charts tab leaves ${never.length === 1 ? 'its line' : 'their lines'} out`);
+        }
+        if (!rows.length) {
+          // Nothing to save. (Only while none is saved: a saved series lacking is refused above.)
+        } else if (goodSeries && got.release < goodSeries.record_date) {
+          throw new Error(`BEA's file is dated ${got.release}, before the newest release saved here (${goodSeries.record_date}), so it is not taken for a new release`);
+        } else if (goodSeries && JSON.stringify(savedRows) === JSON.stringify(rows)) {
+          files.push({ ...goodSeries, checked_at: now, http_last_modified: got.last_modified });
+          downloaded++;
+        } else {
+          if (goodSeries && got.release !== goodSeries.record_date) heldTo('bea_series', goodSeries, savedRows, rows);
+          await save('bea_series', got.release, BEA_URL, { rows, labels: { series: `BEA series code (series_units in src/sources.mjs gives the unit of each): ${BEA_SERIES.join(', ')}`, period: 'Quarter', value: `As published, in the unit of its series, seasonally adjusted (A191RX: millions of chained ${BEA_REFERENCE_YEAR} dollars at annual rates; A191RL: percent change from the quarter before at an annual rate; A191RD: index, ${BEA_REFERENCE_YEAR}=100)` }, request: got.request }, { more: { http_last_modified: got.last_modified } });
+          if (goodSeries && got.release !== goodSeries.record_date) keep(goodSeries);
+        }
+      } catch (err) {
+        if (goodSeries) files.push(goodSeries);
+        problem('bea_series', newestSeries?.record_date ?? got.release, reason(err), Boolean(goodSeries));
+      }
     }
   }
 
-  // BLS: the current decade, on every run, through version 1 of its API (no key; ten years at most). The current decade
-  // is that of the newest month FRED's CPI-U has, as this run took it or else as saved (see blsDecade), not of today's
-  // date. A saved earlier decade is kept, and asked for again only if its file is not intact.
+  // BLS: through version 1 of its API (no key; ten years and 25 series a request at most, and few requests a day). One
+  // request a decade carries CPI-U and the chart series, and its answer is split into two files: bls_cpi/<decade>.json
+  // (CPI-U, what amounts are converted to the dollars of one year with) and bls_series/<decade>.json (the chart series), each
+  // held to its saved copy on its own. Which decades a run asks for (see blsDecades), from what is saved:
+  //   - the current decade, that of the newest month of CPI-U saved (not of today's date), on every run;
+  //   - the next decade too, while the newest month saved is the current decade's last December, so a new decade is found;
+  //   - the decade before too, while BLS marks a month of it saved here preliminary, so its revisions and marks come in;
+  //   - an earlier decade from the 1930s that lacks either file, newest first, at most BLS_PER_RUN a run (so the saved
+  //     decades run back from the current one), until every one is saved.
+  // Any other saved decade is kept as it is. A decade of which BLS has no month of a source's series has nothing to save:
+  // that is said, and it is asked for again in a later run. When BLS does not answer (it is down, or its limit of requests a
+  // day is reached), it is not asked again in this run, and a saved decade it would have been asked for is kept as it is.
   {
-    const cpi = fredCpi ?? (usable(rawFile('fred_CPIAUCNS')) ? (await readSaved(rawFile('fred_CPIAUCNS'))).rows : null);
-    const decade = blsDecade(cpi, now);
-    const decades = previous.files.filter((f) => f.source === 'bls_cpi').sort(byKey);
-    for (const f of decades.filter((f) => f.record_date !== decade && intact.has(f.path))) keep(f);
-    for (const d of [...new Set([...decades.filter((f) => !intact.has(f.path)).map((f) => f.record_date), decade])]) {
-      await optional('bls_cpi', d, async () => {
-        const got = await fetchBls(d);
-        await save('bls_cpi', d, BLS_URL, { rows: got.rows, labels: { year: 'Year', period: 'M01 to M12: the month; M13: the annual average', value: 'Index, 1982-84=100, not seasonally adjusted, as published ("-" where BLS published none)', footnotes: 'Footnotes as published' }, request: got.request });
-      });
+    const BLS = { bls_cpi: parseBls, bls_series: parseBlsSeries };
+    const rowsOf = async (src, d) => (usable(rawFile(src, d)) ? (await readSaved(rawFile(src, d))).rows : null);
+    const savedCpi = [];
+    for (const f of previous.files.filter((f) => f.source === 'bls_cpi' && intact.has(f.path))) savedCpi.push(...(await rowsOf('bls_cpi', f.record_date)));
+    const marked = new Set();
+    for (const f of previous.files.filter((f) => Object.keys(BLS).includes(f.source) && intact.has(f.path))) if (hasPreliminary(await rowsOf(f.source, f.record_date))) marked.add(f.record_date);
+    const { current, next, previous: before } = blsDecades(savedCpi, now, (d) => marked.has(d));
+    // Each file records the request that returns its own rows: the same decade, for its own series only.
+    const IDS = { bls_cpi: [CPI_SERIES], bls_series: BLS_SERIES };
+    const LABELS = {
+      bls_cpi: { year: 'Year', period: 'M01 to M12: the month; M13: the annual average', value: 'Index, 1982-84=100, not seasonally adjusted, as published ("-" where BLS published none)', footnotes: 'Footnotes as published' },
+      bls_series: { series: 'BLS series id (series_units in src/sources.mjs gives the unit of each)', year: 'Year', period: 'M01 to M12: the month', value: 'As published, in the unit of its series ("-" where BLS published none)', footnotes: 'Footnotes as published (code P: preliminary)' },
+    };
+    // The decades asked for whole, both files, on this run; an earlier decade not saved whole is asked for only its missing file.
+    const always = [current, before, next].filter(Boolean);
+    const whole = (d) => Object.keys(BLS).every((src) => intact.has(rawFile(src, d)));
+    for (const src of Object.keys(BLS)) for (const f of previous.files.filter((f) => f.source === src && !always.includes(f.record_date) && intact.has(f.path)).sort(byKey)) keep(f);
+    const missing = blsBackfill(current, whole).filter((d) => !always.includes(d));
+    if (missing.length > BLS_PER_RUN) log(`  BLS: ${missing.length} earlier decades are not saved yet; ${BLS_PER_RUN} are asked for in this run, newest first`);
+    const asked = [...always, ...missing.slice(0, BLS_PER_RUN)];
+    let silent = false;
+    for (const d of asked) {
+      const wanted = Object.keys(BLS).filter((src) => always.includes(d) || !intact.has(rawFile(src, d)));
+      if (silent) {
+        // Not asked for: a saved file of the decade stays as it is, and is reported as not refreshed.
+        for (const src of wanted) {
+          const old = usable(rawFile(src, d));
+          if (old) {
+            files.push(old);
+            problem(src, d, 'not asked for, because BLS had not answered earlier in this run', true);
+          }
+        }
+        continue;
+      }
+      let got;
+      try {
+        got = await fetchBls(d, { required: d === current || d === before });
+      } catch (err) {
+        for (const src of wanted) {
+          const old = usable(rawFile(src, d));
+          if (old) files.push(old);
+          problem(src, d, reason(err), Boolean(old));
+        }
+        log('  BLS did not answer, so it is not asked for another decade in this run');
+        silent = true;
+        continue;
+      }
+      for (const src of wanted) {
+        await optional(src, d, async () => {
+          const rows = BLS[src](got.body, d);
+          // No month of the source's series in the decade, and none saved: BLS has nothing of it for those years. (A saved
+          // copy is held to the answer by save(), so an answer that lacks what it has is refused.)
+          if (!rows.length && !usable(rawFile(src, d))) {
+            unpublished.push({ source: src, record_date: d });
+            return log(`  BLS has no month of ${src === 'bls_cpi' ? 'CPI-U' : 'the chart series'} for ${d} to ${Number(d) + 9}; nothing is saved for it`);
+          }
+          const was = src === 'bls_cpi' ? await rowsOf(src, d) : null;
+          await save(src, d, BLS_URL, { rows, labels: LABELS[src], request: { url: got.request.url, body: { ...got.request.body, seriesid: IDS[src] } } });
+          // BLS does not revise CPI-U once it is published, and amounts are converted with it, so a month whose saved value
+          // BLS now gives differently is said in the run's summary.
+          if (was) {
+            const value = new Map(rows.map((r) => [`${r.year}-${r.period}`, r.value]));
+            for (const r of was) {
+              const k = `${r.year}-${r.period}`;
+              if (value.has(k) && value.get(k) !== r.value) cpiChanged.push({ month: `${r.year}-${r.period.slice(1)}`, was: r.value, now: value.get(k) });
+            }
+          }
+        });
+      }
+    }
+  }
+
+  // Treasury's daily par yield curves (see yields.mjs): one file per curve and calendar year. The current year is asked for on
+  // every run, the year before too in January, and each earlier year from the curve's first once, newest first, until every
+  // one is saved; a saved earlier year is kept as it is. An answer whose rows are the saved copy's keeps the saved file as it
+  // is, with the SHA-256 of the answer its rows were taken from; other rows are held to the saved copy by save() (no fewer
+  // than half, and no day of a maturity lost). A year Treasury has no file for (HTTP 404), with none saved, is not published
+  // yet: that is said, and it is asked for again in the next run. When Treasury does not answer, no further year is asked for
+  // in this run. One request at a time.
+  {
+    const LABELS = { date: 'The business day, as Treasury dates its row (MM/DD/YYYY), written YYYY-MM-DD', tenor: 'The maturity, as Treasury heads its column', text: 'The yield in percent, as published ("" where Treasury printed none)' };
+    let silent = false;
+    for (const src of YIELD_SOURCES) {
+      const ask = yieldYears(src, now, (y) => intact.has(rawFile(src, y)));
+      for (const f of previous.files.filter((f) => f.source === src && intact.has(f.path) && !ask.includes(f.record_date)).sort(byKey)) keep(f);
+      for (const year of ask) {
+        const path = rawFile(src, year), good = usable(path);
+        if (silent) {
+          if (good) files.push(good);
+          problem(src, year, 'not asked for, because Treasury had not answered earlier in this run', Boolean(good));
+          continue;
+        }
+        try {
+          const got = await fetchYields(src, year, { saved: Boolean(good) });
+          if (got.notPublished || (!got.rows.length && !good)) {
+            unpublished.push({ source: src, record_date: year });
+            log(`  Treasury publishes no day of ${SOURCES[src].title} for ${year} yet; nothing is saved for it`);
+          } else if (good && JSON.stringify((await readSaved(path)).rows) === JSON.stringify(got.rows)) {
+            files.push({ ...good, checked_at: now });
+            downloaded++;
+          } else {
+            await save(src, year, got.request.url, { rows: got.rows, labels: LABELS, request: got.request });
+          }
+        } catch (err) {
+          if (good) files.push(good);
+          problem(src, year, reason(err), Boolean(good));
+          // A 404 for a saved year is an answer, of a kind: Treasury is there, so the other years are still asked for.
+          if (unanswered(reason(err)) && !err.final) {
+            silent = true;
+            log('  Treasury did not answer, so no further year of its yield curves is asked for in this run');
+          }
+        }
+      }
+    }
+  }
+
+  // BEA's monthly chart series (bea_series_monthly): NipaDataM.txt, asked for only if it has changed since the newest saved release
+  // (If-Modified-Since, with the Last-Modified date noted on that release's manifest entry), and in full while none is saved intact.
+  // A changed file is read as it arrives and only the series kept are kept; a new release is saved as a new file only when its rows
+  // differ from the newest saved one, and is held to it (no fewer than half its rows, no month or series lost). Earlier releases are
+  // kept and never asked for again: BEA serves only its newest file. A series BEA's file has never had is left out and said. Not asked
+  // for at all in a run in which BEA did not answer for its quarterly file (above): the newest saved release is kept and reported.
+  {
+    const src = 'bea_series_monthly';
+    const list = previous.files.filter((f) => f.source === src).sort(byKey);
+    const newestSaved = list.at(-1);
+    for (const f of list.slice(0, -1)) {
+      if (intact.has(f.path)) keep(f);
+      else problem(src, f.record_date, 'an earlier release that BEA no longer serves: the saved copy is missing or damaged and cannot be downloaded again, so it is left out', false);
+    }
+    const good = newestSaved ? usable(newestSaved.path) : undefined;
+    const labels = { series: `BEA series code (series_units in src/sources.mjs gives the unit of each): ${BEA_MONTHLY.join(', ')}`, period: 'Month, as BEA writes it (2026M10)', value: `As published, in the unit of its series, seasonally adjusted (DPCERG, DPCCRG: index, ${BEA_REFERENCE_YEAR}=100; A072RC: percent of disposable personal income; A229RX: chained ${BEA_REFERENCE_YEAR} dollars a person at an annual rate)` };
+    if (beaSilent) {
+      if (good) files.push(good);
+      problem(src, newestSaved?.record_date ?? null, 'not asked for, because BEA had not answered earlier in this run', Boolean(good));
+    } else try {
+      const got = await fetchBeaMonthly(good?.http_last_modified ?? null);
+      if (got.notModified) {
+        if (!good) throw new Error('BEA answered that its monthly file has not changed, but no release of it is saved here');
+        files.push({ ...good, checked_at: now });
+        downloaded++;
+      } else {
+        const { rows, missing } = beaMonthlyOf(got);
+        const savedRows = good ? (await readSaved(good.path)).rows : null;
+        const had = [...new Set((savedRows ?? []).map((r) => r.series))];
+        const lacking = had.filter((c) => missing.includes(c));
+        if (lacking.length) throw new Error(`BEA's monthly file of ${got.release} has no line of ${lacking.join(', ')}, which the newest saved release, ${good.path}, has. A release that lacks a series kept here is taken for a cut-off or changed file, so it is not saved as a new file. ${KEEP_SAVED}`);
+        const never = missing.filter((c) => !had.includes(c));
+        if (never.length) {
+          unpublished.push({ source: src, record_date: got.release, series: never });
+          log(`  BEA's monthly file has no line of ${never.join(', ')}; nothing of ${never.length === 1 ? 'it' : 'them'} is saved, and the Charts tab leaves ${never.length === 1 ? 'its line' : 'their lines'} out`);
+        }
+        if (!rows.length) {
+          // Nothing to save. (Only while none is saved: a saved series lacking is refused above.)
+        } else if (good && got.release < good.record_date) {
+          throw new Error(`BEA's monthly file is dated ${got.release}, before the newest release saved here (${good.record_date}), so it is not taken for a new release`);
+        } else if (good && JSON.stringify(savedRows) === JSON.stringify(rows)) {
+          files.push({ ...good, checked_at: now, http_last_modified: got.last_modified });
+          downloaded++;
+        } else {
+          if (good && got.release !== good.record_date) heldTo(src, good, savedRows, rows);
+          await save(src, got.release, BEA_MONTHLY_URL, { rows, labels, request: got.request }, { more: { http_last_modified: got.last_modified } });
+          if (good && got.release !== good.record_date) keep(good);
+        }
+      }
+    } catch (err) {
+      if (good) files.push(good);
+      problem(src, newestSaved?.record_date ?? null, reason(err), Boolean(good));
+    }
+  }
+
+  // The Federal Reserve Board's series (fed-ddp.mjs; FED_DDP in sources.mjs): each release's zip, from its statistical release page,
+  // asked for only if it has changed since the saved files' (If-Modified-Since, with the Last-Modified date noted on their manifest
+  // entries), and in full when the release is not saved intact and laid out as fedFiles lays it out (a daily series in a file per
+  // calendar year). An answer is held to everything saved of the release as one: no fewer than half its rows, no series and no day
+  // of a series lost. Then each file of it whose rows are the saved copy's is kept as it is, byte for byte, and the others are
+  // written. A pinned series the Board's file has never had is left out and said, as BEA's; one the saved files have is refused.
+  // HTTP 404 for a release is no answer, asked once; when the Board does not answer otherwise, no further release is asked for in
+  // this run. One request at a time.
+  const regrouped = [];
+  {
+    const src = 'fed_ddp';
+    const LABELS = { series: 'The Board\'s series name (its dataset, unit, multiplier and description are pinned in FED_DDP in src/sources.mjs, and in this file\'s request)', date: 'TIME_PERIOD, as the Board writes it: the day, the Wednesday, or the last day of the month or quarter', text: 'OBS_VALUE as published, in the unit and multiplier of its series; or the Board\'s status where it published no value: ND (no data), NA (not available), NC (not calculated)' };
+    let silent = false;
+    for (const release of FED_RELEASES) {
+      const mine = previous.files.filter((f) => f.source === src && releaseOfKey(f.record_date) === release).sort(byKey);
+      const goods = mine.map((f) => usable(f.path)).filter(Boolean);
+      // How the saved files are named in a reason: the one file, or the first and last of them.
+      const savedAs = goods.length === 1 ? goods[0].path : goods.length ? `${goods.length} files, ${goods[0].path} to ${goods.at(-1).path}` : rawFile(src, release);
+      if (silent) {
+        files.push(...goods);
+        problem(src, release, 'not asked for, because the Federal Reserve Board had not answered earlier in this run', goods.length > 0);
+        continue;
+      }
+      // Laid out as now: a release with a daily series has its years' files, not only its own file (as it was saved before).
+      const laidOut = !FED_DDP[release].series.some(isDaily) || mine.some((f) => f.record_date !== release);
+      const dates = mine.map((f) => f.http_last_modified);
+      const since = mine.length && goods.length === mine.length && laidOut && dates.every(Boolean) ? [...dates].sort((a, b) => Date.parse(a) - Date.parse(b))[0] : null;
+      try {
+        const got = await fetchFed(release, since);
+        if (got.notModified) {
+          for (const g of goods) files.push({ ...g, checked_at: now });
+          downloaded += goods.length;
+          continue;
+        }
+        const { rows, missing, columns } = fedRows(release, got.found);
+        const savedRows = (await Promise.all(goods.map((g) => readSaved(g.path)))).flatMap((f) => f.rows);
+        const had = [...new Set(savedRows.map((r) => r.series))];
+        const lost = had.filter((s) => missing.includes(s));
+        if (lost.length) throw new Error(`The Board's ${FED_DDP[release].title} data file has no series ${lost.join(', ')}, which the saved copy, ${savedAs}, has. An answer that has lost a series is taken for a cut-off or changed file, so the saved copy is kept. If the Board has really withdrawn it, OpenGov has to be changed to accept that (FED_DDP in src/sources.mjs)`);
+        const never = missing.filter((s) => !had.includes(s));
+        if (never.length) {
+          unpublished.push({ source: src, record_date: release, series: never });
+          log(`  The Board's ${FED_DDP[release].title} data file has no series ${never.join(', ')}; nothing of ${never.length === 1 ? 'it' : 'them'} is saved, and the Charts tab leaves ${never.length === 1 ? 'its line' : 'their lines'} out`);
+        }
+        if (!rows.length) {
+          // Nothing to save. (Only while none is saved: a saved series lacking is refused above.)
+          continue;
+        }
+        if (savedRows.length && rows.length * 2 < savedRows.length) throw new Error(`The answer has ${rows.length} rows and the saved copy, ${savedAs}, has ${savedRows.length}. Fewer than half is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the shorter one.`);
+        const lostDays = savedRows.length ? lostEntries(savedRows, rows, ENTRY[src]) : [];
+        if (lostDays.length) throw new Error(`The answer has ${rows.length} rows and lacks ${lostDays.length} ${lostDays.length === 1 ? 'entry' : 'entries'} that the saved copy, ${savedAs}, has (${some(lostDays)}). An answer that has lost an entry is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the answer.`);
+        const parts = fedFiles(release, rows);
+        for (const [key, list] of parts) {
+          const path = rawFile(src, key), good = usable(path);
+          if (good && JSON.stringify((await readSaved(path)).rows) === JSON.stringify(list)) {
+            files.push({ ...good, checked_at: now, http_last_modified: got.last_modified });
+            downloaded++;
+          } else {
+            const request = { ...got.request, prepared: got.found.prepared, series: columns.filter((c) => list.some((r) => r.series === c.series)) };
+            await save(src, key, got.request.url, { rows: list, labels: LABELS, request }, { layout: 'rows', held: true, more: { http_last_modified: got.last_modified } });
+          }
+        }
+        // A saved file of the release that no file above takes the place of: the release's own file as it was saved before its daily
+        // series were saved by year. Every row of it is in those files (no entry was lost), so it is taken off once they are written.
+        for (const f of mine.filter((x) => !parts.has(x.record_date))) regrouped.push({ path: f.path, into: [...parts.keys()].map((k) => rawFile(src, k)) });
+      } catch (err) {
+        files.push(...goods);
+        problem(src, release, reason(err), goods.length > 0);
+        if (unanswered(reason(err)) && !err.final) {
+          silent = true;
+          log('  The Federal Reserve Board did not answer, so no further release is asked for in this run');
+        }
+      }
+    }
+  }
+
+  // Treasury's cash (dts.mjs): Table I of the Daily Treasury Statement, one file per calendar year, as Treasury's API returns it. The
+  // current year is asked for on every run, the year before too in January, and each earlier year from 2005 once, newest first,
+  // until every one is saved; a saved earlier year is kept as it is. An answer is read for each day's closing balance before it is
+  // taken (dtsClosing: a line name Treasury has not used before is refused), then held to the saved copy by save(). A year with no
+  // day yet, and none saved, is not published: that is said, and it is asked for again in the next run. When Treasury does not
+  // answer, no further year is asked for in this run.
+  {
+    const src = 'dts_cash';
+    const ask = dtsYears(now, (y) => intact.has(rawFile(src, y)));
+    for (const f of previous.files.filter((f) => f.source === src && intact.has(f.path) && !ask.includes(f.record_date)).sort(byKey)) keep(f);
+    const order = (a, b) => byText(a.record_date, b.record_date) || Number(a.src_line_nbr) - Number(b.src_line_nbr) || byText(a.account_type, b.account_type);
+    let silent = false;
+    for (const year of ask) {
+      const good = usable(rawFile(src, year));
+      if (silent) {
+        if (good) files.push(good);
+        problem(src, year, 'not asked for, because Treasury had not answered earlier in this run', Boolean(good));
+        continue;
+      }
+      try {
+        const url = dtsUrl(year);
+        const got = await fetchAll(url);
+        got.rows.sort(order);
+        if (!got.rows.length && !good) {
+          unpublished.push({ source: src, record_date: year });
+          log(`  Treasury publishes no day of ${SOURCES[src].title} for ${year} yet; nothing is saved for it`);
+          continue;
+        }
+        dtsClosing(got.rows, year);
+        await save(src, year, url, got, { layout: 'rows' });
+      } catch (err) {
+        if (good) files.push(good);
+        problem(src, year, reason(err), Boolean(good));
+        if (unanswered(reason(err))) {
+          silent = true;
+          log('  Treasury did not answer, so no further year of the Daily Treasury Statement is asked for in this run');
+        }
+      }
+    }
+  }
+
+  // The Census Bureau's economic indicators (census-indicators.mjs; CENSUS_INDICATORS in sources.mjs): each release's data set, asked for
+  // whole on every run, one at a time (the Bureau's server dates a file by when its cache last fetched it, so a date to ask with would
+  // mean nothing, and the data sets are small). An answer whose rows are the saved copy's keeps the saved file as it is; other rows are
+  // held to it by save() (no fewer than half, and no month or quarter of a series lost). A pinned series the data set has never had is
+  // left out and said; one the saved file has is refused. HTTP 404 for a release is no answer, asked once; when the Bureau does not
+  // answer otherwise, no further release is asked for in this run.
+  {
+    const src = 'census_indicators';
+    const LABELS = { series: 'The series: its category, data type, place and seasonal adjustment (SA or NSA), as the data set codes them (each pinned in CENSUS_INDICATORS in src/sources.mjs, and given in this file\'s request with the data set\'s own labels and unit)', period: 'The period as the data set names it (Oct-2026, Q3-2026)', text: 'The value as published, in the unit of its data type; NA where the Census Bureau published none' };
+    let silent = false;
+    for (const program of CENSUS_PROGRAMS) {
+      const path = rawFile(src, program), good = usable(path);
+      if (silent) {
+        if (good) files.push(good);
+        problem(src, program, 'not asked for, because the Census Bureau had not answered earlier in this run', Boolean(good));
+        continue;
+      }
+      try {
+        const got = await fetchIndicators(program);
+        const savedRows = good ? (await readSaved(path)).rows : null;
+        const had = [...new Set((savedRows ?? []).map((r) => r.series))];
+        const lost = had.filter((s) => got.missing.includes(s));
+        if (lost.length) throw new Error(`The Census Bureau's ${CENSUS_INDICATORS[program].title} data set has no series ${lost.join(', ')}, which the saved copy, ${path}, has. An answer that has lost a series is taken for a cut-off or changed file, so the saved copy is kept. If the Bureau has really withdrawn it, OpenGov has to be changed to accept that (CENSUS_INDICATORS in src/sources.mjs)`);
+        const never = got.missing.filter((s) => !had.includes(s));
+        if (never.length) {
+          unpublished.push({ source: src, record_date: program, series: never });
+          log(`  The Census Bureau's ${CENSUS_INDICATORS[program].title} data set has no series ${never.join(', ')}; nothing of ${never.length === 1 ? 'it' : 'them'} is saved, and the Charts tab leaves ${never.length === 1 ? 'its line' : 'their lines'} out`);
+        }
+        if (!got.rows.length) {
+          // Nothing to save. (Only while none is saved: a saved series lacking is refused above.)
+        } else if (good && JSON.stringify(savedRows) === JSON.stringify(got.rows)) {
+          files.push({ ...good, checked_at: now });
+          downloaded++;
+        } else {
+          await save(src, program, got.request.url, { rows: got.rows, labels: LABELS, request: got.request }, { layout: 'rows' });
+        }
+      } catch (err) {
+        if (good) files.push(good);
+        problem(src, program, reason(err), Boolean(good));
+        if (unanswered(reason(err)) && !err.final) {
+          silent = true;
+          log('  The Census Bureau did not answer, so no further release of its economic indicators is asked for in this run');
+        }
+      }
+    }
+  }
+
+  // Two files saved whole, each read on every run: the Census Bureau's Table H-5 of household income (census-income.mjs), a small
+  // workbook, and FHFA's master file of house price indexes (fhfa.mjs), about 17 MB, read as it arrives, of which only the national
+  // purchase-only index is kept. Neither has a date to ask whether it has changed by. An answer whose rows are the saved copy's keeps
+  // the saved file as it is; other rows are held to it by save() (no fewer than half, and no year or month lost). A table or file
+  // without what is kept, with none saved, is left out and said; with one saved, it is refused.
+  for (const [src, get, labels, what] of [
+    ['census_income', fetchIncome, { row: 'Row of the published worksheet', label: 'The year as the table writes it, with its footnote marks', year: 'The calendar year the income is for', estimate: '1 for the first row of a year in the table; 2 for the second, where the Census Bureau gives a year twice, estimated two ways (its footnotes say how)', median: 'Median household income in current dollars, as published', median_real: 'Median household income in dollars of the year the request names (base_year), as published' }, `the "${INCOME_TABLE.block}" block`],
+    ['fhfa_hpi', fetchFhfa, { yr: 'Year', period: 'Month, 1 to 12', index_nsa: 'Index, not seasonally adjusted, January 1991 = 100, as published (blank where FHFA printed none)', index_sa: 'Index, seasonally adjusted, January 1991 = 100, as published (blank where FHFA printed none)' }, `the ${Object.values(FHFA_HPI.pick).slice(0, 3).join(' ')} index of the ${FHFA_HPI.pick.place_name}`],
+  ]) {
+    const path = rawFile(src), good = usable(path);
+    try {
+      const got = await get();
+      const savedRows = good ? (await readSaved(path)).rows : null;
+      if (got.missing && good) throw new Error(`${SOURCES[src].title} has no rows of ${what}, which the saved copy, ${path}, has. An answer that has lost what is kept is taken for a cut-off or changed file, so the saved copy is kept`);
+      if (got.missing) {
+        unpublished.push({ source: src, record_date: null, series: [what] });
+        log(`  ${SOURCES[src].title} has no rows of ${what}; nothing of it is saved, and the Charts tab leaves its line out`);
+      } else if (good && JSON.stringify(savedRows) === JSON.stringify(got.rows)) {
+        files.push({ ...good, checked_at: now });
+        downloaded++;
+      } else {
+        await save(src, null, got.request.url, { rows: got.rows, labels, request: got.request }, { layout: 'rows' });
+      }
+    } catch (err) {
+      if (good) files.push(good);
+      problem(src, null, reason(err), Boolean(good));
     }
   }
 
@@ -711,7 +1129,8 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
 
   // Only each September statement and the newest month are kept. Last month's statement is given up for a
   // later month of the same fiscal year (see `replacedBy`), table by table: a table whose later month is not
-  // saved, because that one request failed, stays listed until it is. Nothing else is ever dropped or removed.
+  // saved, because that one request failed, stays listed until it is. Nothing else is ever dropped or removed, but a Federal Reserve
+  // Board release's own file whose rows are now in its files by year (`regrouped`, above).
   const superseded = statements.filter((f) => !dates.includes(f.record_date) && replacedBy(f.record_date));
   const inPlace = (f) => files.some((x) => x.source === f.source && x.record_date === replacedBy(f.record_date));
   for (const f of superseded.filter((f) => !inPlace(f) && intact.has(f.path))) files.push(f);
@@ -739,6 +1158,10 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
   for (const f of superseded.filter(inPlace)) {
     await rm(join(root, f.path), { force: true });
     log(`  removed  ${f.path} (no longer the newest month: ${replacedBy(f.record_date)} takes its place)`);
+  }
+  for (const f of regrouped) {
+    await rm(join(root, f.path), { force: true });
+    log(`  removed  ${f.path} (its rows are now saved by calendar year: ${f.into[0]} to ${f.into.at(-1)})`);
   }
 
   log(`${files.length} files in the manifest: ${downloaded} downloaded (${changed.filter((c) => c.kind === 'new').length} new, ${changed.filter((c) => c.kind === 'revised').length} revised), ${compared.filter((c) => c.same).length} compared with the source and unchanged, ${notDue.length} not due${problems.length ? `, ${problems.length} could not be refreshed` : ''}`);

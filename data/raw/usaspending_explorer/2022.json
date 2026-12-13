@@ -18,7 +18,7 @@
    "classes_per_account": 3,
    "class_min_share": 0.01,
    "recipients_kept": 15,
-   "concurrency": 4
+   "concurrency": 2
   },
   "end_date": "2022-09-30T00:00:00Z"
  },
@@ -28,7 +28,8 @@
   "amount": "Obligations, fiscal year 2022 through 2022-09-30",
   "budget_function": "Parent budget function code",
   "federal_account": "Parent federal account id",
-  "object_class": "Parent object class code"
+  "object_class": "Parent object class code",
+  "downloaded_at": "On a recipient_summary row: when that one list was downloaded, where that was not with the rest of the file"
  },
  "rows": [
   {
@@ -7539,7 +7540,7 @@
    "id": "5261",
    "code": "4236",
    "account_number": "070-4236",
-   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security.",
+   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security",
    "amount": 5329602839.49
   },
   {
@@ -20492,7 +20493,7 @@
    "object_class": "20",
    "id": "af71a671-8628-cf92-9d09-39fda820ddac",
    "name": "HII MISSION TECHNOLOGIES CORP",
-   "amount": 28016523.09
+   "amount": 27483785.98
   },
   {
    "level": "recipient",
@@ -22919,7 +22920,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 3069637076.56,
-   "recipient_count": 1366,
+   "recipient_count": 1367,
    "recipients_kept": 15
   },
   {
@@ -24502,7 +24503,8 @@
    "name": "All recipients",
    "amount": 28139012695.64,
    "recipient_count": 8881,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -25382,7 +25384,8 @@
    "name": "All recipients",
    "amount": 6521753012.73,
    "recipient_count": 4331,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -29646,7 +29649,7 @@
    "object_class": "40",
    "id": "8e554ad4-15a3-9810-1c5c-b6d69adea428",
    "name": "TEXAS DIVISION OF EMERGENCY MANAGEMENT",
-   "amount": 3377496006.52
+   "amount": 3335077753.8
   },
   {
    "level": "recipient",
@@ -34430,7 +34433,7 @@
    "federal_account": "4042",
    "object_class": "30",
    "id": "43c54ff2-76fa-de6e-71d8-8d544c62eace",
-   "name": "MASTODON DESIGN LLC",
+   "name": "CACI MASTODON DESIGN LLC",
    "amount": 1514785
   },
   {
@@ -40802,7 +40805,8 @@
    "name": "All recipients",
    "amount": 10248187890.61,
    "recipient_count": 13199,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -40956,7 +40960,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": -810156914.36,
-   "recipient_count": 41104,
+   "recipient_count": 41103,
    "recipients_kept": 15
   },
   {
@@ -41257,7 +41261,8 @@
    "name": "All recipients",
    "amount": 4457888683.61,
    "recipient_count": 7216,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -42249,7 +42254,8 @@
    "name": "All recipients",
    "amount": 1920255224.77,
    "recipient_count": 174540,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_unavailable",
@@ -42556,7 +42562,8 @@
    "name": "All recipients",
    "amount": 3437195721.65,
    "recipient_count": 5868,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",

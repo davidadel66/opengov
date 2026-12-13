@@ -5,7 +5,7 @@
 // Pure, like web/views.js: test/site-perspective.test.mjs runs it over every year and every way of showing amounts.
 
 import { money, exact, gdpShare, gdpShareExact, perHead, people, day, month } from './lib.js';
-import { link, saved, gapCaption, gapDebt, debtMoves, widestSince } from './views.js';
+import { link, saved, gapCaption, gapDebt, debtMoves, widestSince, tagOf } from './views.js';
 
 export const MODES = ['dollars', 'share', 'real', 'per_person'];
 
@@ -13,10 +13,54 @@ export const MODES = ['dollars', 'share', 'real', 'per_person'];
 export const yearOf = (P, fy) => P?.years?.find((y) => y.fiscal_year === fy) ?? null;
 const baseOf = (P) => P?.base?.fiscal_year ?? null;
 
+/**
+ * Where the price index comes from, from perspective.json's sources.cpi: its publisher, the publisher's series, and who
+ * republishes the copy OpenGov reads (`republished`: { name, series, url }), or null when OpenGov reads the publisher's
+ * own. A file written before `publisher` and `republished_by` existed names FRED only by its source key ('fred_…').
+ * Every word the site says about the price index is built from this, so none names a source the data did not come from.
+ */
+export function cpiSource(P) {
+  const c = P?.sources?.cpi ?? {};
+  const republished = c.republished_by !== undefined ? c.republished_by
+    : /^fred_/.test(c.source ?? '') ? { name: 'FRED', series: c.source.slice(5), url: c.url ?? null } : null;
+  return { publisher: c.publisher ?? 'U.S. Bureau of Labor Statistics', series: c.bls_series ?? 'CUUR0000SA0', republished, page: c.bls_page ?? null };
+}
+const the = (name) => (/^U\.S\. /.test(name) ? `the ${name}` : name);
+/** "the U.S. Bureau of Labor Statistics' series CUUR0000SA0, not seasonally adjusted", and how OpenGov got it when it was republished. */
+export function cpiWords(P) {
+  const c = cpiSource(P);
+  return `${the(c.publisher)}'${/s$/.test(c.publisher) ? '' : 's'} series ${c.series}, not seasonally adjusted${c.republished ? `, as ${c.republished.name} republishes it${c.republished.series ? ` (series ${c.republished.series})` : ''}` : ''}`;
+}
+
+/**
+ * How each way of showing amounts works, in a sentence or two each, for the About tab: [{ mode, label, words }]. Only
+ * Dollars without perspective.json, since nothing else can be shown then.
+ */
+export function methodWords(P) {
+  const out = [{ mode: 'dollars', label: 'Dollars', words: 'Dollars of each year, as published: not adjusted for inflation.' }];
+  if (!P) return out;
+  const base = baseOf(P);
+  out.push(
+    { mode: 'share', label: '% of GDP', words: "The amount divided by the fiscal year's gross domestic product: the mean of the Bureau of Economic Analysis's four quarters (before 1948, which BEA's quarters do not reach, OMB's figure in its Historical Tables, Table 10.1). A share is given only once BEA has published all four quarters of the year." },
+    { mode: 'real', label: base ? `${base} dollars` : 'Dollars of one year', words: `An amount of money over a year times the CPI-U of fiscal year ${base ?? 'of the base'} over the CPI-U of its own year; a balance on a day, such as the debt, over the CPI-U of its month. CPI-U is ${cpiWords(P)}. A year's CPI-U is the mean of its published months; the base year is the newest with a September statement and every month published.` },
+    { mode: 'per_person', label: 'Per person', words: "The amount divided by the Census Bureau's estimate of the population on the July 1 inside the fiscal year, from the newest file that has it. While that July 1 is not published, the newest one stands in, and the pop-up says so." },
+  );
+  return out;
+}
+
+/**
+ * The note behind the switch's ⓘ: what each way of showing amounts does, in a sentence each (the price index named by
+ * where its numbers come from, web/perspective.js cpiSource), and what the switch converts on Overview.
+ */
+export function showNote(P) {
+  const base = baseOf(P), c = cpiSource(P);
+  return `Dollars are dollars of each year, not adjusted for inflation. % of GDP divides by the fiscal year's GDP: the mean of BEA's four quarters (OMB's Table 10.1 before 1948). ${base ? `${base} dollars converts` : 'Dollars of one year convert'} with CPI-U from ${the(c.publisher)}${c.republished ? `, as ${c.republished.name} republishes it` : ''}. Per person divides by the Census Bureau's estimate of the population on July 1. Each converted amount is calculated by OpenGov, and its pop-up shows how. Here it converts the headline numbers and the chart of the gap; the diagram stays in dollars.`;
+}
+
 /** The words on the switch's button for a way of showing amounts: [wide, under 760 pixels, what a screen reader is given]. The real-terms button names the year whose dollars it gives. */
 export function modeLabel(mode, P) {
   const base = baseOf(P);
-  return { dollars: ['Dollars', 'Dollars', 'Dollars'], share: ['% of GDP', '% GDP', 'Percent of GDP'], real: [`${base} dollars`, `${base} $`, `${base} dollars`], per_person: ['Per person', 'Per person', 'Per person'] }[mode];
+  return { dollars: ['Dollars', 'Dollars', 'Dollars of each year'], share: ['% of GDP', '% GDP', 'Percent of GDP'], real: [`${base} dollars`, `${base} $`, `${base} dollars`], per_person: ['Per person', 'Per person', 'Per person'] }[mode];
 }
 
 const ym = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
@@ -42,7 +86,7 @@ const months = (list) => (list.length === 1 ? month(`${list[0]}-01`) : `${month(
 const neverWords = (list) => list.map((m) => month(`${m}-01`)).join(' and ');
 
 /** How a year's price index is made: the months it is the mean of, what they add up to, and any month BLS never published. */
-function cpiWords(y) {
+function meanWords(y) {
   const got = y.cpi_months.map(([m]) => m), n = got.length;
   const span = y.months === 12 ? `fiscal year ${y.fiscal_year}` : `the ${y.months === 1 ? 'month' : `${y.months} months`} of fiscal year ${y.fiscal_year} the statement covers`;
   return `${index3(y.cpi)} is the mean over ${span}: ${n === 1 ? 'one month' : `${n} months`}, ${months(got)}${n > 1 ? `, adding up to ${index3(thousandths(y.cpi_months.map(([, t]) => t)) / 1000)}` : ''}${y.cpi_never.length ? `; BLS never published ${neverWords(y.cpi_never)}` : ''}`;
@@ -98,10 +142,10 @@ export function convert(amount, fy, mode, P, { stock = false, month: on = null }
         const missing = monthsOf(y).find((m) => !y.cpi_months.some(([k]) => k === m) && !y.cpi_never.includes(m));
         return { reason: missing ? PRICE_WAIT(missing) : NONE(fy, 'price index') };
       }
-      [index, shown, of, how] = [y.cpi, index3(y.cpi), 'the months this amount covers', cpiWords(y)];
+      [index, shown, of, how] = [y.cpi, index3(y.cpi), 'the months this amount covers', meanWords(y)];
     }
     const value = (amount * P.base.cpi) / index, unit = `in ${base.fiscal_year} dollars`;
-    const made = [`In ${base.fiscal_year} dollars: ${exact(value)} · calculated by OpenGov: ${exact(amount)} × ${index3(P.base.cpi)} ÷ ${shown}, the consumer price index (CPI-U) of fiscal year ${base.fiscal_year} against that of ${of}. ${cpiWords(base)}; ${how}. CPI-U is the Bureau of Labor Statistics' series CUUR0000SA0, not seasonally adjusted, as FRED republishes it (series CPIAUCNS) · `, link(P.sources.cpi.bls_page, "BLS's series ↗"), ' · ', saved(P.sources.cpi.raw_path)];
+    const made = [`In ${base.fiscal_year} dollars: ${exact(value)} · calculated by OpenGov: ${exact(amount)} × ${index3(P.base.cpi)} ÷ ${shown}, the consumer price index (CPI-U) of fiscal year ${base.fiscal_year} against that of ${of}. ${meanWords(base)}; ${how}. CPI-U is ${cpiWords(P)} · `, link(P.sources.cpi.bls_page, "BLS's series ↗"), ' · ', ...cpiSaved(P, y, base, stock ? on : null)];
     return { value, short: money(value), unit, text: `${money(value)} ${unit}`, made };
   }
   if (mode === 'per_person') {
@@ -112,6 +156,23 @@ export function convert(amount, fy, mode, P, { stock = false, month: on = null }
     return { value, short: perHead(value), unit: 'per person', text: `${perHead(value)} per person`, made };
   }
   return { reason: `There is no way of showing amounts called “${mode}”. Shown in dollars.` };
+}
+
+/**
+ * The saved files of the price index a conversion in real terms reads, each a link: those of the months of the year
+ * (`cpi_raw_paths`; two where a fiscal year spans decades), or for a balance the file of its own month (`on`), then those
+ * of the base year. Each is named by the months it holds (`sources.cpi.files`). A perspective.json without them links
+ * its one `raw_path`.
+ */
+function cpiSaved(P, y, base, on = null) {
+  const c = P.sources.cpi, files = c.files ?? [];
+  const ofMonth = (m) => files.find((f) => f.from <= m && m <= f.to)?.raw_path ?? (y.cpi_debt_month?.[0] === m ? y.cpi_debt_raw_path ?? null : null);
+  const paths = [...new Set([...(on ? [ofMonth(on)] : y.cpi_raw_paths ?? []), ...(base.cpi_raw_paths ?? [])].filter(Boolean))].sort();
+  if (!paths.length) return [saved(c.raw_path)];
+  return paths.flatMap((p, i) => {
+    const f = files.find((x) => x.raw_path === p);
+    return [...(i ? [' · '] : []), saved(p, f ? `see the saved data, ${month(f.from, true)} to ${month(f.to, true)} ↗` : 'see the saved data ↗')];
+  });
 }
 
 /** The source line of a share of GDP: the amount, the year's GDP, the quarters it is the mean of (or OMB's figure), and a revision since the release before. */
@@ -175,6 +236,29 @@ export function modeNote(mode, year, P, kpis = []) {
   return [`The diagram stays in dollars of ${year.fiscal_year}. Each pop-up gives the amount ${how}.`, ...failed.map((k) => `${k.label}: ${lower(k.conv.reason)}`)].join(' ');
 }
 
+/** The tag over the main diagram in a mode other than dollars: the diagram stays in dollars; behind it, modeNote()'s sentences. Null in dollars. */
+export function modeTag(mode, year, P, kpis = []) {
+  const note = modeNote(mode, year, P, kpis);
+  return note ? tagOf('kept', 'Diagram in dollars', note) : null;
+}
+
+/**
+ * The line under a headline number (`key`: receipts, borrowed or debt): one point for each finished year of the index,
+ * oldest first, in the way `mode` shows amounts, as the number itself is converted (money over the year with its own
+ * year's GDP, prices or population; total debt in real terms with the price index of the month of its figure). A year
+ * that cannot be converted is null, a gap in the line. Borrowed is the deficit above zero (minus the balance). The year
+ * in progress is never a point. [{ fiscal_year, value }].
+ */
+export function sparkOf(index, key, mode, P) {
+  return (index?.fiscal_years ?? []).filter((y) => y.complete).map((y) => {
+    const v = key === 'receipts' ? y.receipts : key === 'borrowed' ? (typeof y.balance === 'number' ? -y.balance : null) : y.debt;
+    if (typeof v !== 'number') return { fiscal_year: y.fiscal_year, value: null };
+    if (mode === 'dollars') return { fiscal_year: y.fiscal_year, value: v };
+    const c = convert(v, y.fiscal_year, mode, P, key === 'debt' && y.debt_date ? { stock: true, month: y.debt_date.slice(0, 7) } : {});
+    return { fiscal_year: y.fiscal_year, value: c.reason ? null : c.value };
+  });
+}
+
 /**
  * The pop-up of a node of the main diagram in a mode other than dollars: the conversion of the amount it gives. The
  * levels from USAspending.gov are converted only when they cover the months of Treasury's statement (`detail.same_period`).
@@ -199,6 +283,8 @@ const WITH_CHART = {
   interest: 'Its steps stay in dollars of each year whatever Show amounts as says: they add up in dollars. The rates are percentages, as Treasury publishes them. The chart of interest since 1940, at the end, follows Show amounts as.',
 };
 export const dollarsOnly = (id, mode, { chart = false } = {}) => (mode === 'dollars' ? null : (chart && WITH_CHART[id]) || DOLLARS_ONLY[id] || null);
+/** The tag at the top of a section that stays in dollars, in a mode that converts: "In dollars", with dollarsOnly()'s sentences behind it. Null in dollars. */
+export const dollarsOnlyTag = (id, mode, opts = {}) => { const words = dollarsOnly(id, mode, opts); return words ? tagOf('kept', 'In dollars', words) : null; };
 
 const TREND_WORDS = { share: 'as a share of GDP', per_person: 'per person' };
 /** What each mode divides or multiplies by, for the line under a point of a chart of years. */
@@ -245,8 +331,11 @@ export function trendIn(rows, year, mode, P, { moves = null, intro = null, extra
   const hint = (i, ...parts) => parts.concat(extra(i)).filter(Boolean).join(' · ') || null;
   if (mode === 'dollars') {
     const m = moves ?? debtMoves(rows), last = rows.at(-1);
+    const w = rows.reduce((a, r, i) => (typeof r.balance === 'number' && r.balance < 0 && (a === null || r.balance < rows[a].balance) ? i : a), null);
     return {
       mode, points: rows.map((r) => ({ fiscal_year: r.fiscal_year, receipts: r.receipts, outlays: r.outlays, balance: r.balance })),
+      widest: w === null ? null : { at: w, fiscal_year: rows[w].fiscal_year, value: Math.abs(rows[w].balance), short: money(Math.abs(rows[w].balance)) },
+      notDrawn: [], debtNote: gapDebt(rows, year),
       caption: gapCaption(rows, year, { intro }),
       ends: last ? { out: [`Out ${money(last.outlays)}`], in: [`In ${money(last.receipts)}`], at: rows.length - 1 } : null,
       tip: (i) => { const r = rows[i]; return [`${r.fiscal_year}: in ${money(r.receipts)}, out ${money(r.outlays)}`, `${r.balance < 0 ? 'Gap' : 'Surplus'} ${money(Math.abs(r.balance))}`, hint(i, r.source, m[r.fiscal_year] ? `${r.debtWords ?? 'Total debt'} ${m[r.fiscal_year]}` : null)]; },
@@ -274,8 +363,13 @@ export function trendIn(rows, year, mode, P, { moves = null, intro = null, extra
     how, ...stand, ...left,
     debt ? `In dollars of each year, ${lower(debt)}` : null,
   ].filter(Boolean).join(' ');
+  const at = worst && worst.r.balance < 0 ? conv.indexOf(worst) : -1;
   return {
     mode, points, caption,
+    // The widest gap as shown (a deficit), and each year that cannot be converted with the reason, as the caption gives them.
+    widest: at < 0 ? null : { at, fiscal_year: worst.r.fiscal_year, value: worst.g.value, short: worst.g.short },
+    notDrawn: conv.filter((c) => c.reason).map((c) => ({ fiscal_year: c.r.fiscal_year, words: `${c.r.fiscal_year} is not drawn: ${lower(c.reason.replace(/ Shown in dollars\.$/, ''))}` })),
+    debtNote: debt ? `In dollars of each year, ${lower(debt)}` : null,
     // Under each end label, what the amount is in: as short as the headline's, so the chart keeps its width on a phone.
     ends: last ? { out: [`Out ${last.o.short}`, unitOf(mode, last.o, P)], in: [`In ${last.i.short}`, unitOf(mode, last.i, P)], at: lastAt } : null,
     tip: (k) => {

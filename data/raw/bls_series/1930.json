@@ -1,0 +1,201 @@
+{
+ "source": "bls_series",
+ "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+ "request": {
+  "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+  "body": {
+   "seriesid": [
+    "CUSR0000SA0",
+    "CUSR0000SA0L1E",
+    "CUSR0000SAM",
+    "LNS14000000",
+    "LNS11300000",
+    "LNS12300060",
+    "CES0000000001",
+    "CES9091000001",
+    "JTS000000000000000JOL",
+    "CES0500000003"
+   ],
+   "startyear": "1930",
+   "endyear": "1939"
+  }
+ },
+ "record_date": "1930",
+ "labels": {
+  "series": "BLS series id (series_units in src/sources.mjs gives the unit of each)",
+  "year": "Year",
+  "period": "M01 to M12: the month",
+  "value": "As published, in the unit of its series (\"-\" where BLS published none)",
+  "footnotes": "Footnotes as published (code P: preliminary)"
+ },
+ "rows": [
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M01",
+   "value": "29923",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M02",
+   "value": "30100",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M03",
+   "value": "30280",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M04",
+   "value": "30094",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M05",
+   "value": "30299",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M06",
+   "value": "30502",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M07",
+   "value": "30419",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M08",
+   "value": "30663",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M09",
+   "value": "31031",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M10",
+   "value": "31411",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M11",
+   "value": "31470",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1939",
+   "period": "M12",
+   "value": "31542",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M01",
+   "value": "912",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M02",
+   "value": "925",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M03",
+   "value": "929",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M04",
+   "value": "933",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M05",
+   "value": "941",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M06",
+   "value": "948",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M07",
+   "value": "954",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M08",
+   "value": "962",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M09",
+   "value": "970",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M10",
+   "value": "968",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M11",
+   "value": "975",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1939",
+   "period": "M12",
+   "value": "977",
+   "footnotes": []
+  }
+ ]
+}

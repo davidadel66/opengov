@@ -2546,9 +2546,9 @@
    "level": "county",
    "fips": "09011",
    "name": "New London County",
-   "amount": 9706155382.96,
+   "amount": 9705305382.96,
    "population": 268555,
-   "per_capita": 36142.15
+   "per_capita": 36138.99
   },
   {
    "level": "county",
@@ -5458,9 +5458,9 @@
    "level": "county",
    "fips": "17163",
    "name": "St. Clair County",
-   "amount": 2615153513.6,
+   "amount": 2612458967.36,
    "population": 257400,
-   "per_capita": 10159.88
+   "per_capita": 10149.41
   },
   {
    "level": "county",
@@ -9706,9 +9706,9 @@
    "level": "county",
    "fips": "24031",
    "name": "Montgomery County",
-   "amount": 30112017218.01,
+   "amount": 30115511969.01,
    "population": 1062061,
-   "per_capita": 28352.44
+   "per_capita": 28355.73
   },
   {
    "level": "county",
@@ -15082,7 +15082,7 @@
    "level": "county",
    "fips": "36103",
    "name": "Suffolk County",
-   "amount": 10857446549.93,
+   "amount": 10857446550.92,
    "population": 1525920,
    "per_capita": 7115.34
   },
@@ -18890,9 +18890,9 @@
    "level": "county",
    "fips": "45079",
    "name": "Richland County",
-   "amount": 75760438360.56,
+   "amount": 75732589502.58,
    "population": 416147,
-   "per_capita": 182052.11
+   "per_capita": 181985.19
   },
   {
    "level": "county",
@@ -25994,7 +25994,7 @@
    "level": "contracts_total",
    "state": "IL",
    "name": "Illinois",
-   "amount": 13385104942.37
+   "amount": 13382410396.13
   },
   {
    "level": "contracts_total",
@@ -26030,7 +26030,7 @@
    "level": "contracts_total",
    "state": "MD",
    "name": "Maryland",
-   "amount": 46293647245.21
+   "amount": 46297141996.21
   },
   {
    "level": "contracts_total",
@@ -26120,7 +26120,7 @@
    "level": "contracts_total",
    "state": "NY",
    "name": "New York",
-   "amount": 15080133305.85
+   "amount": 15080133306.84
   },
   {
    "level": "contracts_total",
@@ -26162,7 +26162,7 @@
    "level": "contracts_total",
    "state": "SC",
    "name": "South Carolina",
-   "amount": 10650106528.86
+   "amount": 10622257670.88
   },
   {
    "level": "contracts_total",
@@ -32612,7 +32612,7 @@
    "state": "IL",
    "code": "DOD",
    "name": "Department of Defense",
-   "amount": 8149073588.76
+   "amount": 8146379042.52
   },
   {
    "level": "contract_agency",
@@ -35923,7 +35923,7 @@
    "state": "MD",
    "code": "DOC",
    "name": "Department of Commerce",
-   "amount": 1589375663.04
+   "amount": 1592870414.04
   },
   {
    "level": "contract_agency",
@@ -41544,7 +41544,7 @@
    "state": "NY",
    "code": "VA",
    "name": "Department of Veterans Affairs",
-   "amount": 680732643.73
+   "amount": 680732644.72
   },
   {
    "level": "contract_agency",
@@ -45289,7 +45289,7 @@
    "state": "SC",
    "code": "HHS",
    "name": "Department of Health and Human Services",
-   "amount": 2730956820.15
+   "amount": 2703107962.17
   },
   {
    "level": "contract_agency",
@@ -45394,7 +45394,7 @@
    "state": "SC",
    "code": "CFLDECZBMDV6",
    "name": "PALMETTO GBA, LLC",
-   "amount": 278798616.01
+   "amount": 250949758.03
   },
   {
    "level": "contract_recipient",

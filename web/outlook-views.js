@@ -5,10 +5,13 @@
 // it enters the diagram, the headline numbers or any total. CBO publishes no projected price index or population, so its
 // projections are shown in dollars and as a share of GDP (CBO's own shares, of its own projection of GDP) only.
 // The tails on the charts of the gap, the debt and interest (web/history-views.js) are built here too.
+// On the Outlook tab what must be read stays in view: the tiles are headed "CBO projection · not money spent", the legend
+// says it of the dashed line, the grid of past projections and the request carry their tags (web/info.js RULES); the
+// sentences they replace are behind an ⓘ.
 // Pure, like web/views.js: test/site-outlook.test.mjs runs it over the saved files and made-up ones. index.html draws it.
 
 import { h, money, exact, gdpShare, gdpShareExact, day, month } from './lib.js';
-import { C, colorOf, link, saved, sourceOf, gapSheet } from './views.js';
+import { C, colorOf, link, saved, sourceOf, gapSheet, tagOf } from './views.js';
 import { convert, trendHint, howConverted, lower } from './perspective.js';
 
 const cents = (v) => Math.round(v * 100);
@@ -23,10 +26,17 @@ const yearsWords = (fys) => {
   return words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0] ?? '';
 };
 
+/** Years in runs, for a tag: "2027", "2028–2036", "2016, 2028–2036". */
+const yearRuns = (fys) => fys.reduce((out, fy) => { const last = out.at(-1); if (last && fy === last[1] + 1) last[1] = fy; else out.push([fy, fy]); return out; }, []).map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ');
+
 /** The ways of showing amounts a projection can be shown in. CBO publishes no projected price index or population. */
 export const PROJECTED_MODES = ['dollars', 'share'];
 /** What the page says where a way of showing amounts hides the projections. */
 export const NOT_CONVERTED = "CBO's projections are shown in dollars and as a share of GDP only.";
+/** Where a way of showing amounts draws no projection: the tag that says so, with `words` (NOT_CONVERTED, or why CBO gives none) behind it. */
+export const noProjectionTag = (words = NOT_CONVERTED) => tagOf('absent', 'No CBO projection in this mode', words);
+/** The tag in a chart's legend while it draws CBO's projection: what it is, with the chart's words on the projection behind it. */
+export const projectionTag = (words) => tagOf('projection', 'CBO projection · not money spent', words);
 /** The newest finished fiscal year: the last whole year of Treasury's statements in the index. Projections are drawn only after it. */
 export const lastFinished = (index) => index?.fiscal_years?.filter((y) => y.complete).at(-1)?.fiscal_year ?? null;
 /** The vintage drawn: projections.json's `newest`, else its first (newest) vintage, or null. */
@@ -102,14 +112,14 @@ const GAP = ['receipts', 'outlays', 'balance'];
 export function gapTail(index, Pr, mode) {
   const v = vintageOf(Pr), after = lastFinished(index);
   if (!v || after === null) return null;
-  if (!PROJECTED_MODES.includes(mode)) return { off: NOT_CONVERTED };
+  if (!PROJECTED_MODES.includes(mode)) return { off: NOT_CONVERTED, tag: noProjectionTag() };
   const d = Object.fromEntries(GAP.map((k) => [k, valuesOf(v, k, 'dollars')]));
   const s = mode === 'share' ? Object.fromEntries(GAP.map((k) => [k, valuesOf(v, k, 'share')])) : d;
   const fys = [...d.outlays.keys()].filter((fy) => fy > after && d.receipts.has(fy) && d.balance.has(fy)).sort((a, b) => a - b);
   if (!fys.length) return null;
   const rows = fys.map((fy) => ({ fiscal_year: fy, receipts: d.receipts.get(fy).value, outlays: d.outlays.get(fy).value, balance: d.balance.get(fy).value, from: 'cbo', projected: true, source: cboName(Pr, v) }));
   const points = fys.map((fy) => ({ fiscal_year: fy, receipts: s.receipts.get(fy)?.value ?? null, outlays: s.outlays.get(fy)?.value ?? null, balance: s.balance.get(fy)?.value ?? null }));
-  if (mode === 'share' && points.every((p) => p.receipts === null && p.outlays === null)) return { off: `CBO's projections of ${v.label} give no share of GDP for money in or money out after ${after}.` };
+  if (mode === 'share' && points.every((p) => p.receipts === null && p.outlays === null)) { const off = `CBO's projections of ${v.label} give no share of GDP for money in or money out after ${after}.`; return { off, tag: noProjectionTag(off) }; }
   const name = cboName(Pr, v);
   const caption = [
     `After ${after}, the dashed lines on the shaded band are CBO's projection of ${v.label}, to ${fys.at(-1)}: what the government would collect and spend if the laws in place then did not change. A projection, not money spent.`,
@@ -134,7 +144,7 @@ export function gapTail(index, Pr, mode) {
       conv: mode === 'share' ? shareConv(Pr, v, s.balance.get(fy), { flip: deficit, what: 'the gap', fy, prefix: deficit ? 'Gap ' : 'Surplus ' }) : null,
     };
   };
-  return { v, after, rows, points, seam: seamOf(v, after, fys[0]), caption, tip, sheet };
+  return { v, after, rows, points, seam: seamOf(v, after, fys[0]), caption, tip, sheet, tag: projectionTag(caption) };
 }
 
 // ---- The tail of a chart of one amount a year (the debt, interest, the deficit) -------------------------------------
@@ -227,6 +237,48 @@ export function trackRecord(index, Pr, keys = ['balance', 'debt_public', 'net_in
   });
 }
 
+/** The rows of the grid of past projections, in its order, each with its name. */
+const PAST = [['balance', 'Deficit'], ['debt_public', 'Debt held by the public'], ['net_interest', 'Interest on the debt']];
+
+/**
+ * How past projections compared, as a grid: a row per series (the deficit, debt held by the public, interest on the
+ * debt), a column per saved vintage's first projected year, for finished years only. Each cell gives what CBO projected
+ * (○) and Treasury's figure (●), both in dollars and each an amount that opens its pop-up (Treasury's loads the year's
+ * own file, `load`); two that would print alike are both given in full. A deficit is given above zero, as on the charts.
+ * Null where no finished year was projected first.
+ */
+export function pastGrid(index, Pr) {
+  const last = lastFinished(index);
+  const all = (Pr?.track_record ?? []).filter((t) => PAST.some(([k]) => k === t.series) && last !== null && t.fiscal_year <= last && typeof t.projected === 'number' && typeof t.actual === 'number');
+  if (!all.length) return null;
+  const columns = [...new Map(all.map((t) => [t.vintage, { vintage: t.vintage, fiscal_year: t.fiscal_year, label: t.label }])).values()].sort((a, b) => a.fiscal_year - b.fiscal_year || a.vintage.localeCompare(b.vintage));
+  const short = (label) => label.replace(/^([A-Z][a-z]{2})[a-z]* (\d{4})$/, '$1 $2');
+  const cell = (t) => {
+    const v = Pr.vintages?.find((x) => x.vintage === t.vintage) ?? { vintage: t.vintage, label: t.label, url: null, raw_path: null };
+    const c = valuesOf(v, t.series, 'dollars').get(t.fiscal_year) ?? { key: t.series, fiscal_year: t.fiscal_year, value: t.projected, text: t.projected_text, variable: t.series, share: false };
+    const sign = t.series === 'balance' ? -1 : 1, p = sign * t.projected, a = sign * t.actual, show = pairing(p, a);
+    return {
+      cbo: { text: show(p), load: t.fiscal_year, sheet: (file) => ringSheet(Pr, v, t, c, file) },
+      treasury: { text: show(a), load: t.fiscal_year, sheet: (file) => treasurySheet(t.fiscal_year, t.actual_from, t.actual, file) },
+    };
+  };
+  const rows = PAST.filter(([key]) => all.some((t) => t.series === key)).map(([key, label]) => ({
+    key, label, cells: columns.map((col) => { const t = all.find((x) => x.series === key && x.vintage === col.vintage && x.fiscal_year === col.fiscal_year); return t ? cell(t) : null; }),
+  }));
+  const froms = [...new Set(all.filter((t) => t.series === 'balance').map((t) => /as last revised/.test(t.actual_from?.label ?? '') ? 'as last revised' : null))].filter(Boolean);
+  return {
+    title: 'How past projections compared',
+    columns: columns.map((c) => ({ ...c, head: `${c.fiscal_year} (${short(c.label)})` })),
+    rows,
+    background: [
+      "Each column is the first year a CBO baseline projected, now finished: ○ what CBO projected for it then, ● Treasury's figure for the year.",
+      `Treasury's deficit is its surplus or deficit${froms.length ? ' as last revised' : ''}; its debt held by the public is as the budget measures it (Table 6, line 16), at the close of September; its interest on the debt is Table 9's net interest.`,
+      'Amounts are in dollars of each year, in every way of showing amounts.',
+    ].join(' '),
+    tag: projectionTag("○ is what CBO projected for the year, assuming the laws in place then did not change: a projection, not money spent. ● is Treasury's figure, published once the year was over."),
+  };
+}
+
 /** The pop-up of what a vintage projected for its first projected year, now finished, with Treasury's figure beside it (its row from the year's `file`, when loaded). */
 function ringSheet(Pr, v, t, c, file, { label = WHAT[t.series], color = C.gray, conv = null } = {}) {
   const deficit = t.series === 'balance';
@@ -259,7 +311,7 @@ export function outlookCharts(index, Pr, H, year, mode, P) {
   const first = index.fiscal_years.find((y) => y.complete)?.fiscal_year ?? null;
   const fromH = (pick) => (H?.years ?? []).filter((y) => y.fiscal_year >= first && y.fiscal_year <= last && y.drawn_from === 'treasury' && typeof pick(y) === 'number').map((y) => ({ fiscal_year: y.fiscal_year, value: pick(y), date: y.treasury?.record_date ?? null }));
   const specs = [
-    { id: 'outlook-deficit', key: 'balance', sign: -1, title: 'The deficit', label: 'the deficit', color: colorOf('flow.deficit'), figure: 'balance', treasury: "the deficit in Treasury's September statements, as at the top of the page",
+    { id: 'outlook-deficit', key: 'balance', sign: -1, title: 'The deficit', label: 'the deficit', color: colorOf('flow.deficit'), figure: 'balance', treasury: "the deficit in Treasury's September statements, as Overview gives it",
       actual: index.fiscal_years.filter((y) => y.complete && y.fiscal_year <= last).map((y) => ({ fiscal_year: y.fiscal_year, value: -y.balance, date: y.record_date })) },
     { id: 'outlook-debt', key: 'debt_public', sign: 1, stock: true, title: 'Debt owed outside the government', label: 'debt owed outside the government', color: C.blue, figure: 'debt.public_budget', treasury: "Treasury's Table 6, line 16, at the close of September (as the budget measures it)",
       actual: fromH((y) => y.debt_public_budget) },
@@ -296,19 +348,26 @@ function smallChart(index, Pr, v, sp, year, m, P, last) {
     };
   }).filter(Boolean);
   const when = `${firstFy} to ${lastFy}${m === 'share' ? ', as a share of GDP' : ''}`;
-  // The words over the three charts say what solid, dashed and a ring are; each chart's own say where its amounts come from.
+  // The legend over the three charts says what solid, dashed and a ring are; each chart's ⓘ says where its amounts come
+  // from (`background`); what it does not draw is a tag in view, with its reason behind it.
   const variable = v.series?.[m === 'share' ? `${sp.key}_share` : sp.key]?.variable ?? null;
-  const caption = [
+  const background = [
     `To ${last}, ${sp.treasury}.`,
-    has ? `After it, CBO's ${variable}${m === 'share' ? ', a share of its own projection of GDP' : ''} (${v.label}).` : tail?.off ?? null,
-    has && m === 'share' ? missingShares(v, tail.rows.map((r) => r.fiscal_year), [[WHAT[sp.key], valuesOf(v, sp.key, 'share')]]) : null,
+    has ? `After it, CBO's ${variable}${m === 'share' ? ', a share of its own projection of GDP' : ''} (${v.label}).` : null,
     m === 'share' ? howConverted('share', sp.actual.filter((r, i) => !conv[i]?.reason).map((r) => r.fiscal_year), P) : null,
-    ...left,
   ].filter(Boolean).join(' ');
+  const unshared = has ? tail.rows.filter((r, k) => tail.points[k] === null).map((r) => r.fiscal_year) : [];
+  const gaps = has && m === 'share' ? missingShares(v, tail.rows.map((r) => r.fiscal_year), [[WHAT[sp.key], valuesOf(v, sp.key, 'share')]]) : null;
+  const tags = [
+    left.length ? tagOf('absent', `${yearRuns(sp.actual.filter((r, i) => conv[i]?.reason).map((r) => r.fiscal_year))} not drawn`, left.join(' ')) : null,
+    unshared.length && gaps ? tagOf('absent', `${yearRuns(unshared)} not drawn`, gaps) : null,
+    tail?.off ? noProjectionTag(tail.off) : null,
+  ].filter(Boolean);
+  const caption = [background, gaps, tail?.off ?? null, ...left].filter(Boolean).join(' ');
   const mark = year?.complete ? rows.findIndex((r, i) => i < n && r.fiscal_year === year.fiscal_year) : -1;
   const fromName = (r) => `Treasury, statement of ${month(r.date ?? `${r.fiscal_year}-09-30`)}`;
   return {
-    kind: 'since', id: sp.id, key: sp.key, title: sp.title, when, mode: m, rows, points, color: sp.color, mark: mark >= 0 ? mark : null, caption, rings,
+    kind: 'since', id: sp.id, key: sp.key, title: sp.title, when, mode: m, rows, points, color: sp.color, mark: mark >= 0 ? mark : null, caption, background, tags, rings,
     seams: has ? [{ ...tail.seam, row: 0 }] : [], projected: (i) => i >= n, tail: has ? { from: rows[n].fiscal_year, to: lastFy, v } : null,
     tip: (i) => {
       if (i >= n) return tail.tip(i - n);
@@ -375,30 +434,43 @@ export function requestView(R) {
     { label: 'Total receipts', cells: [{ head: estHead, ...estimate('Total receipts', r.estimate, 'collect') }, { head: `Collected in ${est} (Treasury)`, ...treasury('Total receipts', r.treasury_actual) }, { head: `Proposed for ${req}`, ...request('Total receipts', r.request, 'collect') }] },
     { label: deficitWord, cells: [{ head: estHead, short: `OMB's estimate for ${est}`, ...calc(r.estimate, o.estimate, est, `${deficitWord}: ${estHead}`) }, { head: `${deficitWord} in ${est} (Treasury)`, ...(tb ? { text: money(Math.abs(tb.value)), value: Math.abs(tb.value), load: est, sheet: (file) => treasurySheet(est, tb, tb.value, file, { label: `${deficitWord}, Treasury` }) } : { text: '—', value: null }) }, { head: `Proposed for ${req}`, ...calc(r.request, o.request, req, `${deficitWord}: proposed for ${req}`, banner) }] },
   ];
-  // Whether the purposes add up to total outlays in each column, and what has no amount.
+  // Whether the purposes add up to total outlays in each column: where they do not, a tag in view gives by how much.
+  const tags = [tagOf('request', 'A proposal, not law and not money spent', banner)];
   const notes = [];
   const sum = (k) => R.functions.reduce((t, f) => t + cents(k(f) ?? 0), 0) / 100;
-  for (const [k, total, words] of [[(f) => f.estimate?.value, o.estimate.value, `OMB's estimates for ${est}`], [(f) => f.request?.value, o.request.value, `the amounts requested for ${req}`], ...(o.treasury_actual ? [[(f) => f.treasury_actual?.value, o.treasury_actual.value, `Treasury's figures for ${est}`]] : [])]) {
+  for (const [k, total, words, col] of [[(f) => f.estimate?.value, o.estimate.value, `OMB's estimates for ${est}`, `OMB's estimate, ${est}`], [(f) => f.request?.value, o.request.value, `the amounts requested for ${req}`, `requested, ${req}`], ...(o.treasury_actual ? [[(f) => f.treasury_actual?.value, o.treasury_actual.value, `Treasury's figures for ${est}`, `Treasury, ${est}`]] : [])]) {
     const got = sum(k), d = (cents(got) - cents(total)) / 100;
-    if (d) notes.push(`The purposes add up to ${pairing(got, total)(got)} in ${words}, ${pairing(Math.abs(d), total)(Math.abs(d))} ${d > 0 ? 'more' : 'less'} than total outlays, ${pairing(got, total)(total)}.`);
+    if (!d) continue;
+    const said = `The purposes add up to ${pairing(got, total)(got)} in ${words}, ${pairing(Math.abs(d), total)(Math.abs(d))} ${d > 0 ? 'more' : 'less'} than total outlays, ${pairing(got, total)(total)}.`;
+    notes.push(said);
+    tags.push(tagOf('gap', `Purposes ≠ total outlays by ${money(Math.abs(d))} (${col})`, said));
   }
+  // Behind the heading's ⓘ: what has no amount, and what OpenGov calculates.
+  const background = [];
   const without = R.functions.filter((f) => !f.treasury_actual);
-  if (o.treasury_actual && without.length) notes.push(`Treasury's statements have no purpose matching ${without.map((f) => `${f.label} (${f.code})`).join(' or ')}, which OMB's Table 3.1 lists.`);
-  if (!o.treasury_actual) notes.push(`Treasury's September statement for ${est} is not saved yet, so its figures are not given.`);
-  notes.push(`OMB's ${deficitWord.toLowerCase()} in each column is calculated by OpenGov from its total receipts and total outlays${tb ? "; Treasury's is its published figure" : ''}.`);
-  // The totals have column headings of their own, true of receipts and the deficit too, which are neither spent nor requested.
-  const totalHeads = ['The whole budget', estHead, `Treasury's figure for ${est}`, `Proposed for ${req}`];
-  return { title: `The President's request for ${req}`, when: `Budget released ${when}`, banner, heads: ['Purpose', ...heads], rows, totalsTitle: `The President's request for ${req}: the whole budget`, totalHeads, totals, note: notes.join(' ') };
+  if (o.treasury_actual && without.length) background.push(`Treasury's statements have no purpose matching ${without.map((f) => `${f.label} (${f.code})`).join(' or ')}, which OMB's Table 3.1 lists.`);
+  if (!o.treasury_actual) background.push(`Treasury's September statement for ${est} is not saved yet, so its figures are not given.`);
+  background.push(`OMB's ${deficitWord.toLowerCase()} in each column is calculated by OpenGov from its total receipts and total outlays${tb ? "; Treasury's is its published figure" : ''}.`);
+  // The column headings: ○ OMB's estimate, ● Treasury's figure, ◌ the request. The totals have headings of their own,
+  // true of receipts and the deficit too, which are neither spent nor requested. On a phone one shorter row of each.
+  const cols = [`○ OMB's estimate, ${est}`, `● Spent, ${est} (Treasury)`, `◌ Requested, ${req}`];
+  const totalCols = [`○ OMB's estimate, ${est}`, `● Treasury, ${est}`, `◌ Proposed, ${req}`];
+  return {
+    title: `The President's request for ${req}`, when: `Budget released ${when}`, banner, tags, background: background.join(' '),
+    heads: ['Purpose', ...cols], phone: [`○ OMB est. ${est}`, `● Spent ${est} (Treasury)`, `◌ Req. ${req}`], rows,
+    totalsTitle: `The President's request for ${req}: the whole budget`, totalHeads: ['The whole budget', ...totalCols], totalPhone: [`○ OMB est. ${est}`, `● Treasury ${est}`, `◌ Prop. ${req}`], totals,
+    note: [background.join(' '), ...tags.map((t) => t.body.join(''))].join(' '),
+  };
 }
 
 // ---- The section ---------------------------------------------------------------------------------------------------
 
 /**
- * The lead of the outlook: where CBO projects the deficit and debt owed outside the government in the last year it
- * projects, as CBO publishes them (the deficit in dollars, the debt as a share of GDP where CBO gives one), each amount a
- * button that opens its pop-up, and that these are projections, not money spent.
+ * Where CBO projects the deficit and debt owed outside the government in the last year it projects, as CBO publishes
+ * them: the deficit in dollars, the debt as a share of GDP where CBO gives one. { bal, debt, deficit, same, balAmount,
+ * debtAmount } with each amount { text, sheet }, or null.
  */
-export function outlookLead(index, Pr) {
+function lastProjected(index, Pr) {
   const v = vintageOf(Pr), after = lastFinished(index);
   if (!v) return null;
   const bal = [...valuesOf(v, 'balance', 'dollars').values()].filter((c) => c.fiscal_year > after).at(-1);
@@ -408,43 +480,89 @@ export function outlookLead(index, Pr) {
   const deficit = bal.value < 0;
   const balSheet = { banner: projectedWords(v), label: `The ${deficit ? 'deficit' : 'surplus'} in ${bal.fiscal_year}, as CBO projects it`, color: colorOf('flow.deficit'), value: Math.abs(bal.value), desc: `CBO's projection, made in ${v.label}, of the ${deficit ? 'deficit' : 'surplus'} in fiscal year ${bal.fiscal_year}, the last year it projects, if the laws in place then do not change. A projection, not money spent.`, src: cboSrc(Pr, v, bal, { flip: deficit }) };
   const debtSheet = { banner: projectedWords(v), label: `Debt owed outside the government, ${debtD.fiscal_year}, as CBO projects it`, color: C.blue, value: debtD.value, desc: `CBO's projection, made in ${v.label}, of debt held by the public at the end of fiscal year ${debtD.fiscal_year}, as the budget measures it, if the laws in place then do not change. A projection, not money owed today.`, src: cboSrc(Pr, v, debtD), conv: debtS ? shareConv(Pr, v, debtS, {}) : null };
-  const same = bal.fiscal_year === debtD.fiscal_year;
-  return [
-    `If today's laws do not change, CBO projects a ${deficit ? 'deficit' : 'surplus'} of `, { text: money(Math.abs(bal.value)), sheet: balSheet }, ` in ${bal.fiscal_year} and debt owed outside the government of `,
-    { text: debtS ? `${gdpShare(debtS.value)} of GDP` : money(debtD.value), sheet: debtSheet }, `${same ? '' : ` in ${debtD.fiscal_year}`} (${v.label}). These are projections, not money spent.`,
-  ];
+  return { v, bal, debt: debtD, deficit, same: bal.fiscal_year === debtD.fiscal_year, balAmount: { text: money(Math.abs(bal.value)), sheet: balSheet }, debtAmount: { text: debtS ? `${gdpShare(debtS.value)} of GDP` : money(debtD.value), sheet: debtSheet } };
 }
 
 /**
- * The whole section: the lead; what the switch does here; the three charts and the words over them; how past projections
- * compared, by series; and the President's request. Null without projections.json. `R` is request.json (or null).
+ * The lead of the outlook, as words and amounts: where CBO projects the deficit and debt owed outside the government in
+ * the last year it projects, and that these are projections, not money spent. On the page it is behind the ⓘ of the line
+ * under the two tiles that give the same amounts.
+ */
+export function outlookLead(index, Pr) {
+  const x = lastProjected(index, Pr);
+  if (!x) return null;
+  return [
+    `If today's laws do not change, CBO projects a ${x.deficit ? 'deficit' : 'surplus'} of `, x.balAmount, ` in ${x.bal.fiscal_year} and debt owed outside the government of `,
+    x.debtAmount, `${x.same ? '' : ` in ${x.debt.fiscal_year}`} (${x.v.label}). These are projections, not money spent.`,
+  ];
+}
+
+/** The two tiles over the outlook, each headed as CBO's projection, not money spent: the deficit and debt held by the public in CBO's last projected year. */
+export function outlookTiles(index, Pr) {
+  const x = lastProjected(index, Pr);
+  if (!x) return null;
+  const head = 'CBO projection · not money spent';
+  return [
+    { key: 'deficit', head, words: [`${x.deficit ? 'Deficit' : 'Surplus'} in ${x.bal.fiscal_year}: `, x.balAmount] },
+    { key: 'debt', head, words: [`Debt held by the public, ${x.debt.fiscal_year}: `, x.debtAmount] },
+  ];
+}
+
+/** What the outlook's copy of "Show amounts as" says behind its ⓘ: why two of its ways cannot be pressed. */
+export const SWITCH_NOTE = `${NOT_CONVERTED} CBO publishes no projected price index or population.`;
+
+/**
+ * The tags beside the line under the tiles, in the way amounts are shown: as a share of GDP, that CBO's shares are of its
+ * own GDP and Treasury's of BEA's; in real terms or per person, that the outlook stays in dollars, and why.
+ */
+export function outlookModeTags(mode) {
+  if (mode === 'share') return [tagOf('measure', "CBO's GDP · BEA's GDP", "The charts give CBO's projections as CBO publishes them, as shares of its own projection of GDP, and Treasury's figures divided by BEA's GDP. The comparisons and the President's request stay in dollars.", ["CBO's GDP", "BEA's GDP"])];
+  if (!PROJECTED_MODES.includes(mode)) return [tagOf('kept', 'In dollars', `${NOT_CONVERTED} The charts here are in dollars of each year.`)];
+  return [];
+}
+
+/**
+ * The whole section: the two tiles and the line under them (the vintage, the lead behind its ⓘ, the tags of the way
+ * amounts are shown); the legend of the three charts (its old words behind its ⓘ) and the charts; how past projections
+ * compared, as a grid; and the President's request. Null without projections.json. `R` is request.json (or null).
  */
 export function outlookView(index, Pr, R, H, year, mode, P) {
   const v = vintageOf(Pr), last = lastFinished(index);
   if (!v || last === null) return null;
-  const lead = outlookLead(index, Pr);
+  const lead = outlookLead(index, Pr), tiles = outlookTiles(index, Pr);
   const charts = outlookCharts(index, Pr, H, year, mode, P);
-  const past = ['balance', 'debt_public', 'net_interest'].map((key) => ({ key, sentences: trackRecord(index, Pr, [key]) })).filter((g) => g.sentences.length);
+  const past = pastGrid(index, Pr);
   const request = requestView(R);
-  const tailTo = charts.map((c) => c.tail?.to).filter(Boolean);
-  const legend = charts.length ? [
-    `Solid: Treasury's figures to ${last}.`,
-    tailTo.length ? `Dashed, on the shaded band: CBO's projection of ${v.label}, ${last + 1} to ${Math.max(...tailTo)}, assuming the laws in place then do not change: not money spent.` : null,
-    charts.some((c) => c.rings.length) ? 'A ring: what an earlier CBO projection gave for a year now finished, the first year it covered.' : null,
-  ].filter(Boolean).join(' ') : null;
-  const note = mode === 'dollars' ? null
-    : PROJECTED_MODES.includes(mode) ? `The charts give CBO's projections as CBO publishes them, as shares of its own projection of GDP, and Treasury's figures divided by BEA's GDP. The comparisons and the President's request stay in dollars.`
-      : `${NOT_CONVERTED} This section is in dollars of each year.`;
-  if (!lead && !charts.length && !past.length && !request) return null;
-  return { lead, note, legend, charts, past: past.length ? { title: 'How past projections compared', groups: past } : null, request, v };
+  const tailTo = charts.map((c) => c.tail?.to).filter(Boolean), rings = charts.some((c) => c.rings.length);
+  const legend = charts.length ? {
+    items: [{ kind: 'solid', label: 'Treasury' }, ...(tailTo.length ? [{ kind: 'dashed', label: 'CBO projection (not money spent)' }] : []), ...(rings ? [{ kind: 'ring', label: 'earlier CBO projection' }] : [])],
+    words: [
+      `Solid: Treasury's figures to ${last}.`,
+      tailTo.length ? `Dashed, on the shaded band: CBO's projection of ${v.label}, ${last + 1} to ${Math.max(...tailTo)}, assuming the laws in place then do not change: not money spent.` : null,
+      rings ? 'A ring: what an earlier CBO projection gave for a year now finished, the first year it covered.' : null,
+    ].filter(Boolean).join(' '),
+  } : null;
+  if (!lead && !charts.length && !past && !request) return null;
+  const leadWords = lead ? lead.map((p) => (typeof p === 'string' ? p : p.text)).join('') : null;
+  return { tiles, vintage: `${v.label}, if today's laws do not change`, lead: leadWords, tags: outlookModeTags(mode), legend, charts, past, request, v };
 }
 
-/** Every pop-up the section opens from its words and tables, in the order the page draws them (the charts open theirs from a point). */
+/** Every tag of the section, in the order drawn: [where, tag]. */
+export function tagsIn(model) {
+  return [
+    ...(model.tags ?? []).map((t) => ['mode', t]),
+    ...(model.charts ?? []).flatMap((c) => (c.tags ?? []).map((t) => [c.id, t])),
+    ...(model.past ? [['past', model.past.tag]] : []),
+    ...(model.request?.tags ?? []).map((t) => ['request', t]),
+  ];
+}
+
+/** Every pop-up the section opens from its words and tables, in the order the page draws them: the tiles, the grid of past projections (CBO, then Treasury, row by row), and the request. (The charts open theirs from a point.) */
 export function sheetsIn(model) {
   const parts = (ps) => (ps ?? []).filter((p) => typeof p !== 'string');
   return [
-    ...parts(model.lead),
-    ...(model.past?.groups ?? []).flatMap((g) => g.sentences.flatMap((s) => parts(s.parts))),
+    ...(model.tiles ?? []).flatMap((t) => parts(t.words)),
+    ...(model.past?.rows ?? []).flatMap((r) => r.cells.flatMap((c) => (c ? [c.cbo, c.treasury] : []))),
     ...(model.request ? [...model.request.rows, ...model.request.totals].flatMap((r) => r.cells.filter((c) => c.sheet)) : []),
   ];
 }

@@ -3,7 +3,7 @@
 // so that test/site-states.test.mjs can run it over every state and year.
 
 import { money, exact, dollars, part, day } from './lib.js';
-import { C, colorOf, of100, sumOf, hasPositive, inherit, link, saved, calcSrc, trim, account } from './views.js';
+import { C, colorOf, of100, sumOf, hasPositive, inherit, link, saved, calcSrc, trim, account, tagOf } from './views.js';
 
 const post = (url, body) => `POST ${url} ${JSON.stringify(body)}`;
 
@@ -65,10 +65,13 @@ export function statePerPerson(st, states) {
 /** The rows the national map is drawn from: a state's per-person figure is the one its page gives (statePerPerson). */
 export const mapRows = (states) => states.states.map((st) => ({ ...st, per_person: statePerPerson(st, states)?.value ?? null }));
 
-/** The pop-up behind a state's headline numbers. */
-export function stateSheet(st, fy, states, rank, of) {
+/**
+ * The pop-up behind a state's headline numbers, and behind a territory's amount under the map. `rank` of `of` is its place
+ * by total among the places it is ranked with: the places on the map, or (`among` 'territories') the territories.
+ */
+export function stateSheet(st, fy, states, rank, of, among = null) {
   const each = statePerPerson(st, states);
-  return { label: `Federal money in ${st.name}`, color: C.blue, value: st.amount, chips: [each ? `${dollars(each.value)} per person` : null, `#${rank} of ${of} by total`].filter(Boolean), desc: `Federal award money used in ${st.name} in fiscal year ${fy}: contracts, grants, benefits, and other assistance. A different measure from total federal spending.${each ? ` ${each.words}` : ''}`, ...stateTotal(st, fy, states) };
+  return { label: `Federal money in ${st.name}`, color: C.blue, value: st.amount, chips: [each ? `${dollars(each.value)} per person` : null, `#${rank} of ${of}${among ? ` ${among}` : ''} by total`].filter(Boolean), desc: `Federal award money used in ${st.name} in fiscal year ${fy}: contracts, grants, benefits, and other assistance. A different measure from total federal spending.${each ? ` ${each.words}` : ''}`, ...stateTotal(st, fy, states) };
 }
 
 /** Where a county's per-person figure and its state's differ in what they divide by, the sentence that names the state's. */
@@ -140,11 +143,12 @@ export function awardsView(st, d, detail, fy, states) {
   const level = { head: 'What it was for', noun: 'programs and other awards', parts: 'items', one: 'item', source: 'awards', basis, group, items };
   const t = trim(level, 10);
   // The heading is the state's published total. Whatever is in it but not in the picture is a gap, said in the note.
-  const { gaps, note, even } = account(level, t, st.amount);
+  // On the page the tags are in view over the diagram, with their notes behind them (the note is their notes, in order).
+  const { gaps, note, even, tags, background } = account(level, t, st.amount);
   const name = `Federal money in ${st.name}`;
   return {
     L: [{ id: 'state', label: name, short: name, value: t.total, shown: st.amount, real: st.amount, noShare: true, color: C.blue, desc: `Federal award money used in ${st.name} in fiscal year ${fy}: contracts, grants, benefits, and other assistance.`, ...stateTotal(st, fy, states) }],
-    R: t.items, total: t.total, centerValue: st.amount, gaps, headL: 'USAspending.gov · awards', headR: level.head, crumbs: [], note,
+    R: t.items, total: t.total, centerValue: st.amount, gaps, tags, background, headL: 'USAspending.gov · awards', headR: level.head, crumbs: [], note,
     // A share is of the state's total when the parts drawn add up to it. Otherwise it is of what is drawn, and says so.
     base: even ? st.amount : t.total,
     share: (x) => `${part(x)} of ${even ? 'the total' : `the ${money(t.total)} shown`}`,
@@ -208,18 +212,35 @@ export function budgetView(tree, b) {
   const gap = sumOf(L) - sumOf(R);
   if (gap > 0) R.push({ id: 'unspent', label: 'Not spent this year', short: 'Not spent this year', value: gap, color: C.gray, desc: 'Revenue the state took in during the year but did not spend.', src: calcSrc(gap, 'the revenue drawn on the left, minus the spending drawn on the right', censusBasis(b)), ...IN });
   else if (gap < 0) L.push({ id: 'drawn', label: 'From savings or borrowing', short: 'From savings or borrowing', value: -gap, color: colorOf('flow.deficit'), desc: 'Spending above the year’s revenue, covered from reserves, fund balances, or borrowing.', src: calcSrc(-gap, 'the spending drawn on the right, minus the revenue drawn on the left', censusBasis(b)), ...OUT });
-  const gaps = [];
+  const gaps = [], tags = [];
   // A state that took in more than it spent: both sides are drawn to what it took in, which is more than the amount in the centre.
-  if (gap > 0) gaps.push({ value: -gap, text: `The state took in ${money(sumOf(L))} and spent ${money(spent)}, the amount in the centre. Each side is drawn to the ${money(sumOf(L))}: the other ${money(gap)} is the line “Not spent this year”.` });
+  if (gap > 0) {
+    gaps.push({ value: -gap, text: `The state took in ${money(sumOf(L))} and spent ${money(spent)}, the amount in the centre. Each side is drawn to the ${money(sumOf(L))}: the other ${money(gap)} is the line “Not spent this year”.` });
+    tags.push(tagOf('gap', `Sides drawn to ${money(sumOf(L))}`, gaps[0].text));
+  }
   const below = tree.spending.children.filter((n) => n.value < 0);
-  if (below.length) gaps.push({ value: sumOf(below), text: `${below.map((n) => `${(BUDGET_WORDS[n.label] ?? [n.label])[0]} was below zero (${money(n.value)})`).join('; ')} this year and is not drawn on the right.` });
+  if (below.length) {
+    gaps.push({ value: sumOf(below), text: `${below.map((n) => `${(BUDGET_WORDS[n.label] ?? [n.label])[0]} was below zero (${money(n.value)})`).join('; ')} this year and is not drawn on the right.` });
+    tags.push(tagOf('gap', `${money(sumOf(below))} below zero, not drawn`, gaps.at(-1).text));
+  }
   const negative = sources.filter((n) => n.value < 0);
-  const notes = [...gaps.map((g) => g.text), negative.length ? `${negative.map((n) => `${(BUDGET_WORDS[n.label] ?? [n.label])[0]} was below zero (${money(n.value)})`).join('; ')} this year and is not drawn.` : null].filter(Boolean);
+  if (negative.length) tags.push(tagOf('gap', `${money(sumOf(negative))} below zero, not drawn`, `${negative.map((n) => `${(BUDGET_WORDS[n.label] ?? [n.label])[0]} was below zero (${money(n.value)})`).join('; ')} this year and is not drawn.`));
+  // On the page each of these is a tag over the diagram (its words in view, its sentence behind it); the note is their sentences, in order.
   return {
-    L, R, total: sumOf(R), centerValue: spent, gaps, headL: 'Where it comes from', headR: 'Where it goes', crumbs: [],
-    note: notes.join(' ') || null,
+    L, R, total: sumOf(R), centerValue: spent, gaps, tags, background: null, headL: 'Where it comes from', headR: 'Where it goes', crumbs: [],
+    note: tags.map((t) => t.body.join('')).join(' ') || null,
     share: (x, n) => `${of100(x)} ${n.of}`,
   };
+}
+
+/**
+ * The tag beside a state budget's heading: what the Census Bureau's table covers (the state government only), with the
+ * sentence that says so, the year, and what its pension and insurance funds, which the diagram keeps apart, took in and paid out.
+ */
+export function budgetTag(tree, year) {
+  const funds = tree.insurance_trust ?? {};
+  const body = `What the state government itself took in and spent in its ${year} fiscal year, the latest the Census Bureau has published. It covers the state government only, not cities, counties, or school districts.${funds.revenue ? ` Pension and insurance funds are kept apart, as in the Bureau's table: they took in ${money(funds.revenue.value)} and paid out ${money(funds.benefits?.value ?? 0)}.` : ''}`;
+  return tagOf('scope', 'State government only (not cities, counties, schools)', body, ['State government only']);
 }
 
 // ---- The maps: what is drawn on them, and what is not -----------------------------------------
@@ -266,22 +287,97 @@ export function lateAwards(file) {
 }
 
 /**
- * The note under the national map. The total it gives is the total of what the map shows: the rows
- * with an outline (`has(name)`). The rows without one, the territories, are given beside it, each with its amount.
+ * What the national map counts: the note behind the tag "Awards, not total spending" (#landnote). The total it gives is the
+ * total of what the map shows: the rows with an outline (`has(name)`). The rows without one, the territories (`off`), are
+ * said under the map with their own tag (landStat); whether the figures are final, by the tag "Not final" (lateTag); and
+ * what per person divides by, behind the ⓘ of Total / Per person (populationNote). Each sentence is in one note.
  */
-export function landNote(states, has, late) {
+export function landNote(states, has) {
   const on = states.states.filter((s) => has(s.name)), off = states.states.filter((s) => !has(s.name)).sort((a, b) => b.amount - a.amount);
   const drawn = add(on), rest = add(off);
   const dc = on.some((s) => s.code === 'DC');
   const text = [
     `Counts ${money(drawn)} in federal awards (contracts, grants, benefits, and other assistance) in the ${on.length - (dc ? 1 : 0)} states${dc ? ' and the District of Columbia' : ''}, by the place where the money was used.`,
-    off.length ? `${off.length === 1 ? 'One territory is' : `The ${off.length} territories are`} not drawn. ${off.length === 1 ? 'It adds' : 'Together they add'} another ${money(rest)}: ${off.map((s) => `${s.name} ${money(s.amount)}`).join(', ')}.` : null,
     'Award money is a different measure from total spending and leaves out items with no location, such as interest on the debt. A state can stand out because a nationwide program is paid through an organisation based there, so a high figure does not always mean the state’s own residents received the money.',
-    late,
-    populationNote(states),
-    'Click a state to see what its money was for.',
-  ].filter(Boolean).join(' ');
-  return { text, on, off, drawn, rest };
+  ].join(' ');
+  return { text, on, off, drawn, rest, dc };
+}
+
+/** The day a year's award figures are from, as the badge over the map and over a state's page gives it: "As recorded Dec 12, 2026". */
+export const recordedBadge = (file) => (file?.downloaded_at ? `As recorded ${day(file.downloaded_at.slice(0, 10), true)}` : null);
+
+/**
+ * The tag that says a year's award figures are not final (lateAwards behind it), or null for a settled year. In a year in
+ * progress the figures are also for part of the year, and the tag says so too.
+ */
+export function lateTag(file) {
+  const why = lateAwards(file);
+  if (!why) return null;
+  return file.complete ? tagOf('late', 'Not final', why) : tagOf('late', 'Not final · so far', `Fiscal year ${file.fiscal_year} is not over: these are the awards recorded so far. ${why}`);
+}
+
+/**
+ * Over the national map: the badge of the day the figures are from; the tag "Not final" where they are not; the tag of what
+ * the map counts, "Awards, not total spending", whose note is landNote (#landnote); and, beside the colour scale, where the
+ * colours stop when they stop short of the largest value (`capped`, as the map reports it), with capNote behind it.
+ */
+export function landTags(states, has, { capped = null, format = money } = {}) {
+  return {
+    badge: recordedBadge(states),
+    late: lateTag(states),
+    scope: tagOf('scope', 'Awards, not total spending', landNote(states, has).text, ['Awards, not total spending']),
+    cap: capped ? tagOf('scope', `Top colour from ${format(capped.at)}`, capNote(capped, format), ['Top colour from']) : null,
+  };
+}
+
+/**
+ * The total of the places on the map (the 50 states and the District of Columbia, as the rows say), worked out by OpenGov
+ * from the year's file of state totals: { value, text, places ('50 states + DC'), sheet }.
+ */
+export function mapTotal(states, has, fy) {
+  const { on, drawn, dc } = landNote(states, has);
+  const n = on.length - (dc ? 1 : 0), named = `the ${n} states${dc ? ' and the District of Columbia' : ''}`;
+  return {
+    value: drawn, text: money(drawn), places: `${n} state${n === 1 ? '' : 's'}${dc ? ' + DC' : ''}`,
+    sheet: { label: `Federal money in ${named}`, color: C.blue, value: drawn, desc: `Federal award money used in ${named} in fiscal year ${fy}, by the place where it was used: contracts, grants, benefits, and other assistance. A different measure from total federal spending. The territories, which the map does not draw, are not in it.`,
+      src: calcSrc(drawn, `the sum of the ${on.length} places on the map`, [`USAspending.gov, awards by place of performance, fiscal year ${fy}${awardsWhen(states)} · `, saved(states.raw_path)]),
+      req: post(states.url, states.request), reqNote: 'The request that returns the rows it adds up' },
+  };
+}
+
+/**
+ * Under the map: the total of the places on it and what they are ("$5.44T in federal awards · 50 states + DC"), the tag of
+ * the places the map does not draw ("+$48.1B in 5 territories, not drawn"), and those places, largest first, each an
+ * amount that opens its pop-up (stateSheet, ranked among them). Their amounts add up to the tag's.
+ */
+export function landStat(states, has, fy) {
+  const { off, drawn, rest } = landNote(states, has);
+  const total = mapTotal(states, has, fy);
+  const one = off.length === 1;
+  const names = one ? off[0].name : `${off.slice(0, -1).map((s) => s.name).join(', ')} and ${off.at(-1)?.name}`;
+  const tag = off.length ? tagOf('absent', `${rest < 0 ? '' : '+'}${money(rest)} in ${one ? 'one territory' : `${off.length} territories`}, not drawn`,
+    `${names} ${one ? 'has' : 'have'} no outline on this map, so ${one ? 'it is' : 'they are'} not drawn and not in the ${money(drawn)}. ${one ? 'It adds' : 'Together they add'} another ${money(rest)}.`) : null;
+  const territories = off.map((s, i) => ({ code: s.code, name: s.name, value: s.amount, text: money(s.amount), sheet: stateSheet(s, fy, states, i + 1, off.length, one ? 'territory' : 'territories') }));
+  return { total, words: 'in federal awards', places: total.places, tag, territories };
+}
+
+/**
+ * The ranked view of the map: the places on it, in the map's measure (`mode`: 'total', or 'per_person' as mapRows gives
+ * it), largest first, each with its share of the largest (zero-based: a bar of `width`), and a place with no figure last.
+ * Its last line is the map's total, the same as landStat's.
+ */
+export function rankedRows(states, has, mode, fy) {
+  const key = mode === 'total' ? 'amount' : 'per_person', format = mode === 'total' ? money : dollars;
+  const rows = mapRows(states).filter((s) => has(s.name));
+  const valued = rows.filter((s) => typeof s[key] === 'number').sort((a, b) => b[key] - a[key]), blank = rows.filter((s) => typeof s[key] !== 'number');
+  const max = Math.max(...valued.map((s) => s[key]), 0) || 1;
+  const total = mapTotal(states, has, fy);
+  return {
+    rows: [...valued.map((s, i) => ({ code: s.code, name: s.name, rank: i + 1, value: s[key], text: format(s[key]), width: s[key] > 0 ? s[key] / max : 0 })),
+      ...blank.map((s) => ({ code: s.code, name: s.name, rank: null, value: null, text: '—', width: 0 }))],
+    // Per person, the total under the list is still in dollars, and says it is not one more figure per person.
+    total, label: `Total, ${total.places}${mode === 'total' ? '' : ' (not per person)'}`,
+  };
 }
 
 // Connecticut replaced its eight counties with nine planning regions (county codes 110 to 190) in 2022.
@@ -322,20 +418,37 @@ export function countyNote(st, fy, rows, has, { plan = 'map', mode = 'total', ca
     `USAspending.gov records ${st.name}’s federal money under the state’s nine planning regions, which replaced its eight counties, and its county data does not return the regions. So there is no county map for fiscal year ${fy}.`,
     mode === 'total' ? `The list is what is still recorded under the old county codes: ${money(c.shown)}${share}` : `The list is what is still recorded under the old county codes, per resident. In total that is ${money(c.shown)}${share}`,
     c.rest > 0 ? `The other ${money(c.rest)} is recorded under the planning regions or with no county.` : null,
-    'The Total / Per person switch above the national map changes the measure.',
     mode === 'total' ? null : `${COUNTY_POPULATION}${stateEstimate(st, states)}`,
   ] : [
     `Federal award money by ${one}, ${mode === 'total' ? 'in total' : 'per resident'}.`,
     `${c.on.length === 1 ? 'The one area on this map adds up to' : `The ${many} on this map add up to`} ${money(c.shown)}${share}`,
     c.elsewhere ? `Another ${money(c.elsewhere)} is recorded under ${c.off.length === 1 ? 'an area' : `${c.off.length} areas`} this map has no outline for: ${c.off.map((r) => r.name).join(', ')}.` : null,
     c.rest > 0 ? `USAspending.gov’s county data does not place the other ${money(c.rest)} in any county. Money paid to a state government, such as Medicaid grants, is often recorded for the state as a whole.` : null,
-    c.rest < 0 ? `That is ${money(-c.rest)} more than the state’s total: USAspending.gov’s county data and its state total do not agree here.` : null,
+    c.rest < 0 ? `${c.elsewhere ? `Together the county rows come to ${money(c.shown + c.elsewhere)}, ` : 'That is '}${money(-c.rest)} more than the state’s total: USAspending.gov’s county data and its state total do not agree here.` : null,
     st.code === CT.code && fy >= CT.some && !regions ? `${st.name} replaced its eight counties with nine planning regions. From fiscal year ${CT.some} USAspending.gov records money under the regions, and its county data does not return them, so that money is in the part not shown.` : null,
     n ? `${n === 1 ? `One ${one} is` : `${n} ${many} are`} below zero, because more was cancelled than newly awarded there, and ${n === 1 ? 'is' : 'are'} hatched.` : null,
     capNote(capped, format),
-    'Money is often recorded where an organisation is based, not where people benefit. The Total / Per person switch above the national map changes the measure.',
     // Per person, the counties and the state's own figure above them divide by different populations, and both are named.
     mode === 'total' ? null : `${COUNTY_POPULATION}${stateEstimate(st, states)}`,
   ];
-  return { ...c, text: text.filter(Boolean).join(' ') };
+  // (That money is often recorded where an organisation is based is said once, behind the tag over the national map, and in each county's pop-up.)
+  const words = text.filter(Boolean).join(' ');
+  return { ...c, text: words, tag: countyTag(st, c, { plan, regions, body: words }) };
+}
+
+/**
+ * The tag beside "Where in {state}": what the counties shown add up to, as a share of the state's total when they are a part
+ * of it, and in dollars what they leave out: `Counties $346B (69% of $503B) · $157B in no county`. Where the counties add up to
+ * more than the state, by how much; where they account for all of it, what they cover. `c` is countyCoverage's; `body` is
+ * the note under it (countyNote), which gives every amount the tag does.
+ */
+export function countyTag(st, c, { plan = 'map', regions = false, body }) {
+  const name = plan === 'list' ? 'Old county codes' : regions ? 'Planning regions' : 'Counties';
+  const isPart = st.amount > 0 && c.shown >= 0 && c.rest >= 0;
+  // More than the state: what exceeds it is every county row, those drawn and those with no outline (rest = amount − shown − elsewhere).
+  if (c.rest < 0) return tagOf('gap', `${c.elsewhere ? (plan === 'list' ? 'Old county code rows' : 'County rows') : name} ${money(c.shown + c.elsewhere)} exceed ${money(st.amount)} by ${money(-c.rest)}`, body);
+  const parts = [`${name} ${money(c.shown)}${isPart ? ` (${part(c.shown / st.amount)} of ${money(st.amount)})` : ''}`,
+    c.elsewhere ? `${money(c.elsewhere)} not drawn` : null,
+    c.rest > 0 ? `${money(c.rest)} ${plan === 'list' ? 'under regions or no county' : 'in no county'}` : null].filter(Boolean);
+  return parts.length > 1 ? tagOf('gap', parts.join(' · '), body) : tagOf('scope', parts[0], body, [name]);
 }

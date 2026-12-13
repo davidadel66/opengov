@@ -2,10 +2,11 @@
 // every year of data/export/, and over made-up years for the cases the saved data may not hold: a quarter of Treasury's
 // Bulletin with no breakdown of private holders, a year-end the Bulletin has not reached yet, a year without Table 6, a
 // deficit Table 6 gives differently, Table 6 amounts below zero, a year in progress. What must hold:
-//   - total debt is its two parts, or the note gives the gap in dollars;
-//   - Table 6's six amounts lead to its line 16 to the cent, or the note gives the gap and what in the table does not add up;
-//   - the sentences after the steps name both measures of the debt held by the public and every difference, in dollars;
-//   - each list adds up to the published amount over it, or the note gives the gap, and names each row once;
+//   - total debt is its two parts, or a tag gives the gap in dollars;
+//   - Table 6's six amounts lead to its line 16 to the cent, or a tag gives the gap and its note what in the table does not add up;
+//   - the three rows after the steps name both measures of the debt held by the public and every difference, in dollars;
+//   - each list adds up to the published amount over it, or a tag gives the gap, and names each row once;
+//   - every difference and every second day the notes give is in view as a tag, never only behind an ⓘ;
 //   - each step of Table 6 says which way its amount went, as the sign it is printed with does;
 //   - the Federal Reserve's holdings say they are calculated and from what;
 //   - every block names its day or its months, and every pop-up gives its amount exactly and links its rows;
@@ -15,9 +16,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { debtView, owedView, holdersView, accountsView, bridgeView, sheetsIn } from '../web/debt-views.js';
+import { debtView, owedView, holdersView, accountsView, bridgeView, sheetsIn, tagsIn } from '../web/debt-views.js';
 import { headline, gapSheet, BRIDGE, BRIDGE_END } from '../web/views.js';
-import { money, exact, fileOf } from '../web/lib.js';
+import { money, exact, fileOf, day } from '../web/lib.js';
+import { checkTag, bodyText } from '../web/info.js';
 
 // Stand-ins for the few browser objects the view code touches: a link element.
 class El {
@@ -40,6 +42,10 @@ const shown = (a, b) => (money(a) === money(b) ? exact : money);
 /** Which way a step's words say its amount went: 'up' (added, lent), 'down' (taken, repaid), or null for words with no direction. */
 const wayOf = (label) => (/^(Added|Loans made|Lent)\b/i.test(label) ? 'up' : /^(Taken|Repaid|Repayments)\b/i.test(label) ? 'down' : null);
 const DATE = /(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}, )?\d{4}/;
+/** A block's tag whose words match `words`, or null. */
+const tagIn = (b, words) => b?.tags?.find((t) => words.test(t.words)) ?? null;
+/** "Sep 30", as a tag gives a day. */
+const short = (iso) => day(iso, true).replace(/, \d{4}$/, '');
 
 const index = read('index.json');
 const holders = fileOf(index, 'debt_holders') ? read(fileOf(index, 'debt_holders')) : null;
@@ -84,23 +90,31 @@ test('the walk: every year with a debt split has the section, and the blocks its
   assert.ok(years.some(({ model }) => model), 'no year has the section');
 });
 
-test('total debt is its two parts, owed outside and owed to its own accounts, or the note gives the gap in dollars', () => {
+test('total debt is its two parts, owed outside and owed to its own accounts, or a tag gives the gap in dollars; where they are for different days, a tag names both', () => {
   const problems = [];
   let even = 0;
   for (const { year, model } of years) {
     const b = blockOf(model, 'owed');
     if (!b) continue;
     const F = year.figures, fy = year.fiscal_year, total = F['debt.total'];
+    // The split leads the section: nothing comes before it.
+    if (model.blocks[0] !== b) problems.push(`${fy}: the split of total debt does not lead`);
+    if (b.title !== 'Owed to whom' || b.when !== `face value, ${day(F['debt.public'].date)}`) problems.push(`${fy}: the heading is “${b.title} · ${b.when}”`);
     // The heading is total debt as published; the two parts are the published figures.
     if (cents(b.head.sheet.value) !== cents(total.value)) problems.push(`${fy}: the heading is not total debt`);
     if (b.parts.map((p) => cents(p.value)).join() !== [F['debt.public'], F['debt.intragov']].map((f) => cents(f.value)).join()) problems.push(`${fy}: the parts are not the two published figures`);
     const gap = cents(F['debt.public'].value) + cents(F['debt.intragov'].value) - cents(total.value);
-    if (!gap) even++;
-    else if (!b.note?.includes(shown(F['debt.public'].value + F['debt.intragov'].value, total.value)(Math.abs(gap) / 100))) problems.push(`${fy}: the parts are ${gap / 100} off total debt and the note does not say so: ${b.note}`);
-    // The lead names the same three figures.
-    if (textOf(model.lead) !== `${year.complete ? `At the end of fiscal year ${fy}` : `On ${b.when.replace('face value, ', '')}`} the government owed ${money(total.value)}: ${money(F['debt.public'].value)} to lenders outside the government and ${money(F['debt.intragov'].value)} to its own accounts.`) problems.push(`${fy}: the lead is “${textOf(model.lead)}”`);
-    // Where Debt to the Penny's day is not total debt's own (a year-end on a weekend), both days are named.
-    if (F['debt.public'].date !== total.date && !(b.note?.includes(b.when.replace('face value, ', '')) && DATE.test(b.note))) problems.push(`${fy}: total debt and its parts are for different days and the note does not name both`);
+    const tag = tagIn(b, /^≠ /);
+    if (!gap) { even++; if (tag) problems.push(`${fy}: a gap tag where the parts add up`); }
+    else {
+      const d = shown(F['debt.public'].value + F['debt.intragov'].value, total.value)(Math.abs(gap) / 100);
+      if (!b.note?.includes(d) || !tag || !bodyText(tag.body).includes(d)) problems.push(`${fy}: the parts are ${gap / 100} off total debt and no tag says so: ${b.note}`);
+    }
+    // Where Debt to the Penny's day is not total debt's own (a year-end on a weekend), both days are named, in view.
+    const two = tagIn(b, /^Parts on /);
+    if ((F['debt.public'].date !== total.date) !== Boolean(two)) problems.push(`${fy}: total debt and its parts are for ${F['debt.public'].date === total.date ? 'the same day' : 'different days'}, the date tag is ${two?.words}`);
+    if (two && (two.words !== `Parts on ${short(F['debt.public'].date)} · total on ${short(total.date)}` || !bodyText(two.body).includes(day(total.date)) || !bodyText(two.body).includes(day(F['debt.public'].date)))) problems.push(`${fy}: “${two.words}”`);
+    if (b.background) problems.push(`${fy}: the split has words behind an ⓘ`);
   }
   assert.ok(even > 0, 'no year has parts that add up to total debt exactly');
   none(problems, 'total debt and its two parts');
@@ -127,10 +141,11 @@ test('Table 6: the six amounts lead from the deficit to line 16 to the cent, or 
     });
     if (b.end.sign !== '=' || cents(b.end.value) !== cents(end.value) || b.end.text !== money(end.value)) problems.push(`${fy}: the last line is not line 16 as published`);
     const sum = BRIDGE.reduce((t, [id, sign]) => t + sign * cents(F[id].value), 0);
-    if (sum === cents(end.value)) { closes++; if (/add up to/.test(b.note ?? '')) problems.push(`${fy}: the steps close and the note says they do not`); continue; }
+    const off = tagIn(b, /^Table 6 off by /);
+    if (sum === cents(end.value)) { closes++; if (/add up to/.test(b.note ?? '') || off) problems.push(`${fy}: the steps close and the note says they do not`); continue; }
     open++;
     const fmt = shown(sum / 100, end.value), words = `The six amounts add up to ${fmt(sum / 100)}, ${fmt(Math.abs(sum - cents(end.value)) / 100)} ${sum > cents(end.value) ? 'more' : 'less'} than line 16, ${fmt(end.value)}.`;
-    if (!b.note?.includes(words)) problems.push(`${fy}: the steps miss line 16 and the note lacks “${words}”: ${b.note}`);
+    if (!b.note?.includes(words) || !off || !bodyText(off.body).includes(words)) problems.push(`${fy}: the steps miss line 16 and no tag's note says “${words}”: ${b.note}`);
     // What in the table does not add up, where OpenGov's checks found it.
     for (const v of year.validations.filter((x) => /^internal\.mts6\./.test(x.check_id) && !['pass', 'skipped'].includes(x.status))) if (!b.note.includes(`“${v.name}” finds it ${exact(Math.abs(v.diff))} out`)) problems.push(`${fy}: the note does not name the check ${v.check_id}`);
   }
@@ -145,38 +160,51 @@ test('Table 6\'s deficit beside the one at the top of the page: one sentence nam
     const b = blockOf(model, 'bridge');
     if (!b) continue;
     const F = year.figures, a = F['financing.deficit'].value, top = -F.balance.value, fy = year.fiscal_year;
-    const differ = cents(a) !== cents(top), says = /Table 6 starts from/.test(b.note ?? '');
-    if (differ !== says) { problems.push(`${fy}: Table 6's deficit and the headline ${differ ? 'differ' : 'agree'}, the note ${says ? 'says they differ' : 'is silent'}`); continue; }
+    const differ = cents(a) !== cents(top), tag = tagIn(b, /^Table 6 starts ≠ Table 5 by /), says = Boolean(tag) && /Table 6 starts from/.test(b.note ?? '');
+    if (differ !== says) { problems.push(`${fy}: Table 6's deficit and the headline ${differ ? 'differ' : 'agree'}, the tag ${says ? 'says they differ' : 'is not there'}`); continue; }
     if (differ) {
       const fmt = shown(a, top);
-      for (const w of [fmt(a), fmt(top), fmt(Math.abs(a - top))]) if (!b.note.includes(w)) problems.push(`${fy}: the note lacks ${w}`);
+      for (const w of [fmt(a), fmt(top), fmt(Math.abs(a - top))]) if (!bodyText(tag.body).includes(w)) problems.push(`${fy}: the tag's note lacks ${w}`);
+      if (!bodyText(tag.body).includes('published separately')) problems.push(`${fy}: the tag's note does not say the two tables are published separately`);
     }
-    if (/same amount as the deficit at the top/.test(b.steps[0].sheet.desc) === differ) problems.push(`${fy}: the deficit's pop-up says the wrong thing about the headline`);
+    if (/It is the same amount as the deficit Table 5/.test(b.steps[0].sheet.desc) === differ) problems.push(`${fy}: the deficit's pop-up says the wrong thing about the headline`);
   }
   none(problems, 'Table 6\'s deficit beside the headline');
 });
 
-test('after the steps: debt held by the public at face value against the budget\'s measure, own accounts and total debt, each named, every difference in dollars', () => {
+test('after the steps, three rows: debt held by the public at face value, with a tag naming both measures where they differ; owed to its own accounts; and total debt, with a tag where Historical Debt Outstanding gives another change; every difference in dollars', () => {
   const problems = [];
+  let measured = 0;
   for (const { year, model } of years) {
     const b = blockOf(model, 'bridge');
     if (!b) continue;
     const F = year.figures, fy = year.fiscal_year, end = F[BRIDGE_END], face = F['financing.held_by_public'];
-    const [first, second, third] = b.sentences.map(textOf);
+    const signed = (v, f = money) => `${v < 0 ? '−' : '+'}${f(Math.abs(v))}`;
+    // The rows are lines 4, 5 and 6 of the same table, each with its sign, each opening its own figure.
     const fmt = shown(face.value, end.value);
-    const want = cents(face.value) === cents(end.value) ? ['At face value', '(line 4), the same as the budget counts it'] : ['At face value', `${fmt(Math.abs(face.value))} (line 4), ${fmt(Math.abs(face.value - end.value))} ${face.value > end.value ? 'more' : 'less'} than the ${fmt(end.value)} the budget counts.`, "The budget's measure counts Treasury securities net of their premium and discount"];
-    for (const w of want) if (!first?.includes(w)) problems.push(`${fy}: “${first}” lacks “${w}”`);
-    for (const [id, line] of [['financing.intragov', 5], ['financing.total_securities', 6]]) if (!second?.includes(`${money(Math.abs(F[id].value))} (line ${line})`)) problems.push(`${fy}: “${second}” lacks line ${line}`);
+    const want = [['face', 'At face value', face, signed(face.value, fmt)], ['own', 'Owed to its own accounts', F['financing.intragov'], signed(F['financing.intragov'].value)], ['total', 'Total debt', F['financing.total_securities'], signed(F['financing.total_securities'].value)]];
+    if (JSON.stringify(b.after.map((a) => [a.id, a.label, a.text])) !== JSON.stringify(want.map(([id, label, , text]) => [id, label, text]))) problems.push(`${fy}: the rows are ${JSON.stringify(b.after.map((a) => [a.label, a.text]))}`);
+    b.after.forEach((a, i) => { if (cents(a.sheet.value) !== cents(want[i]?.[2]?.value) || textOf(a.sheet.src) !== textOf(sheetsIn(model).find((s) => s === a.sheet)?.src)) problems.push(`${fy}: the pop-up of “${a.label}” is not its line`); });
+    // Face value against the budget's measure: a tag naming both, with both amounts, and the definition behind it.
+    const m = b.after[0].tags.find((t) => t.rule === 'measure');
+    if ((cents(face.value) !== cents(end.value)) !== Boolean(m)) problems.push(`${fy}: face value and the budget's measure ${cents(face.value) === cents(end.value) ? 'agree' : 'differ'}, the tag is ${m?.words}`);
+    if (m) {
+      measured++;
+      if (m.words !== `Face value ${signed(face.value, fmt)} · budget measure ${signed(end.value, fmt)}` || m.names.join() !== 'Face value,budget measure') problems.push(`${fy}: “${m.words}”`);
+      for (const w of [fmt(Math.abs(face.value)), fmt(Math.abs(face.value - end.value)), fmt(end.value), "The budget's measure counts Treasury securities net of their premium and discount"]) if (!bodyText(m.body).includes(w)) problems.push(`${fy}: the measure tag's note lacks “${w}”`);
+    } else if (!b.background.includes('by the same amount (line 4)')) problems.push(`${fy}: face value and the budget's measure agree and nothing says so`);
     // Total debt from Historical Debt Outstanding's two year-ends, where Table 6's line 6 gives a different change.
-    const total = F['debt.total'];
+    const total = F['debt.total'], hdo = b.after[2]?.tags.find((t) => t.rule === 'gap');
     if (year.complete && typeof total.prior === 'number') {
       const moved = cents(total.value) - cents(total.prior), six = cents(F['financing.total_securities'].value);
-      if (moved === six) { if (third) problems.push(`${fy}: a third sentence where the two agree`); continue; }
-      const f = shown(moved / 100, six / 100);
-      for (const w of [exact(total.value), exact(total.prior), f(moved / 100), f(six / 100), f(Math.abs(moved - six) / 100), 'calculated by OpenGov']) if (!third?.includes(w)) problems.push(`${fy}: “${third}” lacks ${w}`);
-    } else if (third) problems.push(`${fy}: a year in progress compares total debt with Historical Debt Outstanding`);
+      if (moved === six) { if (hdo) problems.push(`${fy}: a tag where the two agree`); continue; }
+      const f = shown(moved / 100, six / 100), d = f(Math.abs(moved - six) / 100);
+      if (!hdo || hdo.words !== `≠ ${Math.abs(moved - six) >= 1e8 ? money(Math.abs(moved - six) / 100) : d}`) { problems.push(`${fy}: the total debt row's tag is “${hdo?.words}”`); continue; }
+      for (const w of [exact(total.value), exact(total.prior), f(moved / 100), f(six / 100), d, 'calculated by OpenGov', 'published separately']) if (!bodyText(hdo.body).includes(w)) problems.push(`${fy}: “${bodyText(hdo.body)}” lacks ${w}`);
+    } else if (hdo) problems.push(`${fy}: a year in progress compares total debt with Historical Debt Outstanding`);
   }
-  none(problems, 'the sentences after the steps');
+  assert.ok(measured > 0, 'no year sets face value beside the budget measure');
+  none(problems, 'the rows after the steps');
 });
 
 test('who holds the debt and which accounts hold the rest: each list adds up to its heading or the note gives the gap, and every row is counted once', () => {
@@ -198,17 +226,30 @@ test('who holds the debt and which accounts hold the rest: each list adds up to 
       if (!/^Exactly \$[\d,.]+ \(published in billions of dollars, to one decimal: [\d.]+\) · U\.S\. Treasury, Treasury Bulletin, Table OFS-2, /.test(textOf(h.head.sheet.src))) problems.push(`${fy} holders: the heading is not the Bulletin's total held privately`);
       const end = year.complete ? fy : fy - 1;
       if (!h.note.startsWith(`Treasury's Bulletin had not published who held the debt at the end of September ${end} when OpenGov last downloaded it. This is the newest quarter it breaks down, `)) problems.push(`${fy} holders: the note does not say the Bulletin has not reached September ${end}: ${h.note}`);
-      if (sum !== head && !h.note.includes(`${fmt(sum / 100)}, ${fmt(Math.abs(sum - head) / 100)} ${sum > head ? 'more' : 'less'} than the ${fmt(head / 100)} published as the total held privately`)) problems.push(`${fy} holders: the note says “${h.note}”`);
+      if (sum !== head && !bodyText(tagIn(h, /^≠ /)?.body ?? []).includes(`${fmt(sum / 100)}, ${fmt(Math.abs(sum - head) / 100)} ${sum > head ? 'more' : 'less'} than the ${fmt(head / 100)} published as the total held privately`)) problems.push(`${fy} holders: no tag gives the gap: “${h.note}”`);
       if (h.items.some((x) => /Federal Reserve/.test(x.label)) || h.then) problems.push(`${fy} holders: a quarter that is not a year-end lists more than the private holders`);
     } else if (h) {
       const { sum, head } = check(h, `${fy} holders`, null);
       const fmt = shown(sum / 100, head / 100);
-      if (sum !== head && !h.note.includes(`Together these come to ${fmt(sum / 100)}, ${fmt(Math.abs(sum - head) / 100)} ${sum > head ? 'more' : 'less'} than the ${fmt(head / 100)} owed outside the government`)) problems.push(`${fy} holders: off by ${(sum - head) / 100} and the note says “${h.note}”`);
+      const rows = tagIn(h, /^Rows ≠ heading by /);
+      if ((sum !== head) !== Boolean(rows) || (rows && !bodyText(rows.body).includes(`Together these come to ${fmt(sum / 100)}, ${fmt(Math.abs(sum - head) / 100)} ${sum > head ? 'more' : 'less'} than the ${fmt(head / 100)} owed outside the government`))) problems.push(`${fy} holders: off by ${(sum - head) / 100} and the tag is “${rows?.words}”`);
+      // Behind its ⓘ: OFS-2 is Treasury's estimate, to $0.1 billion; which year-end, in a year in progress; the Federal Reserve's part calculated.
+      if (!h.background.startsWith("Table OFS-2 is Treasury's estimate, to the nearest $0.1 billion.")) problems.push(`${fy} holders: the ⓘ says “${h.background}”`);
+      // Headed by the quarter's end; where Debt to the Penny's day is the one before (a weekend), a tag names both.
+      const end = year.complete ? `${fy}-09-30` : `${fy - 1}-09-30`, headDay = /on (\d{4}-\d{2}-\d{2})/.exec(textOf(h.head.sheet.src))?.[1];
+      if (h.title !== 'Who holds it' || h.when !== day(end)) problems.push(`${fy} holders: the heading is “${h.title} · ${h.when}”`);
+      const two = tagIn(h, /^Holders on /);
+      if ((headDay !== end) !== Boolean(two) || (two && (two.words !== `Holders on ${short(end)} · heading on ${short(headDay)}` || !bodyText(two.body).includes(day(headDay))))) problems.push(`${fy} holders: the heading's figure is for ${headDay}, the date tag is “${two?.words}”`);
+      if (!year.complete && !h.background.includes(`Fiscal year ${fy} is not over`)) problems.push(`${fy} holders: a year in progress does not say whose year-end this is`);
       // Headed by the published amount owed outside the government, on the day the holders are for.
       if (!/^Exactly \$[\d,.]+ · U\.S\. Treasury, Debt to the Penny, debt held by the public on /.test(textOf(h.head.sheet.src))) problems.push(`${fy} holders: the heading is not Debt to the Penny's debt held by the public`);
       if (h.then) {
         const t = check(h.then, `${fy} private holders`, null), f = shown(t.sum / 100, t.head / 100);
-        if (t.sum !== t.head && !h.then.note.includes(`${f(t.sum / 100)}, ${f(Math.abs(t.sum - t.head) / 100)} ${t.sum > t.head ? 'more' : 'less'} than the ${f(t.head / 100)} published as the total held privately`)) problems.push(`${fy} private holders: the note says “${h.then.note}”`);
+        const r = tagIn(h.then, /^≠ /);
+        if ((t.sum !== t.head) !== Boolean(r) || (r && !bodyText(r.body).includes(`${f(t.sum / 100)}, ${f(Math.abs(t.sum - t.head) / 100)} ${t.sum > t.head ? 'more' : 'less'} than the ${f(t.head / 100)} published as the total held privately`))) problems.push(`${fy} private holders: the tag is “${r?.words}”`);
+        // "(rounding)" only while the gap is within half of OFS-2's last digit for each amount added and the total.
+        if (r && /\(rounding\)$/.test(r.words) !== Math.abs(t.sum - t.head) <= (h.then.items.length + (h.then.more?.sheet.list.length ?? 0) + 1) * 0.05e9 * 100) problems.push(`${fy} private holders: “${r.words}”`);
+        if (h.then.title !== 'Breakdown as of' || !h.background.includes('not yet who holds it')) problems.push(`${fy} private holders: “${h.then.title}”, and the ⓘ says “${h.background}”`);
       }
     }
     const a = blockOf(model, 'accounts');
@@ -220,15 +261,19 @@ test('who holds the debt and which accounts hold the rest: each list adds up to 
       if (twice.length) problems.push(`${fy} accounts: two rows are both called ${twice.join(', ')}`);
       if (sum !== leaves.reduce((t, r) => t + cents(r.close), 0)) problems.push(`${fy} accounts: the rows listed are not Schedule D's rows`);
       const grand = cents(ga.total.value), intra = year.figures['debt.intragov'];
-      if (sum !== grand && !a.note?.includes('The accounts listed add up to')) problems.push(`${fy} accounts: the rows miss Schedule D's grand total and the note is silent`);
+      if ((sum !== grand) !== Boolean(tagIn(a, /^Rows ≠ Schedule D by /)) || (sum !== grand && !a.note?.includes('The accounts listed add up to'))) problems.push(`${fy} accounts: the rows ${sum === grand ? 'add up to' : 'miss'} Schedule D's grand total and the tag is ${tagIn(a, /^Rows/)?.words}`);
       // Headed by what the government owed its own accounts on the same year-end; in a year in progress by Schedule D's own total, with the other named.
       const sameEnd = year.complete && intra.date.slice(0, 7) === ga.record_date.slice(0, 7);
       if (cents(a.head.sheet.value) !== cents(sameEnd ? intra.value : ga.total.value)) problems.push(`${fy} accounts: the heading is ${a.head.sheet.value}`);
       if (sameEnd && grand !== cents(intra.value)) {
         const f = shown(ga.total.value, intra.value);
-        if (!a.note?.includes(`Schedule D lists ${f(ga.total.value)}, ${f(Math.abs(ga.total.value - intra.value))} ${grand > cents(intra.value) ? 'more' : 'less'} than the ${f(intra.value)} owed to the government's own accounts`)) problems.push(`${fy} accounts: the note on Schedule D against the amount owed is “${a.note}”`);
-      }
-      if (!sameEnd && !a.note?.includes(`the government owed its own accounts ${money(intra.value)}`)) problems.push(`${fy} accounts: a year in progress does not name what was owed on the later day`);
+        const t = tagIn(a, /^Schedule D /), d = (grand - cents(intra.value)) / 100;
+        if (!t || t.words !== `Schedule D ${money(ga.total.value)}, off by ${d < 0 ? '−' : '+'}${Math.abs(d) >= 1e6 ? money(Math.abs(d)) : f(Math.abs(d))}` || !bodyText(t.body).includes(`Schedule D lists ${f(ga.total.value)}, ${f(Math.abs(ga.total.value - intra.value))} ${grand > cents(intra.value) ? 'more' : 'less'} than the ${f(intra.value)} owed to the government's own accounts`) || !bodyText(t.body).includes('Schedule D does not say what the difference is.')) problems.push(`${fy} accounts: the tag on Schedule D against the amount owed is “${t?.words}”: “${a.note}”`);
+      } else if (tagIn(a, /^Schedule D /)) problems.push(`${fy} accounts: a Schedule D tag where it is the heading's own amount`);
+      // In a year in progress: two days in one block, both named in view (the statement's, and Debt to the Penny's), and what was owed on the later.
+      const two = tagIn(a, / statement · Debt to the Penny /);
+      if (!sameEnd && (!two || two.words !== `${short(ga.record_date)} statement · Debt to the Penny ${short(intra.date)}: ${money(intra.value)}` || !bodyText(two.body).includes(`the government owed its own accounts ${money(intra.value)}`))) problems.push(`${fy} accounts: a year in progress does not name both days and what was owed on the later: “${two?.words}”`);
+      if (sameEnd && two) problems.push(`${fy} accounts: two days named where there is one`);
     }
   }
   none(problems, 'the lists');
@@ -260,7 +305,7 @@ test('every block names its day or its months, and in a year in progress each it
   for (const { year, model } of years) {
     if (!model) continue;
     for (const b of model.blocks.flatMap((x) => [x, x.then].filter(Boolean))) {
-      if (b.kind === 'bridge') { if (b.when !== year.period) problems.push(`${year.fiscal_year} ${b.id}: “${b.when}” is not the statement's period`); }
+      if (b.kind === 'bridge') { if (b.when !== (year.complete ? `FY${year.fiscal_year}` : `FY${year.fiscal_year} so far, through ${day(year.record_date, true).replace(/ \d+,/, '')}`)) problems.push(`${year.fiscal_year} ${b.id}: “${b.when}” is not the statement's fiscal year and month`); }
       else if (!DATE.test(b.when ?? '')) problems.push(`${year.fiscal_year} ${b.id}: “${b.when}” names no day`);
     }
   }
@@ -326,18 +371,27 @@ test('made-up quarter with no breakdown of private holders: the total held priva
   const h = holdersView(madeUpYear(), madeUpHolders());
   assert.deepEqual(h.items.map((x) => [x.label, x.text]), [['Privately held (not yet broken down)', '$600B'], ['Federal Reserve (calculated)', '$200B']]);
   assert.equal(h.when, 'September 30, 2030');
-  assert.match(h.note, /Together these come to the \$800B owed outside the government on September 30, 2030\. For the end of September 2030 the Bulletin gives only the total held privately, not yet who holds it\. The newest quarter it breaks down, June 2030, is below\.$/);
+  // Behind the ⓘ, in this order: OFS-2 is an estimate to $0.1 billion, the quarter not yet broken down, the Federal Reserve calculated; and here, where the rows meet the heading, that they do.
+  assert.equal(h.background, "Table OFS-2 is Treasury's estimate, to the nearest $0.1 billion. For the end of September 2030 the Bulletin gives only the total held privately, not yet who holds it. The newest quarter it breaks down, June 2030, is below. The Federal Reserve's part is calculated by OpenGov: the Bulletin gives it only together with the government's own accounts. Together these come to the $800B owed outside the government on September 30, 2030.");
+  assert.deepEqual([h.title, h.tags, h.note], ['Who holds it', [], h.background]);
   // The newest breakdown: June's nine holders under June's own published total, which they miss by $0.1 billion.
   assert.equal(h.then.when, 'June 30, 2030');
   assert.equal(h.then.head.text, '$590B');
-  assert.deepEqual([h.then.items.length, h.then.more.label], [5, '… and 4 more, which add up to']);
-  assert.match(h.then.note, /together they come to \$590,100,000,000\.00, \$100,000,000\.00 more than the \$590,000,000,000\.00 published as the total held privately\.$/);
+  assert.deepEqual([h.then.title, h.then.items.length, h.then.more.label, h.then.more.text], ['Breakdown as of', 5, '+4 more', '$100B']);
+  assert.deepEqual(h.then.tags.map((t) => [t.rule, t.words]), [['gap', '≠ $100M (rounding)']]);
+  assert.match(bodyText(h.then.tags[0].body), /^Each is given to the nearest \$0\.1 billion: together they come to \$590,100,000,000\.00, \$100,000,000\.00 more than the \$590,000,000,000\.00 published as the total held privately\.$/);
+  assert.equal(h.then.note, bodyText(h.then.tags[0].body));
+  // A gap wider than rounding could make is not called rounding.
+  const wide = madeUpHolders();
+  wide.quarters[0].text.privately_held = '580.0';
+  assert.deepEqual(holdersView(madeUpYear(), wide).then.tags.map((t) => t.words), ['≠ $10.1B']);
   // Broken down: the Federal Reserve and the nine holders, five shown and the rest added up, $0.1 billion over the heading.
   const d = holdersView(madeUpYear(), madeUpHolders({ septemberDetail: true }));
   assert.equal(d.then, null);
   assert.deepEqual(d.items.map((x) => x.text), ['$200B', '$150B', '$150B', '$100B', '$50.1B']);
   assert.equal(d.more.sheet.list.length, 5);
-  assert.match(d.note, /Together these come to \$800,100,000,000\.00, \$100,000,000\.00 more than the \$800,000,000,000\.00 owed outside the government/);
+  assert.deepEqual(d.tags.map((t) => [t.rule, t.words]), [['gap', 'Rows ≠ heading by $100M']]);
+  assert.match(bodyText(d.tags[0].body), /^Together these come to \$800,100,000,000\.00, \$100,000,000\.00 more than the \$800,000,000,000\.00 owed outside the government/);
   assert.match(textOf(d.items[0].sheet.src), /^Exactly \$200,000,000,000\.00 · calculated by OpenGov: Table OFS-2's “Federal Reserve and Government Accounts”, \$400,000,000,000\.00 \(published in billions: 400\.0\) at the end of September 2030, minus Debt to the Penny's intragovernmental holdings, \$200,000,000,000\.00 on 2030-09-30 · /);
   assert.match(textOf(d.items[1].sheet.src), /^Exactly \$150,000,000,000\.00 \(published in billions of dollars, to one decimal: 150\.0\) · U\.S\. Treasury, Treasury Bulletin, Table OFS-2, /);
   // A quarter with no Debt to the Penny day: no Federal Reserve bar, and the note says why.
@@ -345,14 +399,16 @@ test('made-up quarter with no breakdown of private holders: the total held priva
   noFed.fed = [];
   const n = holdersView(madeUpYear(), noFed);
   assert.ok(!n.items.some((x) => /Federal Reserve/.test(x.label)) && !n.more.sheet.list.some((x) => /Federal Reserve/.test(x.label)));
-  assert.match(n.note, /The Federal Reserve's part is not listed/);
-  assert.match(n.note, /\$200B less than the \$800B owed outside/);
+  // Why the rows miss the heading goes with the tag that says by how much.
+  assert.deepEqual(n.tags.map((t) => t.words), ['Rows ≠ heading by $200B']);
+  assert.match(bodyText(n.tags[0].body), /^The Federal Reserve's part is not listed: .*\$200B less than the \$800B owed outside/);
+  assert.doesNotMatch(n.background, /not listed/);
   // A quarter whose private total is not published either: nothing is printed for it as $0, and the note says what is missing.
   const bare = madeUpHolders();
   bare.quarters[1].text.privately_held = null;
   const nb = holdersView(madeUpYear(), bare);
   assert.deepEqual(nb.items.map((x) => x.label), ['Federal Reserve (calculated)']);
-  assert.match(nb.note, /It gives no amount for Holder privately_held\. Together these come to \$200B, \$600B less than the \$800B owed outside the government/);
+  assert.match(bodyText(nb.tags[0].body), /It gives no amount for Holder privately_held\. Together these come to \$200B, \$600B less than the \$800B owed outside the government/);
   // No file of holders: no block.
   assert.equal(holdersView(madeUpYear(), null), null);
 });
@@ -364,21 +420,26 @@ test('made-up year in progress: the holders are the last year-end\'s, headed by 
   year.gov_accounts.record_date = '2030-10-31';
   const h = holdersView(year, madeUpHolders(), last);
   assert.equal(h.head.sheet.value, last.figures['debt.public'].value);
-  assert.equal(h.when, "September 30, 2030, the end of fiscal year 2030: the newest year-end OpenGov has from Treasury's Bulletin");
+  assert.equal(h.when, 'September 30, 2030');
+  assert.match(h.background, /Fiscal year 2031 is not over: September 30, 2030 is the end of fiscal year 2030, the newest year-end OpenGov has from Treasury's Bulletin\./);
   assert.equal(holdersView(year, madeUpHolders(), null), null, 'without the year before there is no figure for that day to head the list');
   const a = accountsView(year);
   assert.equal(a.head.sheet.value, 199 * B);
   assert.equal(a.when, 'statement of October 31, 2030');
+  // Two days in one block: both in view.
+  assert.deepEqual(a.tags.map((t) => [t.rule, t.words, t.names]), [['date', 'Oct 31 statement · Debt to the Penny Dec 1: $210B', ['Oct 31', 'Dec 1']]]);
   assert.match(a.note, /^On December 1, 2030 the government owed its own accounts \$210B \(Debt to the Penny\)\. Schedule D gives what each account held at the close of October 2030/);
-  const lead = textOf(debtView(year, madeUpHolders(), last).lead);
-  assert.equal(lead, 'On December 1, 2030 the government owed $1.01T: $810B to lenders outside the government and $210B to its own accounts.');
+  // No lead: the split of total debt leads, headed by total debt on Debt to the Penny's day.
+  const first = debtView(year, madeUpHolders(), last).blocks[0];
+  assert.deepEqual([first.id, first.when, first.head.text, first.parts.map((p) => p.text)], ['owed', 'face value, December 1, 2030', '$1.01T', ['$810B', '$210B']]);
+  assert.equal(bridgeView(year).when, 'FY2031 so far, through Oct 2030');
   // A quarter after that year-end published (December 2030, broken down): the list is still the year-end's, the one with a figure to head it.
   const later = madeUpHolders({ septemberDetail: true });
   later.quarters.push({ ...later.quarters[1], end_of_month: '2030-12-31', issue: '2031-03-31', verify_url: 'https://example.test/ofs2/2030-12-31' });
   Object.assign(year, { record_date: '2031-02-28', period: 'October 2030 to February 2031' });
   for (const id of ['debt.total', 'debt.public', 'debt.intragov']) year.figures[id].date = '2031-03-31';
   const k = holdersView(year, later, last);
-  assert.deepEqual([k.title, k.when, k.head.sheet.value], ['Who holds the part owed outside', "September 30, 2030, the end of fiscal year 2030: the newest year-end OpenGov has from Treasury's Bulletin", last.figures['debt.public'].value]);
+  assert.deepEqual([k.title, k.when, k.head.sheet.value], ['Who holds it', 'September 30, 2030', last.figures['debt.public'].value]);
   assert.ok(debtView(year, later, last).blocks.some((b) => b.id === 'holders'));
 });
 
@@ -388,10 +449,11 @@ test('made-up year-end the Bulletin has not reached yet: the newest quarter brok
   june.quarters = june.quarters.filter((q) => q.end_of_month !== '2030-09-30');
   june.fed = [];
   const h = holdersView(madeUpYear(), june);
-  assert.deepEqual([h.id, h.title, h.when, h.head.text, h.head.sheet.label], ['holders', 'Who holds the part held privately', 'June 30, 2030', '$590B', 'Holder privately_held']);
+  assert.deepEqual([h.id, h.title, h.when, h.head.text, h.head.sheet.label], ['holders', 'Who holds the private part', 'June 30, 2030', '$590B', 'Holder privately_held']);
   assert.match(textOf(h.head.sheet.src), /^Exactly \$590,000,000,000\.00 \(published in billions of dollars, to one decimal: 590\.0\) · U\.S\. Treasury, Treasury Bulletin, Table OFS-2, estimated ownership of Treasury securities at the end of June 2030 /);
-  assert.equal(h.note, "Treasury's Bulletin had not published who held the debt at the end of September 2030 when OpenGov last downloaded it. This is the newest quarter it breaks down, June 2030: the part held privately, without the Federal Reserve. Each is given to the nearest $0.1 billion: together they come to $590,100,000,000.00, $100,000,000.00 more than the $590,000,000,000.00 published as the total held privately.");
-  assert.deepEqual([h.items.length, h.more.label, h.then], [5, '… and 4 more, which add up to', null]);
+  assert.equal(h.background, "Treasury's Bulletin had not published who held the debt at the end of September 2030 when OpenGov last downloaded it. This is the newest quarter it breaks down, June 2030: the part held privately, without the Federal Reserve.");
+  assert.equal(h.note, `${h.background} Each is given to the nearest $0.1 billion: together they come to $590,100,000,000.00, $100,000,000.00 more than the $590,000,000,000.00 published as the total held privately.`);
+  assert.deepEqual([h.items.length, h.more.label, h.then, h.tags.map((t) => t.words)], [5, '+4 more', null, ['≠ $100M (rounding)']]);
   assert.ok(!h.items.some((x) => /Federal Reserve/.test(x.label)));
   assert.ok(debtView(madeUpYear(), june).blocks.some((b) => b.id === 'holders'));
   // The newest quarter has only its totals (as the Bulletin first publishes one): the newest broken down before it.
@@ -399,12 +461,12 @@ test('made-up year-end the Bulletin has not reached yet: the newest quarter brok
   totals.quarters = [{ ...totals.quarters[0], end_of_month: '2030-03-31', verify_url: 'https://example.test/ofs2/2030-03-31' }, { ...totals.quarters[1], end_of_month: '2030-06-30' }];
   const t = holdersView(madeUpYear(), totals);
   assert.equal(t.when, 'March 31, 2030');
-  assert.match(t.note, /^Treasury's Bulletin had not published who held the debt at the end of September 2030 when OpenGov last downloaded it\. This is the newest quarter it breaks down, March 2030: /);
+  assert.match(t.background, /^Treasury's Bulletin had not published who held the debt at the end of September 2030 when OpenGov last downloaded it\. This is the newest quarter it breaks down, March 2030: /);
   // The year in progress after it: the same list, for the year-end before it.
   const now = madeUpYear();
   Object.assign(now, { fiscal_year: 2031, complete: false, record_date: '2030-10-31', period: 'October 2030 only' });
   for (const id of ['debt.total', 'debt.public', 'debt.intragov']) now.figures[id].date = '2030-12-01';
-  assert.match(holdersView(now, june, madeUpYear()).note, /^Treasury's Bulletin had not published who held the debt at the end of September 2030 when OpenGov last downloaded it\. This is the newest quarter it breaks down, June 2030: /);
+  assert.match(holdersView(now, june, madeUpYear()).background, /^Treasury's Bulletin had not published who held the debt at the end of September 2030 when OpenGov last downloaded it\. This is the newest quarter it breaks down, June 2030: /);
   // A year-end the file skips, with later quarters in it, is not one still to come: no list, and nothing said about publishing.
   const gap = madeUpHolders();
   gap.quarters = [gap.quarters[0], { ...gap.quarters[1], end_of_month: '2030-12-31' }];
@@ -431,9 +493,13 @@ test('made-up accounts: a row named only "Treasury Securities" or "Other" takes 
   assert.deepEqual([...sl.items, ...(sl.more?.sheet.list ?? [])].map((x) => x.label).filter((l) => /^Other/.test(l)).sort(), ['Other accounts (federal funds), line 2', 'Other accounts (federal funds), line 3']);
   assert.match(a.items[0].sheet.desc, /Published as “Treasury Securities” under “Civil Service Retirement and Disability Fund”, in the trust funds part of Schedule D\./);
   assert.equal(a.note, "Schedule D lists $199B, $1.00B less than the $200B owed to the government's own accounts. Schedule D does not say what the difference is.");
+  assert.deepEqual(a.tags.map((t) => [t.rule, t.words, bodyText(t.body)]), [['gap', 'Schedule D $199B, off by −$1.00B', a.note]]);
+  assert.equal(a.background, null);
   const short = madeUpYear();
   short.gov_accounts.rows = short.gov_accounts.rows.filter((r) => r.line !== 2);
   assert.match(accountsView(short).note, /^The accounts listed add up to \$190B, \$9\.00B less than the \$199B Schedule D gives as its grand total\./);
+  assert.deepEqual(accountsView(short).tags.map((t) => t.words), ['Rows ≠ Schedule D by $9.00B', 'Schedule D $199B, off by −$1.00B']);
+  assert.deepEqual([a.more, accountsView(short).items.length], [null, 4]);
   const none = madeUpYear();
   none.gov_accounts = null;
   assert.equal(accountsView(none), null);
@@ -445,20 +511,36 @@ test('made-up Table 6: the steps close on line 16; a gap is named in dollars wit
   const b = bridgeView(year);
   assert.equal(b.title, 'Why debt held by the public rose more than the deficit');
   assert.deepEqual(b.steps.map((s) => `${s.sign}${s.text}`), ['$100B', '+$20.0B', '+$5.00B', '+$10.0B', '−$15.0B', '−$2.00B']);
-  assert.equal(b.note, null);
-  assert.equal(textOf(b.sentences[0]), "At face value, debt held by the public rose by $117B (line 4), $1.00B less than the $118B the budget counts. The budget's measure counts Treasury securities net of their premium and discount, adds securities other agencies issue, and takes away what government accounts hold, net of its discount.");
-  assert.equal(textOf(b.sentences[1]), "Debt owed to the government's own accounts rose by $0 (line 5), and total debt rose by $117B (line 6).");
-  assert.match(textOf(b.sentences[2]), /^Historical Debt Outstanding's two year-end figures, \$1,000,000,000,000\.00 on 2030-09-30 less \$880,000,000,000\.00 a year earlier, give a change of \$120B \(calculated by OpenGov\), \$3\.00B more than Table 6's \$117B\./);
+  // The steps close: no tag, and behind the ⓘ only what Table 6 is.
+  assert.deepEqual([b.tags, b.note, b.when], [[], b.background, 'FY2030']);
+  assert.match(b.background, /^Table 6 of the Monthly Treasury Statement gives the deficit \(its line 49\) and five other amounts/);
+  // The three rows after the steps, each a published line with its sign; a tag names both measures, another the other change in total debt.
+  assert.deepEqual(b.after.map((a) => [a.label, a.text, a.sheet.value, a.tags.map((t) => [t.rule, t.words])]), [
+    ['At face value', '+$117B', 117 * B, [['measure', 'Face value +$117B · budget measure +$118B']]],
+    ['Owed to its own accounts', '+$0', 0, []],
+    ['Total debt', '+$117B', 117 * B, [['gap', '≠ $3.00B']]],
+  ]);
+  assert.equal(bodyText(b.after[0].tags[0].body), "At face value, debt held by the public rose by $117B (line 4), $1.00B less than the $118B the budget counts. The budget's measure counts Treasury securities net of their premium and discount, adds securities other agencies issue, and takes away what government accounts hold, net of its discount.");
+  assert.match(bodyText(b.after[2].tags[0].body), /^Historical Debt Outstanding's two year-end figures, \$1,000,000,000,000\.00 on 2030-09-30 less \$880,000,000,000\.00 a year earlier, give a change of \$120B \(calculated by OpenGov\), \$3\.00B more than Table 6's \$117B\. The two are published separately\.$/);
+  assert.deepEqual(sheetsIn({ blocks: [b] }).slice(-3), b.after.map((a) => a.sheet));
+  // Face value and the budget's measure the same: no tag, and the ⓘ says so.
+  const level = madeUpYear();
+  level.figures['financing.held_by_public'].value = 118 * B;
+  assert.deepEqual(bridgeView(level).after[0].tags, []);
+  assert.match(bridgeView(level).background, /At face value, debt held by the public rose by the same amount \(line 4\)\.$/);
   // Line 16 a little off the six amounts, as Treasury's own table was in one saved year.
   year.figures[BRIDGE_END].value = 118 * B + 2808672.21;
   year.validations = [{ check_id: 'internal.mts6.49', name: 'Table 6: line 49 equals line 47 plus line 48', status: 'known', diff: 2808672.21 }];
-  assert.equal(bridgeView(year).note, 'The six amounts add up to $118,000,000,000.00, $2,808,672.21 less than line 16, $118,002,808,672.21. Table 6 itself does not add up in this statement: OpenGov\'s check “Table 6: line 49 equals line 47 plus line 48” finds it $2,808,672.21 out.');
+  const t6 = bridgeView(year);
+  assert.deepEqual(t6.tags.map((t) => [t.rule, t.words]), [['gap', 'Table 6 off by $2.81M']]);
+  assert.equal(bodyText(t6.tags[0].body), 'The six amounts add up to $118,000,000,000.00, $2,808,672.21 less than line 16, $118,002,808,672.21. Table 6 itself does not add up in this statement: OpenGov\'s check “Table 6: line 49 equals line 47 plus line 48” finds it $2,808,672.21 out.');
+  assert.equal(t6.note, `${t6.background} ${bodyText(t6.tags[0].body)}`);
   // Table 6's deficit $24.30 off the headline's.
   const off = madeUpYear();
   off.figures['financing.deficit'].value = 100 * B - 24.3;
   off.figures[BRIDGE_END].value = 118 * B - 24.3;
-  assert.equal(bridgeView(off).note, 'Table 6 starts from $99,999,999,975.70 (its line 49), $24.30 less than the $100,000,000,000.00 at the top of the page, which Table 5 of the same statement gives. The two tables are published separately, and OpenGov has not found why they differ.');
-  assert.match(bridgeView(off).steps[0].sheet.desc, /The deficit at the top of the page, from Table 5 of the same statement, is \$100,000,000,000\.00/);
+  assert.deepEqual(bridgeView(off).tags.map((t) => [t.rule, t.words, bodyText(t.body)]), [['gap', 'Table 6 starts ≠ Table 5 by $24.30', 'Table 6 starts from $99,999,999,975.70 (its line 49), $24.30 less than the $100,000,000,000.00 deficit that Table 5 of the same statement gives (Borrowed, on Overview). The two tables are published separately, and OpenGov has not found why they differ.']]);
+  assert.match(bridgeView(off).steps[0].sheet.desc, /The deficit Table 5 of the same statement gives \(Borrowed, on Overview\) is \$100,000,000,000\.00; the tag under the steps gives the difference\./);
   // A surplus, and borrowing that falls.
   const surplus = madeUpYear();
   surplus.figures['financing.deficit'].value = -50 * B;
@@ -474,7 +556,7 @@ test('made-up Table 6: the steps close on line 16; a gap is named in dollars wit
   const d = bridgeView(down);
   assert.deepEqual(d.steps.slice(1, 4).map((x) => `${x.sign} ${x.label} ${x.text}`), ['− Repaid on federal loans, more than was lent $20.0B', '+ Label of financing.guaranteed_loans $5.00B', "− Taken from Treasury's cash and other assets $10.0B"]);
   assert.deepEqual(d.steps.slice(1, 4).map((x) => [x.sheet.label, x.sheet.value]), [['Net lending through federal loan programs', -20 * B], ['Label of financing.guaranteed_loans', 5 * B], ["Change in Treasury's cash and other assets", -10 * B]]);
-  assert.equal(d.note, null);
+  assert.deepEqual([d.tags, d.note], [[], d.background]);
   assert.deepEqual(b.steps.slice(1, 4).map((x) => x.label), ['Label of financing.direct_loans', 'Label of financing.guaranteed_loans', 'Label of financing.cash_and_other_assets'], 'above zero the published label');
   // A sum of rows is labelled calculated, with its lines.
   assert.equal(textOf(b.steps[3].sheet.src), 'Exactly $10,000,000,000.00 · calculated by OpenGov: 3 published rows added together (lines 41 + 42 + 45) · U.S. Treasury, Monthly Treasury Statement, Table 6, change over October 2029 to September 2030 · statement dated 2030-09-30 · see the 3 published rows ↗');
@@ -486,8 +568,9 @@ test('made-up year without Table 6: no steps, and the pop-up behind "Borrowed" e
   const words = (desc) => textOf(desc);
   const withSix = gapSheet(year);
   assert.ok(Array.isArray(withSix.desc));
-  assert.match(words(withSix.desc), /Total debt rose by a different amount, \$120B, in the same year\. Table 6 of the same statement shows why: besides the deficit, the largest amounts were loans made through federal programs \(\+\$20\.0B\) and interest owed but not yet paid, and other liabilities \(−\$15\.0B\)\. See The debt below\.$/);
-  assert.deepEqual(withSix.desc.filter((x) => typeof x !== 'string').map((a) => [a.tag, a.attrs.href, a.textContent]), [['a', '#debt', 'The debt']]);
+  assert.match(words(withSix.desc), /Total debt rose by a different amount, \$120B, in the same year\. Table 6 of the same statement shows why: besides the deficit, the largest amounts were loans made through federal programs \(\+\$20\.0B\) and interest owed but not yet paid, and other liabilities \(−\$15\.0B\)\. Open the Debt tab\.$/);
+  // The link opens the Debt tab for the pop-up's own year, whichever year is on show.
+  assert.deepEqual(withSix.desc.filter((x) => typeof x !== 'string').map((a) => [a.tag, a.attrs.href, a.textContent]), [['a', `#/debt?fy=${year.fiscal_year}`, 'Open the Debt tab']]);
   for (const id of Object.keys(year.figures)) if (id.startsWith('financing.')) delete year.figures[id];
   assert.equal(bridgeView(year), null);
   assert.ok(!debtView(year).blocks.some((b) => b.kind === 'bridge'));
@@ -514,6 +597,9 @@ test('made-up parts that do not add up to total debt, and a year-end on a weeken
   const b = owedView(year);
   assert.equal(b.when, 'face value, September 27, 2030');
   assert.equal(b.note, "The two parts add up to $999,999,999,995.00, $5.00 less than the $1,000,000,000,000.00 of total debt. Total debt is the figure for September 30, 2030. The two parts are Debt to the Penny's for September 27, 2030, the last day before it that Debt to the Penny gives.");
+  // Both in view: the gap in dollars (to the cent below a million), and both days.
+  assert.deepEqual(b.tags.map((t) => [t.rule, t.words, t.names ?? null]), [['gap', '≠ $5.00', null], ['date', 'Parts on Sep 27 · total on Sep 30', ['Sep 27', 'Sep 30']]]);
+  assert.equal(b.background, null);
   // The pop-ups of the parts are Debt to the Penny's, and do not call themselves total debt.
   assert.deepEqual(b.parts.map((p) => textOf(p.sheet.src)), [
     'Exactly $799,999,999,995.00 · U.S. Treasury, Debt to the Penny, debt held by the public on 2030-09-27 · ',

@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-13T09:41:39.786Z",
+ "fetched_at": "2026-12-13T17:32:24.087Z",
  "latest_statement": "2026-11-30",
  "files": [
   {
@@ -11,7 +11,7 @@
    "sha256": "f6f4e1f94c17f15c6de22ae6bc51a8848d1ff2fc3b545a9b13660c20049879c9",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2015-09-30.json",
@@ -22,7 +22,7 @@
    "sha256": "7313191446310d20e5b1a3e3b1db0f2001767e2ddbc0edcd4cfbe1667fdedef8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2015-09-30.json",
@@ -33,7 +33,7 @@
    "sha256": "5924f31c828ae05d67a45bef16ddad2a80ee0b0a8c722dd749fb8830214fbbc0",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2015-09-30.json",
@@ -44,7 +44,7 @@
    "sha256": "b3688935560aeb5c36845b28b1a9b9a0731d33d32adfc3eda174db3fb6ef0825",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2015-09-30.json",
@@ -55,7 +55,7 @@
    "sha256": "3ea4c82c38064da7b5ac5f01fc6751a744a45f908f740f16f4d48da4df240b4d",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2015-09-30.json",
@@ -66,7 +66,7 @@
    "sha256": "cc42ab94199ce5dfce44558da0d55937598c900b8576f50cc9dc1db2552f9bfa",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2015-09-30.json",
@@ -77,7 +77,7 @@
    "sha256": "8b0ffbbdc38f1ec1e545d145a47a64ef586ff205289acc703e7edba8da1ed6a8",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2016-09-30.json",
@@ -88,7 +88,7 @@
    "sha256": "04f3d2fb6d8a3210bc3078dde8f6b4818c98818cdabf3446960d5f0a6245ab3b",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2016-09-30.json",
@@ -99,7 +99,7 @@
    "sha256": "7a360bb4ff77536423cb4211b6c1d1b65a6bc0f47830105432f70c608c8ef099",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2016-09-30.json",
@@ -110,7 +110,7 @@
    "sha256": "032a8fdbe453f5047d2b2fefa52c3408d85fa977b3534b92a4edf50d5a5b5b04",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2016-09-30.json",
@@ -121,7 +121,7 @@
    "sha256": "cf3ae09ca619e9eff5a072f2e30b147c265d1e9f06c03b145d9fd1b65d5f5f6f",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2016-09-30.json",
@@ -132,7 +132,7 @@
    "sha256": "29e47cdf2bb47afb1c57a51b2c05310e9413f31ca41c3fa5ed9b9b7463e04294",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2016-09-30.json",
@@ -143,7 +143,7 @@
    "sha256": "14f1b111b81eccd7ed5d8fc8f4b6b35921e9f90d0a1dd089fefd8b8754224d7c",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2016-09-30.json",
@@ -154,7 +154,7 @@
    "sha256": "4efcd35ac1328c42afe2bf029fb8985d49ff04679c10e030f54acb16265593f2",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2017-09-30.json",
@@ -165,7 +165,7 @@
    "sha256": "fdcc6326c0f525768cfcf46fa48b2b624cee99899565131e8961a488106053ce",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2017-09-30.json",
@@ -176,7 +176,7 @@
    "sha256": "8be62aacb3fbf3c178a2a9d52a2551fc91ee30a09279367dd1632ebdb6f3a660",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2017-09-30.json",
@@ -187,7 +187,7 @@
    "sha256": "3670143c91c6b517b1770ed0c79a7cca4fd235abd4bd4a6ed894f3b4759b7db9",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2017-09-30.json",
@@ -198,7 +198,7 @@
    "sha256": "c94240b1b0333a4d10fa72c486866b3f2ab328499bde1e6099af9f87ed4172a0",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2017-09-30.json",
@@ -209,7 +209,7 @@
    "sha256": "9f97645469cee606b65c315ce63faf04782f6eb7162ddcba3593c036189b7704",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2017-09-30.json",
@@ -220,7 +220,7 @@
    "sha256": "7666539f0ddfdec805b2638af6436db9d5a8c5ebc467675028e39bdca9c6fbad",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2017-09-30.json",
@@ -231,7 +231,7 @@
    "sha256": "d74cb233e9d2e8f6e06bd6bdade4b01c6f4a64d5ab3d7124f136aa2118519b6a",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2018-09-30.json",
@@ -242,7 +242,7 @@
    "sha256": "e442aaa64c51a00c7a316200cd7caffe84a645f84a73eeeac87accc0c9a1a834",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2018-09-30.json",
@@ -253,7 +253,7 @@
    "sha256": "2fdf883bbfb76931c28e4eee4f2084f191e489a9af48d8873bdedde2cb637bfb",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2018-09-30.json",
@@ -264,7 +264,7 @@
    "sha256": "d7397cfd273740d53ce9ba9f884bdd1d6a4b0c1ed63720ae559d9e3f10480beb",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2018-09-30.json",
@@ -275,7 +275,7 @@
    "sha256": "1e3672c8fb459e1a0a71b7d6ef31f12170df2ec6cbac2dbc263b7da3437788e7",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2018-09-30.json",
@@ -286,7 +286,7 @@
    "sha256": "1f9691c374fc326c6e14f1fa6dd1ff04a9210aab103fb82fdeebcbef9b2f1fb8",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2018-09-30.json",
@@ -297,7 +297,7 @@
    "sha256": "6720455ae9d88a22e814270b3fbbd1052b93cbcfcdb7b5bca219c612e1465974",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2018-09-30.json",
@@ -308,7 +308,7 @@
    "sha256": "29e9a27fd8ef42711929664471a7bc6b7e9b0b6c0be6aa162cc090acc2a6522e",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2019-09-30.json",
@@ -319,7 +319,7 @@
    "sha256": "0c130e0adf6e3eaa03c46b044db88e080992a97982c7e4e2e089da2483f09284",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2019-09-30.json",
@@ -330,7 +330,7 @@
    "sha256": "9d4ce7b638a9ed070b09b04c9ebc387139324016e96b31b398891d045120ecec",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2019-09-30.json",
@@ -341,7 +341,7 @@
    "sha256": "22eebee42fa8355984835878000c76b9735696b47bdb6f3d3a3dcd09fc82d659",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2019-09-30.json",
@@ -352,7 +352,7 @@
    "sha256": "a77edfd8ff3224699c5e622115671c41798de2a2b5f835103e4a1bfaee1a4bda",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2019-09-30.json",
@@ -363,7 +363,7 @@
    "sha256": "658de5afcac3acc621392fb964687a18a6f06a8757231eb4b03207b0a3392ac9",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2019-09-30.json",
@@ -374,7 +374,7 @@
    "sha256": "1d0263f15a7d29971b92824556a4388d457edff65eda0dab16f57e2e36b069bd",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2019-09-30.json",
@@ -385,7 +385,7 @@
    "sha256": "fcccb3a894aabc14b50f8b5b54f7713c94ce900b6edb3210c4154685414c5669",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2020-09-30.json",
@@ -396,7 +396,7 @@
    "sha256": "649cb94a271d25e329ba4c15705ce6694403a6f6c92d416b3b73fd09e09e6327",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2020-09-30.json",
@@ -407,7 +407,7 @@
    "sha256": "50815741309302f0878ed5bba93267d76442933aefc4b9e81606d707569afad8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2020-09-30.json",
@@ -418,7 +418,7 @@
    "sha256": "e9cc84cd8230c0dbf7bc800ac136007ef19883a088a0d0264e4fad30f31d3e42",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2020-09-30.json",
@@ -429,7 +429,7 @@
    "sha256": "8276c802d8d04ea93e66945bea0280c00eb9c121af3bd85f1396f332e45513e1",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2020-09-30.json",
@@ -440,7 +440,7 @@
    "sha256": "667d560069fdc9f66d826bd497e7663f7951b8ab0b61ff05d75a19ef3a725390",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2020-09-30.json",
@@ -451,7 +451,7 @@
    "sha256": "10dde78189529f16de6ce55e76a9c0f3470ad91f32202f3b2d4940c829802b6c",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2020-09-30.json",
@@ -462,7 +462,7 @@
    "sha256": "d8165a1fee31c524aa70e93c8cb30c7399d33b9a6d8be40112b931585769600a",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2021-09-30.json",
@@ -473,7 +473,7 @@
    "sha256": "3c063462d751e93a96d46f7f5b963345a04b9f666271dfa470463641c5ba0a6e",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2021-09-30.json",
@@ -484,7 +484,7 @@
    "sha256": "0a2d5e0d5d73a9ecadf8f05effc36f15a01be29c9211c91929c408ad871da89e",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2021-09-30.json",
@@ -495,7 +495,7 @@
    "sha256": "d8255b16db63866274e67abcd3116cc908eb3f2aee755db9eeb2f0bfcfedc0fd",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2021-09-30.json",
@@ -506,7 +506,7 @@
    "sha256": "71cd5b77b45758ac3912384135656ccf9ea5533c014de9efa739ab53ad45510f",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2021-09-30.json",
@@ -517,7 +517,7 @@
    "sha256": "14b5fe5b0d5ce06c04e977b2dd771c715d59fbbf9ccdaeb32c82778497379ec4",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2021-09-30.json",
@@ -528,7 +528,7 @@
    "sha256": "9c20eeaaa5521180c770ee3c2cf8dacdbd79e5469cc5edeef46e8d1c8da8c67a",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2021-09-30.json",
@@ -539,7 +539,7 @@
    "sha256": "ab44205665cb3dd19d684165d900b2a2da63701c0186023b17e4443d0f67f9fd",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2022-09-30.json",
@@ -550,7 +550,7 @@
    "sha256": "39f74ee1dd9e37fb969fadd50e11364c9bf7051268a80d0c3c9754c4652ff8d4",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2022-09-30.json",
@@ -561,7 +561,7 @@
    "sha256": "1f2a57fc886c817a750b220424c4765a0272a558d70d7eb79429a5d09c08ad70",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2022-09-30.json",
@@ -572,7 +572,7 @@
    "sha256": "66e5f45f60b8eb60e9a8b091d3473a060397de85afb3713ed730fac80baf4714",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2022-09-30.json",
@@ -583,7 +583,7 @@
    "sha256": "d2f7525620bb8562d8e58c6e01ae835b511f01dffff4b31187a58c7408732f37",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2022-09-30.json",
@@ -594,7 +594,7 @@
    "sha256": "3ad1f071e3a0ad37cd34d9686e7182ffebf21d8dac3ad23616a1f0b19e386641",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2022-09-30.json",
@@ -605,7 +605,7 @@
    "sha256": "2b56089b71f1d3fb6a99f4e91d1210a6e7b3f6aab9108c4ae69bc20fe23c2601",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2022-09-30.json",
@@ -616,7 +616,7 @@
    "sha256": "d9bc1e06447811fc94841f9ad8f471b9362a1d6405e201a292f2f45ac7895644",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2023-09-30.json",
@@ -627,7 +627,7 @@
    "sha256": "e3fb89572615adbb015547675cbefc2b653d77c72827c36d35f6df09c9b8b681",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2023-09-30.json",
@@ -638,7 +638,7 @@
    "sha256": "27fea13d486cb2d545065cec41a0a779a5dac46a4db2f13c66e658ecb94fe661",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2023-09-30.json",
@@ -649,7 +649,7 @@
    "sha256": "4c6b679119c2a1b38651fe862a47926f522afc2fa967dc95bbcf7ce0f7c034b9",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2023-09-30.json",
@@ -660,7 +660,7 @@
    "sha256": "552b4668567edf0e3cebae8eae081ad5077f5e297250d5c50f70415c22f66e29",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2023-09-30.json",
@@ -671,7 +671,7 @@
    "sha256": "56e11db7055886ed448b78952c435951758bf4f3bab4e348bc44923cd4e50b01",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2023-09-30.json",
@@ -682,7 +682,7 @@
    "sha256": "66e79aeaed75575763a078ed4b745caf4e3e81014212f52ecb69b5561c462087",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2023-09-30.json",
@@ -693,7 +693,7 @@
    "sha256": "dc444ababcfc4f89e5b7e3d72351e92456d204296c40bb87a306d9f3288b9ce8",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2024-09-30.json",
@@ -704,7 +704,7 @@
    "sha256": "bbadef965736efabe59612984f14dde5843d10db6b2d0b448dbb456e9978b20a",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2024-09-30.json",
@@ -715,7 +715,7 @@
    "sha256": "4747a608c6b2538b5b422ce603d10d474cc14831b9eb56685a688e46ae37ac25",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2024-09-30.json",
@@ -726,7 +726,7 @@
    "sha256": "7e499239274f97d020eeb7e9a299435bfef3d997bc6a5819f9698dcd3b5188c6",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2024-09-30.json",
@@ -737,7 +737,7 @@
    "sha256": "b3d1dafb7b3aa9a589c5882a617ea5fd405f117ac9155d5e725ad87f0aef2cfa",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2024-09-30.json",
@@ -748,7 +748,7 @@
    "sha256": "de87ffaaaff2ec156f497ccc22fc304132843a46bf60446f7a3a77fa9b433a00",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2024-09-30.json",
@@ -759,7 +759,7 @@
    "sha256": "31cce0972b4ceac2647cbcf600f1771974f238a457c00d6515f03f9a59773400",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2024-09-30.json",
@@ -770,7 +770,7 @@
    "sha256": "0a69ba161c4c7c95a4e09b586403a0f0329d7950c15fe3bc0a05d231f24ab20a",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2025-09-30.json",
@@ -781,7 +781,7 @@
    "sha256": "71d8541ba499672a2241cc8d2417e9d12d179ab5e1856b8d8eee804c9abd9597",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2025-09-30.json",
@@ -792,7 +792,7 @@
    "sha256": "9449fbf9c3da6e53b1a04e13bce7a53898e5ecaf8cbc03c98ab55ccbddc49fd8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2025-09-30.json",
@@ -803,7 +803,7 @@
    "sha256": "bf017c168c6c81e5066d91d0ecd0bae9ea797204fd2c484cbb6275e1d01009eb",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2025-09-30.json",
@@ -814,7 +814,7 @@
    "sha256": "6ee55d9ba6cd39b97b4c4099ce68f0e7abff62fc4043d39b6875bf862cc8375b",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2025-09-30.json",
@@ -825,7 +825,7 @@
    "sha256": "aab0598d8b1532c152ea57575463dc63ea54033666d268e31cccdb119e643df9",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2025-09-30.json",
@@ -836,7 +836,7 @@
    "sha256": "68acac866a3528ad909dea699df50a9bbe46d3a276a70f90fbf664372c757814",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2025-09-30.json",
@@ -847,7 +847,7 @@
    "sha256": "18c7a821a49beebeb367f8759aa96bb6039010cdde4dbd8939f75a888205a28b",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2026-09-30.json",
@@ -858,7 +858,7 @@
    "sha256": "b94887b0e48f1772dc2ed74c629eef3d22abf73b8a2e5451109b7772e51560ff",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2026-09-30.json",
@@ -869,7 +869,7 @@
    "sha256": "5f4b5e653882e28a4ebd58344ba072797988808a55d94b6d10a8e60621318f38",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2026-09-30.json",
@@ -880,7 +880,7 @@
    "sha256": "84daff5d231ae04bc6a529ca5db7d9760ce8a77c8eee6b6b9742b80c813c604a",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2026-09-30.json",
@@ -891,7 +891,7 @@
    "sha256": "05a095099d2450a7089a3b821ff0a6bdb66c0f62862b8e42840986da461c0782",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2026-09-30.json",
@@ -902,7 +902,7 @@
    "sha256": "16ae7300ea1633e241a11dcf8a1c71d7370d5af3cf050fb36b0be77af7828a14",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2026-09-30.json",
@@ -913,7 +913,7 @@
    "sha256": "3c37f46a5ca9a0cde1521a2e0eda028cc632ffea6526e870b343fab61ee405e0",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2026-09-30.json",
@@ -924,7 +924,7 @@
    "sha256": "692999488e51f82b4d4620432df01e809764d670bad2e3f6a5543f3fbf6a7908",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_9/2026-11-30.json",
@@ -935,7 +935,7 @@
    "sha256": "848e5058488c5f1983dd26e83247d19f450aabf7d056af63df16333e68ed9b91",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_5/2026-11-30.json",
@@ -946,7 +946,7 @@
    "sha256": "c2d1134a6bd7844b35d24e2e36953330cd72eb805601d5f0bed92bbdfeb5159a",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_1/2026-11-30.json",
@@ -957,7 +957,7 @@
    "sha256": "eee8f79bd9406fa9e52f19d80c056c26cf4ade4aeebe7cd8c6ac38b73809b06e",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6/2026-11-30.json",
@@ -968,7 +968,7 @@
    "sha256": "f7907d7dcf8c0125fa140862b9f18eb0b8f962e26861c6a6a0de5784e0b33f23",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_6d/2026-11-30.json",
@@ -979,7 +979,7 @@
    "sha256": "3373ca155ae6075a42fd047cb8c667cbd99889e82a30661572e6074bfc75a6b3",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/mts_table_8/2026-11-30.json",
@@ -990,7 +990,7 @@
    "sha256": "0831ae83ebc307d15fbbb077f033c2eaece0e67fc50a233007a885c68b994585",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/interest_expense/2026-11-30.json",
@@ -1001,7 +1001,7 @@
    "sha256": "73d32cef8072f722a9c3186bc7d125f6d9988a6838c7ed60457de623147c7ee9",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2015.json",
@@ -1012,7 +1012,7 @@
    "sha256": "b66e1bb01e6ca9b66131236ddfe461e88efeaca3b6f1d03a475cb0c22c21aca3",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2016.json",
@@ -1023,7 +1023,7 @@
    "sha256": "71be5f997fe30d42e2a106a96ee3024afe260c369bea6fd1dce4e95f39fc6fcb",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2017.json",
@@ -1032,9 +1032,9 @@
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
    "sha256": "5424c01dd4a49d126c3e9b6f9ca5382ae69df2cb51bd8c04c92cb9075e988509",
-   "changed_at": "2026-12-13T09:41:39.786Z",
-   "downloaded_at": "2026-12-13T09:41:39.786Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "changed_at": "2026-12-13T17:32:24.087Z",
+   "downloaded_at": "2026-12-13T17:32:24.087Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2018.json",
@@ -1045,7 +1045,7 @@
    "sha256": "cf2104e7ca81c2d2125bdaa114b944b01acac35d18c44574a7d8d2300c1dd012",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2019.json",
@@ -1056,7 +1056,7 @@
    "sha256": "37d010eccd780d223e179f24cef844b3cfadafd68ab642cdd84d085a3b81146b",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2020.json",
@@ -1067,7 +1067,7 @@
    "sha256": "0e9fafa10c62bafccb76d36b038ded76820fad7dd67d40e1dffee038b800449e",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2021.json",
@@ -1078,7 +1078,7 @@
    "sha256": "36ae507ce48c37568c06c1fdca696c5201738de1ef08762492326a6f6bbe3d0e",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2022.json",
@@ -1089,7 +1089,7 @@
    "sha256": "849d17dcfdf41842b20eb61d683cbc7e7893ad71bca5727c7c672877f9743885",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2023.json",
@@ -1098,9 +1098,9 @@
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
    "sha256": "44fa6dbc6488adf5a78c64d89c0669cf9d922085a329f8eee259c65c4c138330",
-   "changed_at": "2026-12-13T09:41:39.786Z",
-   "downloaded_at": "2026-12-13T09:41:39.786Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "changed_at": "2026-12-13T17:32:24.087Z",
+   "downloaded_at": "2026-12-13T17:32:24.087Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2024.json",
@@ -1109,9 +1109,9 @@
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
    "sha256": "b78469f87b08924f209c6a38ca4f59bd633eb1606ce90f51fc773db996e0cc13",
-   "changed_at": "2026-12-13T09:41:39.786Z",
-   "downloaded_at": "2026-12-13T09:41:39.786Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "changed_at": "2026-12-13T17:32:24.087Z",
+   "downloaded_at": "2026-12-13T17:32:24.087Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2025.json",
@@ -1120,9 +1120,9 @@
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
    "sha256": "035bcfda1f4ddf4194b7fdf2d2d9f065923e4244f7ebc49e719b9d5d7e8a9d63",
-   "changed_at": "2026-12-13T09:41:39.786Z",
-   "downloaded_at": "2026-12-13T09:41:39.786Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "changed_at": "2026-12-13T17:32:24.087Z",
+   "downloaded_at": "2026-12-13T17:32:24.087Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2026.json",
@@ -1131,9 +1131,9 @@
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
    "sha256": "602f123e3739b27c02b8034ea28546b1a81042bea0c35aa4c0a59ffcc3153b92",
-   "changed_at": "2026-12-13T09:41:39.786Z",
-   "downloaded_at": "2026-12-13T09:41:39.786Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "changed_at": "2026-12-13T17:32:24.087Z",
+   "downloaded_at": "2026-12-13T17:32:24.087Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_states/2027.json",
@@ -1142,9 +1142,9 @@
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_geography/",
    "rows": 56,
    "sha256": "4c842c347bdfed3edf929491e3c8e2ab341553d98899dc821f86a56f967e5c83",
-   "changed_at": "2026-12-13T09:41:39.786Z",
-   "downloaded_at": "2026-12-13T09:41:39.786Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "changed_at": "2026-12-13T17:32:24.087Z",
+   "downloaded_at": "2026-12-13T17:32:24.087Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2017.json",
@@ -1152,10 +1152,10 @@
    "record_date": "2017",
    "url": "https://api.usaspending.gov/api/v2/spending/",
    "rows": 5413,
-   "sha256": "ae3309074b0fba710839570968f6e10644f830cee5712ca76db19ddbfcc81ffb",
-   "changed_at": "2026-11-28T22:39:34.580Z",
-   "checked_at": "2026-11-28T22:39:34.580Z",
-   "downloaded_at": "2026-11-28T22:39:34.580Z"
+   "sha256": "12b3cfdcaa5909a084c4caacb911c5a9a45e841a657b061c4326be049427c70c",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T01:31:32.949Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2018.json",
@@ -1163,10 +1163,10 @@
    "record_date": "2018",
    "url": "https://api.usaspending.gov/api/v2/spending/",
    "rows": 5289,
-   "sha256": "8353dd41a3e2527f8ebe27851276cc2ee541eb6304c9cb39e4e008e25e54435d",
-   "changed_at": "2026-11-28T22:39:34.580Z",
-   "checked_at": "2026-11-28T22:39:34.580Z",
-   "downloaded_at": "2026-11-28T22:39:34.580Z"
+   "sha256": "181dd6905a7ffa3c95016a0e39b3615491f8359bfb1bce451a7d18f101f2a420",
+   "changed_at": "2026-12-12T23:40:51.614Z",
+   "downloaded_at": "2026-12-12T23:40:51.614Z",
+   "checked_at": "2026-12-12T23:40:51.614Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2019.json",
@@ -1174,32 +1174,32 @@
    "record_date": "2019",
    "url": "https://api.usaspending.gov/api/v2/spending/",
    "rows": 5470,
-   "sha256": "c8435ffcbd9393d1a78f272665273717877cedff3e11e9bc3702c0f34312d99c",
-   "changed_at": "2026-11-28T21:23:40.662Z",
-   "checked_at": "2026-11-28T21:23:40.662Z",
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "sha256": "2404ac95bbd8efb97cd5b536c7b8da8df80357f2729a4a862b5778b3a616303e",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2020.json",
    "source": "usaspending_explorer",
    "record_date": "2020",
    "url": "https://api.usaspending.gov/api/v2/spending/",
-   "rows": 5395,
-   "sha256": "04b4f3c00b49e7916bbb1fe699e5c1aa7c016e359ad5a4ccf0327667edff4112",
-   "changed_at": "2026-12-12T13:40:54.664Z",
-   "downloaded_at": "2026-11-28T21:23:40.662Z",
-   "checked_at": "2026-11-28T21:23:40.662Z"
+   "rows": 5425,
+   "sha256": "5f2fda9d09c6095cc6f9f3d86511344383ed3dc610b3f42d065af71ab3db8e5d",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T21:02:09.339Z",
+   "checked_at": "2026-12-12T21:02:09.339Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2021.json",
    "source": "usaspending_explorer",
    "record_date": "2021",
    "url": "https://api.usaspending.gov/api/v2/spending/",
-   "rows": 5544,
-   "sha256": "43447923b72c7048a2200e612657b4610bef00b562d414410c7a0b9b39d761c4",
-   "changed_at": "2026-12-02T17:37:36.453Z",
-   "downloaded_at": "2026-11-28T21:23:40.662Z",
-   "checked_at": "2026-11-28T21:23:40.662Z"
+   "rows": 5559,
+   "sha256": "c91b8dd1869d093d813a020b84de6b6671ce13b92e15d49e88a98d6022c8634a",
+   "changed_at": "2026-12-12T20:37:16.121Z",
+   "downloaded_at": "2026-12-12T20:37:16.121Z",
+   "checked_at": "2026-12-12T20:37:16.121Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2022.json",
@@ -1207,41 +1207,41 @@
    "record_date": "2022",
    "url": "https://api.usaspending.gov/api/v2/spending/",
    "rows": 5498,
-   "sha256": "a730e39f988113d97b0b7073c3e18edb553501a186b936ef1a86eaaacfd2f31b",
-   "changed_at": "2026-11-28T21:23:40.662Z",
-   "checked_at": "2026-11-28T21:23:40.662Z",
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "sha256": "cf05576807cae4e35098941156137eaa3cf816a62e36ce6f58c5cc7586a44d7f",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2023.json",
    "source": "usaspending_explorer",
    "record_date": "2023",
    "url": "https://api.usaspending.gov/api/v2/spending/",
-   "rows": 5669,
-   "sha256": "f8fee7b9d1da593c48ac0ed82215dd29f46408512b688dbd8d175a392f6e481a",
-   "changed_at": "2026-11-28T21:23:40.662Z",
-   "checked_at": "2026-11-28T21:23:40.662Z",
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "rows": 5684,
+   "sha256": "89cd5a8901426816243fbf11255f293fcaf02959d7014c3a80d3bdba5859a5b1",
+   "changed_at": "2026-12-12T20:37:16.121Z",
+   "downloaded_at": "2026-12-12T18:10:28.149Z",
+   "checked_at": "2026-12-12T18:10:28.149Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2024.json",
    "source": "usaspending_explorer",
    "record_date": "2024",
    "url": "https://api.usaspending.gov/api/v2/spending/",
-   "rows": 5742,
-   "sha256": "b66ddb34d4c8dab989fd83d83056bd90df70abf04a2a1ce4f25d023595e2f905",
-   "changed_at": "2026-12-13T09:41:39.786Z",
-   "downloaded_at": "2026-12-13T09:41:39.786Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "rows": 5757,
+   "sha256": "016d2be3ef014ddebccfd93b4f86d9a2530ace19c74ded5bca9f05f844fccc1b",
+   "changed_at": "2026-12-12T21:02:09.339Z",
+   "downloaded_at": "2026-12-12T17:01:55.277Z",
+   "checked_at": "2026-12-12T17:01:55.277Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2025.json",
    "source": "usaspending_explorer",
    "record_date": "2025",
    "url": "https://api.usaspending.gov/api/v2/spending/",
-   "rows": 5580,
-   "sha256": "ee5c4fdf7d4d9020dfe937a995cd11448816dbd67032eea96a0d9b72adfcbd2d",
-   "changed_at": "2026-12-12T13:40:54.664Z",
+   "rows": 5595,
+   "sha256": "7e8322432e17e2d9d3fdee9e7a4ad2bf74b7629e71a053ddfeb7302b03df2e7c",
+   "changed_at": "2026-12-12T21:02:09.339Z",
    "downloaded_at": "2026-12-12T13:40:54.664Z",
    "checked_at": "2026-12-12T13:40:54.664Z"
   },
@@ -1284,10 +1284,10 @@
    "record_date": "2025",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6706,
-   "sha256": "b05e530f5105cf6d66c668482bfa278514e046f40753edb1d35df14bc171afc0",
-   "changed_at": "2026-12-02T07:02:37.603Z",
-   "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-02T07:02:37.603Z"
+   "sha256": "f49bf346738e287470dec1824f95efae52aff350de16cc100a7280205c0f6170",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T01:31:32.949Z"
   },
   {
    "path": "data/raw/usaspending_state_detail/2024.json",
@@ -1295,10 +1295,10 @@
    "record_date": "2024",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6706,
-   "sha256": "9236e4673236c0f25073d2910e6a4cc211a7ce8eeb68f3b0379da73ef563e87f",
-   "changed_at": "2026-12-13T09:41:39.786Z",
-   "downloaded_at": "2026-12-13T09:41:39.786Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "sha256": "871ff75a59cd4a5e85266d281a5d1110abe9e6245bdd14207e4933a31e870b5a",
+   "changed_at": "2026-12-12T20:37:16.121Z",
+   "downloaded_at": "2026-12-12T20:37:16.121Z",
+   "checked_at": "2026-12-12T20:37:16.121Z"
   },
   {
    "path": "data/raw/usaspending_state_detail/2023.json",
@@ -1306,10 +1306,10 @@
    "record_date": "2023",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6705,
-   "sha256": "279eeeb7bef026021618e6672fc4b7720c2a0b506d49db34397e5fd5ab4429b6",
-   "changed_at": "2026-11-29T10:35:57.616Z",
-   "checked_at": "2026-11-29T10:35:57.616Z",
-   "downloaded_at": "2026-11-29T10:35:57.616Z"
+   "sha256": "075d060de3ea47dd1916fc4922e930006bf324e8ca2c38f6249db8f8600a05ea",
+   "changed_at": "2026-12-12T21:02:09.339Z",
+   "downloaded_at": "2026-12-12T21:02:09.339Z",
+   "checked_at": "2026-12-12T21:02:09.339Z"
   },
   {
    "path": "data/raw/usaspending_state_detail/2022.json",
@@ -1317,10 +1317,10 @@
    "record_date": "2022",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6705,
-   "sha256": "7a4b23a0268c60ffab7354ae738634441af24b2f416c13299c3973a3cbb36119",
-   "changed_at": "2026-11-29T10:35:57.616Z",
-   "checked_at": "2026-11-29T10:35:57.616Z",
-   "downloaded_at": "2026-11-29T10:35:57.616Z"
+   "sha256": "b84f1135f294fd6b138dd0175a55d33b15a35f73757614fb7ac52299fd00aa0a",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
   },
   {
    "path": "data/raw/usaspending_state_detail/2021.json",
@@ -1328,10 +1328,10 @@
    "record_date": "2021",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6705,
-   "sha256": "75a8a09c56177b7e74ae652ffc58acd0309f3d03f1d1e52b9f7965fd1706d8b1",
-   "changed_at": "2026-11-29T13:57:47.984Z",
-   "checked_at": "2026-11-29T13:57:47.984Z",
-   "downloaded_at": "2026-11-29T13:57:47.984Z"
+   "sha256": "10aacd2194fb640223a264468c369678b14231949d1ce9699fd8f1e363dfc810",
+   "changed_at": "2026-12-12T23:40:51.614Z",
+   "downloaded_at": "2026-12-12T23:40:51.614Z",
+   "checked_at": "2026-12-12T23:40:51.614Z"
   },
   {
    "path": "data/raw/usaspending_state_detail/2020.json",
@@ -1339,10 +1339,10 @@
    "record_date": "2020",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6705,
-   "sha256": "4f3506f975e68bb88ae7977595306493509dcb4bffac967856fdd7385ae5c5b7",
-   "changed_at": "2026-11-29T02:35:41.714Z",
-   "checked_at": "2026-11-29T02:35:41.714Z",
-   "downloaded_at": "2026-11-29T02:35:41.714Z"
+   "sha256": "6d08597486ff1ebd0bbc17e7b3f7bb5607a3636fcdf817557bd0d271bff3db5a",
+   "changed_at": "2026-12-12T18:10:28.149Z",
+   "downloaded_at": "2026-12-12T18:10:28.149Z",
+   "checked_at": "2026-12-12T18:10:28.149Z"
   },
   {
    "path": "data/raw/usaspending_state_detail/2019.json",
@@ -1350,10 +1350,10 @@
    "record_date": "2019",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6706,
-   "sha256": "0fd851b1e85af51f0936aa33c7d9a766d205a92501bb44ca3230f9d8383429f5",
-   "changed_at": "2026-11-29T02:35:41.714Z",
-   "checked_at": "2026-11-29T02:35:41.714Z",
-   "downloaded_at": "2026-11-29T02:35:41.714Z"
+   "sha256": "0ef7e16b7ce497534b1201cc2fc691e8fb1b3af3d7e0fbefc35901ff99d30c05",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
   },
   {
    "path": "data/raw/usaspending_state_detail/2018.json",
@@ -1372,10 +1372,10 @@
    "record_date": "2017",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6705,
-   "sha256": "a585bda5ababf6fe8c2b95c3000c96339992e7386ee35709184e0214c2e071f5",
-   "changed_at": "2026-12-04T16:09:05.726Z",
-   "downloaded_at": "2026-12-04T16:09:05.726Z",
-   "checked_at": "2026-12-04T16:09:05.726Z"
+   "sha256": "50909d3ee480a650ea1300d4d1ea53d6e44381612558c49c183ad16499313755",
+   "changed_at": "2026-12-13T17:32:24.087Z",
+   "downloaded_at": "2026-12-13T17:32:24.087Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/usaspending_state_detail/2016.json",
@@ -1394,10 +1394,10 @@
    "record_date": "2015",
    "url": "https://api.usaspending.gov/api/v2/search/",
    "rows": 6704,
-   "sha256": "d42af647871bdf21a1f6778feffa0874cdf3643264bccac8023b04cc2c193101",
-   "changed_at": "2026-11-29T02:28:22.682Z",
-   "checked_at": "2026-11-29T02:28:22.682Z",
-   "downloaded_at": "2026-11-29T02:28:22.682Z"
+   "sha256": "98fd5056d90e46afcde113f003e0c3327a3812f7baa86550bf2f26c333dc26a9",
+   "changed_at": "2026-12-12T17:01:55.277Z",
+   "downloaded_at": "2026-12-12T17:01:55.277Z",
+   "checked_at": "2026-12-12T17:01:55.277Z"
   },
   {
    "path": "data/raw/census_state_finances/2022.json",
@@ -1408,7 +1408,7 @@
    "sha256": "acd1bdc0ad5c9b66a7fe8e36323a1d0bdb29858b9c54c923ed3368ac12c02295",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/census_state_finances/2023.json",
@@ -1419,7 +1419,7 @@
    "sha256": "a04cf9a630cdd02fd8186799e41ee0dd19aa40e3882beb9ffa7ed5a8fed6b4c0",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/debt_outstanding.json",
@@ -1430,7 +1430,7 @@
    "sha256": "3728b3e5331ac5df3ca40650c98fd86b182b650a180ce9a617929b9cd11b5705",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/debt_to_penny.json",
@@ -1441,7 +1441,7 @@
    "sha256": "edf51a70e71db972e5e81fe6167a63c7e3ffaad4c1a8d5ccd696ed045b871350",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/debt_to_penny_fy_end.json",
@@ -1452,7 +1452,7 @@
    "sha256": "18796d42c1d4ebe983746f30f9dc564a2bf8571bcea234b1d8f15ac9c6c93128",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/avg_interest_rates.json",
@@ -1463,7 +1463,7 @@
    "sha256": "9922ecfd7d42e949ddbe8395ddb91fc87c72e197782d29b33f4ca3c4657c1a91",
    "changed_at": "2026-12-04T20:14:27.226Z",
    "downloaded_at": "2026-12-04T20:14:27.226Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/ofs2_ownership.json",
@@ -1474,62 +1474,7 @@
    "sha256": "60a3b090c5b52fd6950c1f742752b8d0fec7e5e79d93c97a01b0e536d50ae0f4",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
-  },
-  {
-   "path": "data/raw/fred_FYFR.json",
-   "source": "fred_FYFR",
-   "record_date": null,
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FYFR",
-   "rows": 126,
-   "sha256": "0efdead6dbf2910ce7c05e1d4ad3574c37c554804a684944e8410452b2b5a0f9",
-   "changed_at": "2026-11-28T14:43:14.278Z",
-   "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
-  },
-  {
-   "path": "data/raw/fred_FYONET.json",
-   "source": "fred_FYONET",
-   "record_date": null,
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FYONET",
-   "rows": 126,
-   "sha256": "0edb6493dd36ca6b10b3d9502cf6baf16ad1163b61b7a4200962f6e8753de604",
-   "changed_at": "2026-11-28T14:43:14.278Z",
-   "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
-  },
-  {
-   "path": "data/raw/fred_FYFSD.json",
-   "source": "fred_FYFSD",
-   "record_date": null,
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FYFSD",
-   "rows": 126,
-   "sha256": "fd1794940f265020f33e83e9839270182eb7bceef00f808288e4eb6f3763389f",
-   "changed_at": "2026-11-28T14:43:14.278Z",
-   "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
-  },
-  {
-   "path": "data/raw/fred_GFDEBTN.json",
-   "source": "fred_GFDEBTN",
-   "record_date": null,
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GFDEBTN",
-   "rows": 242,
-   "sha256": "38ed09349e8f28a194858df0ab485a1e6b5a07d87ed7ddd9f6b4d002a7cb47e1",
-   "changed_at": "2026-11-28T14:43:14.278Z",
-   "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
-  },
-  {
-   "path": "data/raw/fred_CPIAUCNS.json",
-   "source": "fred_CPIAUCNS",
-   "record_date": null,
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS",
-   "rows": 1367,
-   "sha256": "35dae04498b78b2e975b97ee905b0e1fb2317e1be6fae5c15f24ec4d9599fd0d",
-   "changed_at": "2026-12-12T13:17:02.531Z",
-   "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/bea_nipa/2026-11-25.json",
@@ -1540,8 +1485,218 @@
    "sha256": "417644f82f3ce58dca33db32861c0d26ed59382899db3620f1e7bed70b3ceb74",
    "changed_at": "2026-12-04T16:09:05.726Z",
    "downloaded_at": "2026-12-04T16:09:05.726Z",
-   "checked_at": "2026-12-13T09:41:39.786Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
    "http_last_modified": "Wed, 25 Nov 2026 13:30:03 GMT"
+  },
+  {
+   "path": "data/raw/bea_series/2026-11-25.json",
+   "source": "bea_series",
+   "record_date": "2026-11-25",
+   "url": "https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt",
+   "rows": 956,
+   "sha256": "3c31ac44cae905d26e10dfc8ad25f2a422e1e664a2f3a96f42dd575279eac022",
+   "changed_at": "2026-12-12T18:10:28.149Z",
+   "downloaded_at": "2026-12-12T18:10:28.149Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Wed, 25 Nov 2026 13:30:03 GMT"
+  },
+  {
+   "path": "data/raw/bls_cpi/1930.json",
+   "source": "bls_cpi",
+   "record_date": "1930",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 120,
+   "sha256": "4094234bdfa48a3b6795088a8c29be10102495a90d8a5f7cdc6318cd07b8e941",
+   "changed_at": "2026-12-12T21:02:09.339Z",
+   "downloaded_at": "2026-12-12T21:02:09.339Z",
+   "checked_at": "2026-12-12T21:02:09.339Z"
+  },
+  {
+   "path": "data/raw/bls_cpi/1940.json",
+   "source": "bls_cpi",
+   "record_date": "1940",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 120,
+   "sha256": "360cbf51f42736f080325c14eade840c6aa4d50bbd6114effea74ee098e38106",
+   "changed_at": "2026-12-12T20:37:16.121Z",
+   "downloaded_at": "2026-12-12T20:37:16.121Z",
+   "checked_at": "2026-12-12T20:37:16.121Z"
+  },
+  {
+   "path": "data/raw/bls_cpi/1950.json",
+   "source": "bls_cpi",
+   "record_date": "1950",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 120,
+   "sha256": "acda34f1706933d426be22839ff27ed6d43e00189ceadaa7aa074d1ee7bbbe92",
+   "changed_at": "2026-12-12T20:37:16.121Z",
+   "downloaded_at": "2026-12-12T20:37:16.121Z",
+   "checked_at": "2026-12-12T20:37:16.121Z"
+  },
+  {
+   "path": "data/raw/bls_cpi/1960.json",
+   "source": "bls_cpi",
+   "record_date": "1960",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 120,
+   "sha256": "bdddc1c3b16b716d26d2f590cda1acf1999bf00acfa45c56a72532289253557b",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/bls_cpi/1970.json",
+   "source": "bls_cpi",
+   "record_date": "1970",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 120,
+   "sha256": "c2ee6a07a7d9d8cc294525ac5d9325e1f5426da83dbed035d7539b25867f5513",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/bls_cpi/1980.json",
+   "source": "bls_cpi",
+   "record_date": "1980",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 120,
+   "sha256": "cf8490f7a6a3da14532bd425895ed6c0697a059bfb6bff2b9d9151dfaa3acda5",
+   "changed_at": "2026-12-12T18:10:28.149Z",
+   "downloaded_at": "2026-12-12T18:10:28.149Z",
+   "checked_at": "2026-12-12T18:10:28.149Z"
+  },
+  {
+   "path": "data/raw/bls_cpi/1990.json",
+   "source": "bls_cpi",
+   "record_date": "1990",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 120,
+   "sha256": "7044eeac525b8427944a722d5ba0c06b41aa3c793a5a7a057fa47fd6a13019e9",
+   "changed_at": "2026-12-12T18:10:28.149Z",
+   "downloaded_at": "2026-12-12T18:10:28.149Z",
+   "checked_at": "2026-12-12T18:10:28.149Z"
+  },
+  {
+   "path": "data/raw/bls_cpi/2000.json",
+   "source": "bls_cpi",
+   "record_date": "2000",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 120,
+   "sha256": "71aae5ddb3b758a41dcc7b2389390e5ebed71050262665dbc362492e181960e5",
+   "changed_at": "2026-12-12T17:01:55.277Z",
+   "downloaded_at": "2026-12-12T17:01:55.277Z",
+   "checked_at": "2026-12-12T17:01:55.277Z"
+  },
+  {
+   "path": "data/raw/bls_cpi/2010.json",
+   "source": "bls_cpi",
+   "record_date": "2010",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 120,
+   "sha256": "c9001a44032e2a2157da8a76e29dec8339a792551f4f091de03a26e893fb383f",
+   "changed_at": "2026-12-12T17:01:55.277Z",
+   "downloaded_at": "2026-12-12T17:01:55.277Z",
+   "checked_at": "2026-12-12T17:01:55.277Z"
+  },
+  {
+   "path": "data/raw/bls_series/1930.json",
+   "source": "bls_series",
+   "record_date": "1930",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 24,
+   "sha256": "0fa3bdc5cea41e64581f9f4948d19a7a30df7d852e15fa6112b9262ff61fe0e4",
+   "changed_at": "2026-12-12T21:02:09.339Z",
+   "downloaded_at": "2026-12-12T21:02:09.339Z",
+   "checked_at": "2026-12-12T21:02:09.339Z"
+  },
+  {
+   "path": "data/raw/bls_series/1940.json",
+   "source": "bls_series",
+   "record_date": "1940",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 384,
+   "sha256": "b61ba1431f3aa7fa463f128ab66ecb112c0cf003675b673a1f6980994f1e7482",
+   "changed_at": "2026-12-12T20:37:16.121Z",
+   "downloaded_at": "2026-12-12T20:37:16.121Z",
+   "checked_at": "2026-12-12T20:37:16.121Z"
+  },
+  {
+   "path": "data/raw/bls_series/1950.json",
+   "source": "bls_series",
+   "record_date": "1950",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 876,
+   "sha256": "d250d134415a571e0105bd57552082d9009e5a206ca352718f599eb8fff47f74",
+   "changed_at": "2026-12-12T20:37:16.121Z",
+   "downloaded_at": "2026-12-12T20:37:16.121Z",
+   "checked_at": "2026-12-12T20:37:16.121Z"
+  },
+  {
+   "path": "data/raw/bls_series/1960.json",
+   "source": "bls_series",
+   "record_date": "1960",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 960,
+   "sha256": "cff941165ac72306ca8e87c94924d1b54a47f77fde63431cab20dac9003866c9",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/bls_series/1970.json",
+   "source": "bls_series",
+   "record_date": "1970",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 960,
+   "sha256": "0355dab5c0afa70b362ae56459bec2da1098cdb126538c2c01ade1efc1a04fff",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/bls_series/1980.json",
+   "source": "bls_series",
+   "record_date": "1980",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 960,
+   "sha256": "b4b515e37818f2dd1b991d0517698f69ad8435533c1beafd1411cb839d18b43c",
+   "changed_at": "2026-12-12T18:10:28.149Z",
+   "downloaded_at": "2026-12-12T18:10:28.149Z",
+   "checked_at": "2026-12-12T18:10:28.149Z"
+  },
+  {
+   "path": "data/raw/bls_series/1990.json",
+   "source": "bls_series",
+   "record_date": "1990",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 960,
+   "sha256": "80e1fac8a1599e9f0a279a6f9426e5cc648ed8c6cb0f932c98b1a030e4802946",
+   "changed_at": "2026-12-12T18:10:28.149Z",
+   "downloaded_at": "2026-12-12T18:10:28.149Z",
+   "checked_at": "2026-12-12T18:10:28.149Z"
+  },
+  {
+   "path": "data/raw/bls_series/2000.json",
+   "source": "bls_series",
+   "record_date": "2000",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 1115,
+   "sha256": "10115001380e5c2e4856335a403eff9d0849b7e66388da086c65ad5332f53497",
+   "changed_at": "2026-12-12T17:01:55.277Z",
+   "downloaded_at": "2026-12-12T17:01:55.277Z",
+   "checked_at": "2026-12-12T17:01:55.277Z"
+  },
+  {
+   "path": "data/raw/bls_series/2010.json",
+   "source": "bls_series",
+   "record_date": "2010",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 1200,
+   "sha256": "4880544509e21cbae0e03a22591bb2920aeac484610512f998528010372c2451",
+   "changed_at": "2026-12-12T17:01:55.277Z",
+   "downloaded_at": "2026-12-12T17:01:55.277Z",
+   "checked_at": "2026-12-12T17:01:55.277Z"
   },
   {
    "path": "data/raw/bls_cpi/2020.json",
@@ -1552,7 +1707,1789 @@
    "sha256": "5839a0f6a466aeeb7db2df8ddfe9617215bfe675694f4a81ab251f1ab11796b9",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
+  },
+  {
+   "path": "data/raw/bls_series/2020.json",
+   "source": "bls_series",
+   "record_date": "2020",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+   "rows": 829,
+   "sha256": "680a4db156e72d3270e91f0d2e1c771231bec765d054c8c3acb60af5dd834329",
+   "changed_at": "2026-12-12T17:01:55.277Z",
+   "downloaded_at": "2026-12-12T17:01:55.277Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
+  },
+  {
+   "path": "data/raw/ust_yields/1990.json",
+   "source": "ust_yields",
+   "record_date": "1990",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1990/all?type=daily_treasury_yield_curve&field_tdr_date_value=1990&page&_format=csv",
+   "rows": 750,
+   "sha256": "ed474f7d63b79787b36ea8c46f76fdb9117e005fa0f877015308786f8fa20b06",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/1991.json",
+   "source": "ust_yields",
+   "record_date": "1991",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1991/all?type=daily_treasury_yield_curve&field_tdr_date_value=1991&page&_format=csv",
+   "rows": 750,
+   "sha256": "ba3a95d0a2672e27c04b6c8cd538462d9431c8734636ae5abe5f0e229268d72c",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/1992.json",
+   "source": "ust_yields",
+   "record_date": "1992",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1992/all?type=daily_treasury_yield_curve&field_tdr_date_value=1992&page&_format=csv",
+   "rows": 753,
+   "sha256": "17de80fa7c902a1b5db5a3044fe8092f17b68c9affb804679fdcc949bd8328a2",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/1993.json",
+   "source": "ust_yields",
+   "record_date": "1993",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1993/all?type=daily_treasury_yield_curve&field_tdr_date_value=1993&page&_format=csv",
+   "rows": 750,
+   "sha256": "ffe921ce250d8cf1263c9f2b3916b8994db85c90d0a20ea8eb68c220cf11cc9f",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/1994.json",
+   "source": "ust_yields",
+   "record_date": "1994",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1994/all?type=daily_treasury_yield_curve&field_tdr_date_value=1994&page&_format=csv",
+   "rows": 747,
+   "sha256": "384b2cf7a194943bb44d1ad8c009ed98dcc7db65eff7f73542dd172547f4d88d",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/1995.json",
+   "source": "ust_yields",
+   "record_date": "1995",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1995/all?type=daily_treasury_yield_curve&field_tdr_date_value=1995&page&_format=csv",
+   "rows": 750,
+   "sha256": "7c3f8581b622fcd9d93f169db95372a09b069ae79f1f383546823a6cf7024b82",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/1996.json",
+   "source": "ust_yields",
+   "record_date": "1996",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1996/all?type=daily_treasury_yield_curve&field_tdr_date_value=1996&page&_format=csv",
+   "rows": 756,
+   "sha256": "e87a41581e88153f18e87cadc2186d2f93f6afaa49cc6b4634fcd4e816d614ec",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/1997.json",
+   "source": "ust_yields",
+   "record_date": "1997",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1997/all?type=daily_treasury_yield_curve&field_tdr_date_value=1997&page&_format=csv",
+   "rows": 750,
+   "sha256": "f6ac6d0a8217524579cfa302de9ba4ce68cf735ba12b70590dd58e275884ae06",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/1998.json",
+   "source": "ust_yields",
+   "record_date": "1998",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1998/all?type=daily_treasury_yield_curve&field_tdr_date_value=1998&page&_format=csv",
+   "rows": 750,
+   "sha256": "ea70c8565270f4587de7e2e4d1106d7c0388c0a69c962fb1c368e299a8bee5e1",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/1999.json",
+   "source": "ust_yields",
+   "record_date": "1999",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1999/all?type=daily_treasury_yield_curve&field_tdr_date_value=1999&page&_format=csv",
+   "rows": 753,
+   "sha256": "572db749471676929af08d524bb8677913b21e0a8c8b706f3e0c0b574a7910dd",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2000.json",
+   "source": "ust_yields",
+   "record_date": "2000",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2000/all?type=daily_treasury_yield_curve&field_tdr_date_value=2000&page&_format=csv",
+   "rows": 753,
+   "sha256": "fbfb229157f2aa47f93832f3c8599a18bdfbb6b7c67cec0a58de87db3eef0c88",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2001.json",
+   "source": "ust_yields",
+   "record_date": "2001",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2001/all?type=daily_treasury_yield_curve&field_tdr_date_value=2001&page&_format=csv",
+   "rows": 744,
+   "sha256": "af40002a51a2258b3075ab5e40be0300527c21ca370e9af250eecc4ac32fb6ee",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2002.json",
+   "source": "ust_yields",
+   "record_date": "2002",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2002/all?type=daily_treasury_yield_curve&field_tdr_date_value=2002&page&_format=csv",
+   "rows": 750,
+   "sha256": "951e884bbcca514b3b74b1ed25738611951e535663d7081167652d626f89f75a",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2003.json",
+   "source": "ust_yields",
+   "record_date": "2003",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2003/all?type=daily_treasury_yield_curve&field_tdr_date_value=2003&page&_format=csv",
+   "rows": 750,
+   "sha256": "393b8f701ee07e7d000ee45d817749a18cd353e1fc02441c4e3d39906d683a70",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2004.json",
+   "source": "ust_yields",
+   "record_date": "2004",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2004/all?type=daily_treasury_yield_curve&field_tdr_date_value=2004&page&_format=csv",
+   "rows": 750,
+   "sha256": "0aaaa2beb4d00fa8deb2f833d379bdfb6140f0058b7a63f8f68f0072a0548c84",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2005.json",
+   "source": "ust_yields",
+   "record_date": "2005",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2005/all?type=daily_treasury_yield_curve&field_tdr_date_value=2005&page&_format=csv",
+   "rows": 750,
+   "sha256": "6a25b8b6641ac820f617b2b72d7c503d3c3f3407fd02f8776b328b62ba19fe8d",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2006.json",
+   "source": "ust_yields",
+   "record_date": "2006",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2006/all?type=daily_treasury_yield_curve&field_tdr_date_value=2006&page&_format=csv",
+   "rows": 750,
+   "sha256": "1f1c4093ca9113e0ef6c2262d8fb2e838ab646a4b38561739cf09dba66e2f05d",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2007.json",
+   "source": "ust_yields",
+   "record_date": "2007",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2007/all?type=daily_treasury_yield_curve&field_tdr_date_value=2007&page&_format=csv",
+   "rows": 753,
+   "sha256": "d1b09f16ac0637e528dd4496085b2cccbfa1270a83998a499c6c6c25ff61c2b9",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2008.json",
+   "source": "ust_yields",
+   "record_date": "2008",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2008/all?type=daily_treasury_yield_curve&field_tdr_date_value=2008&page&_format=csv",
+   "rows": 753,
+   "sha256": "5b3d1f1c40f3c8d8bb3c10646908ca4d05912bdee50c0e2894cf513f61975401",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2009.json",
+   "source": "ust_yields",
+   "record_date": "2009",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2009/all?type=daily_treasury_yield_curve&field_tdr_date_value=2009&page&_format=csv",
+   "rows": 750,
+   "sha256": "1b88174adc251dff218223c691b3dbeb8adfb60f331d6c40f689e6402eab69d3",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2010.json",
+   "source": "ust_yields",
+   "record_date": "2010",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2010/all?type=daily_treasury_yield_curve&field_tdr_date_value=2010&page&_format=csv",
+   "rows": 756,
+   "sha256": "512c0ec2b3f6215021354a5d477362be0c8518822ae3c762ff5a3cb4c2410ecb",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2011.json",
+   "source": "ust_yields",
+   "record_date": "2011",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2011/all?type=daily_treasury_yield_curve&field_tdr_date_value=2011&page&_format=csv",
+   "rows": 750,
+   "sha256": "90387eeec0f3636984575375265766816265e450b1c29aa560768f0a2e1e9d2b",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2012.json",
+   "source": "ust_yields",
+   "record_date": "2012",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2012/all?type=daily_treasury_yield_curve&field_tdr_date_value=2012&page&_format=csv",
+   "rows": 750,
+   "sha256": "ab93a07fd88d8041d8b17853e7a97637351ccfd848a9b0780a433a8df11b3c7d",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2013.json",
+   "source": "ust_yields",
+   "record_date": "2013",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2013/all?type=daily_treasury_yield_curve&field_tdr_date_value=2013&page&_format=csv",
+   "rows": 750,
+   "sha256": "8b1891b3125e035823cc0d2a22cf15b1944d676101e5bdfd0032ae544b5321de",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2014.json",
+   "source": "ust_yields",
+   "record_date": "2014",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2014/all?type=daily_treasury_yield_curve&field_tdr_date_value=2014&page&_format=csv",
+   "rows": 750,
+   "sha256": "bcd4c8d03a139cf0b4e88abcdbbe86d7c129c40fd2b3f8b37d823b9cd8af9404",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2015.json",
+   "source": "ust_yields",
+   "record_date": "2015",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2015/all?type=daily_treasury_yield_curve&field_tdr_date_value=2015&page&_format=csv",
+   "rows": 753,
+   "sha256": "5bf9b4b3ed72a53059706c3592e5cd7b0ca3950cf411a7d67e83ae605848040f",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2016.json",
+   "source": "ust_yields",
+   "record_date": "2016",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2016/all?type=daily_treasury_yield_curve&field_tdr_date_value=2016&page&_format=csv",
+   "rows": 750,
+   "sha256": "a030fa308b64681168cb8523ebececc980c7762fe77c13901125bd3b2beed2f8",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2017.json",
+   "source": "ust_yields",
+   "record_date": "2017",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2017/all?type=daily_treasury_yield_curve&field_tdr_date_value=2017&page&_format=csv",
+   "rows": 750,
+   "sha256": "988caedaf1d326b975a080634f3328ad13f2482af718aa6c235d2dddc0de87ca",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2018.json",
+   "source": "ust_yields",
+   "record_date": "2018",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2018/all?type=daily_treasury_yield_curve&field_tdr_date_value=2018&page&_format=csv",
+   "rows": 747,
+   "sha256": "584479ef9da1e9a43b55f699ebc83953df45dd90f3ff2c79347ed4fa664675a8",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2019.json",
+   "source": "ust_yields",
+   "record_date": "2019",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2019/all?type=daily_treasury_yield_curve&field_tdr_date_value=2019&page&_format=csv",
+   "rows": 750,
+   "sha256": "1f4748bc234480ddc600bd939de5047c6a694bf38a7645de77b7d61df704fb26",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2020.json",
+   "source": "ust_yields",
+   "record_date": "2020",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2020/all?type=daily_treasury_yield_curve&field_tdr_date_value=2020&page&_format=csv",
+   "rows": 753,
+   "sha256": "0f070c08df04eea6976d4c6f542f23a06ed5fc0d4aab82198c04049e51573499",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2021.json",
+   "source": "ust_yields",
+   "record_date": "2021",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2021/all?type=daily_treasury_yield_curve&field_tdr_date_value=2021&page&_format=csv",
+   "rows": 753,
+   "sha256": "5140233bb1d19333db7f86c51de8af3b34dfb30559cf3a69d18f1b32edadf8c0",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2022.json",
+   "source": "ust_yields",
+   "record_date": "2022",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2022/all?type=daily_treasury_yield_curve&field_tdr_date_value=2022&page&_format=csv",
+   "rows": 747,
+   "sha256": "6be6e740378263bb971bfd5f872b046c3f1ec120023e045cb84e12b55503cde8",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2023.json",
+   "source": "ust_yields",
+   "record_date": "2023",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2023/all?type=daily_treasury_yield_curve&field_tdr_date_value=2023&page&_format=csv",
+   "rows": 750,
+   "sha256": "e8d399749493dbed3cf3f3cbdf059c8968204b0478a2ea04d4e17e33c5344ac4",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2024.json",
+   "source": "ust_yields",
+   "record_date": "2024",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve&field_tdr_date_value=2024&page&_format=csv",
+   "rows": 750,
+   "sha256": "b03e9541dbac38c3bdf1808d727258121e139b8e3b11578ed8989d9d17353c10",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2025.json",
+   "source": "ust_yields",
+   "record_date": "2025",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve&field_tdr_date_value=2025&page&_format=csv",
+   "rows": 747,
+   "sha256": "b968eb8dffeaa436e42dd84ea835cbb8b5851c9cf3c42139a222c589b889435c",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_yields/2026.json",
+   "source": "ust_yields",
+   "record_date": "2026",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+   "rows": 711,
+   "sha256": "fecf0c37580bb49b5bd8b9c51e07ac0a1d45bc34c7382445acd359b4c588d617",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2003.json",
+   "source": "ust_real_yields",
+   "record_date": "2003",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2003/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2003&page&_format=csv",
+   "rows": 250,
+   "sha256": "955f2952e717e3e000fdc3087b5df28463bf2d1d1a0be6bbe2635f52e348b284",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2004.json",
+   "source": "ust_real_yields",
+   "record_date": "2004",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2004/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2004&page&_format=csv",
+   "rows": 250,
+   "sha256": "67087bb567b931900392a8e194a671837473bc6134aa3920ac4ec62cfc08b6a8",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2005.json",
+   "source": "ust_real_yields",
+   "record_date": "2005",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2005/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2005&page&_format=csv",
+   "rows": 250,
+   "sha256": "ee6fcc7c0d6ec3f2770204d0c11f35e3d200e6bb1de530d66b261650c35921f3",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2006.json",
+   "source": "ust_real_yields",
+   "record_date": "2006",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2006/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2006&page&_format=csv",
+   "rows": 250,
+   "sha256": "e1da74e04a7269c91198bb823021419f16b5d80a091db4d27992536d697ee0c3",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2007.json",
+   "source": "ust_real_yields",
+   "record_date": "2007",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2007/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2007&page&_format=csv",
+   "rows": 251,
+   "sha256": "bf5ba8f781ec2d2b9557c91dc0ee409237c31be45b734382a871f3a7797dabf4",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2008.json",
+   "source": "ust_real_yields",
+   "record_date": "2008",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2008/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2008&page&_format=csv",
+   "rows": 251,
+   "sha256": "3800a73bb26f47f9b004a8f8419d5da274a91d89434c739722ef2d39e6525f11",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2009.json",
+   "source": "ust_real_yields",
+   "record_date": "2009",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2009/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2009&page&_format=csv",
+   "rows": 250,
+   "sha256": "5b8960dd661b889025ff7f20a408bd6ddab8983dc4e1bf7d010050f81fe8656b",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2010.json",
+   "source": "ust_real_yields",
+   "record_date": "2010",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2010/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2010&page&_format=csv",
+   "rows": 251,
+   "sha256": "8b30f2e4c2f2ed2a5bd3c75b42ca8ce4f93717d88ce90b21d264b9e163afd2a9",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2011.json",
+   "source": "ust_real_yields",
+   "record_date": "2011",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2011/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2011&page&_format=csv",
+   "rows": 250,
+   "sha256": "e1ce8e4d2943c784e1cc0a0a2acbc2682e7e3e84f47e5c45aa93d734b35cb266",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2012.json",
+   "source": "ust_real_yields",
+   "record_date": "2012",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2012/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2012&page&_format=csv",
+   "rows": 250,
+   "sha256": "63f78c94a463394ee3cf2800a11b89d33dfb81158a393b34e29cd683994f0bba",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2013.json",
+   "source": "ust_real_yields",
+   "record_date": "2013",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2013/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2013&page&_format=csv",
+   "rows": 250,
+   "sha256": "8415ef769d57b05933c6f2b1d44592d8efe4587909e2b7fea19e8b71635c8afd",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2014.json",
+   "source": "ust_real_yields",
+   "record_date": "2014",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2014/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2014&page&_format=csv",
+   "rows": 250,
+   "sha256": "364545e548c6ac57521aac039513cd388ce3ece9b6c6bc4fe6c4a5698391ed7b",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2015.json",
+   "source": "ust_real_yields",
+   "record_date": "2015",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2015/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2015&page&_format=csv",
+   "rows": 251,
+   "sha256": "a8bce1f4c5d366526e0151c9bcbd83a449c325c6d0ee5781ce73fd4d96f717d3",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2016.json",
+   "source": "ust_real_yields",
+   "record_date": "2016",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2016/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2016&page&_format=csv",
+   "rows": 250,
+   "sha256": "d784996a5b7067154da882c96e718f6205091c8df5662f370645ff7bbcd9490b",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2017.json",
+   "source": "ust_real_yields",
+   "record_date": "2017",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2017/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2017&page&_format=csv",
+   "rows": 250,
+   "sha256": "0e8c0e0bc7520998d958b5c9c7da527698153772337ff13b85e88b433fbdf3e6",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2018.json",
+   "source": "ust_real_yields",
+   "record_date": "2018",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2018/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2018&page&_format=csv",
+   "rows": 249,
+   "sha256": "769ae993805c50a405053783d1bf774983641090cdb6c4eec811fef2189c82c2",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2019.json",
+   "source": "ust_real_yields",
+   "record_date": "2019",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2019/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2019&page&_format=csv",
+   "rows": 250,
+   "sha256": "5f9552c9b78bf220f895fcf09d5880d3957fc893b71819f2431892d86efccc3c",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2020.json",
+   "source": "ust_real_yields",
+   "record_date": "2020",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2020/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2020&page&_format=csv",
+   "rows": 251,
+   "sha256": "c630a20adb44553e8eb63827dbc34f0455540a71387daea2dd4cd14346073ca8",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2021.json",
+   "source": "ust_real_yields",
+   "record_date": "2021",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2021/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2021&page&_format=csv",
+   "rows": 251,
+   "sha256": "7c14bf81a1e7981e8ad9c558ad346614c03fb4c3865c7ffee77bdb72048f892f",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2022.json",
+   "source": "ust_real_yields",
+   "record_date": "2022",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2022/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2022&page&_format=csv",
+   "rows": 249,
+   "sha256": "d2db9b0bfbb63a3a794daca4ddf538ddaa97444da08366654c6c87a0bb890e49",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2023.json",
+   "source": "ust_real_yields",
+   "record_date": "2023",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2023/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2023&page&_format=csv",
+   "rows": 250,
+   "sha256": "f6a07e170e61f7dee26c3aac82e675eee8819df2bdecf1162a39eb344a92001e",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2024.json",
+   "source": "ust_real_yields",
+   "record_date": "2024",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2024&page&_format=csv",
+   "rows": 250,
+   "sha256": "12875348ed2545c35d1d14093b8903b872ef024903a0f5674b3b04508718311b",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2025.json",
+   "source": "ust_real_yields",
+   "record_date": "2025",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2025&page&_format=csv",
+   "rows": 249,
+   "sha256": "7a692f347a6ac6ced00d8d1bb84b6a8202ac2e189c954c29d60d6e03ba50601f",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-12T19:22:43.228Z"
+  },
+  {
+   "path": "data/raw/ust_real_yields/2026.json",
+   "source": "ust_real_yields",
+   "record_date": "2026",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+   "rows": 237,
+   "sha256": "382eb7cb75f03d3c2b4c760f59cd837cb3b637324ff77f33aa1223fb61917d17",
+   "changed_at": "2026-12-12T19:22:43.228Z",
+   "downloaded_at": "2026-12-12T19:22:43.228Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
+  },
+  {
+   "path": "data/raw/bea_series_monthly/2026-11-25.json",
+   "source": "bea_series_monthly",
+   "record_date": "2026-11-25",
+   "url": "https://apps.bea.gov/national/Release/TXT/NipaDataM.txt",
+   "rows": 3256,
+   "sha256": "c6a53bf3588d9c210dbea09589d0d6608beedc172f4f36c052e299237c81be06",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Wed, 25 Nov 2026 13:30:08 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15.json",
+   "source": "fed_ddp",
+   "record_date": "H15",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 869,
+   "sha256": "dcbe953b394ec8a859a10556cbab6084857afd946811d80a86225d951bd0cf8d",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/1990.json",
+   "source": "fed_ddp",
+   "record_date": "H15/1990",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "1bb6d1bd8cc6b859996e64b882fc1910a6363e9bae2608a9b777e2d44a87cf94",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/1991.json",
+   "source": "fed_ddp",
+   "record_date": "H15/1991",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "d7612700b3441ec30d082a80f4ae98d9cd802bcded5864cb7e6f5315a74f0395",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/1992.json",
+   "source": "fed_ddp",
+   "record_date": "H15/1992",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 786,
+   "sha256": "99a6374b06e9ae75c7e25fb669636d7578d9ad1b0c3cf68733916d6ed9e43495",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/1993.json",
+   "source": "fed_ddp",
+   "record_date": "H15/1993",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "0d2aa6153900759d1dc901bc34371cf958de44e1f60b1480db1537a987e1cbd6",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/1994.json",
+   "source": "fed_ddp",
+   "record_date": "H15/1994",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 780,
+   "sha256": "36fbb06fbd7d306ae28008f7dd25ae28826d3e4754835edd5c304eea1dd2bb74",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/1995.json",
+   "source": "fed_ddp",
+   "record_date": "H15/1995",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 780,
+   "sha256": "e1b9cfdd71a35c0fc177e3c0e9eeb2593dcdc5603cf1811f284cc0ceb585db6a",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/1996.json",
+   "source": "fed_ddp",
+   "record_date": "H15/1996",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 786,
+   "sha256": "284f88b3c7a21ed0aacdc2c2e7d44a61f6c6f019ef31829ba3aa0c388df540f0",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/1997.json",
+   "source": "fed_ddp",
+   "record_date": "H15/1997",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "77f8db04ffd791fad3d3d0d766ca72e54e494b541d27b7dcd9c41330b4c3079b",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/1998.json",
+   "source": "fed_ddp",
+   "record_date": "H15/1998",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "8bbcf18a0bba84404429e0ba7e3fe031314152b9f78cea249894be34793c5444",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/1999.json",
+   "source": "fed_ddp",
+   "record_date": "H15/1999",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "0639dd0382b1de4a3339038dcc03f425e36e1f0166a316f0f25eb0bb4538acde",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2000.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2000",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 780,
+   "sha256": "33805150d194a70ae20335c395ddc176422520b4d84d215bec48bef7c596ed25",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2001.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2001",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "130bfb050d8342223fc4a497e9fd17f5cb1e5dbc4dd5ca00da639e1b4418ba42",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2002.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2002",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "779155af7fc7cc09a7c3a350b7231813500ed2d5bd6f550f49352219eea58c9a",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2003.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2003",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "6f1a2c928816e329bc0664f8e0e01f81719617abc9f03e38d6fda2f08dcf8807",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2004.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2004",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 786,
+   "sha256": "9f847e0aa87fe0f45073bf74e83f659ecccea46d3cc4f2465757ff7b943c1213",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2005.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2005",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 780,
+   "sha256": "4f496200bbe7aa9b53ffab1a27d4b93ce1c85f27742172f9bfc7e79ab7b86fb0",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2006.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2006",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 780,
+   "sha256": "6d413fa272835626bbfdb9cf13e0963258bb67b5c22f5ce6703136796d511969",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2007.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2007",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "491a984caf6d90f759f8a7a813b1d9d423afedd590eaef2b965cb27a91e3a1fa",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2008.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2008",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 786,
+   "sha256": "f11b831f9d3261680a4be39894f12b2c5112274ab11992cddb5a39824d9c4224",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2009.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2009",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "2cafc72794cdf81cfd34793006b33b5833172df271bc04f5132da485ed29179d",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2010.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2010",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "e47064bf1d840495f6bc53c23d1ca0785fc9a4edec7f1cbb87badc8702a0868f",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2011.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2011",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 780,
+   "sha256": "fd5717567ec9a1770d3fb430be0f8c7f5daf19c76c4a8a098c0b4bade04a0f32",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2012.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2012",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "96f476a484159d14c2482179a1e393ce39fc55e6a1bbe34ee50a17414bf0c8ec",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2013.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2013",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "712fcdc5f07371c368e481fd64960e24f10f9864e0d2a0b3778d5e1c2ddd9ed9",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2014.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2014",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "82cf265f5def277d89fcb569c272cce2d59ea7ff11268ddd5e66b7637eda2d4d",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2015.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2015",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "c181fdb543ff3e7e9788b9d42412164cfbd83d59978edb18b9b305913bba3f59",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2016.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2016",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "8354d1364bbcc9382ebc092ac21e9dcab8d02356d71262cf102f452b68045a4d",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2017.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2017",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 780,
+   "sha256": "4b758da7d8a355930726c135245d9833f29b71860012a6e1071f0dd01bea02b4",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2018.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2018",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "d24136c4126c70524bbd5a1cd0c31390c437b841af50b1cfbd549a8e4a2a5692",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2019.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2019",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "a4b210f10a56b169cb5c33bfc21b2de2d77e2ff11da7310601ebb22d739b7d96",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2020.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2020",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 786,
+   "sha256": "4f196d3c389d758ac1b00686e8c1e70a45dcd435fb5889b154267e3748f5e280",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2021.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2021",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "b4e41fc194b81486db357782acc1786bb233dfd5c5eb64c6d729012d3b03711d",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2022.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2022",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 780,
+   "sha256": "29dcc1f11ae4f7d54e3fc2d5b519428838aee72922bd230fcf6bff1b84e1138e",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2023.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2023",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 780,
+   "sha256": "84b9ed32c61403496907195d774b832ccf7e66bdd83e1a71bc0f0297092c178d",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2024.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2024",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 786,
+   "sha256": "a03e1e990cbe981b617939e9285232a45d22488a19314e860f114e0fc61b6469",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2025.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2025",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 783,
+   "sha256": "4d8b0efb417b35a80b0bd4489f4e262a72c37585e8a2b9917b6c557e10783af5",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H15/2026.json",
+   "source": "fed_ddp",
+   "record_date": "H15/2026",
+   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
+   "rows": 738,
+   "sha256": "bd15cc9db22cfe520981f9eef9e59ba36f1afbd7373609e86ab69a58e20c4d70",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 11 Dec 2026 21:15:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H41.json",
+   "source": "fed_ddp",
+   "record_date": "H41",
+   "url": "https://www.federalreserve.gov/releases/h41/data/FRB_h41_xml.zip",
+   "rows": 3756,
+   "sha256": "e6795ee6a1c749740e0d60331717beaae350a23c1012bf2b40e59a5751842c1e",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Thu, 10 Dec 2026 21:30:11 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H6.json",
+   "source": "fed_ddp",
+   "record_date": "H6",
+   "url": "https://www.federalreserve.gov/releases/h6/data/FRB_h6_xml.zip",
+   "rows": 814,
+   "sha256": "14c8a6e46be53ab95266bb5a4abfd16cdfdbdc69ee8ea29d3ce3f8681d492bbf",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 24 Nov 2026 18:00:07 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/G17.json",
+   "source": "fed_ddp",
+   "record_date": "G17",
+   "url": "https://www.federalreserve.gov/releases/g17/data/FRB_g17_xml.zip",
+   "rows": 1294,
+   "sha256": "3228da101bcd2ab413303f6fe1bf85f0555eebf104893f1a99398fcd6751b7aa",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 24 Nov 2026 17:00:22 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/G19.json",
+   "source": "fed_ddp",
+   "record_date": "G19",
+   "url": "https://www.federalreserve.gov/releases/g19/data/FRB_g19_xml.zip",
+   "rows": 1006,
+   "sha256": "8ab575a97e00523d970370fec7e041a48101f5ae531c6a343db28649744151a3",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Mon, 07 Dec 2026 20:00:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/Z1.json",
+   "source": "fed_ddp",
+   "record_date": "Z1",
+   "url": "https://www.federalreserve.gov/releases/z1/data/FRB_Z1_xml.zip",
+   "rows": 306,
+   "sha256": "9ca3352d7fefc755cc6388f912cee835255c5947cde6b772f30759e49f69c6d0",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Thu, 10 Dec 2026 17:00:08 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2006.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2006",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 260,
+   "sha256": "74c3c09470553758d3987bdd115caa4513d30e004ae0c5206795fc8fdaba1533",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2007.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2007",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "8f86cd6afaaf4b1a1d98bee138b7141ebab5e7314eb167790c6f593f466441d2",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2008.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2008",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 262,
+   "sha256": "25e1366f0b77f7563408aa488889b62ef7a1e06036d59c7d1643e7011074cbfa",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2009.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2009",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "492463717a1068e122558ef9a23701146398e1fd5b7e757211c1ed298a03389f",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2010.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2010",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "b0c588052e8e1c3b67da6f7a60e8591be5b42a567e8d336700665b7b4650c63b",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2011.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2011",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 260,
+   "sha256": "cfbef4b3c63f7a55b38d919bb46e2925b3de4cc7ea2a4ceff7a481c2b09f6453",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2012.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2012",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "ecbee2c075e688250697513b20f2fbf0e7be7e757300f75ab96360ead76dcaf1",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2013.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2013",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "dfd7acf7be6b6712fb3a247e90a007c6725df60ab7b20802cb99c3b0ec3da03d",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2014.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2014",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "e86ca88a405e0ddd470503451d9a0c9689beaac81f5c0e4081353928facbfe71",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2015.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2015",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "149c98b50bd1a19b89708c1f60b27eedf93eb1e24b2a0856a38422ec575f577c",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2016.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2016",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "3df39d61c26d155280d35fe968ab87e78bdc3d7ba110eb062dcc5a1a523dc72d",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2017.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2017",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 260,
+   "sha256": "56ff3f15258a2a4ee644b2a65e15dce43518c058a1d23b9eddeb86877cbf3462",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2018.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2018",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "01eb0bf3b9f086afca64ca3819449dd8e5794bb850f8ce682f3f419a6c47458b",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2019.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2019",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "1238323f7b0091b11a63273c7b54cff05cbe82be4c080a5ab4be56167d50c88d",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2020.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2020",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 262,
+   "sha256": "4bcfed506aac434754e60e5762336edad1bb05dab6e568df474f535cfd9c69b7",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2021.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2021",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "2250500823325c23337da192aa6890c62522d960b3b225c448991b813132c120",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2022.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2022",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 260,
+   "sha256": "f900fc50d9cbfe1b23306e1af29a4d8ebaa205cdd754c41805ace8e109a73e7c",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2023.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2023",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 260,
+   "sha256": "5b9d57bfff0c1c495c6f35cb54e02cc653af9b5eeaf31cce5464bf9be71aba4c",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2024.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2024",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 262,
+   "sha256": "579ff1c11b1a6d5d622f7a15966e69228566b9b64fb85e993ef4beda49b99250",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2025.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2025",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 261,
+   "sha256": "60cae04e29ecae6d6c7a557c171b8d9f77f491de93886fb22454c690f62cf6e2",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/H10/2026.json",
+   "source": "fed_ddp",
+   "record_date": "H10/2026",
+   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
+   "rows": 242,
+   "sha256": "9d5024dff9439ad0c2f98139e2876eac79cc7805ae7b5327892e7d230548c126",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Tue, 08 Dec 2026 21:15:09 GMT"
+  },
+  {
+   "path": "data/raw/fed_ddp/DSR.json",
+   "source": "fed_ddp",
+   "record_date": "DSR",
+   "url": "https://www.federalreserve.gov/releases/dsr/data/FRB_dsr_xml.zip",
+   "rows": 86,
+   "sha256": "00b3032ce70c8b473ceff7d4faa37d7871fbd7d0f0b1257b50255e4438b50a22",
+   "changed_at": "2026-12-13T01:31:32.949Z",
+   "downloaded_at": "2026-12-13T01:31:32.949Z",
+   "checked_at": "2026-12-13T17:32:24.087Z",
+   "http_last_modified": "Fri, 13 Nov 2026 01:54:24 GMT"
+  },
+  {
+   "path": "data/raw/dts_cash/2005.json",
+   "source": "dts_cash",
+   "record_date": "2005",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2005-01-01,record_date:lte:2005-12-31&sort=record_date,src_line_nbr",
+   "rows": 122,
+   "sha256": "4b00a074ddfde0226f3f54ec6065b519467eae1caaa25793f6b8de9ff8cc8a99",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2006.json",
+   "source": "dts_cash",
+   "record_date": "2006",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2006-01-01,record_date:lte:2006-12-31&sort=record_date,src_line_nbr",
+   "rows": 502,
+   "sha256": "ca8ce1dbe69a5332d62e630416b834a125a13b72704aca4a177e07c9752ff0c9",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2007.json",
+   "source": "dts_cash",
+   "record_date": "2007",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2007-01-01,record_date:lte:2007-12-31&sort=record_date,src_line_nbr",
+   "rows": 502,
+   "sha256": "6605c184f9747ca29e3d8457b6b1de0956bf24f3aa24560bf9220bb59a2979a2",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2008.json",
+   "source": "dts_cash",
+   "record_date": "2008",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2008-01-01,record_date:lte:2008-12-31&sort=record_date,src_line_nbr",
+   "rows": 597,
+   "sha256": "ea7e328dddfb6f0bb53a02e6e96e27eabed04ad5ad519504d48f1f646384df51",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2009.json",
+   "source": "dts_cash",
+   "record_date": "2009",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2009-01-01,record_date:lte:2009-12-31&sort=record_date,src_line_nbr",
+   "rows": 1008,
+   "sha256": "ef40f947b71327e86b96b70cf0d9373c76171f597319821dc99b59be3c0d00b5",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2010.json",
+   "source": "dts_cash",
+   "record_date": "2010",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2010-01-01,record_date:lte:2010-12-31&sort=record_date,src_line_nbr",
+   "rows": 945,
+   "sha256": "7cae305bcb12b32f1d49005c998e5b5ae9b43a1d71259fa17e6501f5b6171833",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2011.json",
+   "source": "dts_cash",
+   "record_date": "2011",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2011-01-01,record_date:lte:2011-12-31&sort=record_date,src_line_nbr",
+   "rows": 753,
+   "sha256": "00c005724a68be02b747d8902e020f959f726b8294f5a47c941b47267e170858",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2012.json",
+   "source": "dts_cash",
+   "record_date": "2012",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2012-01-01,record_date:lte:2012-12-31&sort=record_date,src_line_nbr",
+   "rows": 753,
+   "sha256": "b160836cbf03e5b8982e1d32e00daa86292454d2c851fe3cab05cbe8d909fc97",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2013.json",
+   "source": "dts_cash",
+   "record_date": "2013",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2013-01-01,record_date:lte:2013-12-31&sort=record_date,src_line_nbr",
+   "rows": 753,
+   "sha256": "2aefbd70cc1427d3140d0353cc8882847a1524cf362e1ae392b07e0d52a819fd",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2014.json",
+   "source": "dts_cash",
+   "record_date": "2014",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2014-01-01,record_date:lte:2014-12-31&sort=record_date,src_line_nbr",
+   "rows": 753,
+   "sha256": "8e6a54ebcff34f63167a20c5b88d60d0b56b75448d669f9ec34d6872153028b3",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2015.json",
+   "source": "dts_cash",
+   "record_date": "2015",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2015-01-01,record_date:lte:2015-12-31&sort=record_date,src_line_nbr",
+   "rows": 756,
+   "sha256": "76260dfb0d8f5e3e091a1681c9c103ed18154a398d251c534f7946cbf72697fb",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2016.json",
+   "source": "dts_cash",
+   "record_date": "2016",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2016-01-01,record_date:lte:2016-12-31&sort=record_date,src_line_nbr",
+   "rows": 753,
+   "sha256": "4c0f1530b4556137163ead8a8b941d50b543211ca9e4dfcf973f593dd9078902",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2017.json",
+   "source": "dts_cash",
+   "record_date": "2017",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2017-01-01,record_date:lte:2017-12-31&sort=record_date,src_line_nbr",
+   "rows": 753,
+   "sha256": "d36921e42011c1996e36adea93f1f84de630287a3d81d8b7382c42be6da30d9a",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2018.json",
+   "source": "dts_cash",
+   "record_date": "2018",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2018-01-01,record_date:lte:2018-12-31&sort=record_date,src_line_nbr",
+   "rows": 753,
+   "sha256": "1bd5cc5d7aed35a1c0cfa900adc39a832abc6f08515230afdf50e3c35d06b958",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2019.json",
+   "source": "dts_cash",
+   "record_date": "2019",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2019-01-01,record_date:lte:2019-12-31&sort=record_date,src_line_nbr",
+   "rows": 753,
+   "sha256": "1e4f82d5e9f0f5a0628a82467a4530ede852917abdc009f36f76d318fb758512",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2020.json",
+   "source": "dts_cash",
+   "record_date": "2020",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2020-01-01,record_date:lte:2020-12-31&sort=record_date,src_line_nbr",
+   "rows": 759,
+   "sha256": "b62c8b4dff23ade71f02c071b4009d126ce4a3f2448186cfcfb989bf704bc0bb",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2021.json",
+   "source": "dts_cash",
+   "record_date": "2021",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2021-01-01,record_date:lte:2021-12-31&sort=record_date,src_line_nbr",
+   "rows": 756,
+   "sha256": "020a72daa30cd58d1e77e0f71f79d06beeebd0bc02199bcec7f60bf584a8fe54",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2022.json",
+   "source": "dts_cash",
+   "record_date": "2022",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2022-01-01,record_date:lte:2022-12-31&sort=record_date,src_line_nbr",
+   "rows": 927,
+   "sha256": "ba078155903bb65cdfb598f33921de91bde24b40d3e8f16f68f8f3a12a5f027b",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2023.json",
+   "source": "dts_cash",
+   "record_date": "2023",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2023-01-01,record_date:lte:2023-12-31&sort=record_date,src_line_nbr",
+   "rows": 1000,
+   "sha256": "371d0267684fdfa9a422f72d26344481a4778d48437483bd6ade21c95460d186",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2024.json",
+   "source": "dts_cash",
+   "record_date": "2024",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2024-01-01,record_date:lte:2024-12-31&sort=record_date,src_line_nbr",
+   "rows": 1004,
+   "sha256": "27c130be8093af25400005fffc453610bde1a3f85119e6ce5a52a64ecfb21ab6",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2025.json",
+   "source": "dts_cash",
+   "record_date": "2025",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2025-01-01,record_date:lte:2025-12-31&sort=record_date,src_line_nbr",
+   "rows": 1000,
+   "sha256": "517df43cf275f989dc0fc1cd1f5035faac361d48846a1ee1d808ee131f22b487",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-12T22:09:45.896Z"
+  },
+  {
+   "path": "data/raw/dts_cash/2026.json",
+   "source": "dts_cash",
+   "record_date": "2026",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2026-01-01,record_date:lte:2026-12-31&sort=record_date,src_line_nbr",
+   "rows": 948,
+   "sha256": "5f7152be053d5524fd10b750525f8043c5a8bc710d8bfc6c675496eb61ea0c7c",
+   "changed_at": "2026-12-12T22:09:45.896Z",
+   "downloaded_at": "2026-12-12T22:09:45.896Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
+  },
+  {
+   "path": "data/raw/census_indicators/MARTS.json",
+   "source": "census_indicators",
+   "record_date": "MARTS",
+   "url": "https://www.census.gov/econ_getzippedfile/?programCode=MARTS",
+   "rows": 418,
+   "sha256": "342eb8acdd69fd0912b56b2109848a39a6297955d4e019eb400a28543afb3667",
+   "changed_at": "2026-12-12T23:40:51.614Z",
+   "downloaded_at": "2026-12-12T23:40:51.614Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
+  },
+  {
+   "path": "data/raw/census_indicators/RESCONST.json",
+   "source": "census_indicators",
+   "record_date": "RESCONST",
+   "url": "https://www.census.gov/econ_getzippedfile/?programCode=RESCONST",
+   "rows": 814,
+   "sha256": "51df33229a8adef2ba9727d4cf3d8c02544d3f0be408b6ae14dee29b813aaaac",
+   "changed_at": "2026-12-12T23:40:51.614Z",
+   "downloaded_at": "2026-12-12T23:40:51.614Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
+  },
+  {
+   "path": "data/raw/census_indicators/HV.json",
+   "source": "census_indicators",
+   "record_date": "HV",
+   "url": "https://www.census.gov/econ_getzippedfile/?programCode=HV",
+   "rows": 247,
+   "sha256": "1d9b69c1b6555b040dac1ba854d483ee359b44eca2dcdf3d3a3ed09cb71130bb",
+   "changed_at": "2026-12-12T23:40:51.614Z",
+   "downloaded_at": "2026-12-12T23:40:51.614Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
+  },
+  {
+   "path": "data/raw/census_indicators/FTD.json",
+   "source": "census_indicators",
+   "record_date": "FTD",
+   "url": "https://www.census.gov/econ_getzippedfile/?programCode=FTD",
+   "rows": 358,
+   "sha256": "5ce70dec71b81a45623e677e5e435ba73279d8f5286b78fdbb07cbef4b0db313",
+   "changed_at": "2026-12-12T23:40:51.614Z",
+   "downloaded_at": "2026-12-12T23:40:51.614Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
+  },
+  {
+   "path": "data/raw/census_income.json",
+   "source": "census_income",
+   "record_date": null,
+   "url": "https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-income-households/h05.xlsx",
+   "rows": 61,
+   "sha256": "105b0288ffe4bcf2a5fe8070cd0aea3fbae9e13efb514c076059498ecaf8660a",
+   "changed_at": "2026-12-12T23:40:51.614Z",
+   "downloaded_at": "2026-12-12T23:40:51.614Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
+  },
+  {
+   "path": "data/raw/fhfa_hpi.json",
+   "source": "fhfa_hpi",
+   "record_date": null,
+   "url": "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv",
+   "rows": 429,
+   "sha256": "0f300fff6c9f3f2cb63f3be4f3ee4aa77e2c28df7798054fee3d77589b2ad5e7",
+   "changed_at": "2026-12-12T23:40:51.614Z",
+   "downloaded_at": "2026-12-12T23:40:51.614Z",
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/census_population/1900-1999.json",
@@ -1596,7 +3533,7 @@
    "sha256": "c081c2fae243ce5a93905ea4f7c9effb63ae6adcf6664060f18ea9b910f43f96",
    "changed_at": "2026-12-04T16:09:05.726Z",
    "downloaded_at": "2026-12-04T16:09:05.726Z",
-   "checked_at": "2026-12-13T09:41:39.786Z"
+   "checked_at": "2026-12-13T17:32:24.087Z"
   },
   {
    "path": "data/raw/omb_historical_tables/2027-1.1.json",
@@ -1765,5 +3702,5 @@
   }
  ],
  "problems": [],
- "recipient_lists_tried_through": "2020/450/5379/40"
+ "recipient_lists_tried_through": "2022/800/4730/20"
 }

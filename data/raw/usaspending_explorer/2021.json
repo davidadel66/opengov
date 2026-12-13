@@ -18,7 +18,7 @@
    "classes_per_account": 3,
    "class_min_share": 0.01,
    "recipients_kept": 15,
-   "concurrency": 4
+   "concurrency": 2
   },
   "end_date": "2021-09-30T00:00:00Z"
  },
@@ -9169,7 +9169,7 @@
    "id": "5261",
    "code": "4236",
    "account_number": "070-4236",
-   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security.",
+   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security",
    "amount": 3958696887.26
   },
   {
@@ -20501,7 +20501,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 5855182116.22,
-   "recipient_count": 2182,
+   "recipient_count": 2181,
    "recipients_kept": 15
   },
   {
@@ -20838,7 +20838,8 @@
    "name": "All recipients",
    "amount": 547691986.36,
    "recipient_count": 4998,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -21009,7 +21010,7 @@
    "federal_account": "4175",
    "object_class": "30",
    "id": "dde47d6b-a165-dbed-d5bd-a6e55ca6e591",
-   "name": "HUNTINGTON INGALLS INC",
+   "name": "HUNTINGTON INGALLS INCORPORATED",
    "amount": 9595097.67
   },
   {
@@ -21028,7 +21029,7 @@
    "object_class": "30",
    "name": "All recipients",
    "amount": -620536946.98,
-   "recipient_count": 902,
+   "recipient_count": 901,
    "recipients_kept": 15
   },
   {
@@ -21174,7 +21175,8 @@
    "name": "All recipients",
    "amount": 4563743331.09,
    "recipient_count": 5249,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -21527,7 +21529,7 @@
    "object_class": "20",
    "id": "fe5366b4-84c8-12ff-126f-f123de29819c",
    "name": "AMENTUM SERVICES, INC.",
-   "amount": 76778578.51
+   "amount": 76583667.21
   },
   {
    "level": "recipient",
@@ -21608,7 +21610,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 11013391715.16,
-   "recipient_count": 927,
+   "recipient_count": 926,
    "recipients_kept": 15
   },
   {
@@ -22256,7 +22258,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1467314680.63,
-   "recipient_count": 2134,
+   "recipient_count": 2135,
    "recipients_kept": 15
   },
   {
@@ -24530,7 +24532,8 @@
    "name": "All recipients",
    "amount": 243372573040.18,
    "recipient_count": 4938,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -24543,11 +24546,149 @@
    "recipients_kept": 0
   },
   {
-   "level": "recipient_unavailable",
+   "level": "recipient",
    "budget_function": "800",
    "federal_account": "4730",
    "object_class": "20",
-   "name": "USAspending.gov did not return this list"
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 2183450241.6
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "ffca72e5-fba2-798a-6969-2a6c45e9f985",
+   "name": "BOOZ ALLEN HAMILTON INC",
+   "amount": 1879986897.46
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "20af0683-f17d-1f8f-38ee-2f11bd124559",
+   "name": "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+   "amount": 800486697.63
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "28eee911-76af-7147-f760-4ec5f90bec2d",
+   "name": "CACI, INC. - FEDERAL",
+   "amount": 771608807.91
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "455555be-773d-eab1-1e6b-7b94400b757e",
+   "name": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+   "amount": 617468173.04
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "af71a671-8628-cf92-9d09-39fda820ddac",
+   "name": "HII MISSION TECHNOLOGIES CORP",
+   "amount": 529600463.19
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "108b454d-a668-8157-acbc-d6947e8e52dc",
+   "name": "MCI COMMUNICATIONS SERVICES LLC",
+   "amount": 437283187.14
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "f87b435f-0b05-95c9-7c0e-e60df7cdff50",
+   "name": "MAXIMUS FEDERAL SERVICES, INC.",
+   "amount": 334066660.82
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "0a1870fe-63cf-230c-7cff-41a3c552489b",
+   "name": "AT&T ENTERPRISES, LLC",
+   "amount": 331834790.83
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "92663aec-4451-0476-502b-d8c6919e98e0",
+   "name": "DELOITTE CONSULTING LLP",
+   "amount": 273165757.49
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "ceac1920-9ceb-17a6-9bf7-026817a02917",
+   "name": "MANTECH ADVANCED SYSTEMS INTERNATIONAL, INC.",
+   "amount": 270023149.31
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "333909ba-42cf-a1ce-3959-1ede2882d7f6",
+   "name": "PERATON ENTERPRISE SOLUTIONS LLC",
+   "amount": 227031978.85
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "d49f36ae-b747-42e3-5257-6787a69e51e9",
+   "name": "DELL MARKETING L.P.",
+   "amount": 220043727.26
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "19ab04e2-74ac-5802-1022-90f48f550ee7",
+   "name": "SMARTRONIX, LLC",
+   "amount": 199887819.37
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "fa9f6e02-3bb4-c48e-cb7c-294ee20c8b3e",
+   "name": "VERIZON FEDERAL INC.",
+   "amount": 195365344.11
+  },
+  {
+   "level": "recipient_summary",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "name": "All recipients",
+   "amount": 16167542134.65,
+   "recipient_count": 2128,
+   "recipients_kept": 15
   },
   {
    "level": "recipient",
@@ -26136,7 +26277,8 @@
    "name": "All recipients",
    "amount": 229826294277.91,
    "recipient_count": 4530,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -26291,7 +26433,8 @@
    "name": "All recipients",
    "amount": 27089079244.87,
    "recipient_count": 9752,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -27181,7 +27324,8 @@
    "name": "All recipients",
    "amount": 3775309891,
    "recipient_count": 4383,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -27630,7 +27774,8 @@
    "name": "All recipients",
    "amount": 9713356584.24,
    "recipient_count": 11824,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -27785,7 +27930,8 @@
    "name": "All recipients",
    "amount": 9057943669.48,
    "recipient_count": 12613,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -34412,7 +34558,7 @@
    "object_class": "40",
    "id": "8e554ad4-15a3-9810-1c5c-b6d69adea428",
    "name": "TEXAS DIVISION OF EMERGENCY MANAGEMENT",
-   "amount": 9978414088.13
+   "amount": 9461233187.07
   },
   {
    "level": "recipient",
@@ -34509,6 +34655,15 @@
    "budget_function": "450",
    "federal_account": "5237",
    "object_class": "40",
+   "id": "e138afe2-4289-9a88-a3c0-e32c7028a545",
+   "name": "TEXAS DEPARTMENT OF PUBLIC SAFETY",
+   "amount": 687871132.68
+  },
+  {
+   "level": "recipient",
+   "budget_function": "450",
+   "federal_account": "5237",
+   "object_class": "40",
    "id": "9977abea-332d-4428-8907-4acbc4621c90",
    "name": "ILLINOIS EMERGENCY MANAGEMENT AGENCY AND OFFICE OF HOMELAND SECURITY",
    "amount": 682093559.71
@@ -34530,15 +34685,6 @@
    "id": "b8ef73f1-2ec6-8808-9c20-add167e4b667",
    "name": "NORTH CAROLINA DEPARTMENT OF PUBLIC SAFETY",
    "amount": 541010854.21
-  },
-  {
-   "level": "recipient",
-   "budget_function": "450",
-   "federal_account": "5237",
-   "object_class": "40",
-   "id": "0224b1f8-50b3-78f2-6e14-d5db9575ecf1",
-   "name": "EMERGENCY MGMT DEPARTMENT OF",
-   "amount": 529264331.4
   },
   {
    "level": "recipient_summary",
@@ -35290,7 +35436,8 @@
    "name": "All recipients",
    "amount": 3589991819.61,
    "recipient_count": 3273,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -40069,7 +40216,8 @@
    "name": "All recipients",
    "amount": 2519912078.9,
    "recipient_count": 3491,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -41150,7 +41298,8 @@
    "name": "All recipients",
    "amount": 1816670723.05,
    "recipient_count": 21423,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -45573,8 +45722,7 @@
    "name": "All recipients",
    "amount": 1556997295.39,
    "recipient_count": 64,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-12-02T17:37:36.453Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient",

@@ -43,7 +43,7 @@ test('the average interest rates and Table OFS-2: an answer that has lost a mont
     assert.deepEqual(entryOf(r.manifest, path), asListed(entryOf(MANIFEST, path)), path);
   }
   // The run went on to the sources after them, and the summary says what could not be refreshed without failing.
-  assert.ok(r.manifest.files.some((f) => f.source === 'fred_GFDEBTN' && f.checked_at === NOW));
+  assert.ok(r.manifest.files.some((f) => f.source === 'bea_nipa' && f.checked_at === NOW));
   const s = summaryOf(SAVED_CHECKS, r);
   assert.equal(s.failed, false);
   assert.ok(s.lines.join('\n').includes(`Could not be refreshed: ${SOURCES.ofs2_ownership.title} (shown on the site; 1 file). The answer has`), s.lines.join('\n'));

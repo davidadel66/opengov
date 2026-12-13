@@ -8,7 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { MODES, convert, modeLabel, modesOn, kpisIn, modeNote, nodeConv, trendIn, trendHint, howConverted, lower, dollarsOnly, monthsOf, yearOf } from '../web/perspective.js';
+import { MODES, convert, modeLabel, modesOn, kpisIn, modeNote, nodeConv, trendIn, trendHint, howConverted, lower, dollarsOnly, monthsOf, yearOf, cpiSource, cpiWords, methodWords } from '../web/perspective.js';
 import { topView, resolve, printed, headline } from '../web/views.js';
 import { money, exact, day, month, gdpShare, perHead } from '../web/lib.js';
 
@@ -95,8 +95,23 @@ function checkConv(problems, where, got, want, mode, P, { stock = null } = {}) {
     if (!(Math.abs(b - want[0]) <= 0.0005 + 1e-9 && Math.abs(c - want[1]) <= 0.0005 + 1e-9)) problems.push(`${where}: the line multiplies by ${b} and divides by ${c}, should be ${want.map((x) => x.toFixed(4)).join(' and ')}: ${made}`);
     if (!stock && !new RegExp(`÷ ${m?.[2].replace('.', '\\.')}, .*; ${m?.[2].replace('.', '\\.')} is the mean over`).test(made)) problems.push(`${where}: the line does not say what ${m?.[2]} is the mean of`);
   }
-  const files = omb ? [y.gdp_cell.url, y.gdp_cell.raw_path] : mode === 'share' ? [P.sources.gdp.url, P.sources.gdp.raw_path] : mode === 'per_person' ? (({ url, raw_path }) => [url, raw_path])(P.sources.population.find((f) => f.file === y.population_file)) : [P.sources.cpi.bls_page, P.sources.cpi.raw_path];
+  const files = omb ? [y.gdp_cell.url, y.gdp_cell.raw_path] : mode === 'share' ? [P.sources.gdp.url, P.sources.gdp.raw_path] : mode === 'per_person' ? (({ url, raw_path }) => [url, raw_path])(P.sources.population.find((f) => f.file === y.population_file)) : [P.sources.cpi.bls_page, ...cpiFilesOf(P, y, stock)];
   for (const f of files) if (!links.includes(f)) problems.push(`${where}: the line on how it was converted does not link ${f}`);
+  // In real terms, the saved files of the price index it links are exactly those its months are in: no other.
+  if (mode === 'real') { const want = cpiFilesOf(P, y, stock), got = links.filter((l) => isCpiFile(P, l)); if (JSON.stringify([...got].sort()) !== JSON.stringify([...want].sort())) problems.push(`${where}: the line links the price index's saved files ${got.join(', ')}, should be ${want.join(', ')}`); }
+}
+/** Whether a link is to a saved file of the price index. */
+const isCpiFile = (P, href) => href === P.sources.cpi.raw_path || (P.sources.cpi.files ?? []).some((f) => f.raw_path === href);
+/**
+ * The saved files of the price index a conversion of year `y` in real terms reads, found here from the months themselves
+ * and the range of months each saved file holds (sources.cpi.files): the year's months (for a balance, its own month)
+ * and the base year's. Without those ranges, the one file perspective.json names.
+ */
+function cpiFilesOf(P, y, stock = null) {
+  const c = P.sources.cpi, base = P.years.find((x) => x.fiscal_year === P.base.fiscal_year);
+  if (!c.files) return [c.raw_path];
+  const fileOf = (m) => c.files.find((f) => f.from <= m && m <= f.to)?.raw_path;
+  return [...new Set([...(stock ? [stock] : y.cpi_months.map(([m]) => m)), ...base.cpi_months.map(([m]) => m)].map(fileOf))];
 }
 const none = (problems, what) => assert.equal(problems.length, 0, `${what}: ${problems.length} problems.\n  ${problems.slice(0, 8).join('\n  ')}`);
 
@@ -274,6 +289,34 @@ test('made-up: a share needs all four quarters, a price index every month (a mon
   none(problems, 'a made-up conversion');
 });
 
+test('made-up: in real terms the pop-up links the saved files its months are in, each named by the months it holds: both of a fiscal year across two decades, a balance\'s own month\'s, and the base year\'s; never only the newest', () => {
+  const P = madeUp(), decade = (y) => ({ raw_path: `data/raw/bls_cpi/${y}.json`, from: `${y}-01`, to: `${y + 9}-12` });
+  // Saved by decade: 2020–2029 and 2030–2039 (the newest, holding only what is published). Fiscal year 2030 runs October 2029 to September 2030.
+  P.sources.cpi = { ...P.sources.cpi, raw_path: 'data/raw/bls_cpi/2030.json', files: [decade(2020), { ...decade(2030), to: '2030-07' }] };
+  const y2030 = P.years.find((y) => y.fiscal_year === 2030);
+  Object.assign(y2030, { cpi_complete: true, cpi: 410, cpi_months: y2030.cpi_months.filter(([m]) => m < '2030-08').concat([['2030-08', '410.000'], ['2030-09', '410.000']]) });
+  P.sources.cpi.files[1].to = '2030-09';
+  // As perspective.json gives them: each year's files, and the file of its balance's month.
+  const fileOf = (m) => P.sources.cpi.files.find((f) => f.from <= m && m <= f.to).raw_path;
+  for (const y of P.years) Object.assign(y, { cpi_raw_paths: [...new Set(y.cpi_months.map(([m]) => fileOf(m)))].sort(), cpi_debt_raw_path: y.cpi_debt_month ? fileOf(y.cpi_debt_month[0]) : null });
+  P.base = { ...P.base, fiscal_year: 2030, cpi: 410 };
+  const hrefsOf = (c) => hrefs(c.made).filter((x) => /bls_cpi/.test(x));
+  const wordsOf = (c) => c.made.filter((x) => typeof x !== 'string' && /bls_cpi/.test(x.attrs.href)).map((x) => x.textContent);
+  // A flow of 2029 (every month in the 2020s) against the base year 2030 (in both decades).
+  assert.deepEqual(hrefsOf(convert(1e9, 2029, 'real', P)), ['data/raw/bls_cpi/2020.json', 'data/raw/bls_cpi/2030.json']);
+  assert.deepEqual(wordsOf(convert(1e9, 2029, 'real', P)), ['see the saved data, Jan 2020 to Dec 2029 ↗', 'see the saved data, Jan 2030 to Sep 2030 ↗']);
+  // A balance at the end of September 2028: its month's file, and the base year's.
+  assert.deepEqual(hrefsOf(convert(1e9, 2028, 'real', P, { stock: true, month: '2028-09' })), ['data/raw/bls_cpi/2020.json', 'data/raw/bls_cpi/2030.json']);
+  // With the base year in one decade, a year of another links both, and only those.
+  P.base = { ...P.base, fiscal_year: 2029, cpi: 400 };
+  assert.deepEqual(hrefsOf(convert(1e9, 2028, 'real', P)), ['data/raw/bls_cpi/2020.json']);
+  assert.deepEqual(hrefsOf(convert(1e9, 2030, 'real', P)), ['data/raw/bls_cpi/2020.json', 'data/raw/bls_cpi/2030.json']);
+  assert.deepEqual(hrefsOf(convert(1e9, 2029, 'real', P, { stock: true, month: '2030-09' })), ['data/raw/bls_cpi/2020.json', 'data/raw/bls_cpi/2030.json']);
+  const problems = [];
+  for (const fy of [2028, 2029, 2030]) checkConv(problems, `${fy} real`, convert(1e12, fy, 'real', P), own(P, 1e12, fy, 'real'), 'real', P);
+  none(problems, 'a made-up conversion in real terms');
+});
+
 test('made-up: in a year without four quarters the headline stays in dollars and the note gives the reason; where only total debt cannot be converted, the note names it', () => {
   const P = madeUp();
   const year = { fiscal_year: 2030, complete: true, record_date: '2030-09-30', period: 'October 2029 to September 2030', figures: { 'receipts.total': { id: 'receipts.total', label: 'Receipts', value: 6e12, prior: null, rows: [], date: '2030-09-30' }, 'outlays.total': { id: 'outlays.total', label: 'Outlays', value: 8e12, prior: null, rows: [], date: '2030-09-30' }, balance: { id: 'balance', label: 'Balance', value: -2e12, prior: null, rows: [], date: '2030-09-30' }, 'debt.total': { id: 'debt.total', label: 'Total debt', value: 45e12, prior: 43e12, rows: [], date: '2030-09-30' } } };
@@ -375,4 +418,30 @@ test('made-up: a reason after a colon keeps a name\'s capitals; a section with a
     assert.equal(dollarsOnly(id, 'dollars', { chart: true }), null);
   }
   assert.match(dollarsOnly('trust-funds', 'real', { chart: true }), /^This section stays in dollars/);
+});
+
+// ---- Where the price index comes from ----------------------------------------------------------------------------------
+
+test('the words about the price index name where its numbers come from, from perspective.json: its publisher, and FRED only while FRED republishes the copy read', () => {
+  const wordsOf = (made) => made.map((x) => (typeof x === 'string' ? x : x.textContent)).join('');
+  const real = (cpi) => { const P = madeUp(); P.sources.cpi = { ...P.sources.cpi, ...cpi }; return { P, made: wordsOf(convert(1e9, 2029, 'real', P).made), method: methodWords(P).find((m) => m.mode === 'real').words }; };
+  // A file from before `publisher` and `republished_by`: FRED is known only by the source key.
+  const old = real({ source: 'fred_CPIAUCNS', url: 'https://example.invalid/fred.csv' });
+  assert.deepEqual(cpiSource(old.P), { publisher: 'U.S. Bureau of Labor Statistics', series: 'CUUR0000SA0', republished: { name: 'FRED', series: 'CPIAUCNS', url: 'https://example.invalid/fred.csv' }, page: 'https://example.invalid/bls' });
+  for (const words of [old.made, old.method, cpiWords(old.P)]) assert.match(words, /the U\.S\. Bureau of Labor Statistics' series CUUR0000SA0, not seasonally adjusted, as FRED republishes it \(series CPIAUCNS\)/);
+  // The fields P1 adds, while FRED's copy is read: the same words, from the fields.
+  const named = real({ source: 'fred_CPIAUCNS', publisher: 'U.S. Bureau of Labor Statistics', republished_by: { name: 'FRED', series: 'CPIAUCNS', url: 'https://example.invalid/fred' } });
+  assert.match(named.made, /as FRED republishes it \(series CPIAUCNS\)/);
+  // The publisher's own copy (republished_by null), whatever the source key says: FRED is named nowhere.
+  for (const cpi of [{ source: 'bls_cpi', publisher: 'U.S. Bureau of Labor Statistics', republished_by: null }, { source: 'fred_CPIAUCNS', publisher: 'U.S. Bureau of Labor Statistics', republished_by: null }, {}]) {
+    const own = real(cpi);
+    assert.equal(cpiSource(own.P).republished, null, JSON.stringify(cpi));
+    for (const words of [own.made, own.method, cpiWords(own.P), ...methodWords(own.P).map((m) => m.words)]) assert.doesNotMatch(words, /\bFRED\b/, JSON.stringify(cpi));
+    assert.match(own.made, /CPI-U is the U\.S\. Bureau of Labor Statistics' series CUUR0000SA0, not seasonally adjusted · /);
+  }
+  // Another publisher's name is used as given.
+  assert.match(cpiWords({ sources: { cpi: { publisher: 'Bureau of Labor Statistics', bls_series: 'CUUR0000SA0', republished_by: null } } }), /^Bureau of Labor Statistics' series CUUR0000SA0/);
+  // Without perspective.json there is only Dollars.
+  assert.deepEqual(methodWords(null).map((m) => m.mode), ['dollars']);
+  assert.deepEqual(methodWords(madeUp()).map((m) => [m.mode, m.label]), [['dollars', 'Dollars'], ['share', '% of GDP'], ['real', '2029 dollars'], ['per_person', 'Per person']]);
 });

@@ -6,11 +6,15 @@
 // role "context":    a denominator or a price index (GDP, CPI-U, population) that amounts are converted with on
 //                    request; never added to a total, and every converted amount says what it was converted with.
 // role "projection": a forecast, shown apart from every published amount (CBO's baseline).
+// role "series":     shown as its own line on the Charts tab, as published; never added to a total, used to convert, or
+//                    used to cross-check, with one exception the spec names: two of the Federal Reserve Board's series
+//                    (fed_ddp: H.15's Treasury yields, H.4.1's Treasury holdings) are what two cross-checks set Treasury's
+//                    figures against. Every such source is optional.
 //
 // per_statement: true means one saved file per key, data/raw/<id>/<key>.json: a statement's date, a fiscal year, or,
 //   for the sources saved per release or edition, its key: BEA's release date, a Census vintage or pinned file, a
-//   decade of BLS months, an OMB edition and its table or database file (2027-3.1, 2027-outlays), a CBO baseline's
-//   vintage (2026-02). `versioned` names what the key is for those. A new release is a new file, held to the newest one
+//   decade of BLS months, a calendar year of Treasury's yield curves, an OMB edition and its table or database file
+//   (2027-3.1, 2027-outlays), a CBO baseline's vintage (2026-02). `versioned` names what the key is for those. A new release is a new file, held to the newest one
 //   saved before it is written, and the earlier files are kept as they are (see fetch.mjs). An OMB edition is pinned
 //   (OMB_EDITION), and so are CBO's vintages and the commit they are read at (CBO_VINTAGES, CBO_COMMIT): their files are
 //   downloaded only when they are not saved intact, and a newer edition or vintage is only reported.
@@ -22,11 +26,16 @@
 //   about (end_of_month); the quarter is what a request for a row, and the freshness check, go by.
 
 export const API = 'https://api.fiscaldata.treasury.gov/services/api/fiscal_service';
-export const FRED = 'https://fred.stlouisfed.org/graph/fredgraph.csv';
 
 const TREASURY = 'U.S. Department of the Treasury, Bureau of the Fiscal Service';
-const STL = 'Federal Reserve Bank of St. Louis (FRED)';
 const MTS_PAGE = 'https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/';
+// BEA's reference year: real GDP is in chained dollars of this year, and its implicit price deflator is 100 in it. BEA moves it at a
+// comprehensive update (to 2017 in September 2023); a file with another is refused until this is moved (context-fetch.mjs).
+const BEA_YEAR = 2017;
+// Treasury's yield curves are published by its Office of Debt Management on home.treasury.gov, not by the Fiscal Service.
+const YIELD_PUBLISHER = 'U.S. Department of the Treasury, Office of Debt Management';
+const YIELDS_CSV = 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv';
+const YIELDS_PAGE = 'https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics';
 
 export const SOURCES = {
   mts_table_9: {
@@ -164,16 +173,17 @@ export const SOURCES = {
     per_statement: true,
   },
   mts_table_1: {
-    role: 'validation',
+    role: 'primary',
     title: 'Monthly Treasury Statement, Table 1',
     subtitle: 'Summary of Receipts, Outlays, and the Deficit/Surplus of the U.S. Government',
     publisher: TREASURY,
     endpoint: '/v1/accounting/mts/mts_table_1',
     dataset_page: MTS_PAGE,
     cadence: 'monthly',
-    used_for: 'Cross-checks the totals, and supplies the latest revised totals for a finished year.',
+    used_for: 'Money in, money out and the surplus or deficit month by month, on the Charts tab: each month as the September statement for its fiscal year prints it, and the months of the year in progress from the newest statement. Also the latest revised totals for a finished year, and a cross-check of the totals.',
     by_line: true,
     per_statement: true,
+    optional: true,
   },
   debt_to_penny_fy_end: {
     role: 'primary',
@@ -224,11 +234,8 @@ export const SOURCES = {
     per_statement: true,
     optional: true,
   },
-  fred_FYFR: fred('FYFR', 'Federal Receipts', 'Cross-checks total money in for each finished fiscal year.'),
-  fred_FYONET: fred('FYONET', 'Federal Net Outlays', 'Cross-checks total money out for each finished fiscal year.'),
-  fred_FYFSD: fred('FYFSD', 'Federal Surplus or Deficit [-]', 'Cross-checks the surplus or deficit for each finished fiscal year.'),
-  fred_GFDEBTN: fred('GFDEBTN', 'Federal Debt: Total Public Debt', 'Cross-checks the year-end national debt.'),
   // Context: what amounts can be converted with (perspective.mjs). Each is saved as published, and none is added to a total.
+  // Each is read from its publisher: BEA, BLS and the Census Bureau. No source is a copy another site republishes.
   bea_nipa: {
     role: 'context',
     title: 'Gross domestic product, quarterly (BEA, NIPA Table 1.1.5, series A191RC)',
@@ -237,23 +244,186 @@ export const SOURCES = {
     url: 'https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt',
     dataset_page: 'https://www.bea.gov/data/gdp/gross-domestic-product',
     cadence: 'quarterly, each quarter revised in the following months and in each September\'s annual update',
-    used_for: 'The size of the economy in each fiscal year, the mean of its four quarters, so an amount can be given as a share of GDP. BEA\'s file holds every quarterly series of the national accounts; only A191RC is kept, one saved file per release.',
+    used_for: 'The size of the economy in each fiscal year, the mean of its four quarters, so an amount can be given as a share of GDP. BEA\'s file holds every quarterly series of the national accounts; only A191RC is kept here, one saved file per release (three more series are read from the same download and saved apart, as bea_series).',
     per_statement: true,
     versioned: 'release',
     optional: true,
   },
-  fred_CPIAUCNS: fred('CPIAUCNS', 'Consumer Price Index for All Urban Consumers: All Items in U.S. City Average', 'The price index an amount is converted to the dollars of one year with: CPI-U, not seasonally adjusted (BLS series CUUR0000SA0), which is never revised. A fiscal year\'s index is the mean of its published months.', { role: 'context', unit: 'index 1982-1984=100, not seasonally adjusted', cadence: 'monthly', optional: true }),
+  // BEA's chart series: read from the same file as GDP, in the same download, and saved apart, one file per release, so that
+  // bea_nipa's saved files stay as they are (see fetch.mjs).
+  bea_series: {
+    role: 'series',
+    title: 'BEA National Income and Product Accounts, quarterly series for the Charts tab',
+    subtitle: `Real gross domestic product in chained ${BEA_YEAR} dollars (series A191RX, Table 1.1.6), its percent change from the quarter before at an annual rate (A191RL, Table 1.1.1), and the implicit price deflator for GDP (${BEA_YEAR}=100, A191RD, Table 1.1.9), seasonally adjusted, by quarter`,
+    publisher: 'U.S. Bureau of Economic Analysis',
+    url: 'https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt',
+    dataset_page: 'https://www.bea.gov/data/gdp/gross-domestic-product',
+    cadence: 'quarterly, each quarter revised in the following months and in each September\'s annual update; read from the same file as GDP, which is asked for only if it has changed (If-Modified-Since)',
+    used_for: 'Lines of their own on the Charts tab, as BEA publishes them; never added to a total, used to convert, or used to cross-check. One saved file per release.',
+    // The series kept, by BEA's code, each with the unit its values are published in.
+    series_units: { A191RX: 'millions', A191RL: 'percent', A191RD: 'index' },
+    reference_year: BEA_YEAR,
+    per_statement: true,
+    versioned: 'release',
+    optional: true,
+  },
+  // BLS: one request a decade (version 1 of its API, no key) carries CPI-U and the chart series, and its answer is split into
+  // the two sources below, one saved file per decade each (see fetch.mjs).
   bls_cpi: {
-    role: 'validation',
+    role: 'context',
     title: 'BLS Public Data API, CPI-U (series CUUR0000SA0)',
     subtitle: 'Consumer Price Index for All Urban Consumers, all items, U.S. city average, not seasonally adjusted, by month',
     publisher: 'U.S. Bureau of Labor Statistics',
     url: 'https://api.bls.gov/publicAPI/v1/timeseries/data/',
     dataset_page: 'https://data.bls.gov/timeseries/CUUR0000SA0',
-    cadence: 'monthly; the current decade is asked for on every run',
-    used_for: 'Cross-checks every month of FRED\'s copy of CPI-U against the Bureau of Labor Statistics, which publishes it. One saved file per decade.',
+    cadence: 'monthly; the current decade is asked for on every run (and the decade before while BLS marks a month of it preliminary), and each earlier decade from the 1930s once, two a run, until every one is saved',
+    used_for: 'The price index an amount is converted to the dollars of one year with: CPI-U, not seasonally adjusted, which BLS does not revise once published. A fiscal year\'s index is the mean of its published months. Also the CPI-U line on the Charts tab. One saved file per decade.',
     per_statement: true,
     versioned: 'decade',
+    optional: true,
+  },
+  bls_series: {
+    role: 'series',
+    title: 'BLS Public Data API, monthly series for the Charts tab',
+    subtitle: 'Consumer prices seasonally adjusted (all items, without food and energy, medical care), the unemployment rate, labor force participation, employment of people aged 25 to 54, jobs on payrolls and in the federal government, job openings, and average hourly earnings, by month',
+    publisher: 'U.S. Bureau of Labor Statistics',
+    url: 'https://api.bls.gov/publicAPI/v1/timeseries/data/',
+    dataset_page: 'https://www.bls.gov/data/',
+    cadence: 'monthly; asked for in the same request as CPI-U: the current decade on every run (and the decade before while BLS marks a month of it preliminary), and each earlier decade from the 1930s once, two a run, until every one is saved',
+    used_for: 'Lines of their own on the Charts tab, as BLS publishes them; never added to a total, used to convert, or used to cross-check. One saved file per decade.',
+    // The series asked for, by BLS's id, each with the unit its values are published in.
+    series_units: {
+      CUSR0000SA0: 'index', CUSR0000SA0L1E: 'index', CUSR0000SAM: 'index',
+      LNS14000000: 'percent', LNS11300000: 'percent', LNS12300060: 'percent',
+      CES0000000001: 'thousands', CES9091000001: 'thousands', JTS000000000000000JOL: 'thousands',
+      CES0500000003: 'dollars',
+    },
+    per_statement: true,
+    versioned: 'decade',
+    optional: true,
+  },
+  // Treasury's daily par yield curves, nominal and real: one CSV per curve and calendar year on home.treasury.gov, read by
+  // its columns' names (see yields.mjs). `curve` is the CSV's type, `tenors` the columns kept, exactly as Treasury heads them,
+  // and `first_year` the first year asked for. The current year is asked for on every run, the year before too in January,
+  // and each earlier year once (see fetch.mjs).
+  ust_yields: {
+    role: 'series',
+    title: 'Daily Treasury Par Yield Curve Rates',
+    subtitle: 'The yields on Treasury securities at fixed maturities, read each business day from the par yield curve Treasury fits to bid prices of its most recently auctioned securities, in percent; the 3-month, 2-year and 10-year yields are kept',
+    publisher: YIELD_PUBLISHER,
+    url: YIELDS_CSV,
+    dataset_page: YIELDS_PAGE,
+    cadence: 'each business day. One file per calendar year: the current year is asked for on every run, the year before too through January, and each earlier year from 1990 once',
+    used_for: 'Lines of their own on the Charts tab, as Treasury publishes them, and the 10-year yield minus the 2-year, calculated by OpenGov; never added to a total, used to convert, or used to cross-check. One saved file per calendar year.',
+    curve: 'daily_treasury_yield_curve',
+    tenors: ['3 Mo', '2 Yr', '10 Yr'],
+    first_year: 1990,
+    per_statement: true,
+    versioned: 'year',
+    optional: true,
+  },
+  ust_real_yields: {
+    role: 'series',
+    title: 'Daily Treasury Par Real Yield Curve Rates',
+    subtitle: 'The real yields on Treasury Inflation-Protected Securities (TIPS) at fixed maturities, read each business day from the par real yield curve Treasury fits to bid prices of its most recently auctioned TIPS, in percent; the 10-year yield is kept',
+    publisher: YIELD_PUBLISHER,
+    url: YIELDS_CSV,
+    dataset_page: YIELDS_PAGE,
+    cadence: 'each business day. One file per calendar year: the current year is asked for on every run, the year before too through January, and each earlier year from 2003 once',
+    used_for: 'A line of its own on the Charts tab, as Treasury publishes it, and the 10-year breakeven inflation rate (the 10-year yield minus this one), calculated by OpenGov; never added to a total, used to convert, or used to cross-check. One saved file per calendar year.',
+    curve: 'daily_treasury_real_yield_curve',
+    tenors: ['10 YR'],
+    first_year: 2003,
+    per_statement: true,
+    versioned: 'year',
+    optional: true,
+  },
+  // BEA's monthly chart series: from NipaDataM.txt, BEA's file of every monthly series of the national accounts, asked for only
+  // if it has changed (If-Modified-Since), read as it arrives, and saved one file per release, like bea_series (see fetch.mjs).
+  bea_series_monthly: {
+    role: 'series',
+    title: 'BEA National Income and Product Accounts, monthly series for the Charts tab',
+    subtitle: `The price index for personal consumption expenditures (${BEA_YEAR}=100, series DPCERG, Table 2.8.4), the same without food and energy (DPCCRG), the personal saving rate (A072RC, percent of disposable personal income, Table 2.6) and real disposable personal income per person (A229RX, chained ${BEA_YEAR} dollars at an annual rate, Table 2.6), seasonally adjusted, by month`,
+    publisher: 'U.S. Bureau of Economic Analysis',
+    url: 'https://apps.bea.gov/national/Release/TXT/NipaDataM.txt',
+    dataset_page: 'https://www.bea.gov/data/income-saving/personal-income',
+    cadence: 'monthly, with BEA\'s Personal Income and Outlays release; each month revised in the following months and in each September\'s annual update. BEA\'s file is asked for on every run in which BEA answers for its quarterly file, only if it has changed (If-Modified-Since), and in full while no release of it is saved',
+    used_for: 'Lines of their own on the Charts tab, as BEA publishes them; never added to a total, used to convert, or used to cross-check. One saved file per release.',
+    // The series kept, by BEA's code, each with the unit its values are published in.
+    series_units: { DPCERG: 'index', DPCCRG: 'index', A072RC: 'percent', A229RX: 'dollars' },
+    reference_year: BEA_YEAR,
+    per_statement: true,
+    versioned: 'release',
+    optional: true,
+  },
+  // The Federal Reserve Board's series (FED_DDP below): each release's XML (SDMX) data file, from its statistical release page,
+  // asked for only if it has changed (If-Modified-Since). Only the series pinned in FED_DDP are kept: a release's series in one saved
+  // file of the release, but a daily series (H.15's three Treasury yields, H.10's dollar index) in one saved file per calendar year
+  // (fedFiles in fed-ddp.mjs).
+  fed_ddp: {
+    role: 'series',
+    title: 'Federal Reserve Board statistical releases, series for the Charts tab',
+    subtitle: 'The Board\'s own XML data file of each release (H.15 Selected Interest Rates, H.4.1 Factors Affecting Reserve Balances, H.6 Money Stock Measures, G.17 Industrial Production, G.19 Consumer Credit, Z.1 Financial Accounts of the United States, H.10 Foreign Exchange Rates, Household Debt Service Ratios), from which only the series pinned in FED_DDP are kept, each as published',
+    publisher: 'Board of Governors of the Federal Reserve System',
+    url: 'https://www.federalreserve.gov/data.htm',
+    dataset_page: 'https://www.federalreserve.gov/data.htm',
+    cadence: 'as the Board publishes each release: H.15 each business day, H.4.1 and H.10 weekly, H.6, G.17 and G.19 monthly, Z.1 and the debt service ratios quarterly. Each release\'s file is asked for on every run, only if it has changed (If-Modified-Since)',
+    used_for: 'Lines of their own on the Charts tab, as the Board publishes them; never added to a total or used to convert. H.15\'s Treasury constant maturity yields are kept only to cross-check Treasury\'s own yield curve, and H.4.1\'s Treasury securities held outright also cross-check the Federal Reserve\'s holdings OpenGov calculates. A release\'s series are saved in one file of the release, but a daily series (H.15\'s three Treasury yields, H.10\'s dollar index) in one file per calendar year.',
+    per_statement: true,
+    optional: true,
+  },
+  // Treasury's cash: the Daily Treasury Statement's operating cash balance, one file per calendar year (see dts.mjs).
+  dts_cash: {
+    role: 'series',
+    title: 'Daily Treasury Statement, Operating Cash Balance',
+    subtitle: 'The balances of Treasury\'s accounts at the opening and close of each business day, in millions of dollars (Table I)',
+    publisher: TREASURY,
+    endpoint: '/v1/accounting/dts/operating_cash_balance',
+    dataset_page: 'https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/',
+    cadence: 'each business day. One file per calendar year: the current year is asked for on every run, the year before too through January, and each earlier year from 2005 once',
+    used_for: 'A line of its own on the Charts tab: Treasury\'s cash in its account at the Federal Reserve (the Treasury General Account) at the close of each business day, as the statement gives it; never added to a total, used to convert, or used to cross-check. One saved file per calendar year.',
+    first_year: 2005,
+    per_statement: true,
+    versioned: 'year',
+    optional: true,
+  },
+  // The Census Bureau's economic indicators (CENSUS_INDICATORS below): the data set of each release that its Time Series / Trend
+  // Charts tool offers for download, one zip a release, of which only the series pinned are kept (census-indicators.mjs).
+  census_indicators: {
+    role: 'series',
+    title: 'Census Bureau economic indicators, series for the Charts tab',
+    subtitle: 'The data set of each release offered by the Census Bureau\'s Time Series / Trend Charts tool (Advance Monthly Sales for Retail and Food Services, New Residential Construction, Housing Vacancies and Homeownership, U.S. International Trade in Goods and Services), from which only the series pinned in CENSUS_INDICATORS are kept, each as published',
+    publisher: 'U.S. Census Bureau',
+    url: 'https://www.census.gov/econ_datasets/',
+    dataset_page: 'https://www.census.gov/econ/currentdata/',
+    cadence: 'as the Census Bureau publishes each release: retail sales, housing starts and the trade balance monthly, homeownership quarterly. Each release\'s data set is asked for on every run, whole (it is small, and the Bureau\'s server dates it by when its cache last fetched it, not by when it changed)',
+    used_for: 'Lines of their own on the Charts tab, as the Census Bureau publishes them (the trade balance with BEA, which compiles its services); never added to a total, used to convert, or used to cross-check. One saved file per release.',
+    per_statement: true,
+    optional: true,
+  },
+  // The Census Bureau's median household income: Table H-5 of its historical income tables, one workbook, saved whole (census-income.mjs).
+  census_income: {
+    role: 'series',
+    title: 'Historical Income Tables: Households, Table H-5',
+    subtitle: 'Median and Mean Household Income by Race and Hispanic Origin of Householder, from the Current Population Survey\'s Annual Social and Economic Supplement, in current dollars and in dollars of the newest year; the All Races block\'s median income is kept',
+    publisher: 'U.S. Census Bureau',
+    url: 'https://www2.census.gov/programs-surveys/cps/tables/time-series/historical-income-households/h05.xlsx',
+    dataset_page: 'https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html',
+    cadence: 'yearly, each September, when the Census Bureau adds the year before and may restate earlier years. The workbook is asked for on every run',
+    used_for: 'A line of its own on the Charts tab: the median income of all households in each year, in dollars of that year, as the table gives it; never added to a total, used to convert, or used to cross-check.',
+    optional: true,
+  },
+  // FHFA's house price index: its master file of every index it publishes, read as it arrives, of which only the national
+  // purchase-only monthly index is kept (fhfa.mjs).
+  fhfa_hpi: {
+    role: 'series',
+    title: 'FHFA House Price Index®, master file',
+    subtitle: 'Every house price index the Federal Housing Finance Agency publishes, by kind, frequency and place, seasonally adjusted and not; the purchase-only index of the United States, monthly, is kept',
+    publisher: 'Federal Housing Finance Agency',
+    url: 'https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv',
+    dataset_page: 'https://www.fhfa.gov/data/hpi/datasets',
+    cadence: 'monthly, with each month\'s release; the whole index is estimated again each time. The file (about 17 MB, with no date to ask whether it has changed) is read on every run, as it arrives',
+    used_for: 'A line of its own on the Charts tab, as FHFA publishes it; never added to a total, used to convert, or used to cross-check.',
     optional: true,
   },
   // OMB: one edition of the President's budget, pinned in OMB_EDITION below and moved by a person (see CONTRIBUTING).
@@ -366,23 +536,132 @@ export const OMB_FILES = {
   },
 };
 
-function fred(series, title, used_for, { role = 'validation', unit = 'in millions of dollars', cadence = series === 'GFDEBTN' ? 'quarterly' : 'yearly', optional } = {}) {
-  return {
-    role,
-    title: `FRED series ${series}`,
-    subtitle: `${title}, ${unit}`,
-    publisher: STL,
-    series,
-    url: `${FRED}?id=${series}`,
-    dataset_page: `https://fred.stlouisfed.org/series/${series}`,
-    cadence,
-    used_for,
-    ...(optional ? { optional } : {}),
-  };
-}
+/**
+ * The Federal Reserve Board's series OpenGov keeps (source fed_ddp), by release: where the release's XML data file is, the file in
+ * its zip that holds the data, and each series pinned as the Board heads it. Each pin was copied once, on 12 December 2026, from the
+ * series' own header in the Board's file: its dataset and name (together the Board's Unique Identifier, release/dataset/name: one
+ * name can be in several datasets of a release), its long description (the Series Description the Board's downloads print), its
+ * unit, its multiplier and its frequency code, each exactly as the file writes them. An answer whose series differ in any of these
+ * is refused, never rescaled or renamed (fed-ddp.mjs); a person compares the Board's new header and moves the pin.
+ *
+ * Why the release pages' files and not the Data Download Program's CSV: on 12 November 2026 the Board retired the DDP's "Build
+ * Your Package", G.17 and Z.1 have no preformatted package, every DDP address stops working on 31 March 2027 and the DDP is removed
+ * on 1 July 2027; the Board says its data stays on its statistical release pages as these XML files. The household debt service ratio
+ * is read from the Board's release of it (www.federalreserve.gov/releases/dsr/, quarterly, from 2005, by the method the Board has
+ * used since its 2024:Q2 publication); the older Household Debt Service and Financial Obligations Ratios page (housedebt), which
+ * the Board no longer updates (its Financial Obligations Ratios ended with 2023:Q3), is not read.
+ *
+ * `from`: the first day kept, where the Board's series begins earlier and OpenGov needs only the later part (H.15's Treasury yields,
+ * kept to cross-check Treasury's own yield curve, which is saved from 1990).
+ */
+const FRB = 'https://www.federalreserve.gov/releases';
+export const FED_DDP = {
+  H15: {
+    title: 'H.15 Selected Interest Rates', page: `${FRB}/h15/`, file: `${FRB}/h15/data/FRB_h15_xml.zip`, entry: 'H15_data.xml',
+    series: [
+      { dataset: 'H15', name: 'RIFSPFF_N.M', description: 'Federal funds effective rate', unit: 'Percent:_Per_Year', multiplier: '1', frequency: '129' },
+      { dataset: 'H15', name: 'RIFLGFCM03_N.B', description: 'Market yield on U.S. Treasury securities at 3-month  constant maturity, quoted on investment basis', unit: 'Percent:_Per_Year', multiplier: '1', frequency: '9', from: '1990-01-01' },
+      { dataset: 'H15', name: 'RIFLGFCY02_N.B', description: 'Market yield on U.S. Treasury securities at 2-year  constant maturity, quoted on investment basis', unit: 'Percent:_Per_Year', multiplier: '1', frequency: '9', from: '1990-01-01' },
+      { dataset: 'H15', name: 'RIFLGFCY10_N.B', description: 'Market yield on U.S. Treasury securities at 10-year  constant maturity, quoted on investment basis', unit: 'Percent:_Per_Year', multiplier: '1', frequency: '9', from: '1990-01-01' },
+    ],
+  },
+  H41: {
+    title: 'H.4.1 Factors Affecting Reserve Balances', page: `${FRB}/h41/`, file: `${FRB}/h41/data/FRB_h41_xml.zip`, entry: 'H41_data.xml',
+    series: [
+      { dataset: 'H41', name: 'RESPPA_N.WW', description: 'Assets: Total Assets: Total assets: Wednesday level', unit: 'Currency', multiplier: '1000000', frequency: '19' },
+      { dataset: 'H41', name: 'RESPPALGUM_N.WW', description: 'Assets: Securities Held Outright: U.S. Treasury securities: All: Wednesday level', unit: 'Currency', multiplier: '1000000', frequency: '19' },
+      { dataset: 'H41', name: 'RESPPLLOP_N.WW', description: 'Liabilities and Capital: Liabilities: Earnings remittances due to the U.S. Treasury: Wednesday level', unit: 'Currency', multiplier: '1000000', frequency: '19' },
+    ],
+  },
+  H6: {
+    title: 'H.6 Money Stock Measures', page: `${FRB}/h6/`, file: `${FRB}/h6/data/FRB_h6_xml.zip`, entry: 'H6_data.xml',
+    series: [{ dataset: 'H6_M2', name: 'M2.M', description: 'M2; Seasonally adjusted', unit: 'Currency', multiplier: '1e+09', frequency: '129' }],
+  },
+  G17: {
+    title: 'G.17 Industrial Production and Capacity Utilization', page: `${FRB}/g17/`, file: `${FRB}/g17/data/FRB_g17_xml.zip`, entry: 'G17_data.xml',
+    series: [{ dataset: 'IP_MAJOR_INDUSTRY_GROUPS', name: 'IP.B50001.S', description: 'Total index; s.a. IP', unit: 'Index:_2022_100', multiplier: '1', frequency: '129' }],
+  },
+  G19: {
+    title: 'G.19 Consumer Credit', page: `${FRB}/g19/`, file: `${FRB}/g19/data/FRB_g19_xml.zip`, entry: 'G19_data.xml',
+    series: [{ dataset: 'CCOUT', name: 'DTCTL.M', description: 'Total consumer credit owned and securitized, seasonally adjusted level', unit: 'Currency', multiplier: '1000000', frequency: '129' }],
+  },
+  Z1: {
+    title: 'Z.1 Financial Accounts of the United States', page: `${FRB}/z1/`, file: `${FRB}/z1/data/FRB_Z1_xml.zip`, entry: 'Z1_data.xml',
+    series: [{ dataset: 'Z1', name: 'FL152090005.Q', description: 'Households and nonprofit organizations; net worth', unit: 'Currency', multiplier: '1000000', frequency: '162' }],
+  },
+  H10: {
+    title: 'H.10 Foreign Exchange Rates', page: `${FRB}/h10/`, file: `${FRB}/h10/data/FRB_h10_xml.zip`, entry: 'H10_data.xml',
+    series: [{ dataset: 'H10', name: 'JRXWTFB_N.B', description: 'Broad Dollar Index -- Nominal, Daily', unit: 'Number', multiplier: '1', frequency: '9' }],
+  },
+  DSR: {
+    title: 'Household Debt Service Ratios', page: `${FRB}/dsr/`, file: `${FRB}/dsr/data/FRB_dsr_xml.zip`, entry: 'DSR_data.xml',
+    series: [{ dataset: 'DSR', name: 'DSR_RATIO', description: 'Debt service ratio, seasonally adjusted', unit: 'Percent', multiplier: '1', frequency: '162' }],
+  },
+};
+/** The Board's Unique Identifier of a pinned series: release, dataset and name. */
+export const fedIdentifier = (release, pin) => `${release}/${pin.dataset}/${pin.name}`;
 
-/** A source the site shows figures from (primary or supplementary), as opposed to one used only to cross-check. */
-export const isShown = (src) => SOURCES[src].role !== 'validation';
+/**
+ * The Census Bureau's series OpenGov keeps (source census_indicators), by release, as its Time Series / Trend Charts tool names the
+ * release (its program code): the release's data set (a zip holding one CSV, `entry`), the release's own page, and each series pinned
+ * as the data set heads it: its category code and label, its data type code, label and unit code, its geographic level, whether it
+ * is seasonally adjusted, and whether its periods are months or quarters. Each was copied once, on 12 December 2026, from the data
+ * set itself. An answer whose series differs in any of these is refused, never rescaled or renamed (census-indicators.mjs); a person
+ * compares the new data set and moves the pin.
+ *
+ * Why the data sets and not the Census Bureau's Data API: the API (api.census.gov, whose economic indicators are timeseries/eits)
+ * answered "Missing Key" without a key on 12 December 2026, and OpenGov uses no source that needs one.
+ */
+const CENSUS_ZIP = 'https://www.census.gov/econ_getzippedfile/?programCode=';
+export const CENSUS_INDICATORS = {
+  MARTS: {
+    title: 'Advance Monthly Sales for Retail and Food Services', page: 'https://www.census.gov/retail/sales.html', file: `${CENSUS_ZIP}MARTS`, entry: 'MARTS-mf.csv',
+    series: [{ category: '44X72', category_desc: '44X72: Retail Trade and Food Services', data_type: 'SM', data_type_desc: 'Sales - Monthly', unit: 'MLN$', geo: 'US', adjusted: true, period: 'month' }],
+  },
+  RESCONST: {
+    title: 'New Residential Construction', page: 'https://www.census.gov/construction/nrc/current/index.html', file: `${CENSUS_ZIP}RESCONST`, entry: 'RESCONST-mf.csv',
+    series: [{ category: 'ASTARTS', category_desc: 'Annual Rate for Housing Units Started', data_type: 'TOTAL', data_type_desc: 'Total Units', unit: 'K', geo: 'US', adjusted: true, period: 'month' }],
+  },
+  HV: {
+    title: 'Housing Vacancies and Homeownership', page: 'https://www.census.gov/housing/hvs/current/index.html', file: `${CENSUS_ZIP}HV`, entry: 'HV-mf.csv',
+    series: [{ category: 'RATE', category_desc: 'Rate', data_type: 'HOR', data_type_desc: 'Homeownership Rate', unit: 'PCT', geo: 'US', adjusted: false, period: 'quarter' }],
+  },
+  FTD: {
+    title: 'U.S. International Trade in Goods and Services', page: 'https://www.census.gov/foreign-trade/Press-Release/current_press_release/index.html', file: `${CENSUS_ZIP}FTD`, entry: 'FTD-mf.csv',
+    series: [{ category: 'BOPGS', category_desc: 'Balance of Payment Goods and Services', data_type: 'BAL', data_type_desc: 'Balance', unit: 'MLN$', geo: 'US', adjusted: true, period: 'month' }],
+  },
+};
+/** A pinned Census series as its rows are saved: category, data type, place, and SA (seasonally adjusted) or NSA. */
+export const censusSeries = (pin) => `${pin.category}/${pin.data_type}/${pin.geo}/${pin.adjusted ? 'SA' : 'NSA'}`;
+/** The same with its release: what a Census series is called in the catalog and its points' sources. */
+export const censusIdentifier = (program, pin) => `${program}/${censusSeries(pin)}`;
+
+/**
+ * Table H-5 of the Census Bureau's historical income tables, as OpenGov reads it (census-income.mjs): the title its workbook opens
+ * with (the years after the colon move each September), the block kept, and the column kept, by the two rows that head it.
+ */
+export const INCOME_TABLE = {
+  title: 'Table H-5. Median and Mean Household Income by Race and Hispanic Origin of Householder: 1967 to ',
+  block: 'All Races',
+  first: 'Race, Hispanic origin, and year',
+  median: 'Median income',
+  current: 'Current dollars',
+};
+
+/**
+ * FHFA's house price index as OpenGov reads it from the master file (fhfa.mjs): the columns it must have, by name, and the one index
+ * kept, by the values of the columns that pick it out (each copied from the file on 12 December 2026).
+ */
+export const FHFA_HPI = {
+  columns: ['hpi_type', 'hpi_flavor', 'frequency', 'level', 'place_name', 'place_id', 'yr', 'period', 'index_nsa', 'index_sa'],
+  pick: { hpi_type: 'traditional', hpi_flavor: 'purchase-only', frequency: 'monthly', level: 'USA or Census Division', place_id: 'USA', place_name: 'United States' },
+};
+
+/**
+ * A source the site shows figures from (primary, supplementary, context, projection or series, or a validation source marked
+ * `shown`), as opposed to one used only to cross-check.
+ */
+export const isShown = (src) => SOURCES[src].role !== 'validation' || SOURCES[src].shown === true;
 
 /**
  * The 50 states and the District of Columbia: the places the site has a page for. Each has the two-digit
@@ -483,7 +762,7 @@ export function toCents(str) {
 }
 
 /**
- * A decimal number published in units of 10^zeros dollars -> whole cents (BigInt): FRED publishes
+ * A decimal number published in units of 10^zeros dollars -> whole cents (BigInt): BEA and OMB publish
  * millions (zeros = 6), the Census Bureau thousands (zeros = 3). Worked on the digits, so it is exact.
  * Digits smaller than a cent are rounded, half away from zero.
  */

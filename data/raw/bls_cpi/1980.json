@@ -1,0 +1,743 @@
+{
+ "source": "bls_cpi",
+ "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+ "request": {
+  "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+  "body": {
+   "seriesid": [
+    "CUUR0000SA0"
+   ],
+   "startyear": "1980",
+   "endyear": "1989"
+  }
+ },
+ "record_date": "1980",
+ "labels": {
+  "year": "Year",
+  "period": "M01 to M12: the month; M13: the annual average",
+  "value": "Index, 1982-84=100, not seasonally adjusted, as published (\"-\" where BLS published none)",
+  "footnotes": "Footnotes as published"
+ },
+ "rows": [
+  {
+   "year": "1980",
+   "period": "M01",
+   "value": "77.8",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M02",
+   "value": "78.9",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M03",
+   "value": "80.1",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M04",
+   "value": "81.0",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M05",
+   "value": "81.8",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M06",
+   "value": "82.7",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M07",
+   "value": "82.7",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M08",
+   "value": "83.3",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M09",
+   "value": "84.0",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M10",
+   "value": "84.8",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M11",
+   "value": "85.5",
+   "footnotes": []
+  },
+  {
+   "year": "1980",
+   "period": "M12",
+   "value": "86.3",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M01",
+   "value": "87.0",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M02",
+   "value": "87.9",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M03",
+   "value": "88.5",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M04",
+   "value": "89.1",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M05",
+   "value": "89.8",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M06",
+   "value": "90.6",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M07",
+   "value": "91.6",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M08",
+   "value": "92.3",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M09",
+   "value": "93.2",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M10",
+   "value": "93.4",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M11",
+   "value": "93.7",
+   "footnotes": []
+  },
+  {
+   "year": "1981",
+   "period": "M12",
+   "value": "94.0",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M01",
+   "value": "94.3",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M02",
+   "value": "94.6",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M03",
+   "value": "94.5",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M04",
+   "value": "94.9",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M05",
+   "value": "95.8",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M06",
+   "value": "97.0",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M07",
+   "value": "97.5",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M08",
+   "value": "97.7",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M09",
+   "value": "97.9",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M10",
+   "value": "98.2",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M11",
+   "value": "98.0",
+   "footnotes": []
+  },
+  {
+   "year": "1982",
+   "period": "M12",
+   "value": "97.6",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M01",
+   "value": "97.8",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M02",
+   "value": "97.9",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M03",
+   "value": "97.9",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M04",
+   "value": "98.6",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M05",
+   "value": "99.2",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M06",
+   "value": "99.5",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M07",
+   "value": "99.9",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M08",
+   "value": "100.2",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M09",
+   "value": "100.7",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M10",
+   "value": "101.0",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M11",
+   "value": "101.2",
+   "footnotes": []
+  },
+  {
+   "year": "1983",
+   "period": "M12",
+   "value": "101.3",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M01",
+   "value": "101.9",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M02",
+   "value": "102.4",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M03",
+   "value": "102.6",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M04",
+   "value": "103.1",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M05",
+   "value": "103.4",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M06",
+   "value": "103.7",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M07",
+   "value": "104.1",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M08",
+   "value": "104.5",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M09",
+   "value": "105.0",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M10",
+   "value": "105.3",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M11",
+   "value": "105.3",
+   "footnotes": []
+  },
+  {
+   "year": "1984",
+   "period": "M12",
+   "value": "105.3",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M01",
+   "value": "105.5",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M02",
+   "value": "106.0",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M03",
+   "value": "106.4",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M04",
+   "value": "106.9",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M05",
+   "value": "107.3",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M06",
+   "value": "107.6",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M07",
+   "value": "107.8",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M08",
+   "value": "108.0",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M09",
+   "value": "108.3",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M10",
+   "value": "108.7",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M11",
+   "value": "109.0",
+   "footnotes": []
+  },
+  {
+   "year": "1985",
+   "period": "M12",
+   "value": "109.3",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M01",
+   "value": "109.6",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M02",
+   "value": "109.3",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M03",
+   "value": "108.8",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M04",
+   "value": "108.6",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M05",
+   "value": "108.9",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M06",
+   "value": "109.5",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M07",
+   "value": "109.5",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M08",
+   "value": "109.7",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M09",
+   "value": "110.2",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M10",
+   "value": "110.3",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M11",
+   "value": "110.4",
+   "footnotes": []
+  },
+  {
+   "year": "1986",
+   "period": "M12",
+   "value": "110.5",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M01",
+   "value": "111.2",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M02",
+   "value": "111.6",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M03",
+   "value": "112.1",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M04",
+   "value": "112.7",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M05",
+   "value": "113.1",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M06",
+   "value": "113.5",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M07",
+   "value": "113.8",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M08",
+   "value": "114.4",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M09",
+   "value": "115.0",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M10",
+   "value": "115.3",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M11",
+   "value": "115.4",
+   "footnotes": []
+  },
+  {
+   "year": "1987",
+   "period": "M12",
+   "value": "115.4",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M01",
+   "value": "115.7",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M02",
+   "value": "116.0",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M03",
+   "value": "116.5",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M04",
+   "value": "117.1",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M05",
+   "value": "117.5",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M06",
+   "value": "118.0",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M07",
+   "value": "118.5",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M08",
+   "value": "119.0",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M09",
+   "value": "119.8",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M10",
+   "value": "120.2",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M11",
+   "value": "120.3",
+   "footnotes": []
+  },
+  {
+   "year": "1988",
+   "period": "M12",
+   "value": "120.5",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M01",
+   "value": "121.1",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M02",
+   "value": "121.6",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M03",
+   "value": "122.3",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M04",
+   "value": "123.1",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M05",
+   "value": "123.8",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M06",
+   "value": "124.1",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M07",
+   "value": "124.4",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M08",
+   "value": "124.6",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M09",
+   "value": "125.0",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M10",
+   "value": "125.6",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M11",
+   "value": "125.9",
+   "footnotes": []
+  },
+  {
+   "year": "1989",
+   "period": "M12",
+   "value": "126.1",
+   "footnotes": []
+  }
+ ]
+}

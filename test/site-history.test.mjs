@@ -340,6 +340,10 @@ test('made-up charts since 1940 of the debt and of interest: each year drawn as 
   // The change of GDP is marked between the years drawn either side of it: 1976 is not drawn.
   assert.deepEqual(debt.seams.map((s) => [s.at, s.right]), [[[1977, 1978], "Treasury's statements"], [[1975, 1977], "GDP: OMB's figures before 1977"]]);
   assert.match(debt.caption, /1976 is not drawn: OpenGov has no GDP for fiscal year 1976\./);
+  // In view: the year not drawn, as a tag with its reason behind it; whose amounts the line is; no projection asked for, so no tag of one.
+  assert.deepEqual(debt.tags.map((t) => [t.rule, t.words, t.body.join('')]), [['absent', '1976 not drawn', '1976 is not drawn: OpenGov has no GDP for fiscal year 1976.']]);
+  assert.deepEqual([debt.legend.map((l) => l.label), debt.legendTag, debt.title, debt.when], [['OMB / Treasury'], null, 'Held by the public (budget measure)', '1975–1978']);
+  assert.deepEqual(interestChartModel(h, madeUpYear, 'dollars', null).tags, []);
   assert.match(debt.caption, /for 1975, OMB's figure in its Historical Tables, Table 10\.1/);
   assert.equal(debt.mark, 3);
   assert.deepEqual(debt.tip(0), ['Debt owed outside the government, 1975', '150.0% of GDP', "Calculated by OpenGov with OMB's GDP for fiscal year 1975 (Historical Tables, Table 10.1) · OMB Historical Tables (Budget for 2099), Table 7.1, held by the public, at the end of each fiscal year"]);

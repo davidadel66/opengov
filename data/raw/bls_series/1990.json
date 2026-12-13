@@ -1,0 +1,6753 @@
+{
+ "source": "bls_series",
+ "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+ "request": {
+  "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+  "body": {
+   "seriesid": [
+    "CUSR0000SA0",
+    "CUSR0000SA0L1E",
+    "CUSR0000SAM",
+    "LNS14000000",
+    "LNS11300000",
+    "LNS12300060",
+    "CES0000000001",
+    "CES9091000001",
+    "JTS000000000000000JOL",
+    "CES0500000003"
+   ],
+   "startyear": "1990",
+   "endyear": "1999"
+  }
+ },
+ "record_date": "1990",
+ "labels": {
+  "series": "BLS series id (series_units in src/sources.mjs gives the unit of each)",
+  "year": "Year",
+  "period": "M01 to M12: the month",
+  "value": "As published, in the unit of its series (\"-\" where BLS published none)",
+  "footnotes": "Footnotes as published (code P: preliminary)"
+ },
+ "rows": [
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M01",
+   "value": "127.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M02",
+   "value": "128.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M03",
+   "value": "128.60",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M04",
+   "value": "128.90",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M05",
+   "value": "129.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M06",
+   "value": "129.90",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M07",
+   "value": "130.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M08",
+   "value": "131.60",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M09",
+   "value": "132.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M10",
+   "value": "133.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M11",
+   "value": "133.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1990",
+   "period": "M12",
+   "value": "134.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M01",
+   "value": "134.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M02",
+   "value": "134.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M03",
+   "value": "134.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M04",
+   "value": "135.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M05",
+   "value": "135.60",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M06",
+   "value": "136.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M07",
+   "value": "136.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M08",
+   "value": "136.60",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M09",
+   "value": "137.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M10",
+   "value": "137.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M11",
+   "value": "137.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1991",
+   "period": "M12",
+   "value": "138.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M01",
+   "value": "138.30",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M02",
+   "value": "138.60",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M03",
+   "value": "139.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M04",
+   "value": "139.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M05",
+   "value": "139.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M06",
+   "value": "140.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M07",
+   "value": "140.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M08",
+   "value": "140.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M09",
+   "value": "141.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M10",
+   "value": "141.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M11",
+   "value": "142.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1992",
+   "period": "M12",
+   "value": "142.30",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M01",
+   "value": "142.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M02",
+   "value": "143.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M03",
+   "value": "143.30",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M04",
+   "value": "143.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M05",
+   "value": "144.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M06",
+   "value": "144.30",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M07",
+   "value": "144.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M08",
+   "value": "144.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M09",
+   "value": "145.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M10",
+   "value": "145.60",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M11",
+   "value": "146.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1993",
+   "period": "M12",
+   "value": "146.30",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M01",
+   "value": "146.30",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M02",
+   "value": "146.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M03",
+   "value": "147.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M04",
+   "value": "147.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M05",
+   "value": "147.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M06",
+   "value": "147.90",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M07",
+   "value": "148.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M08",
+   "value": "149.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M09",
+   "value": "149.30",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M10",
+   "value": "149.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M11",
+   "value": "149.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1994",
+   "period": "M12",
+   "value": "150.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M01",
+   "value": "150.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M02",
+   "value": "150.90",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M03",
+   "value": "151.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M04",
+   "value": "151.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M05",
+   "value": "152.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M06",
+   "value": "152.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M07",
+   "value": "152.60",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M08",
+   "value": "152.90",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M09",
+   "value": "153.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M10",
+   "value": "153.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M11",
+   "value": "153.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1995",
+   "period": "M12",
+   "value": "153.90",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M01",
+   "value": "154.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M02",
+   "value": "155.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M03",
+   "value": "155.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M04",
+   "value": "156.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M05",
+   "value": "156.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M06",
+   "value": "156.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M07",
+   "value": "157.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M08",
+   "value": "157.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M09",
+   "value": "157.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M10",
+   "value": "158.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M11",
+   "value": "158.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1996",
+   "period": "M12",
+   "value": "159.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M01",
+   "value": "159.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M02",
+   "value": "159.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M03",
+   "value": "159.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M04",
+   "value": "159.90",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M05",
+   "value": "159.90",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M06",
+   "value": "160.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M07",
+   "value": "160.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M08",
+   "value": "160.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M09",
+   "value": "161.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M10",
+   "value": "161.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M11",
+   "value": "161.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1997",
+   "period": "M12",
+   "value": "161.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M01",
+   "value": "162.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M02",
+   "value": "162.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M03",
+   "value": "162.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M04",
+   "value": "162.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M05",
+   "value": "162.60",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M06",
+   "value": "162.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M07",
+   "value": "163.20",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M08",
+   "value": "163.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M09",
+   "value": "163.50",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M10",
+   "value": "163.90",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M11",
+   "value": "164.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1998",
+   "period": "M12",
+   "value": "164.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M01",
+   "value": "164.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M02",
+   "value": "164.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M03",
+   "value": "164.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M04",
+   "value": "165.90",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M05",
+   "value": "166.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M06",
+   "value": "166.00",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M07",
+   "value": "166.70",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M08",
+   "value": "167.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M09",
+   "value": "167.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M10",
+   "value": "168.10",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M11",
+   "value": "168.40",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "1999",
+   "period": "M12",
+   "value": "168.80",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M01",
+   "value": "132.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M02",
+   "value": "132.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M03",
+   "value": "133.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M04",
+   "value": "134.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M05",
+   "value": "134.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M06",
+   "value": "135.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M07",
+   "value": "135.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M08",
+   "value": "136.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M09",
+   "value": "137.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M10",
+   "value": "137.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M11",
+   "value": "138.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1990",
+   "period": "M12",
+   "value": "138.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M01",
+   "value": "139.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M02",
+   "value": "140.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M03",
+   "value": "140.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M04",
+   "value": "140.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M05",
+   "value": "141.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M06",
+   "value": "141.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M07",
+   "value": "142.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M08",
+   "value": "142.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M09",
+   "value": "143.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M10",
+   "value": "143.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M11",
+   "value": "144.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1991",
+   "period": "M12",
+   "value": "144.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M01",
+   "value": "145.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M02",
+   "value": "145.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M03",
+   "value": "145.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M04",
+   "value": "146.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M05",
+   "value": "146.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M06",
+   "value": "147.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M07",
+   "value": "147.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M08",
+   "value": "147.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M09",
+   "value": "148.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M10",
+   "value": "148.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M11",
+   "value": "149.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1992",
+   "period": "M12",
+   "value": "149.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M01",
+   "value": "150.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M02",
+   "value": "150.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M03",
+   "value": "150.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M04",
+   "value": "151.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M05",
+   "value": "151.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M06",
+   "value": "152.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M07",
+   "value": "152.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M08",
+   "value": "152.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M09",
+   "value": "152.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M10",
+   "value": "153.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M11",
+   "value": "153.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1993",
+   "period": "M12",
+   "value": "154.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M01",
+   "value": "154.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M02",
+   "value": "154.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M03",
+   "value": "155.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M04",
+   "value": "155.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M05",
+   "value": "155.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M06",
+   "value": "156.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M07",
+   "value": "156.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M08",
+   "value": "157.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M09",
+   "value": "157.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M10",
+   "value": "157.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M11",
+   "value": "158.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1994",
+   "period": "M12",
+   "value": "158.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M01",
+   "value": "159.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M02",
+   "value": "159.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M03",
+   "value": "159.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M04",
+   "value": "160.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M05",
+   "value": "160.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M06",
+   "value": "161.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M07",
+   "value": "161.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M08",
+   "value": "161.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M09",
+   "value": "162.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M10",
+   "value": "162.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M11",
+   "value": "163.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1995",
+   "period": "M12",
+   "value": "163.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M01",
+   "value": "163.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M02",
+   "value": "164.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M03",
+   "value": "164.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M04",
+   "value": "164.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M05",
+   "value": "165.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M06",
+   "value": "165.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M07",
+   "value": "165.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M08",
+   "value": "166.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M09",
+   "value": "166.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M10",
+   "value": "166.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M11",
+   "value": "167.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1996",
+   "period": "M12",
+   "value": "167.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M01",
+   "value": "167.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M02",
+   "value": "168.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M03",
+   "value": "168.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M04",
+   "value": "168.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M05",
+   "value": "169.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M06",
+   "value": "169.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M07",
+   "value": "169.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M08",
+   "value": "169.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M09",
+   "value": "170.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M10",
+   "value": "170.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M11",
+   "value": "170.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1997",
+   "period": "M12",
+   "value": "171.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M01",
+   "value": "171.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M02",
+   "value": "171.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M03",
+   "value": "172.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M04",
+   "value": "172.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M05",
+   "value": "172.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M06",
+   "value": "173.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M07",
+   "value": "173.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M08",
+   "value": "174.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M09",
+   "value": "174.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M10",
+   "value": "174.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M11",
+   "value": "174.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1998",
+   "period": "M12",
+   "value": "175.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M01",
+   "value": "175.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M02",
+   "value": "175.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M03",
+   "value": "175.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M04",
+   "value": "176.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M05",
+   "value": "176.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M06",
+   "value": "176.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M07",
+   "value": "177.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M08",
+   "value": "177.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M09",
+   "value": "177.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M10",
+   "value": "178.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M11",
+   "value": "178.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "1999",
+   "period": "M12",
+   "value": "178.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M01",
+   "value": "156.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M02",
+   "value": "157.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M03",
+   "value": "158.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M04",
+   "value": "159.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M05",
+   "value": "160.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M06",
+   "value": "162.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M07",
+   "value": "163.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M08",
+   "value": "164.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M09",
+   "value": "165.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M10",
+   "value": "167.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M11",
+   "value": "168.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1990",
+   "period": "M12",
+   "value": "169.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M01",
+   "value": "171.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M02",
+   "value": "172.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M03",
+   "value": "173.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M04",
+   "value": "174.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M05",
+   "value": "175.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M06",
+   "value": "176.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M07",
+   "value": "177.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M08",
+   "value": "178.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M09",
+   "value": "179.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M10",
+   "value": "180.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M11",
+   "value": "181.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1991",
+   "period": "M12",
+   "value": "183.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M01",
+   "value": "184.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M02",
+   "value": "185.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M03",
+   "value": "186.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M04",
+   "value": "187.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M05",
+   "value": "188.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M06",
+   "value": "189.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M07",
+   "value": "190.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M08",
+   "value": "191.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M09",
+   "value": "192.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M10",
+   "value": "193.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M11",
+   "value": "194.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1992",
+   "period": "M12",
+   "value": "195.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M01",
+   "value": "196.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M02",
+   "value": "197.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M03",
+   "value": "198.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M04",
+   "value": "199.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M05",
+   "value": "200.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M06",
+   "value": "201.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M07",
+   "value": "202.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M08",
+   "value": "202.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M09",
+   "value": "203.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M10",
+   "value": "204.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M11",
+   "value": "205.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1993",
+   "period": "M12",
+   "value": "205.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M01",
+   "value": "206.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M02",
+   "value": "207.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M03",
+   "value": "207.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M04",
+   "value": "209.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M05",
+   "value": "209.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M06",
+   "value": "210.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M07",
+   "value": "211.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M08",
+   "value": "212.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M09",
+   "value": "213.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M10",
+   "value": "214.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M11",
+   "value": "215.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1994",
+   "period": "M12",
+   "value": "215.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M01",
+   "value": "216.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M02",
+   "value": "217.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M03",
+   "value": "218.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M04",
+   "value": "218.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M05",
+   "value": "219.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M06",
+   "value": "219.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M07",
+   "value": "220.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M08",
+   "value": "221.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M09",
+   "value": "222.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M10",
+   "value": "223.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M11",
+   "value": "223.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1995",
+   "period": "M12",
+   "value": "224.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M01",
+   "value": "225.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M02",
+   "value": "225.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M03",
+   "value": "226.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M04",
+   "value": "226.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M05",
+   "value": "227.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M06",
+   "value": "228.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M07",
+   "value": "228.6",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M08",
+   "value": "229.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M09",
+   "value": "229.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M10",
+   "value": "230.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M11",
+   "value": "231.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1996",
+   "period": "M12",
+   "value": "231.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M01",
+   "value": "231.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M02",
+   "value": "232.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M03",
+   "value": "233.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M04",
+   "value": "233.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M05",
+   "value": "234.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M06",
+   "value": "234.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M07",
+   "value": "234.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M08",
+   "value": "235.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M09",
+   "value": "235.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M10",
+   "value": "236.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M11",
+   "value": "236.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1997",
+   "period": "M12",
+   "value": "237.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M01",
+   "value": "238.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M02",
+   "value": "238.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M03",
+   "value": "239.4",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M04",
+   "value": "240.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M05",
+   "value": "241.2",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M06",
+   "value": "241.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M07",
+   "value": "242.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M08",
+   "value": "243.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M09",
+   "value": "244.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M10",
+   "value": "244.8",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M11",
+   "value": "245.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1998",
+   "period": "M12",
+   "value": "245.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M01",
+   "value": "246.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M02",
+   "value": "247.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M03",
+   "value": "247.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M04",
+   "value": "248.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M05",
+   "value": "249.3",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M06",
+   "value": "250.0",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M07",
+   "value": "250.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M08",
+   "value": "251.7",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M09",
+   "value": "252.5",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M10",
+   "value": "253.1",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M11",
+   "value": "253.9",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "1999",
+   "period": "M12",
+   "value": "254.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M01",
+   "value": "5.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M02",
+   "value": "5.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M03",
+   "value": "5.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M04",
+   "value": "5.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M05",
+   "value": "5.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M06",
+   "value": "5.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M07",
+   "value": "5.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M08",
+   "value": "5.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M09",
+   "value": "5.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M10",
+   "value": "5.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M11",
+   "value": "6.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1990",
+   "period": "M12",
+   "value": "6.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M01",
+   "value": "6.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M02",
+   "value": "6.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M03",
+   "value": "6.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M04",
+   "value": "6.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M05",
+   "value": "6.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M06",
+   "value": "6.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M07",
+   "value": "6.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M08",
+   "value": "6.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M09",
+   "value": "6.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M10",
+   "value": "7.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M11",
+   "value": "7.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1991",
+   "period": "M12",
+   "value": "7.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M01",
+   "value": "7.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M02",
+   "value": "7.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M03",
+   "value": "7.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M04",
+   "value": "7.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M05",
+   "value": "7.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M06",
+   "value": "7.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M07",
+   "value": "7.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M08",
+   "value": "7.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M09",
+   "value": "7.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M10",
+   "value": "7.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M11",
+   "value": "7.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1992",
+   "period": "M12",
+   "value": "7.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M01",
+   "value": "7.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M02",
+   "value": "7.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M03",
+   "value": "7.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M04",
+   "value": "7.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M05",
+   "value": "7.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M06",
+   "value": "7.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M07",
+   "value": "6.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M08",
+   "value": "6.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M09",
+   "value": "6.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M10",
+   "value": "6.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M11",
+   "value": "6.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1993",
+   "period": "M12",
+   "value": "6.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M01",
+   "value": "6.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M02",
+   "value": "6.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M03",
+   "value": "6.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M04",
+   "value": "6.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M05",
+   "value": "6.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M06",
+   "value": "6.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M07",
+   "value": "6.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M08",
+   "value": "6.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M09",
+   "value": "5.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M10",
+   "value": "5.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M11",
+   "value": "5.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1994",
+   "period": "M12",
+   "value": "5.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M01",
+   "value": "5.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M02",
+   "value": "5.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M03",
+   "value": "5.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M04",
+   "value": "5.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M05",
+   "value": "5.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M06",
+   "value": "5.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M07",
+   "value": "5.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M08",
+   "value": "5.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M09",
+   "value": "5.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M10",
+   "value": "5.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M11",
+   "value": "5.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1995",
+   "period": "M12",
+   "value": "5.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M01",
+   "value": "5.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M02",
+   "value": "5.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M03",
+   "value": "5.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M04",
+   "value": "5.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M05",
+   "value": "5.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M06",
+   "value": "5.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M07",
+   "value": "5.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M08",
+   "value": "5.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M09",
+   "value": "5.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M10",
+   "value": "5.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M11",
+   "value": "5.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1996",
+   "period": "M12",
+   "value": "5.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M01",
+   "value": "5.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M02",
+   "value": "5.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M03",
+   "value": "5.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M04",
+   "value": "5.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M05",
+   "value": "4.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M06",
+   "value": "5.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M07",
+   "value": "4.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M08",
+   "value": "4.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M09",
+   "value": "4.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M10",
+   "value": "4.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M11",
+   "value": "4.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1997",
+   "period": "M12",
+   "value": "4.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M01",
+   "value": "4.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M02",
+   "value": "4.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M03",
+   "value": "4.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M04",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M05",
+   "value": "4.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M06",
+   "value": "4.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M07",
+   "value": "4.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M08",
+   "value": "4.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M09",
+   "value": "4.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M10",
+   "value": "4.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M11",
+   "value": "4.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1998",
+   "period": "M12",
+   "value": "4.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M01",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M02",
+   "value": "4.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M03",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M04",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M05",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M06",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M07",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M08",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M09",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M10",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M11",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "1999",
+   "period": "M12",
+   "value": "4.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M01",
+   "value": "66.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M02",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M03",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M04",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M05",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M06",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M07",
+   "value": "66.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M08",
+   "value": "66.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M09",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M10",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M11",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1990",
+   "period": "M12",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M01",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M02",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M03",
+   "value": "66.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M04",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M05",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M06",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M07",
+   "value": "66.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M08",
+   "value": "66.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M09",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M10",
+   "value": "66.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M11",
+   "value": "66.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1991",
+   "period": "M12",
+   "value": "66.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M01",
+   "value": "66.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M02",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M03",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M04",
+   "value": "66.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M05",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M06",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M07",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M08",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M09",
+   "value": "66.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M10",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M11",
+   "value": "66.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1992",
+   "period": "M12",
+   "value": "66.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M01",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M02",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M03",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M04",
+   "value": "66.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M05",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M06",
+   "value": "66.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M07",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M08",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M09",
+   "value": "66.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M10",
+   "value": "66.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M11",
+   "value": "66.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1993",
+   "period": "M12",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M01",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M02",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M03",
+   "value": "66.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M04",
+   "value": "66.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M05",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M06",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M07",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M08",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M09",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M10",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M11",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1994",
+   "period": "M12",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M01",
+   "value": "66.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M02",
+   "value": "66.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M03",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M04",
+   "value": "66.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M05",
+   "value": "66.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M06",
+   "value": "66.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M07",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M08",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M09",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M10",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M11",
+   "value": "66.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1995",
+   "period": "M12",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M01",
+   "value": "66.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M02",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M03",
+   "value": "66.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M04",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M05",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M06",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M07",
+   "value": "66.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M08",
+   "value": "66.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M09",
+   "value": "66.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M10",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M11",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1996",
+   "period": "M12",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M01",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M02",
+   "value": "66.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M03",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M04",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M05",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M06",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M07",
+   "value": "67.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M08",
+   "value": "67.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M09",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M10",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M11",
+   "value": "67.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1997",
+   "period": "M12",
+   "value": "67.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M01",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M02",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M03",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M04",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M05",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M06",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M07",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M08",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M09",
+   "value": "67.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M10",
+   "value": "67.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M11",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1998",
+   "period": "M12",
+   "value": "67.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M01",
+   "value": "67.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M02",
+   "value": "67.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M03",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M04",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M05",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M06",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M07",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M08",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M09",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M10",
+   "value": "67.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M11",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "1999",
+   "period": "M12",
+   "value": "67.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M01",
+   "value": "80.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M02",
+   "value": "80.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M03",
+   "value": "80.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M04",
+   "value": "79.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M05",
+   "value": "79.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M06",
+   "value": "79.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M07",
+   "value": "79.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M08",
+   "value": "79.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M09",
+   "value": "79.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M10",
+   "value": "79.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M11",
+   "value": "79.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1990",
+   "period": "M12",
+   "value": "79.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M01",
+   "value": "78.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M02",
+   "value": "78.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M03",
+   "value": "78.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M04",
+   "value": "79.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M05",
+   "value": "78.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M06",
+   "value": "78.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M07",
+   "value": "78.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M08",
+   "value": "78.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M09",
+   "value": "78.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M10",
+   "value": "78.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M11",
+   "value": "78.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1991",
+   "period": "M12",
+   "value": "78.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M01",
+   "value": "78.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M02",
+   "value": "78.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M03",
+   "value": "78.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M04",
+   "value": "78.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M05",
+   "value": "78.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M06",
+   "value": "78.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M07",
+   "value": "78.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M08",
+   "value": "78.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M09",
+   "value": "78.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M10",
+   "value": "78.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M11",
+   "value": "78.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1992",
+   "period": "M12",
+   "value": "78.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M01",
+   "value": "78.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M02",
+   "value": "78.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M03",
+   "value": "78.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M04",
+   "value": "78.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M05",
+   "value": "78.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M06",
+   "value": "78.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M07",
+   "value": "78.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M08",
+   "value": "78.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M09",
+   "value": "78.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M10",
+   "value": "78.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M11",
+   "value": "79.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1993",
+   "period": "M12",
+   "value": "79.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M01",
+   "value": "78.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M02",
+   "value": "78.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M03",
+   "value": "78.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M04",
+   "value": "79.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M05",
+   "value": "79.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M06",
+   "value": "78.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M07",
+   "value": "79.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M08",
+   "value": "79.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M09",
+   "value": "79.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M10",
+   "value": "79.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M11",
+   "value": "79.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1994",
+   "period": "M12",
+   "value": "79.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M01",
+   "value": "79.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M02",
+   "value": "80.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M03",
+   "value": "79.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M04",
+   "value": "79.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M05",
+   "value": "79.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M06",
+   "value": "79.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M07",
+   "value": "79.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M08",
+   "value": "79.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M09",
+   "value": "79.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M10",
+   "value": "79.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M11",
+   "value": "79.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1995",
+   "period": "M12",
+   "value": "79.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M01",
+   "value": "79.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M02",
+   "value": "79.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M03",
+   "value": "79.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M04",
+   "value": "79.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M05",
+   "value": "80.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M06",
+   "value": "80.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M07",
+   "value": "80.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M08",
+   "value": "80.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M09",
+   "value": "80.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M10",
+   "value": "80.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M11",
+   "value": "80.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1996",
+   "period": "M12",
+   "value": "80.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M01",
+   "value": "80.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M02",
+   "value": "80.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M03",
+   "value": "80.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M04",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M05",
+   "value": "80.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M06",
+   "value": "80.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M07",
+   "value": "81.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M08",
+   "value": "81.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M09",
+   "value": "81.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M10",
+   "value": "81.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M11",
+   "value": "81.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1997",
+   "period": "M12",
+   "value": "81.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M01",
+   "value": "81.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M02",
+   "value": "81.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M03",
+   "value": "81.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M04",
+   "value": "81.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M05",
+   "value": "81.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M06",
+   "value": "81.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M07",
+   "value": "81.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M08",
+   "value": "81.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M09",
+   "value": "81.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M10",
+   "value": "81.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M11",
+   "value": "81.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1998",
+   "period": "M12",
+   "value": "81.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M01",
+   "value": "81.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M02",
+   "value": "81.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M03",
+   "value": "81.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M04",
+   "value": "81.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M05",
+   "value": "81.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M06",
+   "value": "81.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M07",
+   "value": "81.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M08",
+   "value": "81.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M09",
+   "value": "81.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M10",
+   "value": "81.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M11",
+   "value": "81.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "1999",
+   "period": "M12",
+   "value": "81.5",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M01",
+   "value": "109196",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M02",
+   "value": "109436",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M03",
+   "value": "109640",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M04",
+   "value": "109674",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M05",
+   "value": "109828",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M06",
+   "value": "109850",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M07",
+   "value": "109815",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M08",
+   "value": "109607",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M09",
+   "value": "109522",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M10",
+   "value": "109377",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M11",
+   "value": "109222",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1990",
+   "period": "M12",
+   "value": "109168",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M01",
+   "value": "109058",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M02",
+   "value": "108735",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M03",
+   "value": "108568",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M04",
+   "value": "108350",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M05",
+   "value": "108253",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M06",
+   "value": "108330",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M07",
+   "value": "108290",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M08",
+   "value": "108300",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M09",
+   "value": "108335",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M10",
+   "value": "108361",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M11",
+   "value": "108300",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1991",
+   "period": "M12",
+   "value": "108330",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M01",
+   "value": "108365",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M02",
+   "value": "108312",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M03",
+   "value": "108367",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M04",
+   "value": "108516",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M05",
+   "value": "108646",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M06",
+   "value": "108706",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M07",
+   "value": "108793",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M08",
+   "value": "108916",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M09",
+   "value": "108951",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M10",
+   "value": "109139",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M11",
+   "value": "109283",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1992",
+   "period": "M12",
+   "value": "109502",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M01",
+   "value": "109790",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M02",
+   "value": "110047",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M03",
+   "value": "110004",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M04",
+   "value": "110300",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M05",
+   "value": "110571",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M06",
+   "value": "110742",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M07",
+   "value": "111054",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M08",
+   "value": "111200",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M09",
+   "value": "111448",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M10",
+   "value": "111734",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M11",
+   "value": "111987",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1993",
+   "period": "M12",
+   "value": "112325",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M01",
+   "value": "112601",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M02",
+   "value": "112782",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M03",
+   "value": "113245",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M04",
+   "value": "113589",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M05",
+   "value": "113922",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M06",
+   "value": "114239",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M07",
+   "value": "114608",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M08",
+   "value": "114902",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M09",
+   "value": "115246",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M10",
+   "value": "115457",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M11",
+   "value": "115867",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1994",
+   "period": "M12",
+   "value": "116174",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M01",
+   "value": "116505",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M02",
+   "value": "116694",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M03",
+   "value": "116908",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M04",
+   "value": "117066",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M05",
+   "value": "117046",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M06",
+   "value": "117291",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M07",
+   "value": "117382",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M08",
+   "value": "117646",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M09",
+   "value": "117873",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M10",
+   "value": "118026",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M11",
+   "value": "118165",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1995",
+   "period": "M12",
+   "value": "118325",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M01",
+   "value": "118317",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M02",
+   "value": "118738",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M03",
+   "value": "118992",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M04",
+   "value": "119158",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M05",
+   "value": "119497",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M06",
+   "value": "119770",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M07",
+   "value": "120019",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M08",
+   "value": "120198",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M09",
+   "value": "120400",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M10",
+   "value": "120665",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M11",
+   "value": "120947",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1996",
+   "period": "M12",
+   "value": "121143",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M01",
+   "value": "121356",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M02",
+   "value": "121673",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M03",
+   "value": "121991",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M04",
+   "value": "122289",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M05",
+   "value": "122560",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M06",
+   "value": "122816",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M07",
+   "value": "123114",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M08",
+   "value": "123087",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M09",
+   "value": "123575",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M10",
+   "value": "123924",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M11",
+   "value": "124225",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1997",
+   "period": "M12",
+   "value": "124549",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M01",
+   "value": "124806",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M02",
+   "value": "125017",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M03",
+   "value": "125165",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M04",
+   "value": "125445",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M05",
+   "value": "125845",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M06",
+   "value": "126076",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M07",
+   "value": "126212",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M08",
+   "value": "126546",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M09",
+   "value": "126744",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M10",
+   "value": "126949",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M11",
+   "value": "127222",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1998",
+   "period": "M12",
+   "value": "127595",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M01",
+   "value": "127699",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M02",
+   "value": "128117",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M03",
+   "value": "128234",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M04",
+   "value": "128595",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M05",
+   "value": "128813",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M06",
+   "value": "129084",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M07",
+   "value": "129422",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M08",
+   "value": "129572",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M09",
+   "value": "129771",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M10",
+   "value": "130178",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M11",
+   "value": "130466",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "1999",
+   "period": "M12",
+   "value": "130783",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M01",
+   "value": "3103",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M02",
+   "value": "3109",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M03",
+   "value": "3194",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M04",
+   "value": "3259",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M05",
+   "value": "3435",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M06",
+   "value": "3332",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M07",
+   "value": "3274",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M08",
+   "value": "3174",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M09",
+   "value": "3136",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M10",
+   "value": "3114",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M11",
+   "value": "3108",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1990",
+   "period": "M12",
+   "value": "3110",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M01",
+   "value": "3098",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M02",
+   "value": "3096",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M03",
+   "value": "3095",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M04",
+   "value": "3086",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M05",
+   "value": "3096",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M06",
+   "value": "3103",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M07",
+   "value": "3133",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M08",
+   "value": "3121",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M09",
+   "value": "3121",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M10",
+   "value": "3131",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M11",
+   "value": "3128",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1991",
+   "period": "M12",
+   "value": "3121",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M01",
+   "value": "3137",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M02",
+   "value": "3121",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M03",
+   "value": "3121",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M04",
+   "value": "3117",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M05",
+   "value": "3119",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M06",
+   "value": "3117",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M07",
+   "value": "3117",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M08",
+   "value": "3109",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M09",
+   "value": "3107",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M10",
+   "value": "3090",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M11",
+   "value": "3083",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1992",
+   "period": "M12",
+   "value": "3101",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M01",
+   "value": "3092",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M02",
+   "value": "3079",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M03",
+   "value": "3071",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M04",
+   "value": "3069",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M05",
+   "value": "3065",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M06",
+   "value": "3067",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M07",
+   "value": "3071",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M08",
+   "value": "3064",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M09",
+   "value": "3057",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M10",
+   "value": "3039",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M11",
+   "value": "3036",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1993",
+   "period": "M12",
+   "value": "3037",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M01",
+   "value": "3053",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M02",
+   "value": "3046",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M03",
+   "value": "3043",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M04",
+   "value": "3034",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M05",
+   "value": "3027",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M06",
+   "value": "3017",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M07",
+   "value": "3009",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M08",
+   "value": "3002",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M09",
+   "value": "3002",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M10",
+   "value": "2997",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M11",
+   "value": "2984",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1994",
+   "period": "M12",
+   "value": "2983",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M01",
+   "value": "2973",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M02",
+   "value": "2970",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M03",
+   "value": "2965",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M04",
+   "value": "2964",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M05",
+   "value": "2959",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M06",
+   "value": "2959",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M07",
+   "value": "2949",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M08",
+   "value": "2943",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M09",
+   "value": "2929",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M10",
+   "value": "2934",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M11",
+   "value": "2913",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1995",
+   "period": "M12",
+   "value": "2903",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M01",
+   "value": "2900",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M02",
+   "value": "2905",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M03",
+   "value": "2900",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M04",
+   "value": "2894",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M05",
+   "value": "2887",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M06",
+   "value": "2884",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M07",
+   "value": "2877",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M08",
+   "value": "2873",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M09",
+   "value": "2866",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M10",
+   "value": "2845",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M11",
+   "value": "2845",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1996",
+   "period": "M12",
+   "value": "2839",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M01",
+   "value": "2845",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M02",
+   "value": "2838",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M03",
+   "value": "2836",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M04",
+   "value": "2816",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M05",
+   "value": "2813",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M06",
+   "value": "2815",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M07",
+   "value": "2778",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M08",
+   "value": "2777",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M09",
+   "value": "2772",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M10",
+   "value": "2791",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M11",
+   "value": "2796",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1997",
+   "period": "M12",
+   "value": "2789",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M01",
+   "value": "2772",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M02",
+   "value": "2768",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M03",
+   "value": "2762",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M04",
+   "value": "2752",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M05",
+   "value": "2762",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M06",
+   "value": "2762",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M07",
+   "value": "2771",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M08",
+   "value": "2776",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M09",
+   "value": "2772",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M10",
+   "value": "2778",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M11",
+   "value": "2790",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1998",
+   "period": "M12",
+   "value": "2785",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M01",
+   "value": "2765",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M02",
+   "value": "2773",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M03",
+   "value": "2767",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M04",
+   "value": "2793",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M05",
+   "value": "2764",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M06",
+   "value": "2766",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M07",
+   "value": "2765",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M08",
+   "value": "2773",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M09",
+   "value": "2766",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M10",
+   "value": "2766",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M11",
+   "value": "2767",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "1999",
+   "period": "M12",
+   "value": "2771",
+   "footnotes": []
+  }
+ ]
+}

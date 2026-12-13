@@ -223,27 +223,32 @@ test('only the pinned edition\'s files are read: a saved table of another editio
   }
 });
 
-test('an export file whose data is no longer built is removed, not left behind: without Table 3.1 and the database\'s outlays, history.json, request.json and the accounts files go', { skip: noHistory }, async () => {
+test('an export file whose data is no longer built is removed, not left behind: without Table 3.1 and the database\'s outlays, history.json, request.json and the accounts files go; without Table OFS-2, debt-holders.json and the Charts series of who holds the debt', { skip: noHistory }, async () => {
   const root = await mkdtemp(join(tmpdir(), 'opengov-history-'));
   try {
     for (const dir of ['data/raw', 'data/export', 'validation']) await cp(join(ROOT, dir), join(root, dir), { recursive: true });
     // As a run leaves it when a pinned file is missing and its publisher does not answer: not on the disk, not in the manifest.
-    const gone = [`omb_historical_tables/${OMB_EDITION}-3.1.json`, `omb_budget_database/${OMB_EDITION}-outlays.json`];
+    const gone = [`omb_historical_tables/${OMB_EDITION}-3.1.json`, `omb_budget_database/${OMB_EDITION}-outlays.json`, 'ofs2_ownership.json'];
     for (const p of gone) await rm(join(root, 'data/raw', p));
     const manifest = JSON.parse(readFileSync(join(root, 'data/raw/manifest.json'), 'utf8'));
     manifest.files = manifest.files.filter((f) => !gone.some((p) => f.path === `data/raw/${p}`));
     writeFileSync(join(root, 'data/raw/manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
     const onDisk = () => readdirSync(join(root, 'data/export'), { recursive: true }).map((p) => p.split(sep).join('/')).filter((p) => p.endsWith('.json')).sort();
     const before = onDisk();
-    assert.ok(['history.json', 'request.json'].every((f) => before.includes(f)) && before.some((f) => f.startsWith('accounts/')));
+    const holdersSeries = (f) => /^charts\/series\/(holders\.[a-z_]+|fed_holdings)\.json$/.test(f);
+    assert.ok(['history.json', 'request.json', 'debt-holders.json'].every((f) => before.includes(f)) && before.some((f) => f.startsWith('accounts/')) && before.some(holdersSeries));
     const data = await compute(root);
-    assert.deepEqual([data.history, data.request, data.accounts], [null, null, null]);
+    assert.deepEqual([data.history, data.request, data.accounts, data.holders], [null, null, null, null]);
     await writeExport(root, data);
     const index = JSON.parse(readFileSync(join(root, 'data/export/index.json'), 'utf8'));
-    assert.deepEqual([index.files.history, index.files.request, index.omb_edition], [null, null, null]);
+    assert.deepEqual([index.files.history, index.files.request, index.omb_edition, index.files.debt_holders], [null, null, null, null]);
     assert.ok(index.fiscal_years.every((y) => y.accounts_file === null));
     // Everything else is written again; only the files nothing names any more are gone.
-    assert.deepEqual(onDisk(), before.filter((f) => f !== 'history.json' && f !== 'request.json' && !f.startsWith('accounts/')));
+    assert.deepEqual(onDisk(), before.filter((f) => f !== 'history.json' && f !== 'request.json' && f !== 'debt-holders.json' && !f.startsWith('accounts/') && !holdersSeries(f)));
+    // The Charts catalog no longer lists them either, and the budget's series are Treasury's alone, without OMB's years.
+    const catalog = JSON.parse(readFileSync(join(root, 'data/export/charts/catalog.json'), 'utf8'));
+    assert.equal(catalog.series.some((s) => s.group === 'holders' || s.id === 'fed_holdings'), false);
+    assert.deepEqual(catalog.series.find((s) => s.id === 'receipts').compilers.map((c) => c.publisher_short), ['Treasury']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

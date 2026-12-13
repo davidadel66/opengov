@@ -10,13 +10,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fetchExplorer, checkExplorer, RETRY } from '../src/explorer.mjs';
 import { fetchStateDetail, checkStateDetail } from '../src/state-detail.mjs';
 import { compute } from '../src/build.mjs';
-import { downloadedAt, STATES, SOURCES } from '../src/sources.mjs';
+import { API, downloadedAt, STATES, SOURCES } from '../src/sources.mjs';
 import {
   SAVED, read, saved, AS_SAVED, fiscalYearOf, NEWEST_FY, MANIFEST, asListed,
   NOW, DAY, later, listed, MONTHS, NEWEST, SEPTEMBERS, STATE_FILES,
@@ -24,12 +24,31 @@ import {
   realSetTimeout, realFetch, json, down, explorerAnswer, detailAnswer, network, roots,
   copyOfSaved, shaOf, rawOf, exportOf, run, fresh, manifestOf, fileOf,
   entryOf, editManifest, explorerAsked, detailAsked, FRESH, summaryOf, passing, SAVED_CHECKS,
-  buildAccepts, OLDER, RECENT, inTurn, PURPOSES, WHOLE, newestOf, UNSAVED, HELD, ROUTINE, routine, problemsOf, KEPT,
+  buildAccepts, OLDER, RECENT, inTurn, PURPOSES, WHOLE, newestOf, UNSAVED, HELD, ROUTINE, routine, problemsOf, KEPT, keptAt,
 } from './fetch-harness.mjs';
 import { TABLE_1_CHECKS, tableOneDone, excusedBy } from './database.mjs';
-// The FRED series, each downloaded in full on every run: the four cross-checks and CPI-U.
-const FRED_SERIES = Object.keys(SOURCES).filter((id) => SOURCES[id].series);
 // (The two tables saved whole, the average interest rates and Table OFS-2, are tested in fetch-whole.test.mjs.)
+
+test('every source is its publisher’s own: no source points at fred.stlouisfed.org, no file under data/raw comes from FRED, and the export names no FRED source', () => {
+  // By host, so that a link to ALFRED (alfred.stlouisfed.org, BEA's earlier GDP releases, for readers) is not taken for one.
+  const onFred = (url) => { try { return new URL(url).hostname === 'fred.stlouisfed.org'; } catch { return false; } };
+  assert.equal(onFred('https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS'), true);
+  assert.equal(onFred('https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=GDP'), false);
+  // Every address a source gives: where it is downloaded from, its page, and Treasury's API endpoint.
+  const urls = Object.entries(SOURCES).flatMap(([id, s]) => [s.url, s.dataset_page, s.endpoint && `${API}${s.endpoint}`].filter(Boolean).map((url) => [id, url]));
+  assert.ok(urls.length >= Object.keys(SOURCES).length);
+  assert.deepEqual(urls.filter(([, url]) => onFred(url)), []);
+  assert.deepEqual(Object.entries(SOURCES).filter(([id, s]) => /^fred_/.test(id) || /FRED|St\. Louis/.test(s.publisher)).map(([id]) => id), []);
+  // No saved file comes from FRED: none the manifest lists, by its source or its address, and none on disk.
+  assert.deepEqual(AS_SAVED.files.filter((f) => /^fred_/.test(f.source) || onFred(f.url)).map((f) => f.path), []);
+  assert.deepEqual(readdirSync(SAVED, { recursive: true }).filter((p) => /(^|\/)fred_/.test(p)), []);
+  // The export lists no FRED source, and its price index is read from BLS, not from a copy of it.
+  const exported = (p) => (existsSync(join(SAVED, '../export', p)) ? JSON.parse(readFileSync(join(SAVED, '../export', p), 'utf8')) : null);
+  const index = exported('index.json');
+  if (index) assert.deepEqual(Object.entries(index.sources).filter(([id, s]) => /^fred_/.test(id) || onFred(s.url) || onFred(s.dataset_page)).map(([id]) => id), []);
+  const perspective = index?.files.perspective ? exported(index.files.perspective) : null;
+  if (perspective) assert.deepEqual([perspective.sources.cpi.source, perspective.sources.cpi.republished_by, onFred(perspective.sources.cpi.url)], ['bls_cpi', null, false]);
+});
 
 test('a run in which every source answers as before changes nothing, and reports what it left alone', async () => {
   const root = await copyOfSaved();
@@ -51,7 +70,8 @@ test('a run in which every source answers as before changes nothing, and reports
   assert.ok(net.asked.explorer.every((b) => b.type === 'recipient' || !has(`usaspending_explorer/${b.filters.fy}.json`)), 'only missing recipient lists, and years not saved yet, were asked for');
   // A year with a statement but no Spending Explorer detail yet is a fact about the source, not a failure.
   const awaited = [...new Set(MONTHS.map(fiscalYearOf))].filter((fy) => fy >= 2017 && !has(`usaspending_explorer/${fy}.json`)).map((fy) => ({ source: 'usaspending_explorer', record_date: String(fy) }));
-  assert.deepEqual(r.unpublished, awaited);
+  // (And the earlier decades of BLS that the canned BLS has no month of, if any are not saved: see fetch-series.test.mjs.)
+  assert.deepEqual(r.unpublished.filter((u) => u.source === 'usaspending_explorer'), awaited);
   // Nor was any file saved one per release, vintage or decade but the newest, or a pinned file: each is kept as it is.
   assert.deepEqual(r.kept.map((k) => k.path).sort(), KEPT.map((f) => f.path).sort());
   for (const f of KEPT) assert.deepEqual(entryOf(r.manifest, f.path), asListed(f), f.path);
@@ -74,7 +94,9 @@ test('a run in which no source has changed leaves data/raw and data/export exact
   const r = await run(root, { states: 'whole' }, day2);
   assert.deepEqual(r.changed, []);
   assert.deepEqual(rawOf(root), raw);
-  const notAsked = new Set([...WEEKLY, ...CENSUS, ...HELD, ...KEPT].map((f) => f.path));
+  // (What the run on day 2 does not ask for: a year of the yield curves or the Daily Treasury Statement asked for in January is not
+  // asked for on the first of February.)
+  const notAsked = new Set([...WEEKLY, ...CENSUS, ...HELD, ...keptAt(day2)].map((f) => f.path));
   for (const f of r.manifest.files) {
     const was = entryOf(first.manifest, f.path);
     // When the figures were downloaded does not move: the download returned the figures that were there.
@@ -172,14 +194,17 @@ test('three states where there should be 56: nothing is overwritten, and the run
 });
 
 test('an answer with fewer than half the rows of the saved copy is refused', async () => {
-  // A cross-check source: FRED answers with its ten newest observations. The saved series are kept and reported.
+  // A cross-check source: Treasury's Interest Expense answers the newest September with fewer than half its rows. The saved
+  // copy is kept and reported.
   const root = await copyOfSaved();
-  const r = await run(root, { states: 'whole', fred: 10 });
-  const fred = r.problems.filter((p) => p.source.startsWith('fred_'));
-  assert.equal(fred.length, FRED_SERIES.length);
-  assert.ok(fred.every((p) => p.kept_previous && /^The answer has 10 rows and the saved copy, data\/raw\/fred_\w+\.json, has \d+\. Fewer than half/.test(p.message)), fred[0].message);
-  for (const f of listed('fred_GFDEBTN')) assert.equal(shaOf(root, f.path), f.sha256);
-  assert.match(summaryOf(SAVED_CHECKS, r).lines.join('\n'), /Could not be refreshed: FRED series FYFR \(used only to cross-check; 1 file\)\. The answer has 10 rows/);
+  const september = SEPTEMBERS.at(-1), path = `data/raw/interest_expense/${september}.json`, all = saved(`interest_expense/${september}.json`).rows.length;
+  const short = Math.floor(all / 2) - 1;
+  const r = await run(root, { states: 'whole', lines: (table, d, rows) => (table === 'interest_expense' && d === september ? rows.slice(0, short) : rows) });
+  const checked = r.problems.filter((p) => p.source === 'interest_expense');
+  assert.deepEqual(checked.map((p) => [p.path, p.kept_previous]), [[path, true]]);
+  assert.equal(checked[0].message, `The answer has ${short} rows and the saved copy, ${path}, has ${all}. Fewer than half is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the shorter one.`);
+  assert.equal(shaOf(root, path), entryOf(MANIFEST, path).sha256);
+  assert.ok(summaryOf(SAVED_CHECKS, r).lines.join('\n').includes(`Could not be refreshed: ${SOURCES.interest_expense.title}, ${september} (used only to cross-check; 1 file). The answer has ${short} rows`));
 
   // A primary source: Treasury's debt history answers with 100 rows. The run stops, and nothing it saved is recorded.
   const other = await copyOfSaved();
@@ -260,15 +285,8 @@ test('an answer without a territory the saved copy has is refused: the saved fil
 });
 
 test('the same for every list that is saved: an answer that has lost an entry the saved copy has is refused', async () => {
-  // A cross-check source: FRED answers without its earliest observation. More than half the rows are there, so only this stops it.
-  const root = await copyOfSaved();
-  const series = saved('fred_GFDEBTN.json').rows;
-  const r = await run(root, { states: 'whole', fred: (rows) => rows.slice(1) });
-  const fred = r.problems.filter((p) => p.source.startsWith('fred_'));
-  assert.equal(fred.length, FRED_SERIES.length);
-  assert.equal(fred.find((p) => p.source === 'fred_GFDEBTN').message, `The answer has ${series.length - 1} rows and lacks 1 entry that the saved copy, data/raw/fred_GFDEBTN.json, has (${series[0].observation_date}). An answer that has lost an entry is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the answer.`);
-  for (const p of fred) assert.equal(shaOf(root, p.path), entryOf(MANIFEST, p.path).sha256, p.path);
-
+  // (A source that is not one of Treasury's statements or its debt history keeps its saved copy and goes on: the optional
+  // tables of a statement below, and in their own tests BEA, BLS, the Census Bureau, Treasury's yield curves and USAspending.)
   // A primary source: Treasury's debt history answers without one year in the middle. The run stops.
   const debt = saved('debt_outstanding.json').rows, gone = debt[100];
   const other = await copyOfSaved();
@@ -317,12 +335,12 @@ test('a run that stops part-way saves nothing, and the next run holds every answ
 test('a run stopped between two files while it is writing leaves each file written recorded in the manifest, so the next run still holds every answer to its saved copy', async () => {
   const root = await copyOfSaved();
   // Two files are to be written in this run: one year's state totals, which USAspending has revised, and
-  // then a FRED series whose saved copy is gone. A folder stands where that second file belongs, so the
+  // then Table OFS-2, whose saved copy is gone. A folder stands where that second file belongs, so the
   // run fails while writing it, after the first file is in place.
   const { path, record_date, sha256 } = STATE_FILES[0], fy = Number(record_date);
   const whole = saved(`usaspending_states/${fy}.json`).rows;
   const revised = (y, rows) => (y === fy ? rows.map((x, i) => (i === 0 ? { ...x, aggregated_amount: Math.round(x.aggregated_amount * 100 + 100000) / 100 } : x)) : rows);
-  const blocked = 'data/raw/fred_GFDEBTN.json';
+  const blocked = 'data/raw/ofs2_ownership.json';
   await rm(join(root, blocked));
   await mkdir(join(root, blocked));
   const fileId = (p) => statSync(join(root, p)).ino, was = { totals: fileId(path), manifest: fileId('data/raw/manifest.json') };
@@ -408,7 +426,7 @@ test('detail for a year USAspending may not have published yet is reported when 
   const states = summaryOf(SAVED_CHECKS, { ...fetched, problems: [{ ...fetched.problems[0], source: 'usaspending_states' }] });
   assert.equal(states.failed, true);
   // A source the site draws only when it is there (optional, in sources.mjs) is reported, and does not fail the run.
-  for (const source of ['mts_table_6', 'mts_table_6d', 'mts_table_8', 'debt_to_penny_fy_end']) {
+  for (const source of ['mts_table_1', 'mts_table_6', 'mts_table_6d', 'mts_table_8', 'debt_to_penny_fy_end']) {
     assert.equal(SOURCES[source].optional, true, source);
     const optional = summaryOf(SAVED_CHECKS, { ...fetched, problems: [{ source, record_date: '2031-10-31', path: `data/raw/${source}/2031-10-31.json`, message: 'HTTP 503', kept_previous: false }] });
     assert.equal(optional.failed, false, source);
@@ -502,14 +520,13 @@ test('when Treasury publishes a new month, last month’s statement is replaced,
   }
   assert.equal(await buildAccepts(other), MANIFEST.files.length);
   const s = summaryOf(SAVED_CHECKS, partly), text = s.lines.join('\n');
-  // Table 1 is more than a cross-check, and the summary says so: a finished year's totals "as last revised" come from it.
-  assert.ok(s.lines.some((l) => l.startsWith(`  Could not be refreshed: Monthly Treasury Statement, Table 1, ${month} (used to cross-check, and for the totals "as last revised"; 1 file). `)), text);
-  // (The build goes on reading it, for the year before: see "a Table 1 kept from a month that a newer month has replaced" in integrity.test.mjs.)
-  // Tables 6, 6-D and 8 are shown on the site, which leaves out what is built from them until they are downloaded. That is said, and does not fail the run.
-  for (const table of ['mts_table_6', 'mts_table_6d', 'mts_table_8']) {
+  // Tables 1, 6, 6-D and 8 are shown on the site (Table 1 month by month on the Charts tab), which leaves out what is built
+  // from them until they are downloaded. That is said, and does not fail the run.
+  // (The build goes on reading last month's Table 1, for the year before: see "a Table 1 kept from a month that a newer month has replaced" in integrity.test.mjs.)
+  for (const table of ['mts_table_1', 'mts_table_6', 'mts_table_6d', 'mts_table_8']) {
     assert.ok(text.includes(`  Could not be refreshed: ${SOURCES[table].title}, ${month} (shown on the site; 1 file). `), `${table}\n${text}`);
   }
-  assert.equal((text.match(new RegExp(`For ${month} there is no saved copy: the site leaves out what is built from it, and its checks were not run, until it is downloaded\\.`, 'g')) ?? []).length, 3, text);
+  assert.equal((text.match(new RegExp(`For ${month} there is no saved copy: the site leaves out what is built from it, and its checks were not run, until it is downloaded\\.`, 'g')) ?? []).length, 4, text);
   assert.equal(s.failed, false);
   assert.match(s.lines.at(-1), /^Finished\. No check that ran failed, but not every source could be refreshed/);
   // The next run gets them, and only then is last month's taken away.
@@ -552,7 +569,7 @@ test('Tables 6, 6-D and 8 and Interest Expense: an answer that has lost a line o
   // Nothing else was refused, every other statement table was saved as before, and the run went on to the sources after them.
   assert.deepEqual(r.problems.filter((p) => !routine(p)).map((p) => p.source).sort(), NEW.sort());
   assert.deepEqual(r.changed, []);
-  assert.ok(r.manifest.files.some((f) => f.source === 'fred_GFDEBTN' && f.checked_at === NOW));
+  assert.ok(r.manifest.files.some((f) => f.source === 'debt_to_penny_fy_end' && f.checked_at === NOW));
   // (Without the problems every run here has, such as a table of the newest month the last real run could not get.)
   const s = summaryOf(SAVED_CHECKS, { ...r, problems: r.problems.filter((p) => !routine(p)) });
   assert.equal(s.failed, false);
@@ -578,7 +595,7 @@ test('the summary of a run with nothing wrong says so, and one with freshness un
   assert.match(good.lines[1], /^  Downloaded: \d+ of the \d+ saved files were asked for again and answered in full \(0 new, 0 changed since the copy saved before, \d+ unchanged\)\.$/);
   assert.match(good.lines.join('\n'), /Not asked for again: \d+ files of USAspending\.gov, Spending Explorer\. .* last checked \d{4}-\d\d-\d\d/);
   assert.match(good.lines.join('\n'), /Checks: \d+ pass, 0 fail, \d+ revised by Treasury, \d+ known discrepancies, \d+ not run \(\d+ reasons, each listed above under "Validation"\)\./);
-  for (const u of clean.unpublished) assert.ok(good.lines.includes(`  Not published yet: USAspending.gov, Spending Explorer, fiscal year ${u.record_date}.`));
+  for (const u of clean.unpublished.filter((x) => x.source === 'usaspending_explorer')) assert.ok(good.lines.includes(`  Not published yet: USAspending.gov, Spending Explorer, fiscal year ${u.record_date}.`));
   // Treasury could not be reached for the freshness check: four datasets unconfirmed.
   const unknown = FRESH.map((f) => ({ ...f, status: 'skipped', detail: 'Could not reach the Treasury API: fetch failed' }));
   const s = summaryOf(SAVED_CHECKS, clean, unknown);

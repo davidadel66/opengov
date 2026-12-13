@@ -241,13 +241,18 @@ test('the source and the measure are named at every level, on wide and narrow sc
     // A level is one measure from one source: under a purpose, the one its toggle has pressed.
     if (view.program && (view.program.measure === 'paid') !== isOmb(view)) problems.push(`${v.where}: the toggle says ${view.program.measure}, the heading “${view.headL}”`);
     if (view.program && v.group !== 'purpose') problems.push(`${v.where}: a measure toggle outside a purpose`);
-    if (isOmb(view) && !(/OMB's figures/.test(view.note ?? '') && /paid out/.test(view.note ?? ''))) problems.push(`${v.where}: the note does not name OMB and the measure: ${view.note}`);
+    // OMB's levels say in the note whose figures they are and the measure; a group of the smaller ones has no note (its heading says both).
+    if (isOmb(view) && v.path.at(-1) !== 'other' && !(/OMB's figures/.test(view.note ?? '') && /paid out/.test(view.note ?? ''))) problems.push(`${v.where}: the note does not name OMB and the measure: ${view.note}`);
     if (!view.headL.endsWith(` · ${measure}`)) problems.push(`${v.where}: heading “${view.headL}”`);
     const narrow = headLines(view.headL, true);
     if (narrow.length !== 2 || narrow[1] !== measure) problems.push(`${v.where}: narrow heading ${JSON.stringify(narrow)} drops the measure`);
     if (headLines(view.headL, false).join() !== view.headL) problems.push(`${v.where}: wide heading is not the heading`);
-    // USAspending's levels say in the note that the money is committed, not paid out.
-    if (isUsa(view) && !/committed/.test(view.note ?? '')) problems.push(`${v.where}: the note does not name the measure: ${view.note}`);
+    // A purpose's programs say in the note that the money is committed, not paid out, beside Treasury's paid out, and the
+    // tag names both measures; the levels beneath it are named by their heading alone (above), which is always in view.
+    if (isUsa(view) && levelOf(v) === 'programs') {
+      if (!/committed/.test(view.note ?? '')) problems.push(`${v.where}: the note does not name the measure: ${view.note}`);
+      if (!view.tags.some((t) => t.rule === 'measure' && t.names.join() === 'USAspending.gov,Treasury')) problems.push(`${v.where}: no tag names both measures`);
+    }
   }
   none(problems, 'a level does not name its measure');
 });
@@ -592,8 +597,8 @@ test('the gap, in every year: the pop-up behind "Borrowed" says why total debt m
     const words = wordsOf(desc);
     assert.ok(words.includes(`Table 6 of the same statement shows why: besides the ${F.balance.value < 0 ? 'deficit' : 'surplus'}, the largest amounts were `), `${fy}: ${words}`);
     assert.ok(words.includes(signed(a)) && words.includes(signed(b)) && words.indexOf(signed(a)) < words.indexOf(signed(b)), `${fy}: ${words} lacks ${signed(a)} then ${signed(b)}`);
-    assert.ok(words.endsWith('See The debt below.') && !words.includes(GENERAL), `${fy}: ${words}`);
-    assert.deepEqual(desc.filter((x) => typeof x !== 'string').map((x) => [x.tag, x.attrs.href]), [['a', '#debt']], `${fy}`);
+    assert.ok(words.endsWith('Open the Debt tab.') && !words.includes(GENERAL), `${fy}: ${words}`);
+    assert.deepEqual(desc.filter((x) => typeof x !== 'string').map((x) => [x.tag, x.attrs.href]), [['a', `#/debt?fy=${fy}`]], `${fy}`);
   }
   // Whether the saved years have Table 6 changes with the data; test/site-debt.test.mjs makes up a year without it.
   assert.ok(named > 0 || !years.some(({ year }) => year.figures['financing.deficit']), 'the saved data has Table 6 and no pop-up names it');
@@ -603,6 +608,7 @@ test('the headline numbers: a year in progress says how far each one runs, under
   for (const { year, before } of years) {
     const debt = year.figures['debt.total'], kpis = headline(year, before);
     assert.deepEqual(kpis.map((k) => k.label), ['Collected', year.figures.balance.value < 0 ? 'Borrowed' : 'Surplus', 'Total debt'], `${year.fiscal_year}`);
+    assert.equal(kpis[2].sheet.label, 'Total debt', `${year.fiscal_year}: the pop-up of total debt`);
     if (year.complete) { assert.deepEqual(kpis.map((k) => k.when), [null, null, null], `${year.fiscal_year}`); continue; }
     const through = `through ${month(year.record_date)}`;
     // Under the label the month is shortened ("through Oct 2026"); the pop-ups write it out.
@@ -909,11 +915,11 @@ test('made-up recipients: the source line gives the day the figures are from, an
   // A list from the same download as the rest of its file carries no day of its own.
   const together = open(list(), 'p1', 'c40');
   assert.match(textOf(together.R[0].src), /linked to a recipient, fiscal year 2030 through 2030-09-30, as recorded by November 28, 2030 · /);
-  assert.match(together.note, /^Who the money was committed to, as reported to USAspending\.gov\. USAspending\.gov ties /);
+  assert.match(together.note, /^USAspending\.gov ties /);
   // A list obtained on a later run: its own day on every recipient, and the note gives both days.
   const later = open(list({ downloaded_at: '2030-12-09T22:17:03.000Z' }), 'p1', 'c40');
   assert.match(textOf(later.R[0].src), /linked to a recipient, fiscal year 2030 through 2030-09-30, as recorded by December 9, 2030 · /);
-  assert.match(later.note, /^Who the money was committed to, as reported to USAspending\.gov\. This list is as recorded by December 9, 2030, the amount it sits under as recorded by November 28, 2030\. USAspending\.gov ties /);
+  assert.match(later.note, /^This list is as recorded by December 9, 2030, the amount it sits under as recorded by November 28, 2030\. USAspending\.gov ties /);
   // What is not linked is the amount (from the file) minus the list's total, so it gives both.
   assert.match(textOf(later.R.at(-1).src), /^Exactly \$100\.00 · calculated by OpenGov: \$1,000\.00 committed, minus \$900\.00 in USAspending\.gov's award records, fiscal year 2030 through 2030-09-30, as recorded by November 28, 2030 \(the award records as recorded by December 9, 2030\) · /);
   // Nothing says "downloaded on": that would be untrue of a day that is the last change, not the last download.
@@ -931,7 +937,9 @@ test('made-up program: a kind of spending below zero is counted, named in the no
   const view = openAt([{ id: '30', name: 'Acquisition of assets', amount: 1600, recipients: null }, { id: '20', name: 'Contractual services and supplies', amount: -600, recipients: null }], 'p1');
   assert.equal(view.centerValue, 1000);
   assert.equal(printed(view, view.L[0]).text, '$1,000');
-  assert.equal(view.note, 'What the $1,000 committed to this program was for, as reported to USAspending.gov. One category with an amount below zero (−$600) is not drawn. The parts shown add up to $1,600.');
+  assert.equal(view.note, 'One category with an amount below zero (−$600) is not drawn. The parts shown add up to $1,600.');
+  // In view, whatever is closed: the amount not drawn.
+  assert.deepEqual(view.tags.map((t) => [t.rule, t.words]), [['gap', '−$600 not drawn']]);
   assert.equal(printed(view, view.R[0]).shareText, '100% of the $1,600 shown');
 });
 
@@ -939,7 +947,8 @@ test('made-up recipients: money not linked to a recipient is its own line, and n
   const view = openAt([{ id: '40', name: 'Grants and fixed charges', amount: 1000, recipients: { count: 1, total: 996.8, largest: [{ name: 'MULTIPLE RECIPIENTS', amount: 996.8 }] } }], 'p1', 'c40');
   assert.equal(view.centerValue, 1000);
   assert.deepEqual(view.R.map((n) => [n.label, n.value, printed(view, n).shareText]), [['Many recipients, not named', 996.8, '99.7% of Grants, benefits, and inter…'], ['Not linked to a recipient', 3.2, '0.3% of Grants, benefits, and inter…']]);
-  assert.match(view.note, /committed.*USAspending\.gov ties \$997 of this \$1,000 to recipients\. The other \$3 is not linked to a recipient in its data\.$/);
+  assert.equal(view.note, 'USAspending.gov ties $997 of this $1,000 to recipients. The other $3 is not linked to a recipient in its data.');
+  assert.equal(view.headL, 'USAspending.gov · committed');
   assert.match(textOf(view.R[1].src), /calculated by OpenGov: \$1,000\.00 committed, minus \$996\.80/);
 });
 
@@ -993,6 +1002,8 @@ test('made-up year: "Borrowed" is compared only with a year that also had a defi
   // The day the figure is for, and that it was the newest when it was downloaded: true however long ago that was.
   assert.equal(kpis[2].sheet.desc, 'Everything owed. This is the figure for November 20, 2030, the newest Treasury had published when OpenGov last downloaded the debt figures. Money collected and spent is counted through October 2030.');
   assert.equal(textOf(kpis[2].sheet.src), 'Exactly $5,000.00 · U.S. Treasury, total debt outstanding on 2030-11-20 · see the published row ↗');
+  // The pop-up is headed as the number is, "Total debt", whatever Treasury's file calls the figure.
+  assert.equal(kpis[2].sheet.label, 'Total debt');
 
   // A finished year carries last year's debt itself.
   Object.assign(year, { complete: true, period: 'October 2029 to September 2030', record_date: '2030-09-30' });

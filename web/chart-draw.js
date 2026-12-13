@@ -9,13 +9,89 @@ export const textWidth = (words, size) => words.length * 0.63 * size;
  * The size of the chart of years across the page (the gap chart), for a page `width` wide in a window `windowHeight` high.
  * `labels` are the lines of words at the ends of the lines, as [words, font size]: the right margin is wide enough for the
  * widest of them. `seamRows` is how many rows of words over the plot mark a change of source: the top margin holds them.
+ * `side` is the width of the widest amount up the side: the left margin holds it, 10 pixels from the plot.
  */
-export function gapLayout(width, windowHeight, labels = [], seamRows = 0) {
+export function gapLayout(width, windowHeight, labels = [], seamRows = 0, side = 0) {
   const W = Math.max(340, width);
   // The right margin holds the labels at the ends of the lines. A label such as "Out $7.40T" starts 12 pixels right of its point and is about 85 wide; a margin of 92 cut it off.
   const need = Math.max(0, ...labels.map(([words, size]) => 12 + textWidth(words, size) + 4));
   // On a phone (under 760 pixels) it is 300 high; wider, half the window's height, from 300 to 520.
-  return { width: W, height: W < 760 ? 300 : Math.round(Math.min(520, Math.max(300, windowHeight * 0.5))), margin: { l: Math.max(16, W * 0.03), r: Math.max(112, W * 0.09, need), t: 24 + SEAM_ROW * seamRows, b: 34 } };
+  return { width: W, height: W < 760 ? 300 : Math.round(Math.min(520, Math.max(300, windowHeight * 0.5))), margin: { l: Math.max(16, W * 0.03, side ? Math.ceil(side) + 10 : 0), r: Math.max(112, W * 0.09, need), t: 24 + SEAM_ROW * seamRows, b: 34 } };
+}
+
+/** A round step for the amounts up the side of a chart: 1, 2 or 5 times a power of ten, so that about `count` steps span `span`. */
+export function niceStep(span, count = 4) {
+  if (!(span > 0)) return 1;
+  const raw = span / count, mag = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 5, 10].map((k) => k * mag).find((x) => x >= raw * (1 - 1e-9));
+}
+/** The next round step after `step`: 1 to 2, 2 to 5, 5 to 10. */
+const nextStep = (step) => { const mag = 10 ** Math.floor(Math.log10(step) + 1e-9), k = Math.round(step / mag); return (k < 2 ? 2 : k < 5 ? 5 : 10) * mag; };
+/**
+ * The amounts up the side of a plot (`f`, a frame) whose values run from `low` to `high`: every multiple of a round step
+ * between them, zero among them where it is in range, each { value, y }. A step whose amounts would be closer than
+ * `gap` pixels up the side (a row of text) gives way to the next larger one, so no two amounts touch.
+ */
+export function yTicks(f, low, high, { gap = 18, count = 4 } = {}) {
+  if (!(high > low)) return [{ value: low, y: f.y(low) }];
+  let step = niceStep(high - low, count);
+  while (Math.abs(f.y(low) - f.y(low + step)) < gap) step = nextStep(step);
+  const out = [];
+  for (let k = Math.ceil(low / step - 1e-9); k * step <= high * (1 + 1e-12) + 1e-9; k++) { const value = Number((k * step).toPrecision(12)); out.push({ value, y: f.y(value) }); }
+  return out;
+}
+
+/**
+ * A sparkline: one value a year in a box `width` by `height` (`pad` inside its edges), zero at the bottom where every value
+ * is above zero (the axis always includes zero), a null a gap in the line. Returns the box, each point ({ x, y } or y
+ * null), the line in runs (segments), and where zero is.
+ */
+export function spark(values, { width = 120, height = 28, pad = 3 } = {}) {
+  const nums = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
+  const low = Math.min(0, ...nums), high = Math.max(0, ...nums);
+  const span = high - low || 1;
+  const x = (i) => pad + (values.length > 1 ? (i / (values.length - 1)) * (width - 2 * pad) : (width - 2 * pad) / 2);
+  const y = (v) => pad + (1 - (v - low) / span) * (height - 2 * pad);
+  const points = values.map((v, i) => ({ x: x(i), y: typeof v === 'number' && Number.isFinite(v) ? y(v) : null, i }));
+  return { width, height, points, runs: segments(points), zero: y(0), low, high };
+}
+
+/**
+ * Labels placed inside a box (`bounds`: left, right, top, bottom) without touching one another or what must stay clear
+ * (`avoid`: boxes { left, right, top, bottom }; lines(), below, turns a chart's lines into such boxes). Each label is
+ * { width, height, spots }: `spots` are the places it may go, best first, each { x, y (the baseline), anchor ('start',
+ * 'middle' or 'end') }. A spot is moved across only as far as keeps the label in the box. A label takes the first spot
+ * inside the box where it is clear; where none is, the one inside that meets the fewest (the first of those). Returns
+ * each label with its `x` (its left edge, anchored at the start), `y` and `box`, in the order given.
+ */
+export function placeLabels(labels, bounds, avoid = []) {
+  const taken = [...avoid];
+  const meets = (b) => taken.some((o) => o.left < b.right && b.left < o.right && o.top < b.bottom && b.top < o.bottom);
+  return labels.map((l) => {
+    const w = l.width, h = l.height;
+    const at = (spot) => {
+      let left = spot.anchor === 'middle' ? spot.x - w / 2 : spot.anchor === 'end' ? spot.x - w : spot.x;
+      left = Math.max(bounds.left, Math.min(left, bounds.right - w));
+      return { left, right: left + w, top: spot.y - h * 0.8, bottom: spot.y + h * 0.25, y: spot.y };
+    };
+    const inside = (b) => b.top >= bounds.top && b.bottom <= bounds.bottom;
+    const boxes = l.spots.map(at), within = boxes.filter(inside);
+    const hits = (b) => taken.filter((o) => o.left < b.right && b.left < o.right && o.top < b.bottom && b.top < o.bottom).length;
+    const box = within.find((b) => !meets(b)) ?? within.reduce((a, b) => (a && hits(a) <= hits(b) ? a : b), null) ?? boxes[0];
+    taken.push(box);
+    return { ...l, x: box.left, anchor: 'start', y: box.y, box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom } };
+  });
+}
+/** The places a line ({ x, y } points, y null for a gap) passes through, as small boxes every few pixels, for placeLabels() to keep clear of. */
+export function lines(...paths) {
+  const out = [];
+  for (const pts of paths) for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    if (a.y === null || b.y === null || a.y === undefined || b.y === undefined) continue;
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3));
+    for (let k = 0; k <= n; k++) { const x = a.x + ((b.x - a.x) * k) / n, y = a.y + ((b.y - a.y) * k) / n; out.push({ left: x - 2, right: x + 2, top: y - 2, bottom: y + 2 }); }
+  }
+  return out;
 }
 
 /**
@@ -104,6 +180,63 @@ export function nearest(f, values, px) {
   let best = 0;
   values.forEach((v, i) => { if (Math.abs(v - x0 - d) <= Math.abs(values[best] - x0 - d)) best = i; });
   return best;
+}
+
+// ---- Charts across calendar time (the Charts tab, web/charts-views.js) ----
+// Time across these charts is in days since 1 January 1970, so a fiscal year, a quarter, a month and a day each take
+// their true width.
+
+/**
+ * Panels stacked on one time axis: each `height` high, `tops[i]` pixels of room over panel i (its words) and `gap`
+ * between two, all `width` wide with the margins `margin.l` and `margin.r`. `x` is the days the chart spans and `ys[i]`
+ * the range of values of panel i. Returns each panel's frame (web/chart-draw.js frame), which share their `x`.
+ */
+export function timeFrame({ width, margin, tops, height, gap, x, ys }) {
+  let at = 0;
+  return ys.map((y, i) => {
+    at += tops[i] ?? 0;
+    const top = at, f = frame({ width, height: top + height, margin: { l: margin.l, r: margin.r, t: top, b: 0 }, x, y });
+    at += height + gap;
+    return f;
+  });
+}
+
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayNumber = (y, m) => Date.UTC(y, m - 1, 1) / 864e5;
+/**
+ * The marks along the bottom of a chart that spans the days `d0` to `d1` across `width` pixels: the first of January of
+ * every 1, 2, 5, 10, 20, 25, 50 or 100 years, the smallest step that leaves about 90 pixels a year label (spec §8.4).
+ * Where fewer than two years fit in the span, the first of every 1, 2, 3 or 6 months ("Jan 2026"). Each { day, text }.
+ */
+export function dateTicks(d0, d1, width, size = 12) {
+  const y0 = new Date(d0 * 864e5).getUTCFullYear(), y1 = new Date(d1 * 864e5).getUTCFullYear();
+  const perDay = width / Math.max(1, d1 - d0);
+  const room = Math.max(90, textWidth('0000', size) + 12);
+  const step = [1, 2, 5, 10, 20, 25, 50, 100].find((s) => s * 365.2425 * perDay >= room) ?? 100;
+  const years = [];
+  for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) { const d = dayNumber(y, 1); if (d >= d0 && d <= d1) years.push({ day: d, text: String(y) }); }
+  if (years.length >= 2 || step > 1) return years;
+  const wide = Math.max(90, textWidth('Jan 2026', size) + 12);
+  const months = [1, 2, 3, 6].find((m) => m * 30.44 * perDay >= wide) ?? 12;
+  const out = [];
+  for (let y = y0; y <= y1; y++) for (let m = 1; m <= 12; m += months) { const d = dayNumber(y, m); if (d >= d0 && d <= d1) out.push({ day: d, text: `${MONTH_SHORT[m - 1]} ${y}` }); }
+  return out.length ? out : years;
+}
+
+/**
+ * A flow drawn as steps (spec §8.4): each point a level line across its period, from `x0` to `x1` (pixels) at `y`, and
+ * a riser to the next where the two periods meet. A point with no value (`y` null), or a period that does not meet the
+ * next, starts the line again.
+ */
+export function stepPath(steps) {
+  let d = '', prev = null;
+  for (const s of steps) {
+    if (s.y === null || s.y === undefined) { prev = null; continue; }
+    const meets = prev && Math.abs(prev.x1 - s.x0) < 0.75;
+    d += meets ? `V${s.y.toFixed(1)}H${s.x1.toFixed(1)}` : `M${s.x0.toFixed(1)},${s.y.toFixed(1)}H${s.x1.toFixed(1)}`;
+    prev = s;
+  }
+  return d;
 }
 
 /**

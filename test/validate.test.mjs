@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validate, parseTable1, latestRestatement, summarize, skippedReasons, missingStates, stateDetailGaps, purposesWithoutPrograms, lostEntries, ENTRY, TOLERANCE, contextChecks, ombChecks, cboChecks, expandKnown } from '../src/validate.mjs';
+import { validate, parseTable1, latestRestatement, summarize, skippedReasons, missingStates, stateDetailGaps, purposesWithoutPrograms, lostEntries, ENTRY, TOLERANCE, contextChecks, ombChecks, cboChecks, expandKnown, fedChecks } from '../src/validate.mjs';
 import { SERIES } from '../src/projections.mjs';
 import { readTables } from '../src/history.mjs';
 import { ombEdition, EDITION, ENTITY, units } from './omb-fixture.mjs';
@@ -14,15 +14,17 @@ const t1row = (desc, rcpt = 'null', outly = 'null', dfct = 'null') => ({
   classification_desc: desc, src_line_nbr: String(++line),
   current_month_gross_rcpt_amt: rcpt, current_month_gross_outly_amt: outly, current_month_dfct_sur_amt: dfct,
 });
-const table1 = (fyA, a, fyB, b) => [t1row(`FY ${fyA}`), t1row('October', '1', '1', '0'), t1row('Year-to-Date', ...a), t1row(`FY ${fyB}`), t1row('Year-to-Date', ...b)];
+const MONTH_NAMES = ['October', 'November', 'December', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September'];
+// Each fiscal year lists its months, which add up to its Year-to-Date row: October has the whole amount, the others 0.00.
+// The second year is the statement's own, with `monthsB` months (12 in a September statement, 1 in an October one).
+const months = (n, amounts) => MONTH_NAMES.slice(0, n).map((m, i) => t1row(m, ...(i ? ['0.00', '0.00', '0.00'] : amounts)));
+const table1 = (fyA, a, fyB, b, monthsB = 12) => [t1row(`FY ${fyA}`), ...months(12, a), t1row('Year-to-Date', ...a), t1row(`FY ${fyB}`), ...months(monthsB, b), t1row('Year-to-Date', ...b)];
 
 const SAME = table1(2029, ['700.00', '900.00', '200.00'], 2030, ['805.00', '1005.00', '200.00']);
-const LATER_UNCHANGED = table1(2030, ['805.00', '1005.00', '200.00'], 2031, ['50.00', '60.00', '10.00']);
-const LATER_REVISED = table1(2030, ['805.00', '1015.00', '210.00'], 2031, ['50.00', '60.00', '10.00']);
+const LATER_UNCHANGED = table1(2030, ['805.00', '1005.00', '200.00'], 2031, ['50.00', '60.00', '10.00'], 1);
+const LATER_REVISED = table1(2030, ['805.00', '1015.00', '210.00'], 2031, ['50.00', '60.00', '10.00'], 1);
 // The September statement of the next year: fiscal year 2030 again, then 2031 (the fixture's amounts).
 const NEXT_SEPTEMBER = table1(2030, ['805.00', '1005.00', '200.00'], 2031, ['805.00', '1005.00', '200.00']);
-const fredRows = (v) => [{ observation_date: '2030-09-30', value: v }];
-const FRED_OK = { FYFR: fredRows('0.000805'), FYONET: fredRows('0.001005'), FYFSD: fredRows('-0.0002') };
 
 const by = (results, id, fy) => results.find((r) => r.check_id === id && (fy === undefined || r.fiscal_year === fy));
 
@@ -36,10 +38,10 @@ test('Table 1 is read per fiscal year, with a deficit turned negative', () => {
 
 test('consistent data passes every kind of check', () => {
   // Fiscal year 2030 and the September statement of 2031, which repeats 2030's totals in its prior-year column.
-  const r = validate({ years: [year, nextYear()], table1: new Map([['2030-09-30', SAME], ['2031-09-30', NEXT_SEPTEMBER]]), fred: FRED_OK });
+  const r = validate({ years: [year, nextYear()], table1: new Map([['2030-09-30', SAME], ['2031-09-30', NEXT_SEPTEMBER]]) });
   const mine = r.filter((x) => x.fiscal_year === 2030);
   assert.deepEqual(summarize(mine), { pass: mine.length, fail: 0, revised: 0, known: 0, skipped: 0 });
-  for (const kind of ['internal', 'cross_table', 'revision', 'external']) assert.ok(mine.some((x) => x.kind === kind), kind);
+  for (const kind of ['internal', 'cross_table', 'revision']) assert.ok(mine.some((x) => x.kind === kind), kind);
   for (const id of ['internal.8', 'internal.13', 'latest.consistent', 'latest.receipts', 'latest.outlays', 'latest.balance']) assert.equal(by(mine, id).status, 'pass', id);
   assert.equal(summarize(r).fail, 0);
 });
@@ -65,7 +67,7 @@ test('a later change by Treasury is recorded as revised, not as a failure', () =
 test('a change too large to be a revision fails', () => {
   // The limit is 1% of the year's total spending: 10.05 here. A change of 10.00 is a revision; 10.06 is not.
   assert.equal(TOLERANCE.revision_share, 0.01);
-  const later = (outlays, deficit) => new Map([['2030-09-30', SAME], ['2030-10-31', table1(2030, ['805.00', outlays, deficit], 2031, ['50.00', '60.00', '10.00'])]]);
+  const later = (outlays, deficit) => new Map([['2030-09-30', SAME], ['2030-10-31', table1(2030, ['805.00', outlays, deficit], 2031, ['50.00', '60.00', '10.00'], 1)]]);
   assert.equal(by(validate({ years: [year], table1: later('1015.05', '210.05') }), 'revision.outlays').status, 'revised');
   const r = validate({ years: [year], table1: later('1015.06', '210.06') });
   assert.equal(by(r, 'revision.outlays').status, 'fail');
@@ -73,7 +75,7 @@ test('a change too large to be a revision fails', () => {
   assert.equal(by(r, 'revision.balance').status, 'fail');
   assert.equal(by(r, 'revision.receipts').status, 'pass');
   // Receipts cut in half in a later statement, as a damaged file might have them.
-  const halved = validate({ years: [year], table1: new Map([['2030-09-30', SAME], ['2030-10-31', table1(2030, ['402.50', '1005.00', '200.00'], 2031, ['50.00', '60.00', '10.00'])]]) });
+  const halved = validate({ years: [year], table1: new Map([['2030-09-30', SAME], ['2030-10-31', table1(2030, ['402.50', '1005.00', '200.00'], 2031, ['50.00', '60.00', '10.00'], 1)]]) });
   assert.equal(by(halved, 'revision.receipts').status, 'fail');
   // ... which also no longer agrees with itself: 402.50 - 1005.00 is not -200.00.
   assert.equal(by(halved, 'latest.consistent').status, 'fail');
@@ -177,76 +179,76 @@ test('the newest statement that still covers the year is the one used', () => {
   assert.equal(latestRestatement(t, 2030, '2031-09-30'), null);
 });
 
-test('FRED: agreement passes, disagreement fails, a missing year or series is recorded as not run', () => {
-  const off = validate({ years: [year], fred: { ...FRED_OK, FYONET: fredRows('2.5') } });
-  assert.equal(by(off, 'external.fred_FYFR').status, 'pass');
-  assert.equal(by(off, 'external.fred_FYONET').status, 'fail');
-  const notYet = validate({ years: [year], fred: { FYFR: [{ observation_date: '2029-09-30', value: '1' }] } });
-  assert.equal(by(notYet, 'external.fred_FYFR').status, 'skipped');
-  assert.match(by(notYet, 'external.fred_FYFR').detail, /not published/);
-  assert.match(by(notYet, 'external.fred_FYONET').detail, /could not be downloaded/);
+// --- Table 1 month by month (internal.mts1.months.<fy>) ---
+
+test('Table 1: each fiscal year\'s months add up to its Year-to-Date row; the year before the first September statement from its prior-year rows, the year in progress from the newest statement', () => {
+  const r = validate({ years: [year], table1: new Map([['2030-09-30', SAME], ['2030-10-31', LATER_UNCHANGED]]) }).filter((x) => x.check_id.startsWith('internal.mts1.months.'));
+  assert.deepEqual(r.map((x) => [x.fiscal_year, x.check_id, x.status]), [[2029, 'internal.mts1.months.2029', 'pass'], [2030, 'internal.mts1.months.2030', 'pass'], [2031, 'internal.mts1.months.2031', 'pass']]);
+  assert.deepEqual(r.map((x) => x.compared_with.slice(0, 40)), ['Monthly Treasury Statement dated 2030-09', 'Monthly Treasury Statement dated 2030-09', 'Monthly Treasury Statement dated 2030-10']);
+  // ours and theirs are the three columns together, in cents: here 805.00 + 1005.00 + 200.00.
+  assert.deepEqual(r[1].cents, { ours: 201000n, theirs: 201000n, diff: 0n });
+  assert.equal(r[1].kind, 'internal');
 });
 
-test('FRED’s annual totals must match to the cent', () => {
-  // FRED gives millions to ten decimal places. 805.00 is 0.000805 million; 805.01 is not.
-  const r = validate({ years: [year], fred: { ...FRED_OK, FYFR: fredRows('0.0008050100') } });
-  assert.equal(by(r, 'external.fred_FYFR').status, 'fail');
-  assert.equal(by(r, 'external.fred_FYFR').cents.diff, -1n);
-  // Digits below a cent round away, as they do in the real series (for example 3248723.2009157301).
-  assert.equal(by(validate({ years: [year], fred: { ...FRED_OK, FYFR: fredRows('0.0008050001') } }), 'external.fred_FYFR').status, 'pass');
+test('Table 1: a month that does not add up, a month missing, or one too many fails, naming it; a statement not saved is recorded as not run', () => {
+  const check = (rows, date = '2030-09-30', years = [year]) => validate({ years, table1: new Map([[date, rows]]) }).find((x) => x.check_id === `internal.mts1.months.2030`);
+  // November's outlays a cent higher than the Year-to-Date row allows.
+  const off = SAME.map((r) => (r === SAME[16] ? { ...r, current_month_gross_outly_amt: '0.01' } : r));
+  assert.equal(SAME[16].classification_desc, 'November');
+  const a = check(off);
+  assert.equal(a.status, 'fail');
+  assert.match(a.detail, /the months' money out add up to 1,005\.01 and the Year-to-Date row gives 1,005\.00/);
+  // August left out (its amounts are 0.00, so the sums still agree): the month is named as missing.
+  const b = check(SAME.filter((r) => r !== SAME[25]));
+  assert.equal(SAME[25].classification_desc, 'August');
+  assert.equal(b.status, 'fail');
+  assert.match(b.detail, /it lists October 2029 to September 2030 \(11\), not each month from October 2029 to September 2030 once/);
+  // A blank month.
+  const c = check(SAME.map((r) => (r === SAME[16] ? { ...r, current_month_gross_rcpt_amt: 'null' } : r)));
+  assert.match(c.detail, /no money in for 2029-11/);
+  // An October statement whose year in progress lists two months, not one.
+  const d = validate({ years: [], table1: new Map([['2030-10-31', table1(2030, ['805.00', '1005.00', '200.00'], 2031, ['50.00', '60.00', '10.00'], 2)]]) }).find((x) => x.check_id === 'internal.mts1.months.2031');
+  assert.equal(d.status, 'fail');
+  // A year with a September statement whose Table 1 was not saved.
+  const e = check(SAME, '2029-09-30', [year]);
+  assert.deepEqual([e.status, e.detail], ['skipped', 'Table 1 of the statement dated 2030-09-30 was not downloaded.']);
 });
 
 const debtRow = (fiscal_year, record_date, amount = '5000000000000.00') => ({ fiscal_year, record_date, amount });
 
-test('year-end debt is checked against Debt to the Penny and FRED', () => {
+test('year-end debt is checked against Debt to the Penny, and against no copy another site republishes', () => {
   const debt = [debtRow(2030, '2030-09-30')];
-  const ok = validate({ years: [], debt, pennyFyEnd: [{ record_date: '2030-09-30', tot_pub_debt_out_amt: '5000000000000.00' }], fred: { GFDEBTN: [{ observation_date: '2030-07-01', value: '5000000.4' }] } });
-  assert.deepEqual(ok.map((r) => [r.check_id, r.status]), [['cross_dataset.debt_to_penny', 'pass'], ['external.fred_GFDEBTN', 'pass']]);
+  const ok = validate({ years: [], debt, pennyFyEnd: [{ record_date: '2030-09-30', tot_pub_debt_out_amt: '5000000000000.00' }] });
+  assert.deepEqual(ok.map((r) => [r.check_id, r.status]), [['cross_dataset.debt_to_penny', 'pass']]);
   const bad = validate({ years: [], debt, pennyFyEnd: [{ record_date: '2030-09-30', tot_pub_debt_out_amt: '5000000000018.00' }] });
   assert.equal(bad[0].status, 'fail');
   assert.equal(bad[0].diff, -18);
 });
 
-test('FRED’s debt figure may differ by one of its own units, a million dollars, and no more', () => {
-  assert.equal(TOLERANCE.fred_debt, 1_000_000);
-  const fredDebt = (amount) => by(validate({ years: [], debt: [debtRow(2030, '2030-09-30', amount)], fred: { GFDEBTN: [{ observation_date: '2030-07-01', value: '5000000' }] } }), 'external.fred_GFDEBTN');
-  assert.equal(fredDebt('5000001000000.00').status, 'pass');
-  assert.equal(fredDebt('5000001000000.01').status, 'fail');
-  assert.equal(fredDebt('4999999000000.00').status, 'pass');
-  // The old tolerance, 0.05% of the debt, let a billion dollars through here.
-  assert.equal(fredDebt('5001000000000.00').status, 'fail');
-  assert.equal(fredDebt('5001000000000.00').tolerance, 1_000_000);
-});
-
-test('every year-end debt figure gets both checks, run or recorded as not run with the reason', () => {
+test('every year-end debt figure gets its check, run or recorded as not run with the reason', () => {
   const debt = [debtRow(1950, '1950-06-30'), debtRow(1989, '1989-09-29'), debtRow(2023, '2023-09-30'), debtRow(2024, '2024-09-30'), debtRow(2026, '2026-09-30')];
   const pennyFyEnd = [{ record_date: '2024-09-30', tot_pub_debt_out_amt: '5000000000000.00' }];
-  const fred = { GFDEBTN: [{ observation_date: '1989-07-01', value: '5000000' }, { observation_date: '2023-07-01', value: '5000000' }, { observation_date: '2024-07-01', value: '5000000' }] };
-  const r = validate({ years: [], debt, pennyFyEnd, fred });
-  assert.equal(r.length, debt.length * 2);
+  const r = validate({ years: [], debt, pennyFyEnd });
+  assert.equal(r.length, debt.length);
   const of = (fy, id) => { const x = by(r, id, fy); return [x.status, x.detail]; };
-  // Before either source begins.
+  // Before the source begins.
   assert.equal(of(1950, 'cross_dataset.debt_to_penny')[0], 'skipped');
   assert.match(of(1950, 'cross_dataset.debt_to_penny')[1], /begins on 1 April 1993/);
-  assert.equal(of(1950, 'external.fred_GFDEBTN')[0], 'skipped');
-  assert.match(of(1950, 'external.fred_GFDEBTN')[1], /1977 on/);
-  // Treasury dates the 1989 year-end 29 September, a Friday. FRED's quarter ending in September is still the one.
-  assert.equal(of(1989, 'external.fred_GFDEBTN')[0], 'pass');
-  assert.match(by(r, 'external.fred_GFDEBTN', 1989).compared_with, /observation 1989-07-01/);
   // 30 September 2023 was a Saturday. The saved file has neither it nor the Friday before.
   assert.equal(of(2023, 'cross_dataset.debt_to_penny')[0], 'skipped');
   assert.match(of(2023, 'cross_dataset.debt_to_penny')[1], /no entry for a Saturday/);
   assert.equal(by(r, 'cross_dataset.debt_to_penny', 2023).ours, 5000000000000);
   assert.equal(of(2024, 'cross_dataset.debt_to_penny')[0], 'pass');
-  // FRED has not published the quarter yet.
-  assert.deepEqual(of(2026, 'external.fred_GFDEBTN'), ['skipped', 'FRED has not published this quarter yet.']);
   assert.match(of(2026, 'cross_dataset.debt_to_penny')[1], /no entry for this day/);
   // With the year-end file missing altogether, the reason says so.
   const none = validate({ years: [], debt });
   assert.match(by(none, 'cross_dataset.debt_to_penny', 2024).detail, /was not downloaded/);
-  assert.match(by(none, 'external.fred_GFDEBTN', 2024).detail, /could not be downloaded/);
-  assert.equal(summarize(none).skipped, 10);
-  assert.deepEqual(skippedReasons(none).map((s) => s.count).reduce((a, b) => a + b), 10);
+  assert.equal(summarize(none).skipped, 5);
+  assert.deepEqual(skippedReasons(none).map((s) => s.count).reduce((a, b) => a + b), 5);
+  // No check against FRED is made of any year, whatever is passed in.
+  const withFred = validate({ years: [year], debt, pennyFyEnd, fred: { FYFR: [{ observation_date: '2030-09-30', value: '0.000805' }], GFDEBTN: [{ observation_date: '2024-07-01', value: '5000000' }] } });
+  assert.deepEqual(withFred.filter((x) => /fred|bls_cpi/i.test(`${x.check_id} ${x.compared_with}`)), []);
+  assert.deepEqual(Object.keys(TOLERANCE).filter((k) => /fred/i.test(k)), []);
 });
 
 test('a year-end on a weekend is compared with the Friday before, when the file has it', () => {
@@ -305,18 +307,8 @@ test('amounts are compared in exact cents, and the cents ride along for the data
   assert.equal(at('40822875319520.59').status, 'fail');
 });
 
-test('FRED’s millions are turned into cents on their digits', () => {
-  const debt = [debtRow(2025, '2025-09-30', '37637553494935.61')];
-  const r = by(validate({ years: [], debt, fred: { GFDEBTN: [{ observation_date: '2025-07-01', value: '37637552.595557630' }] } }), 'external.fred_GFDEBTN');
-  assert.deepEqual(r.cents, { ours: 3763755349493561n, theirs: 3763755259555763n, diff: 89937798n });
-  assert.equal(r.diff, 899377.98);
-  // What is reported is the amount that was compared, to the cent.
-  assert.equal(r.theirs, 37637552595557.63);
-  assert.equal(r.status, 'pass');
-});
-
 test('internal checks carry their cents too', () => {
-  const r = validate({ years: [year] }).filter((x) => x.check_id.startsWith('internal.'));
+  const r = validate({ years: [year] }).filter((x) => /^internal\.\d+$/.test(x.check_id));
   assert.equal(r.length, year.checks.length);
   assert.equal(r.length, 13);
   assert.deepEqual(r[0].cents, { ours: 80500n, theirs: 80500n, diff: 0n });
@@ -639,7 +631,7 @@ test('the entries a fresh answer has lost are named: a state, a line, a year-end
   assert.deepEqual(lostEntries(places(['AK', 'TX']), places(['AK', 'TX']), ENTRY.usaspending_states), []);
   assert.deepEqual(lostEntries([{ src_line_nbr: '1' }, { src_line_nbr: '2' }, { src_line_nbr: '3' }], [{ src_line_nbr: '1' }], ENTRY.mts_table_5), ['line 2', 'line 3']);
   assert.deepEqual(lostEntries([{ record_date: '1999-09-30' }, { record_date: '2000-09-30' }], [{ record_date: '2000-09-30' }, { record_date: '2000-09-29' }], ENTRY.debt_to_penny_fy_end), ['1999-09-30']);
-  assert.deepEqual(lostEntries([{ observation_date: '1966-01-01' }, { observation_date: '1966-04-01' }], [{ observation_date: '1966-04-01' }], ENTRY.fred_GFDEBTN), ['1966-01-01']);
+  assert.deepEqual(lostEntries([{ year: '1966', period: 'M01', value: '32.4' }, { year: '1966', period: 'M02', value: '32.5' }], [{ year: '1966', period: 'M02', value: '32.5' }], ENTRY.bls_cpi), ['1966-M01']);
   // Rows that share a name are told apart by their order: the Census table has "Total expenditure" twice,
   // and a table that comes back with it once has lost the second. A row number that has moved is not a loss.
   const table = (names) => names.map((name, i) => ({ line: i + 5, name }));
@@ -668,34 +660,15 @@ test('the entries a fresh answer has lost are named: a state, a line, a year-end
   assert.deepEqual(Object.keys(SOURCES).filter((id) => !ENTRY[id]), ['debt_to_penny']);
 });
 
-// --- What amounts are converted with: CPI-U against BLS, the Census files, and the revisions of GDP and population ---
+// --- What amounts are converted with: the Census files, and the revisions of GDP and population ---
 
-const contextOf = (more = {}) => contextChecks({ years: [{ fiscal_year: 2030, months: 12 }, { fiscal_year: 2031, months: 2 }, { fiscal_year: 2015, months: 12 }], cpi: null, bls: [], census: [], bea: [], ...more });
-const fredCpi = (values) => Object.entries(values).map(([m, value]) => ({ observation_date: `${m}-01`, value }));
-const blsCpi = (values) => Object.entries(values).map(([m, value]) => ({ year: m.slice(0, 4), period: `M${m.slice(5)}`, value, footnotes: [] }));
+const contextOf = (more = {}) => contextChecks({ years: [{ fiscal_year: 2030, months: 12 }, { fiscal_year: 2031, months: 2 }, { fiscal_year: 2015, months: 12 }], census: [], bea: [], ...more });
 const ofContext = (results, prefix) => results.filter((r) => r.check_id.startsWith(prefix));
 
-test('CPI-U: every month of a fiscal year that a saved BLS file has must be FRED’s, as text; a month neither published agrees', () => {
-  const months = ['2029-10', '2029-11', '2029-12', '2030-01', '2030-02', '2030-03', '2030-04', '2030-05', '2030-06', '2030-07', '2030-08', '2030-09', '2030-10', '2030-11'];
-  const values = Object.fromEntries(months.map((m, i) => [m, `${300 + i}.000`]));
-  const cpi = fredCpi({ ...values, '2029-10': '' }), bls = [{ key: '2020', rows: blsCpi({ ...values, '2029-10': '-' }) }, { key: '2030', rows: blsCpi(values).filter((r) => r.year === '2030').concat({ year: '2030', period: 'M13', value: '999.999', footnotes: [] }) }];
-  const r = ofContext(contextOf({ cpi, bls }), 'external.bls_cpi.');
-  assert.deepEqual(r.map((x) => [x.fiscal_year, x.status]), [[2030, 'pass'], [2031, 'pass'], [2015, 'skipped']]);
-  // The year in progress is compared for the months its statement covers.
-  assert.match(r[1].compared_with, /: 2 of the year's 2 months, October 2030 to November 2030/);
-  assert.match(r[2].detail, /^No saved BLS file has a month of this fiscal year that FRED's saved series has too\. BLS is asked for the current decade only \(saved: 2020 to 2029, 2030 to 2039\)\.$/);
-  assert.deepEqual([r[0].ours, r[0].theirs, r[0].tolerance], [null, null, 0]);
-  // One month that differs fails the year, naming it.
-  const off = ofContext(contextOf({ cpi: fredCpi({ ...values, '2029-10': '', '2030-03': '305.001' }), bls }), 'external.bls_cpi.');
-  assert.deepEqual(off.map((x) => x.status), ['fail', 'pass', 'skipped']);
-  assert.equal(off[0].detail, '1 of 12 months differ: 2030-03 FRED 305.001, BLS 305.000.');
-  // A month BLS has and FRED does not yet is not compared; one FRED has and BLS does not is not in a saved BLS file.
-  const behind = ofContext(contextOf({ cpi: fredCpi({ ...Object.fromEntries(months.slice(0, -1).map((m) => [m, values[m]])), '2029-10': '' }), bls }), 'external.bls_cpi.');
-  assert.deepEqual(behind.map((x) => x.status), ['pass', 'pass', 'skipped']);
-  assert.match(behind[1].compared_with, /: 1 of the year's 2 months, October 2030 \(/);
-  // Nothing downloaded: recorded as not run, saying which.
-  assert.deepEqual(ofContext(contextOf({ bls }), 'external.bls_cpi.').map((x) => x.detail), Array(3).fill('FRED series CPIAUCNS was not downloaded.'));
-  assert.deepEqual(ofContext(contextOf({ cpi }), 'external.bls_cpi.').map((x) => x.detail), Array(3).fill(`${SOURCES.bls_cpi.title} was not downloaded.`));
+test('CPI-U, read from BLS itself, is checked against no copy of it: no check of it is recorded, for any year', () => {
+  const blsCpi = (values) => Object.entries(values).map(([m, value]) => ({ year: m.slice(0, 4), period: `M${m.slice(5)}`, value, footnotes: [] }));
+  const bls = [{ key: '2030', rows: blsCpi({ '2030-01': '300.0' }) }];
+  assert.deepEqual(contextOf({ bls, cpi: [{ observation_date: '2030-01-01', value: '300.000' }] }).filter((r) => /cpi|fred/i.test(r.check_id)), []);
 });
 
 const place = (p, year, population) => ({ line: 1, place: p, fips: '00', name: p, year: String(year), population: String(population) });
@@ -957,4 +930,57 @@ test('CBO: a known discrepancy keeps a vintage\'s check known only while both am
   assert.equal(run([entry('1005.00', '20100000.00')]).status, 'known');
   assert.equal(run([entry('1005.00', '20100000.01')]).status, 'fail');
   assert.equal(run([entry('1005.01', '20100000.00')]).status, 'fail');
+});
+
+test('cross_dataset.h15.yields: for each fiscal year, every Treasury yield both publish equals H.15\'s to the hundredth, the values only one publishes counted and not compared; cross_dataset.h41.fed_holdings: H.4.1 on a 30 September that is a Wednesday, within $0.1 billion, and each other year recorded as not run', () => {
+  const yields = [{ key: '2015', file: { rows: [
+    { date: '2015-09-29', tenor: '3 Mo', text: '0.01' }, { date: '2015-09-29', tenor: '2 Yr', text: '0.64' }, { date: '2015-09-29', tenor: '10 Yr', text: '2.10' },
+    { date: '2015-09-30', tenor: '3 Mo', text: '' }, { date: '2015-09-30', tenor: '10 Yr', text: '2.06' },
+    { date: '2015-10-01', tenor: '10 Yr', text: '2.05' },
+  ] } }];
+  const h15 = { rows: [
+    { series: 'RIFLGFCM03_N.B', date: '2015-09-29', text: '0.01' }, { series: 'RIFLGFCY02_N.B', date: '2015-09-29', text: '0.64' }, { series: 'RIFLGFCY10_N.B', date: '2015-09-29', text: '2.10' },
+    { series: 'RIFLGFCM03_N.B', date: '2015-09-30', text: '0.00' }, { series: 'RIFLGFCY10_N.B', date: '2015-09-30', text: 'ND' },
+    { series: 'RIFLGFCY10_N.B', date: '2015-10-01', text: '2.05' },
+  ] };
+  const holdings = (cents) => [2014, 2015].map((y) => Object.defineProperty({ end_of_month: `${y}-09-30`, value: Number(cents) / 100 }, 'cents', { value: { value: cents } }));
+  const h41 = { rows: [{ series: 'RESPPALGUM_N.WW', date: '2015-09-30', text: '2461948' }, { series: 'RESPPA_N.WW', date: '2015-09-30', text: '4486000' }] };
+  const check = (id, fy, list) => list.find((v) => v.check_id === id && v.fiscal_year === fy);
+  const out = fedChecks({ files: { H15: h15, H41: h41 }, yields, holdings: holdings(246192953186348n) });
+  // FY2015: 4 values both publish agree; Treasury's 10-year of 30 September has no H.15 value, and H.15's 3-month that day has no
+  // Treasury value. FY2016 begins 1 October.
+  assert.deepEqual([check('cross_dataset.h15.yields', 2015, out).status, check('cross_dataset.h15.yields', 2015, out).detail], ['pass', 'All 3 values both publish agree. Not compared: 1 value(s) Treasury publishes and H.15 does not (yet); 1 value(s) H.15 publishes and Treasury does not.']);
+  assert.equal(check('cross_dataset.h15.yields', 2016, out).status, 'pass');
+  // 2015's year-end is a Wednesday: H.4.1's Treasury securities, in millions, against OpenGov's, within $0.1 billion; 2014's is not.
+  const w = check('cross_dataset.h41.fed_holdings', 2015, out);
+  assert.deepEqual([w.status, w.ours, w.theirs, w.diff, w.tolerance], ['pass', 2461929531863.48, 2461948000000, -18468136.52, 100_000_000]);
+  assert.deepEqual([check('cross_dataset.h41.fed_holdings', 2014, out).status, check('cross_dataset.h41.fed_holdings', 2014, out).compared_with], ['skipped', 'H.4.1 Factors Affecting Reserve Balances (30 September 2014 was a Tuesday)']);
+  // A hundredth apart fails, naming the day; more than $0.1 billion apart fails.
+  const off = fedChecks({ files: { H15: { rows: h15.rows.map((r) => (r.date === '2015-09-29' && r.series === 'RIFLGFCY02_N.B' ? { ...r, text: '0.65' } : r)) }, H41: h41 }, yields, holdings: holdings(246180000000000n) });
+  assert.deepEqual([check('cross_dataset.h15.yields', 2015, off).status, check('cross_dataset.h15.yields', 2015, off).detail.split('.')[0]], ['fail', '1 of the 3 values both publish differ: 2 Yr on 2015-09-29, Treasury 0']);
+  assert.match(check('cross_dataset.h15.yields', 2015, off).detail, /2 Yr on 2015-09-29, Treasury 0\.64, H\.15 0\.65/);
+  assert.equal(check('cross_dataset.h41.fed_holdings', 2015, off).status, 'fail');
+  // A difference a person has looked at is recorded in known-discrepancies.json with each side's values as printed ("<day>
+  // <maturity> <value>"): it is then known, with the explanation, while both sides still print exactly those; a change in either
+  // reopens it as a failure, saying what was recorded.
+  const offFed = { files: { H15: { rows: h15.rows.map((r) => (r.date === '2015-09-29' && r.series === 'RIFLGFCY02_N.B' ? { ...r, text: '0.65' } : r)) } }, yields, holdings: null };
+  const entry = (ours, theirs) => ({ fiscal_year: 2015, check_id: 'cross_dataset.h15.yields', ours, theirs, explanation: 'The Board corrected its 2-year yield of 29 September 2015 after Treasury published.', added: '2030-01-01' });
+  const withKnown = (known) => check('cross_dataset.h15.yields', 2015, validate({ years: [], fed: offFed, known }));
+  assert.deepEqual([withKnown([entry('2015-09-29 2 Yr 0.64', '2015-09-29 2 Yr 0.65')]).status, withKnown([entry('2015-09-29 2 Yr 0.64', '2015-09-29 2 Yr 0.65')]).detail], ['known', 'The Board corrected its 2-year yield of 29 September 2015 after Treasury published.']);
+  for (const [ours, theirs] of [['2015-09-29 2 Yr 0.64', '2015-09-29 2 Yr 0.66'], ['2015-09-29 2 Yr 0.63', '2015-09-29 2 Yr 0.65'], ['2015-09-29 3 Mo 0.64', '2015-09-29 3 Mo 0.65']]) {
+    const r = withKnown([entry(ours, theirs)]);
+    assert.equal(r.status, 'fail', `${ours} / ${theirs}`);
+    assert.match(r.detail, new RegExp(`recorded for this check in known-discrepancies\\.json when the two amounts were ${ours} and ${theirs}\\. At least one has changed since`));
+  }
+  // An entry for another year, or a year that agrees, is not used; a year's texts are off the export.
+  assert.equal(withKnown([{ ...entry('2015-09-29 2 Yr 0.64', '2015-09-29 2 Yr 0.65'), fiscal_year: 2016 }]).status, 'fail');
+  assert.equal(check('cross_dataset.h15.yields', 2016, validate({ years: [], fed: offFed, known: [{ ...entry('x', 'y'), fiscal_year: 2016 }] })).status, 'pass');
+  assert.equal(JSON.stringify(check('cross_dataset.h15.yields', 2015, off)).includes('2015-09-29 2 Yr 0.65'), false);
+  // Not saved: every year recorded, not run, saying so.
+  const none = fedChecks({ files: {}, yields, holdings: holdings(1n) });
+  assert.deepEqual(none.map((v) => [v.check_id, v.fiscal_year, v.status]), [['cross_dataset.h15.yields', 2015, 'skipped'], ['cross_dataset.h15.yields', 2016, 'skipped'], ['cross_dataset.h41.fed_holdings', 2014, 'skipped'], ['cross_dataset.h41.fed_holdings', 2015, 'skipped']]);
+  assert.ok(none.every((v) => / was not downloaded\.$/.test(v.detail)));
+  // An H.4.1 Wednesday the Board gives no value for is not run.
+  const na = fedChecks({ files: { H41: { rows: [{ series: 'RESPPALGUM_N.WW', date: '2015-09-30', text: 'NA' }] } }, yields: [], holdings: holdings(1n) });
+  assert.deepEqual([check('cross_dataset.h41.fed_holdings', 2015, na).status, check('cross_dataset.h41.fed_holdings', 2015, na).detail], ['skipped', 'H.4.1 gives no level for 30 September 2015 (it prints NA).']);
 });
