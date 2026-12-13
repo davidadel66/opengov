@@ -17,9 +17,10 @@
 // what the JSON export publishes, and keeps the cents for the database as `result.cents`
 // ({ ours, theirs, diff }; see withCents in sources.mjs).
 
-import { STATES, STATE_FIPS, SOURCES, toCents, toDollars, unitsToCents, centsText, withCents } from './sources.mjs';
+import { STATES, STATE_FIPS, SOURCES, toCents, toDollars, centsText, unitsToCents, withCents, rawFile } from './sources.mjs';
+import { fedKeyOf } from './fed-ddp.mjs';
 import { T6, T6_IDENTITIES, T6D, T8, FUNDS, lines, yearEndRow, scheduleDLevels, INTEREST_T5, interestExpenseTotals, ownershipQuarters, holding, PRIVATE_OWNERS } from './debt.mjs';
-import { monthsOf, gdpOf, quartersOf, spanWords, vintageOrder, CPI_SERIES } from './perspective.mjs';
+import { monthsOf, gdpOf, quartersOf, spanWords, vintageOrder } from './perspective.mjs';
 import { TABLE_IDS, FUNCTIONS, RECEIPTS, HISTORY_FROM, FIRST_TREASURY_YEAR, rowCell, columnCell, functionRows, subfunctionRows, functionOf, publishedText, amountCents } from './history.mjs';
 import { databaseColumns, DATABASE, DATABASE_FILES } from './omb.mjs';
 import { readVintage, vintageLabel, billionsToCents } from './projections.mjs';
@@ -33,16 +34,6 @@ export const TOLERANCE = {
   // checks differs by 0 cents, except the $18.00 between two Treasury datasets for fiscal year 1999,
   // which is recorded in known-discrepancies.json.
   exact: 0,
-  // FRED republishes the three annual totals in millions of dollars to ten decimal places, which round
-  // back to Treasury's cents. All 36 comparisons (fiscal years 2015 to 2026) differ by 0 cents.
-  fred_totals: 0,
-  // FRED publishes the debt in whole millions of dollars, so its figure can be one unit of its last
-  // digit away from Treasury's. Of the 49 year-ends compared (fiscal years 1977 to 2025), 42 are within
-  // that: three differ by exactly $1,000,000.00 (1982, 1983, 1984), and the next largest gap is
-  // $899,377.98 (2025). The other seven, $1,003,511.75 (2009) to $154,712,041.16 (1988), are more than
-  // FRED's rounding explains and are recorded one by one in known-discrepancies.json.
-  // (Before this it was 0.05% of the debt: $1.3 billion in 1988, about $20 billion in 2026.)
-  fred_debt: 1_000_000,
   // A later statement may revise a finished year. The largest revision is $16,655,908,669.23, which is
   // 0.25% of fiscal year 2024's spending. A change larger than this share of the year's total spending
   // is not taken for a revision: it fails until a person has looked.
@@ -102,17 +93,14 @@ export const TOLERANCE = {
   // $0.47 million, $0.34 million and $0.81 million from Treasury's totals as last revised for 2025. The two older vintages
   // were made before Treasury's later figures and are recorded in known-discrepancies.json.
   cbo_actual: 1_000_000,
+  // Dollars. The Federal Reserve's Treasury securities in H.4.1 (millions, a Wednesday's level) against what OpenGov calculates from
+  // Table OFS-2 (billions to one decimal) and Debt to the Penny on the same day. In December 2026, the three fiscal year-ends that fell
+  // on a Wednesday since 2010 differed by $16.1 million (2020) to $26.4 million (2026).
+  h41_fed_holdings: 100_000_000,
 };
 
 /** Debt to the Penny has a figure for every business day from this date on. */
 const PENNY_START = '1993-04-01';
-/**
- * FRED's debt series (GFDEBTN) is quarterly, and the quarter ending in September is the fiscal year-end
- * from 1977 on. Its second-quarter figures were also set against the June year-ends before that: 1975
- * and 1976 are $1,000,000 apart, but 1966 to 1974 are $0.8 to $3.8 billion apart, the same $825 million
- * in each of 1969 to 1974, so the series is not the same measure there and is not used as a check.
- */
-const FRED_DEBT_FROM = 1977;
 
 const dollars = (str) => toDollars(toCents(str));
 const abs = (n) => (n < 0n ? -n : n);
@@ -161,12 +149,115 @@ const TOTALS = [
   ['balance', 'balance', 'surplus or deficit'],
 ];
 
+/** Table 1's three columns, each month and on the Year-to-Date row. A deficit is printed above zero. */
+export const TABLE_1_FIELDS = [
+  ['current_month_gross_rcpt_amt', 'money in'],
+  ['current_month_gross_outly_amt', 'money out'],
+  ['current_month_dfct_sur_amt', 'deficit (a surplus below zero)'],
+];
+const MONTH_NUMBER = new Map(MONTHS.map((m, i) => [m.toLowerCase(), i + 1]));
+/** The fiscal year a statement dated `date` ('YYYY-MM-DD') belongs to: October to September. */
+const fiscalYearOfDate = (date) => Number(date.slice(0, 4)) + (Number(date.slice(5, 7)) >= 10 ? 1 : 0);
+
+/**
+ * MTS Table 1, month by month: Map(fy -> { fiscal_year, months: [{ month: 'YYYY-MM', row }], ytd: row | null, other: rows })
+ * for each fiscal year the table lists, in the order printed. A month's name is turned into its calendar month (October of
+ * fiscal year 2015 is 2014-10). A row under a fiscal year that is neither a month nor its Year-to-Date row is kept in `other`.
+ */
+export function table1Blocks(rows) {
+  const out = new Map();
+  let block = null;
+  for (const r of [...rows].sort((a, b) => Number(a.src_line_nbr) - Number(b.src_line_nbr))) {
+    const desc = String(r.classification_desc ?? '').trim();
+    const head = /^FY (\d{4})/.exec(desc);
+    if (head) {
+      block = { fiscal_year: Number(head[1]), months: [], ytd: null, other: [] };
+      out.set(block.fiscal_year, block);
+      continue;
+    }
+    if (!block) continue;
+    if (/^Year-to-Date/i.test(desc)) block.ytd = r;
+    else if (MONTH_NUMBER.has(desc.toLowerCase())) {
+      const m = MONTH_NUMBER.get(desc.toLowerCase());
+      block.months.push({ month: `${m >= 10 ? block.fiscal_year - 1 : block.fiscal_year}-${String(m).padStart(2, '0')}`, row: r });
+    } else block.other.push(r);
+  }
+  return out;
+}
+
+/**
+ * Where each fiscal year's months come from, for the monthly series of the Charts tab and internal.mts1.months: a finished
+ * year's from its own September statement; the year before the first September statement saved, which no statement of
+ * its own covers here, from that statement's prior-year rows (fiscal year 2014, from the September 2015 statement); and
+ * the year in progress from the newest statement saved.
+ * @param table1  Map(record_date -> rows of MTS Table 1)
+ * Returns [{ fiscal_year, date, months (how many the statement covers), block }] oldest first; `block` is that fiscal
+ * year's part of the statement (table1Blocks), or null when the statement does not list the year.
+ */
+export function monthSources(table1) {
+  const dates = [...table1.keys()].sort();
+  const out = new Map();
+  const add = (fy, date) => {
+    const current = fiscalYearOfDate(date) === fy;
+    const month = Number(date.slice(5, 7));
+    out.set(fy, { fiscal_year: fy, date, months: current ? ((month + 2) % 12) + 1 : 12, block: table1Blocks(table1.get(date)).get(fy) ?? null });
+  };
+  const septembers = dates.filter((d) => d.slice(5, 7) === '09');
+  for (const d of septembers) add(Number(d.slice(0, 4)), d);
+  const before = septembers.length ? Number(septembers[0].slice(0, 4)) - 1 : null;
+  if (before !== null && !out.has(before)) add(before, septembers[0]);
+  const newest = dates.at(-1);
+  if (newest && !out.has(fiscalYearOfDate(newest))) add(fiscalYearOfDate(newest), newest);
+  return [...out.values()].sort((a, b) => a.fiscal_year - b.fiscal_year);
+}
+
+/**
+ * internal.mts1.months.<fy>: for each fiscal year of the monthly series (monthSources), Table 1 lists each month of the
+ * year it covers once and in order (October to September, or to the statement's month in a year in progress), and in
+ * each of its three columns the months add up to the year's Year-to-Date row, to the cent. A finished year with a
+ * statement whose September Table 1 is not saved, and a year in progress whose Table 1 is not, are recorded as not run.
+ * @param years  the built statement years, to name a year whose Table 1 is missing
+ */
+export function table1MonthChecks(table1, years = []) {
+  const out = [];
+  const sources = monthSources(table1);
+  const money = (cents) => toDollars(cents).toLocaleString('en-US', { minimumFractionDigits: 2 });
+  for (const s of sources) {
+    const fy = s.fiscal_year, block = s.block;
+    const base = { fiscal_year: fy, check_id: `internal.mts1.months.${fy}`, kind: 'internal', name: `Table 1: the months of fiscal year ${fy} add up to its Year-to-Date row, in each column`, tolerance: TOLERANCE.exact, compared_with: `Monthly Treasury Statement dated ${s.date}, Table 1, fiscal year ${fy}, the Year-to-Date row` };
+    const expected = monthsOf(fy, s.months);
+    const wrong = [];
+    if (!block) wrong.push(`the statement lists no fiscal year ${fy}`);
+    else {
+      const listed = block.months.map((m) => m.month);
+      if (listed.join() !== expected.join()) wrong.push(`it lists ${listed.length ? spanWords(listed) : 'no month'} (${listed.length}), not each month from ${spanWords(expected)} once`);
+      if (!block.ytd) wrong.push('it has no Year-to-Date row');
+    }
+    const list = [];
+    for (const [field, what] of TABLE_1_FIELDS) {
+      const blank = (block?.months ?? []).filter((m) => toCents(m.row[field]) === null).map((m) => m.month);
+      if (blank.length) wrong.push(`no ${what} for ${blank.join(', ')}`);
+      const own = block?.ytd ? toCents(block.ytd[field]) : null;
+      if (block?.ytd && own === null) wrong.push(`the Year-to-Date row gives no ${what}`);
+      if (own !== null) list.push({ what, own, parts: block.months.reduce((t, m) => t + (toCents(m.row[field]) ?? 0n), 0n) });
+    }
+    const apart = list.filter((p) => p.own !== p.parts);
+    const ours = list.reduce((t, p) => t + p.parts, 0n), theirs = list.reduce((t, p) => t + p.own, 0n);
+    const detail = [...wrong, ...apart.map((p) => `the months' ${p.what} add up to ${money(p.parts)} and the Year-to-Date row gives ${money(p.own)}`)];
+    out.push(withCents({ fiscal_year: fy, check_id: base.check_id, kind: base.kind, name: base.name, ours: toDollars(ours), theirs: toDollars(theirs), diff: toDollars(ours - theirs), tolerance: base.tolerance, status: detail.length ? 'fail' : 'pass', compared_with: base.compared_with, detail: detail.length ? `${detail.join('; ')}.` : null }, { ours, theirs, diff: ours - theirs }));
+  }
+  const covered = new Set(sources.map((s) => s.fiscal_year));
+  for (const y of [...years].sort((a, b) => a.fiscal_year - b.fiscal_year).filter((y) => !covered.has(y.fiscal_year))) {
+    out.push(skipped({ fiscal_year: y.fiscal_year, check_id: `internal.mts1.months.${y.fiscal_year}`, kind: 'internal', name: `Table 1: the months of fiscal year ${y.fiscal_year} add up to its Year-to-Date row, in each column`, tolerance: TOLERANCE.exact, compared_with: `Monthly Treasury Statement dated ${y.record_date}, Table 1`, detail: `Table 1 of the statement dated ${y.record_date} was not downloaded.` }));
+  }
+  return out;
+}
+
 /**
  * @param years       built fiscal years (from transform.buildYear), any order
  * @param table1      Map(record_date -> rows of MTS Table 1)
  * @param debt        [{ fiscal_year, record_date, amount }] year-end debt figures in use; `amount` is the published text
  * @param pennyFyEnd  rows of Debt to the Penny on fiscal year-end days, or null when that file was not downloaded
- * @param fred        { FYFR: rows, FYONET: rows, FYFSD: rows, GFDEBTN: rows }, each row { observation_date, value }; a missing series is skipped
  * @param known       the entries of validation/known-discrepancies.json
  * @param awards      { states, detail, stateDetail } as built from the saved USAspending files, to check that
  *                    each file has everything the site shows from it; left out, those checks are not made
@@ -177,24 +268,17 @@ const TOTALS = [
  * @param ofs2        the saved rows of Table OFS-2 of the Treasury Bulletin, or null when it was not downloaded;
  *                    left out, its checks are not made
  * @param context     what amounts are converted with (see contextChecks): { years: [{ fiscal_year, months }] from 1940,
- *                    cpi: FRED's CPIAUCNS rows or null, bls: [{ key, rows }], census: [{ key, rows, title }], bea: [{ key, rows }],
+ *                    census: [{ key, rows, title }], bea: [{ key, rows }],
  *                    each list oldest first and empty when nothing is saved }; left out, those checks are not made
  * @param omb         the pinned edition of OMB's tables and database, read (see ombChecks); left out, those checks are not made
  * @param cbo         the pinned vintages of CBO's baseline (see cboChecks); left out, those checks are not made
  * @param known       the entries of validation/known-discrepancies.json, each for one fiscal year, or grouped (see expandKnown)
  */
-export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = null, fred = {}, known = [], awards = null, statements = null, pennyNewest = null, ofs2 = undefined, context = null, omb = null, cbo = null }) {
+export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = null, known = [], awards = null, statements = null, pennyNewest = null, ofs2 = undefined, context = null, omb = null, cbo = null, fed = null }) {
   const out = [];
   const t1 = new Map([...table1].map(([date, rows]) => [date, parseTable1(rows)]));
   const statementDates = [...t1.keys()].sort();
   const byDate = new Map(years.map((y) => [y.record_date, y]));
-  const fredAt = (series, date) => {
-    const rows = fred[series];
-    if (!rows) return undefined;
-    const row = rows.find((r) => r.observation_date === date);
-    // FRED publishes millions of dollars, with more digits than a cent. They are rounded to the cent on their digits.
-    return row && row.value !== '' && row.value !== '.' ? unitsToCents(row.value, 6) : null;
-  };
 
   for (const y of [...years].sort((a, b) => a.fiscal_year - b.fiscal_year)) {
     const fy = y.fiscal_year;
@@ -325,27 +409,12 @@ export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = nu
         }),
       );
     }
-
-    // 5. Another publisher (the St. Louis Fed) reports the same annual totals.
-    for (const [series, id, what] of [['FYFR', 'receipts.total', 'total money in'], ['FYONET', 'outlays.total', 'total money out'], ['FYFSD', 'balance', 'surplus or deficit']]) {
-      const theirs = fredAt(series, `${fy}-09-30`);
-      out.push(
-        result({
-          fiscal_year: fy,
-          check_id: `external.fred_${series}`,
-          kind: 'external',
-          name: `FRED reports the same ${what}`,
-          ours: F[id].cents.value,
-          theirs: theirs ?? null,
-          tolerance: TOLERANCE.fred_totals,
-          compared_with: `FRED series ${series}, observation ${fy}-09-30`,
-          detail: theirs === undefined ? 'FRED could not be downloaded.' : theirs === null ? 'FRED has not published this year yet.' : 'Differs from FRED\'s figure, rounded to the cent.',
-        }),
-      );
-    }
   }
 
-  // 6. Year-end debt: a second Treasury dataset, and FRED. Every year-end gets both rows, run or skipped.
+  // 5b. Table 1 month by month: the months of each fiscal year the Charts tab draws add up to the statement's Year-to-Date row.
+  out.push(...table1MonthChecks(table1, years));
+
+  // 6. Year-end debt: a second Treasury dataset. Every year-end gets the row, run or skipped.
   const penny = new Map((pennyFyEnd ?? []).map((r) => [r.record_date, toCents(r.tot_pub_debt_out_amt)]));
   for (const d of [...debt].sort((a, b) => a.fiscal_year - b.fiscal_year)) {
     const ours = toCents(d.amount);
@@ -365,18 +434,6 @@ export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = nu
     } else {
       out.push(result({ ...second, theirs: penny.get(on), compared_with: on === d.record_date ? `Debt to the Penny, ${on}` : `Debt to the Penny, ${on}: the last business day before ${d.record_date}, a ${DAYS[day]}`, detail: 'Two Treasury datasets disagree about the debt on the same day.' }));
     }
-
-    // FRED labels the quarter ending September 30 as July 1.
-    const other = { fiscal_year: d.fiscal_year, check_id: 'external.fred_GFDEBTN', kind: 'external', name: 'FRED reports the same year-end debt', ours, tolerance: TOLERANCE.fred_debt };
-    const quarter = `FRED series GFDEBTN, observation ${d.fiscal_year}-07-01 (quarter ending September 30)`;
-    const theirs = d.fiscal_year >= FRED_DEBT_FROM ? fredAt('GFDEBTN', `${d.fiscal_year}-07-01`) : undefined;
-    if (d.fiscal_year < FRED_DEBT_FROM) {
-      out.push(skipped({ ...other, compared_with: 'FRED series GFDEBTN', detail: `FRED's debt series is compared for fiscal years that end in September, ${FRED_DEBT_FROM} on. It has no figures before 1966, and for 1966 to 1974 it is not the same measure as Treasury's June year-end debt.` }));
-    } else if (theirs === undefined || theirs === null) {
-      out.push(skipped({ ...other, compared_with: quarter, detail: theirs === undefined ? 'FRED could not be downloaded.' : 'FRED has not published this quarter yet.' }));
-    } else {
-      out.push(result({ ...other, theirs, compared_with: quarter, detail: `Differs from FRED by more than $${TOLERANCE.fred_debt.toLocaleString('en-US')}, the unit FRED publishes the debt in.` }));
-    }
   }
 
   // 6b. Who holds the debt: Table OFS-2 against itself and against Debt to the Penny, for every fiscal year it
@@ -386,7 +443,7 @@ export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = nu
   // 7. Each saved USAspending file has everything the site shows from it.
   if (awards) out.push(...completeness(years, awards));
 
-  // 8. What amounts are converted with: CPI-U against BLS, each Census file against itself, and the revisions of GDP and population.
+  // 8. What amounts are converted with: each Census file against itself, and the revisions of GDP and population.
   if (context) out.push(...contextChecks(context));
 
   // 9. OMB's Historical Tables and Public Budget Database: against themselves, and as a second compilation against Treasury.
@@ -395,13 +452,17 @@ export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = nu
   // 10. CBO's baseline: the first year of each vintage, an actual year, against Treasury's totals.
   if (cbo) out.push(...cboChecks({ years, cbo }));
 
-  // A mismatch a person has explained stays `known` only while both numbers are the ones they looked at.
+  // 11. The Federal Reserve Board's series: H.15 against Treasury's yield curve, and H.4.1 against the Federal Reserve's holdings.
+  if (fed) out.push(...fedChecks(fed));
+
+  // A mismatch a person has explained stays `known` only while both numbers are the ones they looked at. A check of texts that
+  // are not money (the H.15 yields) is matched by its texts, exactly as each side prints them.
   const entries = expandKnown(known);
   for (const r of out) {
     if (r.status !== 'fail') continue;
     const k = entries.find((k) => k.fiscal_year === r.fiscal_year && k.check_id === r.check_id);
     if (!k) continue;
-    if (toCents(k.ours) === r.cents.ours && toCents(k.theirs) === r.cents.theirs) {
+    if (r.texts ? k.ours === r.texts.ours && k.theirs === r.texts.theirs : r.cents.ours !== null && toCents(k.ours) === r.cents.ours && toCents(k.theirs) === r.cents.theirs) {
       r.status = 'known';
       r.detail = k.explanation;
     } else {
@@ -646,6 +707,12 @@ function ownershipChecks(rows, years, pennyFyEnd) {
   return out;
 }
 
+/**
+ * A check of published texts that are not amounts of money keeps, on a failure, the texts that differ on each side (`texts`: {
+ * ours, theirs }), off the export, as `cents` are kept: a known discrepancy is matched to them (see validate).
+ */
+const withTexts = (r, texts) => Object.defineProperty(r, 'texts', { value: texts });
+
 /** A check that compares published text or counts of people, not amounts of money: no amounts are stored with it (see `detail`). */
 const plain = ({ fiscal_year, check_id, kind, name, status, compared_with, detail = null, tolerance = TOLERANCE.exact }) =>
   withCents({ fiscal_year, check_id, kind, name, ours: null, theirs: null, diff: null, tolerance, status, compared_with, detail }, { ours: null, theirs: null, diff: null });
@@ -653,38 +720,14 @@ const people = (n) => n.toLocaleString('en-US');
 
 /**
  * The checks on what amounts are converted with. Every one is recorded, run or skipped with the reason.
- *   external.bls_cpi.<fy>            every month of the fiscal year that a saved BLS file covers: FRED's CPI-U is BLS's, as
- *                                    text (a month neither publishes agrees). Skipped for years no BLS file covers.
  *   internal.census_states_sum.<file>.<year>  in each Census file with states, the 50 states and DC add up to the nation, exactly
  *   revision.population.<year>       the newest vintage since 2020 against the vintage before: revised up to 1%, fail above
  *   revision.gdp.<fy>                a fiscal year's GDP in the newest BEA release against the release before: revised up to 5%, fail above
- * The years are those of perspective.json: 1940 to the year in progress, each with the months it covers.
+ * The years are those of perspective.json: 1940 to the year in progress, each with the months it covers. CPI-U is BLS's own
+ * series, read from BLS, and no second publisher of it is read, so it is not checked against one.
  */
-export function contextChecks({ years, cpi = null, bls = [], census = [], bea = [] }) {
+export function contextChecks({ years, census = [], bea = [] }) {
   const out = [];
-  const BLS = SOURCES.bls_cpi.title;
-  // BLS's months by 'YYYY-MM' (null where BLS prints "-"), and FRED's (null where it leaves the month empty).
-  const blsMonth = new Map();
-  for (const f of bls) for (const r of f.rows) if (/^M(0[1-9]|1[0-2])$/.test(r.period)) blsMonth.set(`${r.year}-${r.period.slice(1)}`, r.value === '-' || r.value === '' ? null : r.value);
-  const fredMonth = new Map((cpi ?? []).map((r) => [r.observation_date.slice(0, 7), r.value === '' || r.value === '.' ? null : r.value]));
-  const files = bls.map((f) => `data/raw/bls_cpi/${f.key}.json`).join(', ');
-  for (const y of years) {
-    const fy = y.fiscal_year, months = monthsOf(fy, y.months);
-    const base = { fiscal_year: fy, check_id: `external.bls_cpi.${fy}`, kind: 'external', name: `BLS publishes the same CPI-U as FRED for every month of fiscal year ${fy} in a saved BLS file` };
-    if (!cpi) { out.push(plain({ ...base, status: 'skipped', compared_with: `${BLS}, series ${CPI_SERIES}`, detail: `${SOURCES.fred_CPIAUCNS.title} was not downloaded.` })); continue; }
-    if (!bls.length) { out.push(plain({ ...base, status: 'skipped', compared_with: `${BLS}, series ${CPI_SERIES}`, detail: `${BLS} was not downloaded.` })); continue; }
-    // The months of the year that a saved BLS file has (BLS's API is asked for the current decade only), and of those,
-    // the ones FRED's saved series has too: a month BLS has published that FRED has not yet is not a difference.
-    const inBls = months.filter((m) => blsMonth.has(m)), compared = inBls.filter((m) => fredMonth.has(m));
-    if (!compared.length) { out.push(plain({ ...base, status: 'skipped', compared_with: `${BLS}, series ${CPI_SERIES}`, detail: `No saved BLS file has a month of this fiscal year that FRED's saved series has too. BLS is asked for the current decade only (saved: ${bls.map((f) => `${f.key} to ${Number(f.key) + 9}`).join(', ')}).` })); continue; }
-    const differ = compared.filter((m) => fredMonth.get(m) !== blsMonth.get(m));
-    out.push(plain({
-      ...base,
-      status: differ.length ? 'fail' : 'pass',
-      compared_with: `${BLS}, series ${CPI_SERIES}: ${compared.length} of the year's ${months.length} months, ${spanWords(compared)} (${files})`,
-      detail: differ.length ? `${differ.length} of ${compared.length} months differ: ${differ.slice(0, 4).map((m) => `${m} FRED ${fredMonth.get(m) ?? 'not published'}, BLS ${blsMonth.get(m) ?? 'not published'}`).join('; ')}${differ.length > 4 ? '; ...' : ''}.` : null,
-    }));
-  }
 
   // Each Census file with states: the 50 states and DC add up to the nation, year by year.
   for (const f of census) {
@@ -743,6 +786,72 @@ export function contextChecks({ years, cpi = null, bls = [], census = [], bea = 
       }
     }
     out.push(r);
+  }
+  return out;
+}
+
+/** H.15's Treasury constant maturity yields (FED_DDP in sources.mjs), by the column of Treasury's par yield curve each is checked against. */
+export const H15_TENORS = { '3 Mo': 'RIFLGFCM03_N.B', '2 Yr': 'RIFLGFCY02_N.B', '10 Yr': 'RIFLGFCY10_N.B' };
+/** H.4.1's Treasury securities held outright, a Wednesday's level in millions of dollars. */
+export const H41_TREASURIES = 'RESPPALGUM_N.WW';
+const hundredths = (text) => Math.round(Number(text) * 100);
+const dayWords = (d) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+
+/**
+ * The two checks against the Federal Reserve Board's series (fed_ddp), each recorded, run or skipped:
+ *   cross_dataset.h15.yields        for each fiscal year of Treasury's daily par yield curve: every 3-month, 2-year and 10-year
+ *                                   yield Treasury publishes against H.15's constant maturity yield for the same day, to the
+ *                                   hundredth, as both print them. A value only one of the two publishes is not compared, and is
+ *                                   counted in the result. (H.15 takes these yields from Treasury, so this checks reading, not
+ *                                   Treasury's numbers.)
+ *   cross_dataset.h41.fed_holdings  for each fiscal year of the Federal Reserve's holdings OpenGov calculates (debt-holders.json
+ *                                   `fed`): H.4.1's Treasury securities held outright on 30 September, within $0.1 billion. H.4.1
+ *                                   gives a level for each Wednesday, so a year whose 30 September is another day is recorded as
+ *                                   not run.
+ * @param files     the saved files of fed_ddp by release ({ H15, H41 }), each { rows }, or null where not saved
+ * @param yields    the saved years of Treasury's nominal yield curve (ust_yields), [{ key, file }]
+ * @param holdings  debt-holders.json's `fed`, each with its cents (`cents.value`), or null when Table OFS-2 is not saved
+ */
+export function fedChecks({ files = {}, yields = [], holdings = null }) {
+  const out = [];
+  const h15 = files.H15 ?? null, h41 = files.H41 ?? null;
+  // The saved files of H.15 a fiscal year's yields are in (its two calendar years', the daily series being saved by year).
+  const H15 = (list) => `H.15 Selected Interest Rates (Federal Reserve Board), the 3-month, 2-year and 10-year Treasury constant maturity yields, ${[...new Set(list.map((r) => rawFile('fed_ddp', fedKeyOf('H15', { series: H15_TENORS[r.tenor], date: r.date }))))].sort().join(' and ')}`;
+  const theirs = new Map((h15?.rows ?? []).map((r) => [`${r.date} ${r.series}`, r.text]));
+  const published = (t) => t !== undefined && t !== null && /^-?\d/.test(t);
+  const days = new Map();
+  for (const { file } of yields) for (const r of file.rows.filter((x) => H15_TENORS[x.tenor])) days.set(`${r.date} ${r.tenor}`, r);
+  for (const [fy, list] of Map.groupBy([...days.values()], (r) => fiscalYearOf(r.date))) {
+    const base = { fiscal_year: fy, check_id: 'cross_dataset.h15.yields', kind: 'cross_dataset', name: 'H.15 gives the same 3-month, 2-year and 10-year Treasury yields as Treasury\'s daily par yield curve, to the hundredth', compared_with: H15(list) };
+    if (!h15) { out.push(plain({ ...base, status: 'skipped', detail: `${SOURCES.fed_ddp.title}: H.15 was not downloaded.` })); continue; }
+    const pairs = list.map((r) => ({ r, h: theirs.get(`${r.date} ${H15_TENORS[r.tenor]}`) }));
+    const both = pairs.filter(({ r, h }) => r.text !== '' && published(h));
+    const differ = both.filter(({ r, h }) => hundredths(r.text) !== hundredths(h));
+    const onlyTreasury = pairs.filter(({ r, h }) => r.text !== '' && !published(h)).length, onlyH15 = pairs.filter(({ r, h }) => r.text === '' && published(h)).length;
+    const apart = [onlyTreasury && `${onlyTreasury} value(s) Treasury publishes and H.15 does not (yet)`, onlyH15 && `${onlyH15} value(s) H.15 publishes and Treasury does not`].filter(Boolean).join('; ');
+    if (!both.length) { out.push(plain({ ...base, status: 'skipped', detail: `H.15 gives no value of fiscal year ${fy} that Treasury's file also has${apart ? ` (${apart})` : ''}.` })); continue; }
+    const res = plain({
+      ...base,
+      status: differ.length ? 'fail' : 'pass',
+      detail: [
+        differ.length ? `${differ.length} of the ${both.length} values both publish differ: ${differ.slice(0, 4).map(({ r, h }) => `${r.tenor} on ${r.date}, Treasury ${r.text}, H.15 ${h}`).join('; ')}.` : `All ${both.length} values both publish agree.`,
+        apart ? `Not compared: ${apart}.` : null,
+      ].filter(Boolean).join(' '),
+    });
+    // The values that differ, each side's as published, so that a person can record them in known-discrepancies.json as the
+    // year's two texts ("<day> <maturity> <value>", "; " between): the entry holds while both sides still print exactly these.
+    if (differ.length) withTexts(res, { ours: differ.map(({ r }) => `${r.date} ${r.tenor} ${r.text}`).join('; '), theirs: differ.map(({ r, h }) => `${r.date} ${r.tenor} ${h}`).join('; ') });
+    out.push(res);
+  }
+  const level = new Map((h41?.rows ?? []).filter((r) => r.series === H41_TREASURIES).map((r) => [r.date, r.text]));
+  for (const f of holdings ?? []) {
+    const day = f.end_of_month, fy = fiscalYearOf(day), wd = weekday(day);
+    const base = { fiscal_year: fy, check_id: 'cross_dataset.h41.fed_holdings', kind: 'cross_dataset', name: 'H.4.1 gives the same Treasury securities held by the Federal Reserve at the close of the fiscal year as OpenGov calculates from Table OFS-2 and Debt to the Penny', ours: f.cents.value, tolerance: TOLERANCE.h41_fed_holdings };
+    const where = `H.4.1 Factors Affecting Reserve Balances (Federal Reserve Board), "Assets: Securities Held Outright: U.S. Treasury securities: All: Wednesday level", ${day}, in millions of dollars, data/raw/fed_ddp/H41.json`;
+    if (!h41) out.push(skipped({ ...base, compared_with: 'H.4.1 Factors Affecting Reserve Balances', detail: `${SOURCES.fed_ddp.title}: H.4.1 was not downloaded.` }));
+    else if (wd !== 3) out.push(skipped({ ...base, compared_with: `H.4.1 Factors Affecting Reserve Balances (${dayWords(day)} was a ${DAYS[wd]})`, detail: 'The fiscal year closed on a day other than a Wednesday. H.4.1 gives the Federal Reserve\'s holdings as of each Wednesday, so it has no figure for the close of the year.' }));
+    else if (!published(level.get(day))) out.push(skipped({ ...base, compared_with: where, detail: `H.4.1 gives no level for ${dayWords(day)}${level.has(day) ? ` (it prints ${level.get(day)})` : ''}.` }));
+    else out.push(result({ ...base, theirs: unitsToCents(level.get(day), 6), compared_with: where, detail: 'H.4.1 and OpenGov\'s calculation (Table OFS-2, in billions to one decimal, minus Debt to the Penny on the same day) are more than $0.1 billion apart.' }));
   }
   return out;
 }
@@ -1165,16 +1274,28 @@ export const ENTRY = {
   ofs2_ownership: (r) => `${r.end_of_month} ${r.securities_owner}`,
   debt_outstanding: (r) => r.record_date,
   debt_to_penny_fy_end: (r) => r.record_date,
-  fred_FYFR: (r) => r.observation_date,
-  fred_FYONET: (r) => r.observation_date,
-  fred_FYFSD: (r) => r.observation_date,
-  fred_GFDEBTN: (r) => r.observation_date,
-  fred_CPIAUCNS: (r) => r.observation_date,
   // A quarter of a series in BEA's file, a month of BLS's, a place's 1 July in a Census file. A new release, decade
   // file or vintage is held to the newest one saved before it (see fetch.mjs), so a quarter or a year it lacks is lost.
   bea_nipa: (r) => `${r.series} ${r.period}`,
+  bea_series: (r) => `${r.series} ${r.period}`,
   bls_cpi: (r) => `${r.year}-${r.period}`,
+  bls_series: (r) => `${r.series} ${r.year}-${r.period}`,
   census_population: (r) => `${r.place} ${r.year}`,
+  // A day's yield at one maturity, in a calendar year's file of one of Treasury's yield curves. A day printed with no value
+  // is an entry too, so a day that is gone is lost whether or not it had one.
+  ust_yields: (r) => `${r.date} ${r.tenor}`,
+  ust_real_yields: (r) => `${r.date} ${r.tenor}`,
+  // A month of one of BEA's monthly chart series; a day of a series in a Federal Reserve Board release (a day it marks ND is an entry
+  // too); a line of one business day of Table I of the Daily Treasury Statement.
+  bea_series_monthly: (r) => `${r.series} ${r.period}`,
+  fed_ddp: (r) => `${r.series} ${r.date}`,
+  dts_cash: (r) => `${r.record_date} ${r.account_type}`,
+  // A month or quarter of a series in one of the Census Bureau's data sets (a period it marks NA is an entry too); a year of Table
+  // H-5's All Races block (a year it gives twice, estimated two ways, is two entries: lostEntries numbers the second); a month of
+  // FHFA's index.
+  census_indicators: (r) => `${r.series} ${r.period}`,
+  census_income: (r) => r.year,
+  fhfa_hpi: (r) => `${r.yr}-${r.period}`,
   // A row of one of OMB's tables, by its label in column A (a year, or a function); a row of its database, by the account,
   // subfunction and categories it is for, read by the layout of each of its three files (see DATABASE in omb.mjs).
   omb_historical_tables: (r) => `row "${r.cells?.A ?? ''}"`,

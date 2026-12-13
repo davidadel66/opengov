@@ -19,7 +19,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { status } from '../src/status.mjs';
 import { updateSummary } from '../src/summary.mjs';
 import { DB_PATH } from '../src/build.mjs';
-import { SOURCES } from '../src/sources.mjs';
+import { SOURCES, isShown } from '../src/sources.mjs';
 
 const here = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const saved = (p) => JSON.parse(readFileSync(here(`data/raw/${p}`), 'utf8'));
@@ -157,13 +157,28 @@ test('only primary sources with an endpoint and a usual age are checked: not Deb
     assert.deepEqual(results.map((r) => r.source), Object.keys(OURS));
     assert.ok(!asked.some((a) => a.includes('example') || a.endsWith('/v2/accounting/od/debt_to_penny_fy_end')));
     assert.equal(asked.length, N);
-    // Nor GDP, CPI-U or the population (context), which come from BEA, FRED and the Census Bureau, not Treasury's API.
+    // Nor GDP, CPI-U or the population (context), which come from BEA, BLS and the Census Bureau, not Treasury's API.
     const context = Object.keys(SOURCES).filter((id) => SOURCES[id].role === 'context');
-    assert.deepEqual(context.sort(), ['bea_nipa', 'census_population', 'fred_CPIAUCNS']);
-    assert.ok(!results.some((r) => context.includes(r.source) || r.source === 'bls_cpi'));
+    assert.deepEqual(context.sort(), ['bea_nipa', 'bls_cpi', 'census_population']);
+    assert.ok(!results.some((r) => context.includes(r.source)));
   } finally {
     delete SOURCES.made_up_workbook;
   }
+});
+
+test('a source of role "series" (a line on the Charts tab) is shown on the site: one not refreshed is reported as such, and an optional one does not fail the run', () => {
+  SOURCES.made_up_series = { role: 'series', title: 'A chart series', url: 'https://example.test/series.csv', per_statement: true, optional: true };
+  try {
+    assert.equal(isShown('made_up_series'), true);
+    const problems = [{ source: 'made_up_series', record_date: '2030', path: 'data/raw/made_up_series/2030.json', message: 'HTTP 503', kept_previous: false }];
+    const s = updateSummary({ manifest: MANIFEST, changed: [], problems, notDue: [], unpublished: [], downloaded: MANIFEST.files.length }, { validations: [], counts: { pass: 1, fail: 0, revised: 0, known: 0, skipped: 0 } }, []);
+    assert.ok(s.lines.includes('  Could not be refreshed: A chart series, 2030 (shown on the site; 1 file). HTTP 503.'), s.lines.join('\n'));
+    assert.equal(s.failed, false);
+  } finally {
+    delete SOURCES.made_up_series;
+  }
+  // Table 1 is shown on the site too (each month, on the Charts tab), and the summary says so like any other shown table.
+  assert.deepEqual([SOURCES.mts_table_1.role, isShown('mts_table_1'), SOURCES.mts_table_1.optional], ['primary', true, true]);
 });
 
 test('a dataset Treasury publishes that has nothing saved here fails, and is not passed as current', async () => {

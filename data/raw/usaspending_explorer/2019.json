@@ -18,7 +18,7 @@
    "classes_per_account": 3,
    "class_min_share": 0.01,
    "recipients_kept": 15,
-   "concurrency": 4
+   "concurrency": 2
   },
   "end_date": "2019-09-30T00:00:00Z"
  },
@@ -28,7 +28,8 @@
   "amount": "Obligations, fiscal year 2019 through 2019-09-30",
   "budget_function": "Parent budget function code",
   "federal_account": "Parent federal account id",
-  "object_class": "Parent object class code"
+  "object_class": "Parent object class code",
+  "downloaded_at": "On a recipient_summary row: when that one list was downloaded, where that was not with the rest of the file"
  },
  "rows": [
   {
@@ -11004,7 +11005,7 @@
    "id": "5261",
    "code": "4236",
    "account_number": "070-4236",
-   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security.",
+   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security",
    "amount": 5363763671.3
   },
   {
@@ -19868,7 +19869,8 @@
    "name": "All recipients",
    "amount": 7399609307.37,
    "recipient_count": 4459,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -20195,7 +20197,8 @@
    "name": "All recipients",
    "amount": 8364467698.92,
    "recipient_count": 5962,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -20358,7 +20361,7 @@
    "object_class": "30",
    "name": "All recipients",
    "amount": 1021694820.12,
-   "recipient_count": 1174,
+   "recipient_count": 1175,
    "recipients_kept": 15
   },
   {
@@ -20504,7 +20507,8 @@
    "name": "All recipients",
    "amount": 15168801009.22,
    "recipient_count": 5230,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -21184,7 +21188,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 9444597038.72,
-   "recipient_count": 2003,
+   "recipient_count": 2004,
    "recipients_kept": 15
   },
   {
@@ -25864,7 +25868,8 @@
    "name": "All recipients",
    "amount": 30480556091.4,
    "recipient_count": 7073,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -26599,7 +26604,8 @@
    "name": "All recipients",
    "amount": 5147250446.8,
    "recipient_count": 4114,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -27378,7 +27384,7 @@
    "federal_account": "3405",
    "object_class": "20",
    "id": "8cfe033a-b7d6-46df-3213-727f1b5351e0",
-   "name": "FEDERAL PRISON INDUSTRIES, INC - CTG",
+   "name": "FEDERAL PRISON INDUSTRIES, INC.",
    "amount": 23028611.6
   },
   {
@@ -36406,7 +36412,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 56795947.48
+   "amount": 58167803.83
   },
   {
    "level": "recipient",
@@ -36541,7 +36547,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 973921114.13,
-   "recipient_count": 2819,
+   "recipient_count": 2818,
    "recipients_kept": 15
   },
   {
@@ -36687,7 +36693,8 @@
    "name": "All recipients",
    "amount": 918877617.37,
    "recipient_count": 521,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -37122,7 +37129,8 @@
    "name": "All recipients",
    "amount": 2466143129.19,
    "recipient_count": 27221,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -38629,9 +38637,9 @@
    "budget_function": "450",
    "federal_account": "5237",
    "object_class": "40",
-   "id": "8e554ad4-15a3-9810-1c5c-b6d69adea428",
-   "name": "TEXAS DIVISION OF EMERGENCY MANAGEMENT",
-   "amount": 903908835.04
+   "id": "e138afe2-4289-9a88-a3c0-e32c7028a545",
+   "name": "TEXAS DEPARTMENT OF PUBLIC SAFETY",
+   "amount": 894012001.66
   },
   {
    "level": "recipient",
@@ -38667,7 +38675,7 @@
    "object_class": "40",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 315155816.18
+   "amount": 315149546.19
   },
   {
    "level": "recipient",
@@ -38676,7 +38684,7 @@
    "object_class": "40",
    "id": "05073b08-8150-a822-198e-a5e70428e7f6",
    "name": "HOMELAND SECURITY & EMERGENCY",
-   "amount": 197579540.33
+   "amount": 197586324.99
   },
   {
    "level": "recipient",
@@ -38712,7 +38720,7 @@
    "object_class": "40",
    "id": "4e793eeb-13e1-069c-7660-6a2ba25cb6aa",
    "name": "GEORGIA EMERGENCY MANAGEMENT AND HOMELAND SECURITY AGENCY",
-   "amount": 95877585.96
+   "amount": 95877071.29
   },
   {
    "level": "recipient",
@@ -38737,9 +38745,9 @@
    "budget_function": "450",
    "federal_account": "5237",
    "object_class": "40",
-   "id": "7dfe878f-ae39-4616-c959-0022886430ae",
-   "name": "DEPARTMENT OF MILITARY NEBRASKA",
-   "amount": 54969759.88
+   "id": "8e554ad4-15a3-9810-1c5c-b6d69adea428",
+   "name": "TEXAS DIVISION OF EMERGENCY MANAGEMENT",
+   "amount": 62982347.7
   },
   {
    "level": "recipient_summary",
@@ -40932,7 +40940,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 133823082.41
+   "amount": 140531724.39
   },
   {
    "level": "recipient",
@@ -41031,7 +41039,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1766922777.76,
-   "recipient_count": 288,
+   "recipient_count": 287,
    "recipients_kept": 15
   },
   {

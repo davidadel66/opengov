@@ -10,8 +10,9 @@
 # has no saved copy (unless its source is optional: the site then leaves it out), Treasury's own statements, debt history, or list of published months come back
 # short, or a source's answer for the same file is refused in two runs running, the job fails and
 # nothing is committed. GitHub then notifies the repository's watchers. A source not yet published, a
-# newer OMB edition or CBO vintage (only reported; a person moves the pins, see CONTRIBUTING), and the
-# weeks between releases never fail it.
+# newer OMB edition or CBO vintage (only reported; a person moves the pins, see CONTRIBUTING), the
+# weeks between releases, and a year's, month's or decade's turn never fail it. Every Charts series
+# source is optional: one that cannot be downloaded is reported, and its saved copy stands in.
 
 name: Update data
 
@@ -30,35 +31,67 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    # How long the job takes. Measured on 5 December 2026 with the real command on the real sources, in scratch
-    # copies of the project on a laptop, and on GitHub for the job before the federal additions:
-    # - An ordinary day: the statement's seven monthly tables on 13 dates, the debt, the average rates and Table OFS-2,
-    #   13 years of state totals, FRED, BLS, the Census listing, BEA (answered 304: its 36 MB file had not changed),
-    #   the OMB and CBO probes, and four recipient lists USAspending did not return, asked for again. 150 requests.
-    #   The update took 5 minutes 31 seconds, four of them the recipient lists (each given up on after two tries of
-    #   a minute), and npm test 55 seconds (567 tests). On GitHub, before the additions, the update took 6 minutes
-    #   42 to 46 seconds and the tests 43 to 69 seconds (2, 3 and 4 December). The additions add about 70 small
-    #   requests, and the tests' CPU time went from about 106 to 320 seconds, so on GitHub's runner expect the tests
-    #   to take two to three minutes.
-    # - The longest ordinary day: the weekly download of the newest years of both kinds of USAspending detail (the
-    #   Spending Explorer's newest year, about 570 requests in 13 and a half minutes, three of its recipient lists
-    #   failing three tries each; awards within states for 2027 and 2026, about 150 requests each, in 45 and 95
-    #   seconds), on the day BEA publishes a release (its whole 36 MB file downloaded, in seconds, a new release saved,
-    #   the GDP revisions checked) and OMB a new edition (only reported). The BEA release and the OMB edition were
-    #   stand-ins on the real network; the rest was real. 1,012 requests. The update took 21 minutes 31 seconds, and
-    #   npm test 56 seconds. On the schedule the two weekly downloads fall on consecutive days; they meet on one day
-    #   after a missed run. On any other day an older year that has changed may be downloaded again instead (one year
-    #   of awards within states took about 80 seconds on GitHub on 3 December).
-    # The limit, 60 minutes, is about twice the longest ordinary day with GitHub's slower tests and set-up (about 26
-    # minutes); it was 90 before any run had been timed. A run cut off here commits nothing and does the same work again
-    # the next day, so too low a limit would fail every day. Too high a one costs little: a request that hangs is
-    # given up on. A request is given up on after two minutes (USAspending, those for state totals included; the Census
-    # Bureau's population files and listing; BLS; OMB's and CBO's files), one minute (the Census Bureau's state finance
-    # workbooks; the probes for a newer OMB edition or CBO vintage) or ten minutes (BEA's whole file), and then tried
-    # again: three tries in all for USAspending's award search, up to five for the Spending Explorer, four for the
-    # others, and none for a probe. Requests to Treasury and FRED have no limit of their own and fall under Node's
-    # default of five minutes.
-    timeout-minutes: 60
+    # How long the job takes. Measured with the real command on the real sources, in scratch copies of the project on a
+    # laptop (a generic User-Agent, at most two requests at a time to a host, every request counted by host), and from
+    # GitHub's own times for this job:
+    # - An ordinary day, 13 December 2026, 02:12 UTC (a Sunday, so Debt to the Penny had no new day): Treasury's API 108
+    #   requests (84 for the Monthly Treasury Statement's tables; the debt, the average rates, Interest Expense, Table
+    #   OFS-2, the Daily Treasury Statement's current year, and the freshness check); USAspending 27 (13 years of state
+    #   totals, 2 to compare an older year, and 12 for four recipient lists it did not return before, seven of them
+    #   answered HTTP 504 after a minute); the Federal Reserve Board 8 and BEA 2 (all answered 304: unchanged); BLS 1 (the
+    #   current decade of CPI-U and the ten chart series); Treasury's yield curves 2; the Census Bureau 13 (population,
+    #   state finances, Table H-5 and four indicator data sets); FHFA 1 (17 MB); OMB's and CBO's probes 3. That is 165
+    #   requests. The older year compared (awards within states, 2018) had changed and was downloaded again: 153 more,
+    #   318 in all. The update took 8 minutes 33 seconds, nearly all of it USAspending; every other source took about
+    #   7 seconds and the build and checks about 10. npm test took 76 seconds: 720 tests, 542 seconds of CPU.
+    # - On GitHub, before the redesign: an ordinary day's update took 7.5 to 10.3 minutes (8 to 12 December), and the
+    #   tests 0.9 to 1.3 minutes, or 2.6 minutes with the federal additions (12 December, 320 seconds of CPU on the
+    #   laptop). The redesign adds 18 requests a day and takes away FRED's 5, 13 more in all (counted by host on a day
+    #   nothing changed, on the tests' stand-in network: 137 requests to sources other than USAspending, against 124 before
+    #   it): the Board 8, the Census Bureau's indicators 4, the yield curves 2, BEA's monthly file, the Daily Treasury
+    #   Statement, Table H-5 and FHFA 1 each, most of them small or answered 304. Its tests take 542
+    #   seconds of CPU on the laptop, so expect the tests to take 4 to 5 minutes on GitHub's runner. The redesign commits
+    #   every file its sources need, so the first run after it is an ordinary day. A copy without them asks for them all:
+    #   BEA's two files in full (about 36 MB each), the Board's 8 zips (about 64 MB), 61 yield-curve years, 22 years of
+    #   the Daily Treasury Statement, and BLS's earlier decades two a run (measured in parts on 12 December: about a
+    #   minute more in all, the yield curves in 7 seconds).
+    # - The longest days are those that download a year of USAspending detail again: the weekly download of the newest
+    #   years, or an older year that has changed (one of each kind at most a day). Measured: 25.9 minutes for the update on
+    #   GitHub on 7 December (the weekly download of the Spending Explorer's 2026 and awards within states 2026 and 2027);
+    #   30.0 minutes on GitHub on 12 December (the Spending Explorer's 2021 and awards within states 2020, both changed);
+    #   and on the laptop on 12 and 13 December, five runs of the whole command took 13.6 to 33.9 minutes (880 to 908 requests,
+    #   about 760 of them USAspending's). Most of the time is the Spending Explorer's recipient lists, each given up on
+    #   after its tries of a minute or two. Once USAspending publishes fiscal year 2027's first quarter, the weekly
+    #   download covers two years of the Spending Explorer, about 13 minutes each.
+    # The limit, 90 minutes, is about twice the longest day measured with GitHub's tests and set-up (about 40 minutes),
+    # with room for the weekly download of two Spending Explorer years. A run cut off here commits nothing and does the
+    # same work again the next day, so too low a limit would fail every day.
+    # What a source that does not answer costs. A request is given up on after one minute (the Census Bureau's state finance
+    # workbooks and their listing; the probes for a newer OMB edition or CBO vintage), two minutes (USAspending, those for
+    # state totals included; the Census Bureau's population files and listing and its Table H-5; BLS; Treasury's yield
+    # curves; OMB's and CBO's files), three minutes (the Federal Reserve Board's release files; the Census Bureau's indicator
+    # data sets), five minutes (FHFA's file) or ten minutes (BEA's two files), and then tried again: three tries in all for
+    # USAspending's award search, up to five for the Spending Explorer, four for the others, and none for a probe, with a
+    # pause of a few seconds between tries. Requests to Treasury's API (the statements, the debt, the Daily Treasury
+    # Statement) have no limit of their own and fall under Node's default of five minutes. Within a run, once a request
+    # gets no answer, the same kind of request is not sent again: no further decade of BLS, year of a yield curve or of
+    # the Daily Treasury Statement, release of the Board or of the Census Bureau's indicators, year of state totals or of
+    # awards within states, and not BEA's monthly file after its quarterly one. But a host is still asked for its other
+    # kinds of file. Rehearsed on 13 December 2026 in scratch copies on the tests' stand-in network, with every time limit
+    # scaled down a hundredfold and one host at a time (the Census Bureau's two together, and then every host but
+    # Treasury's API at once) taking each request and never answering, the waiting comes to:
+    # BEA 40 minutes (its quarterly file; 80 before its monthly file was left out after it); USAspending 22 to 32 (state
+    # totals 6; each Spending Explorer year due 10, one or two a day; awards within states 6); the Census Bureau 32
+    # (www2.census.gov 20: its state finance listing 4, Table H-5 8 and its population listing 8, each still asked;
+    # www.census.gov 12, its first indicator data set); FHFA 20; the Board 12; BLS 8; the yield curves 8; OMB's and CBO's
+    # probes 3. Treasury's API not answering stops the run after its first request, 20 minutes, and the job fails.
+    # The pauses between tries add less than a minute a host. So, with BEA, the slowest, not answering: an ordinary day
+    # is about 10 + 40 + 6 (tests and set-up) = 56 minutes; the longest day measured, 30 + 40 + 6 = 76; the longest
+    # expected once the weekly download covers two Spending Explorer years, about 40 + 40 + 6 = 86, within a few minutes
+    # of the limit. A second source not answering on such a day (any but OMB's and CBO's probes) takes it past, and so
+    # does every host but Treasury's API at once (rehearsed: 145 to 155 minutes of waiting): the run is cut off and
+    # commits nothing, on every day until they answer again.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -94,11 +127,11 @@ jobs:
           # award figures is the download that last returned different figures). The manifest's times
           # change on every run, so the manifest alone is not a reason to commit: it is put back, and
           # the next run then compares the same older year and asks for the same recipient lists again.
-          # (The manifest also carries which answers the last run refused, and the Last-Modified date of
-          # BEA's file that the next run asks BEA about. An answer refused again fails the next run only
+          # (The manifest also carries which answers the last run refused, and the Last-Modified dates of
+          # BEA's and the Federal Reserve Board's files that the next run asks them about. An answer refused again fails the next run only
           # when the manifest that recorded the first refusal was committed, which it is on any day the
-          # data changed; a newer BEA date noted on a day nothing changed costs the next run one more
-          # download of BEA's file.)
+          # data changed; a newer date noted on a day nothing changed costs the next run one more
+          # download of that file.)
           if git diff --cached --quiet -- data/raw ':!data/raw/manifest.json' data/export; then
             echo "No data changes."
             git reset -q

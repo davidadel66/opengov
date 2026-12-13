@@ -23,7 +23,7 @@
     "id": "not-inflation-adjusted",
     "figures": ["receipts.total", "outlays.total", "debt.history.*"],
     "title": "Dollar amounts are in the dollars of their own year unless converted",
-    "body": "Every amount is first given in the dollars of its own year, exactly as it was published. A dollar in 2015 bought more than a dollar today, so comparisons across many years overstate real growth. The site can convert an amount to the dollars of its base year with CPI-U (the Bureau of Labor Statistics' consumer price index, through FRED), to a share of GDP (the Bureau of Economic Analysis, the mean of the fiscal year's four quarters), or per person (the Census Bureau's estimate for 1 July of the fiscal year), and every converted amount says what it was converted with.",
+    "body": "Every amount is first given in the dollars of its own year, exactly as it was published. A dollar in 2015 bought more than a dollar today, so comparisons across many years overstate real growth. The site can convert an amount to the dollars of its base year with CPI-U (the Bureau of Labor Statistics' consumer price index, read from its own API), to a share of GDP (the Bureau of Economic Analysis, the mean of the fiscal year's four quarters), or per person (the Census Bureau's estimate for 1 July of the fiscal year), and every converted amount says what it was converted with.",
     "sources": [
       { "label": "Bureau of Labor Statistics, CPI for All Urban Consumers (CPI-U), series CUUR0000SA0", "url": "https://data.bls.gov/timeseries/CUUR0000SA0" },
       { "label": "Bureau of Economic Analysis, Gross Domestic Product", "url": "https://www.bea.gov/data/gdp/gross-domestic-product" },

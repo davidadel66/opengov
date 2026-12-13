@@ -4,9 +4,10 @@
 // Nothing here expects a particular amount, year or number of years from the saved data, which is refreshed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { gapLayout, frame, path, area, segments, ticks, nearest, steps, spread, textWidth, seamPlaces, SEAM_ROW } from '../web/chart-draw.js';
-import { historyModel } from '../web/history-views.js';
+import { readFileSync, existsSync } from 'node:fs';
+import { gapLayout, frame, path, area, segments, ticks, nearest, steps, spread, textWidth, seamPlaces, SEAM_ROW, niceStep, yTicks, spark, placeLabels, lines } from '../web/chart-draw.js';
+import { historyModel, gapAxisWords, hasHistory } from '../web/history-views.js';
+import { sparkOf, modesOn, convert } from '../web/perspective.js';
 
 // Stand-ins for the few browser objects the view code touches (a link in a pop-up, the page's colours): the chart of the gap's view is built here.
 class El { constructor(tag) { this.tag = tag; this.attrs = {}; this.children = []; } setAttribute(k, v) { this.attrs[k] = String(v); } addEventListener() {} append(...kids) { this.children.push(...kids); } }
@@ -210,5 +211,95 @@ test('made-up spread: two labels closer than the gap move apart by the same amou
     const [x, y] = spread(a, b, 34);
     assert.ok(Math.abs(y - x) >= 34 - 1e-9, `${a} and ${b} are still ${Math.abs(y - x)} apart`);
     assert.ok(Math.abs(x - a) <= Math.abs(x - b) + 1e-9 && Math.abs(y - b) <= Math.abs(y - a) + 1e-9, `${a} and ${b}: a label moved nearer the other point`);
+  }
+});
+
+// ---- The amounts up the side of the chart of the gap, its widest gap, and the lines under the headline numbers ----
+
+const saved = (key) => (index.files?.[key] && existsSync(new URL(`data/export/${index.files[key]}`, root)) ? JSON.parse(readFileSync(new URL(`data/export/${index.files[key]}`, root), 'utf8')) : null);
+const P = saved('perspective'), H = saved('history'), PR = saved('projections');
+
+test('made-up round steps and amounts up the side: 1, 2 or 5 times a power of ten; every multiple between the ends, zero among them; a larger step where the amounts would touch', () => {
+  assert.deepEqual([niceStep(12e12), niceStep(0.45), niceStep(21000), niceStep(7), niceStep(0)], [5e12, 0.2, 10000, 2, 1]);
+  for (const height of [120, 300, 520]) {
+    const f = frame({ width: 400, height, margin: { l: 40, r: 10, t: 20, b: 30 }, x: [0, 1], y: [0, 12.3e12] });
+    const t = yTicks(f, 0, 12.3e12);
+    assert.equal(t[0].value, 0, `${height}`);
+    assert.ok(t.every((x) => x.value <= 12.3e12 && x.y >= f.top && x.y <= f.bottom), `${height}: an amount outside the plot`);
+    t.slice(1).forEach((x, i) => assert.ok(t[i].y - x.y >= 18 - 1e-9, `${height}: ${t[i].value} and ${x.value} are ${t[i].y - x.y} pixels apart`));
+    assert.equal(new Set(t.slice(1).map((x, i) => Number((x.value - t[i].value).toPrecision(6)))).size, 1, `${height}: not evenly spaced`);
+  }
+  // Asked for ten steps on a short plot, the amounts would touch: the step grows until they do not.
+  const short = frame({ width: 400, height: 90, margin: { l: 40, r: 10, t: 20, b: 10 }, x: [0, 1], y: [0, 12.3e12] }), few = yTicks(short, 0, 12.3e12, { count: 10 });
+  few.slice(1).forEach((x, i) => assert.ok(few[i].y - x.y >= 18 - 1e-9, `${few[i].value} and ${x.value} are ${few[i].y - x.y} pixels apart`));
+  assert.ok(few.length >= 2);
+  // Below zero too: zero among them, and decimals that print as they should.
+  const f = frame({ width: 300, height: 300, margin: { l: 40, r: 10, t: 10, b: 10 }, x: [0, 1], y: [-0.13, 0.46] });
+  const t = yTicks(f, -0.13, 0.46);
+  assert.ok(t.some((x) => x.value === 0) && t.every((x) => String(x.value).length < 8), JSON.stringify(t.map((x) => x.value)));
+  assert.deepEqual([gapAxisWords(0, 'dollars'), gapAxisWords(4e12, 'dollars'), gapAxisWords(5e11, 'real'), gapAxisWords(0.2, 'share'), gapAxisWords(0.05, 'share'), gapAxisWords(20000, 'per_person'), gapAxisWords(2500, 'per_person'), gapAxisWords(0, 'per_person')], ['$0', '$4T', '$500B', '20%', '5%', '$20K', '$2.5K', '$0']);
+});
+
+test('the real chart of the gap, in every way of showing amounts and both ranges, at 340, 390, 760, 1280 and 1440 pixels: the amounts up the side start at zero, stay inside the plot and the chart, and never touch', () => {
+  const year = JSON.parse(readFileSync(new URL(`data/export/fiscal-years/${index.default_fiscal_year}.json`, root), 'utf8'));
+  const on = P ? modesOn(P, [...new Set([...(H?.years ?? []).map((y) => y.fiscal_year), ...index.fiscal_years.map((y) => y.fiscal_year)])]) : { dollars: true };
+  const problems = [];
+  for (const range of hasHistory(H) ? ['2015', '1940'] : ['2015']) for (const mode of ['dollars', 'share', 'real', 'per_person'].filter((m) => on[m])) {
+    const T = historyModel(index, H, year, mode, mode === 'dollars' ? null : P, range, PR);
+    const years = T.rows.map((r) => r.fiscal_year), high = Math.max(...T.points.flatMap((p) => [p.outlays, p.receipts]).filter((v) => typeof v === 'number'), 0) * 1.08;
+    for (const width of [...WIDTHS, 1440]) {
+      // As index.html lays it out: the amounts measured once, the left margin made to hold the widest, then measured again.
+      const plain = gapLayout(width, 900), side = Math.max(...yTicks(frame({ ...plain, x: [years[0], years.at(-1)], y: [0, high] }), 0, high).map((t) => textWidth(gapAxisWords(t.value, mode), LABEL_SIZE)));
+      const lay = gapLayout(width, 900, [], 0, side), f = frame({ ...lay, x: [years[0], years.at(-1)], y: [0, high] }), t = yTicks(f, 0, high), where = `since ${range} ${mode} at ${width}`;
+      if (t[0].value !== 0 || Math.abs(t[0].y - f.bottom) > 1e-6) problems.push(`${where}: the amounts do not start at zero`);
+      for (const [i, x] of t.entries()) {
+        if (x.y < f.top - 1e-6 || x.y > f.bottom + 1e-6) problems.push(`${where}: ${gapAxisWords(x.value, mode)} is outside the plot`);
+        if (f.left - 6 - textWidth(gapAxisWords(x.value, mode), LABEL_SIZE) < 0) problems.push(`${where}: ${gapAxisWords(x.value, mode)} runs off the chart`);
+        if (i && t[i - 1].y - x.y < LABEL_SIZE * 1.2) problems.push(`${where}: ${gapAxisWords(t[i - 1].value, mode)} and ${gapAxisWords(x.value, mode)} touch`);
+      }
+      if (new Set(t.map((x) => gapAxisWords(x.value, mode))).size !== t.length) problems.push(`${where}: two amounts print alike: ${t.map((x) => gapAxisWords(x.value, mode))}`);
+    }
+  }
+  assert.deepEqual(problems.slice(0, 8), []);
+});
+
+test('made-up labels placed: inside their box, clear of what must stay clear and of one another where any spot is, the first clear spot taken, and the first inside where none is clear', () => {
+  const bounds = { left: 0, right: 200, top: 0, bottom: 100 };
+  const line = lines([{ x: 0, y: 50 }, { x: 200, y: 50 }]);
+  // Above the line it is clear; on it, it is not; a label wider than the room left at the right moves left to stay in.
+  const [a, b] = placeLabels([{ width: 60, height: 13, spots: [{ x: 100, y: 55, anchor: 'middle' }, { x: 100, y: 40, anchor: 'middle' }] }, { width: 80, height: 13, spots: [{ x: 190, y: 40, anchor: 'start' }, { x: 190, y: 80, anchor: 'start' }] }], bounds, line);
+  assert.deepEqual([a.x, a.y], [70, 40]);
+  assert.deepEqual([b.x, b.y], [120, 80], 'the second label sat on the first or ran off the right');
+  for (const p of [a, b]) assert.ok(p.box.left >= 0 && p.box.right <= 200 && p.box.top >= 0 && p.box.bottom <= 100);
+  // Nowhere clear: the first spot inside the box; nothing inside: the first.
+  assert.equal(placeLabels([{ width: 50, height: 13, spots: [{ x: 10, y: 5, anchor: 'start' }, { x: 10, y: 55, anchor: 'start' }] }], bounds, line)[0].y, 55);
+  assert.equal(placeLabels([{ width: 50, height: 13, spots: [{ x: 10, y: 5, anchor: 'start' }] }], bounds, [])[0].y, 5);
+  // A line's places: small boxes along it, every few pixels, none for a gap.
+  const along = lines([{ x: 0, y: 0 }, { x: 30, y: 0 }, { x: 60, y: null }, { x: 90, y: 0 }]);
+  assert.ok(along.length >= 10 && along.every((p) => p.right <= 34));
+});
+
+test('made-up sparkline: zero at its bottom where every value is above zero, each value at its place left to right, a null a gap in the line, and below zero the line crosses its zero', () => {
+  const c = spark([1, 2, null, 4, 3]);
+  assert.deepEqual([c.width, c.height, c.zero], [120, 28, 25]);
+  assert.deepEqual(c.points.map((p) => p.y === null ? null : Number(p.y.toFixed(3))), [19.5, 14, null, 3, 8.5]);
+  assert.deepEqual(c.points.map((p) => p.x), [3, 31.5, 60, 88.5, 117]);
+  assert.deepEqual(c.runs.map((r) => r.points.map((p) => p.i)), [[0, 1], [3, 4]]);
+  const below = spark([-1, 3]);
+  assert.ok(below.zero > below.points[1].y && below.zero < below.points[0].y && below.points[0].y <= 25 + 1e-9);
+  assert.deepEqual(spark([null, null]).runs, []);
+});
+
+test('the real lines under the headline numbers: one point for each finished year of the index, oldest first, never the year in progress; in dollars the index\'s own figures, converted as each number is', () => {
+  const done = index.fiscal_years.filter((y) => y.complete);
+  for (const key of ['receipts', 'borrowed', 'debt']) {
+    const series = sparkOf(index, key, 'dollars', null);
+    assert.deepEqual(series.map((p) => p.fiscal_year), done.map((y) => y.fiscal_year), key);
+    assert.deepEqual(series.map((p) => p.value), done.map((y) => ({ receipts: y.receipts, borrowed: -y.balance, debt: y.debt })[key]), key);
+    if (!P) continue;
+    for (const mode of ['share', 'real', 'per_person']) sparkOf(index, key, mode, P).forEach((p, i) => {
+      const y = done[i], c = convert(series[i].value, y.fiscal_year, mode, P, key === 'debt' ? { stock: true, month: y.debt_date.slice(0, 7) } : {});
+      assert.equal(p.value, c.reason ? null : c.value, `${key} ${mode} ${y.fiscal_year}`);
+    });
   }
 });

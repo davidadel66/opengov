@@ -25,15 +25,19 @@ import { setTimeout as sleep, setImmediate as turn } from 'node:timers/promises'
 import { money, dollars, fileOf } from '../web/lib.js';
 import { topView, resolve, printed, bars, requestLine, headLines, headline, of100 } from '../web/views.js';
 import { programOf, MEASURES, MEASURE_WORDS } from '../web/accounts-views.js';
-import { kpisIn, modeNote, nodeConv, dollarsOnly } from '../web/perspective.js';
-import { debtView, debtChartModel, sheetsIn } from '../web/debt-views.js';
+import { kpisIn, modeNote, nodeConv, dollarsOnly, dollarsOnlyTag, sparkOf, modeLabel, MODES } from '../web/perspective.js';
+import { debtView, debtChartModel, sheetsIn, tagsIn } from '../web/debt-views.js';
 import { interestView, interestChartModel, rateChart, sheetsIn as sheetsOfInterest, TRUST } from '../web/interest-views.js';
 import { historyModel, hasHistory, cardYears, firstTreasury, yearCard, cardSheets, sinceChart } from '../web/history-views.js';
-import { trustView, holdingsChart, sheetsIn as sheetsOfTrust } from '../web/trust-views.js';
-import { path as pathOf, textWidth } from '../web/chart-draw.js';
-import { outlookView, lastFinished, sheetsIn as sheetsOfOutlook, NOT_CONVERTED } from '../web/outlook-views.js';
-import { awardsView, budgetView, budgetItem, stateSheet, countySheet, landNote, lateAwards, awardsWhen, capNote, countyPlan, countyNote, outlinesToUse, placeKey, scaleTop } from '../web/state-views.js';
+import { trustView, holdingsChart, sheetsIn as sheetsOfTrust, tagsIn as trustTagsIn, MONEY_IN } from '../web/trust-views.js';
+import { path as pathOf, textWidth, spark } from '../web/chart-draw.js';
+import { outlookView, lastFinished, sheetsIn as sheetsOfOutlook, tagsIn as outlookTagsIn, NOT_CONVERTED, PROJECTED_MODES, SWITCH_NOTE } from '../web/outlook-views.js';
+import { awardsView, budgetView, budgetItem, budgetTag, stateSheet, countySheet, landNote, landTags, landStat, rankedRows, mapTotal, lateTag, recordedBadge, populationNote, capNote, countyPlan, countyNote, outlinesToUse, placeKey, scaleTop } from '../web/state-views.js';
 import { drawMap } from '../web/map-draw.js';
+import { TABS, formatRoute } from '../web/route.js';
+import { aboutView } from '../web/about-views.js';
+import { checkTag, bodyText } from '../web/info.js';
+import { chartsModel, chartGeometry, chartSize, selectionOf, partsFor, joinParts, tipAt, pointPart, csvOf, csvName, tableOf, presetsOf, presetPatch, presetOn, yearOfDay, listOf, rowLine, seriesNote, SLOTS, FIFTH, MAX_SERIES } from '../web/charts-views.js';
 
 const root = new URL('../', import.meta.url);
 const EXPORT = new URL('data/export/', root).href;
@@ -71,6 +75,9 @@ class Node {
   }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return this.attrs[k] ?? null; }
+  removeAttribute(k) { delete this.attrs[k]; }
+  /** Focus moves to the element; where the page asks for it, without scrolling. */
+  focus(options = {}) { document.activeElement = this; this.focused = options; }
   addEventListener(type, f) { (this.listeners[type] ??= []).push(f); }
   /** What a click, a key or a pointer does: every listener for it is called. */
   fire(type, event = {}) { for (const f of this.listeners[type] ?? []) f({ clientX: 0, clientY: 0, stopPropagation() {}, preventDefault() {}, ...event }); }
@@ -129,7 +136,7 @@ function lay() {
     const attrs = Object.fromEntries([...rest.matchAll(/([a-z-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? '']));
     const el = new Node(tag, attrs);
     if (attrs.id) byId.set(attrs.id, el);
-    if ('data-group' in attrs || 'data-mode' in attrs || 'data-show' in attrs || 'data-range' in attrs) switches.push(el);
+    if (['data-group', 'data-mode', 'data-show', 'data-range', 'data-tab', 'data-view', 'data-ct', 'data-span'].some((k) => k in attrs)) switches.push(el);
   }
 }
 lay();
@@ -161,14 +168,37 @@ globalThis.document = {
   querySelector: (selector) => { assert.equal(selector, 'section.land', `the stand-in page cannot answer querySelector('${selector}')`); return new Node('section'); },
   documentElement: null, body: null,
 };
-const blank = () => Object.assign(document, { documentElement: new Node('html', { 'data-theme': /<html[^>]* data-theme="(\w+)"/.exec(html)[1] }), body: new Node('body') });
+const blank = () => Object.assign(document, { documentElement: new Node('html', { 'data-theme': /<html[^>]* data-theme="(\w+)"/.exec(html)[1] }), body: new Node('body'), title: '', activeElement: null });
 blank();
+/**
+ * The address bar and the browser's history: a list of entries, each an address (here, its hash) and the state the page
+ * kept with it. pushState and replaceState change the list and the address as a browser does; back() and forward() move
+ * along it and fire popstate. `go(hash)` is the reader typing an address or following a link to one: a new entry, then
+ * popstate and hashchange, as a browser fires them.
+ */
+const browser = { entries: [{ hash: '', state: null }], at: 0 };
+const fire = (type, event = {}) => { for (const f of windowListeners[type] ?? []) f(event); };
+globalThis.location = { get hash() { return browser.entries[browser.at].hash; }, get href() { return `https://opengov.example/index.html${browser.entries[browser.at].hash}`; } };
+const urlOf = (url) => (url === undefined || url === null ? browser.entries[browser.at].hash : String(url).replace(/^[^#]*/, ''));
+globalThis.history = {
+  scrollRestoration: 'auto',
+  get state() { return browser.entries[browser.at].state; },
+  get length() { return browser.entries.length; },
+  pushState(state, title, url) { browser.entries.splice(browser.at + 1, Infinity, { hash: urlOf(url), state: structuredClone(state) }); browser.at++; },
+  replaceState(state, title, url) { browser.entries[browser.at] = { hash: urlOf(url), state: structuredClone(state) }; },
+  back() { if (browser.at > 0) { browser.at--; fire('popstate', { state: this.state }); } },
+  forward() { if (browser.at < browser.entries.length - 1) { browser.at++; fire('popstate', { state: this.state }); } },
+  go(hash) { this.pushState(null, '', hash); fire('popstate', { state: null }); fire('hashchange', {}); },
+};
+/** A fresh history holding one address, as a new tab opened at it has. */
+const freshHistory = (hash = '') => Object.assign(browser, { entries: [{ hash, state: null }], at: 0 });
 globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => THEME[document.documentElement.dataset.theme][name] ?? '' });
 globalThis.addEventListener = (type, f) => { (windowListeners[type] ??= []).push(f); };
 globalThis.innerHeight = screen.height;
 globalThis.matchMedia = () => ({ matches: true }); // no animation: a diagram is drawn in its final position at once
 globalThis.requestAnimationFrame = () => {};
-globalThis.scrollTo = () => {};
+globalThis.scrollY = 0;
+globalThis.scrollTo = (to) => { globalThis.scrollY = typeof to === 'object' ? to.top ?? globalThis.scrollY : Number(to ?? 0); };
 globalThis.setTimeout = (f) => { timers.push(f); if (timers.length > 50) timers.shift(); return timers.length; };
 globalThis.clearTimeout = () => {};
 setScreen(1440);
@@ -232,7 +262,7 @@ globalThis.fetch = async (address) => {
 // A second tab (inNewTab, below) is the same page under an address ending ?tab=<name>. It gets its own copy of
 // web/map.js, the one module of the site that keeps what it has downloaded, so the tab starts with no outlines.
 const PAGE = new URL('index.html', root).href, LOADER = new URL('web/map.js', root).href;
-const REACH = 'state, render, drawFlow, openSheet, closeSheet, tip, mainFlow, stateFlow, budgetFlow, mapState, stateView, SECTIONS, uses, flowUses, trendRanges, persp, hist, proj';
+const REACH = 'state, render, go, drawFlow, openSheet, closeSheet, tip, mainFlow, stateFlow, budgetFlow, mapState, stateView, SECTIONS, uses, flowUses, persp, hist, proj, site, chartsState';
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (!/^https?:/.test(specifier)) {
@@ -254,11 +284,11 @@ await turn(); // the page draws itself once as it loads
  * The page opened again in a browser tab of its own: its own elements and listeners, and nothing downloaded yet.
  * While `work` runs the stand-ins are that tab's. Afterwards the first tab is put back as it was.
  */
-async function inNewTab(name, work) {
-  const first = { elements: [...byId], switches: [...switches], listeners: { ...windowListeners }, html: document.documentElement, body: document.body };
+async function inNewTab(name, work, hash = '') {
+  const first = { elements: [...byId], switches: [...switches], listeners: { ...windowListeners }, html: document.documentElement, body: document.body, title: document.title, browser: structuredClone(browser), scrollY: globalThis.scrollY };
   const forget = () => { for (const type of Object.keys(windowListeners)) delete windowListeners[type]; };
   try {
-    lay(); blank(); forget();
+    lay(); blank(); forget(); freshHistory(hash); globalThis.scrollY = 0;
     setScreen(screen.width);
     const tab = await import(`${PAGE}?tab=${name}`);
     await turn();
@@ -267,7 +297,8 @@ async function inNewTab(name, work) {
     byId.clear(); for (const [id, el] of first.elements) byId.set(id, el);
     switches.splice(0, switches.length, ...first.switches);
     forget(); Object.assign(windowListeners, first.listeners);
-    Object.assign(document, { documentElement: first.html, body: first.body });
+    Object.assign(document, { documentElement: first.html, body: first.body, title: first.title });
+    Object.assign(browser, first.browser); globalThis.scrollY = first.scrollY;
   }
 }
 
@@ -316,11 +347,16 @@ const slips = (el) => [el, ...el.find(() => true)].flatMap((n) => [...Object.val
 const same = (problems, where, what, got, want) => { if (isDeepStrictEqual(got, want)) return; if (problems.length < 20) problems.push(`${where}: ${what} is ${JSON.stringify(got)}, should be ${JSON.stringify(want)}`); else problems.more = (problems.more ?? 0) + 1; };
 const none = (problems, what) => assert.equal(problems.length, 0, `${what}: ${problems.length + (problems.more ?? 0)} problems.\n  ${problems.slice(0, 8).map((p) => (p.length > 600 ? `${p.slice(0, 600)}…` : p)).join('\n  ')}`);
 
-/** Show one year with one grouping and measure, and optionally one state's page, and wait until it is drawn. */
-async function show({ fy = page.state.fy, group = page.state.group, mode = page.mapState.mode, place = null, path = [] } = {}) {
-  Object.assign(page.state, { fy, group });
-  page.mapState.mode = mode;
-  page.stateView.name = place;
+/** The USPS code of a place in a year's award file, or null. */
+const codeOf = (place, fy) => (place ? file(`states/${fy}.json`).states.find((x) => x.name === place)?.code ?? null : null);
+/**
+ * Show one year with one grouping and measure on one tab, and optionally one state's page, and wait until it is drawn.
+ * The map and a state's page are drawn only while the States tab is shown, so asking for a map's measure or a place
+ * shows that tab unless another is named.
+ */
+async function show(asked = {}) {
+  const { fy = page.state.fy, group = page.state.group, mode = page.state.map, place = null, path = [], tab = null } = asked;
+  Object.assign(page.state, { fy, group, map: mode, st: codeOf(place, fy), at: [...path], tab: tab ?? (place || 'mode' in asked ? 'states' : 'overview') });
   for (const fx of [page.mainFlow, page.stateFlow, page.budgetFlow]) fx.path = [];
   page.mainFlow.path = [...path];
   page.closeSheet();
@@ -351,8 +387,19 @@ function checkFlow(fx, top, where, problems, path = [], deep = true) {
   same(problems, at, 'the trail', $(fx.trail).find(withClass('here')).map(text), view.crumbs.slice(-1));
   // Inside a purpose of the main diagram, a row of its own holds the measure toggle; the trail's own buttons are the levels above.
   const row = $(fx.trail).find(withClass('measure'))[0] ?? null, toggle = new Set(row ? row.find(tag('button')) : []);
-  same(problems, at, 'the buttons of the trail', $(fx.trail).find(tag('button')).filter((b) => !toggle.has(b)).map(text), view.crumbs.length ? [`← ${fx.root}`, ...view.crumbs.slice(0, -1)] : []);
+  const crumb = (b) => !toggle.has(b) && !['i', 'info-x', 'tag'].some((c) => withClass(c)(b));
+  same(problems, at, 'the buttons of the trail', $(fx.trail).find(tag('button')).filter(crumb).map(text), view.crumbs.length ? [`← ${fx.root}`, ...view.crumbs.slice(0, -1)] : []);
   same(problems, at, 'the measure toggle', readMeasure(fx), measureFor(fx === page.mainFlow ? view.program : null, narrow));
+  {
+    // Over it, the level's tags in view (and, converted, "Diagram in dollars"): over the main diagram in the bar, over a
+    // state's in its trail. Its background is behind the ⓘ beside its name.
+    const kept = main && main.mode !== 'dollars' ? ['Diagram in dollars'] : [];
+    const drawnTags = fx === page.mainFlow ? $('diagram-tags').children : $(fx.trail).find(withClass('tag'));
+    same(problems, at, 'the tags over the diagram', drawnTags.map((b) => [b.attrs['data-rule'], b.children.filter((c) => c instanceof Text).map(text).join('')]), [...(view.tags ?? []).map((t) => [t.rule, t.words]), ...kept.map((w) => ['kept', w])]);
+    const i = $(fx.trail).children.find(withClass('i')) ?? null, body = i ? $(fx.trail).find((el) => el.attrs.id === i.attrs['aria-controls'])[0] : null;
+    const background = view.tags ? view.background ?? null : view.note; // a view without tags (made up) has only background
+    same(problems, at, 'the note behind the level\'s ⓘ', body ? [text(body), body.hidden, i.attrs['aria-label']] : null, background ? [background, page.state.notes !== 'open', `About: ${view.crumbs.at(-1) ?? (fx === page.mainFlow ? 'the diagram' : fx.root)}`] : null);
+  }
   const drawn = svg.find(withClass('item')), nodes = [...view.L.map((n) => [n, false]), ...view.R.map((n) => [n, true])];
   if (drawn.length !== nodes.length) { problems.push(`${at}: ${drawn.length} branches are drawn, the view has ${nodes.length}`); return 1; }
   nodes.forEach(([n, right], i) => {
@@ -363,7 +410,9 @@ function checkFlow(fx, top, where, problems, path = [], deep = true) {
     if (sub) same(problems, here, 'the line under the number', text(sub), p.shareText);
     same(problems, here, 'the label read to a screen reader', g.attrs['aria-label'], `${n.label}: ${p.text}${p.shareText ? `, ${p.shareText}` : ''}${opens ? '. Press Enter to look inside, I for the source.' : ''}`);
     const name = g.find(withClass('name'))[0].children.filter((c) => c instanceof Text).map(text).join('').replace(/\s+$/, '').replace(/ ›$/, '').replace(/…$/, '');
-    if (!n.short.startsWith(name.trimEnd())) problems.push(`${here}: the branch is named “${name}”`);
+    // Its name, shortened to fit: on a phone a long one goes by its phone name (web/views.js PHONE).
+    const called = narrow && n.phone ? n.phone : n.short;
+    if (!called.startsWith(name.trimEnd()) || (name.trimEnd().length < 4 && called.length >= 4)) problems.push(`${here}: the branch is named “${name}”, should be “${called}”`);
     // The tooltip: name, amount and share, and what a click does. Nothing else, and never a missing value as a word.
     g.fire('pointermove', { clientX: 200, clientY: 200 });
     same(problems, here, 'the tooltip', readTip(), [n.label, p.shareText ? `${p.text} · ${p.shareText}` : p.text, ...(opens ? ['Click to look inside · click the number for its source'] : n.isParent ? ['Click to go back up'] : [])]);
@@ -385,10 +434,12 @@ function checkFlow(fx, top, where, problems, path = [], deep = true) {
 function readMeasure(fx) {
   const row = $(fx.trail).find(withClass('measure'))[0];
   if (!row) return null;
-  return { id: row.attrs.id, buttons: row.find(tag('button')).map((b) => [b.attrs['data-measure'], text(b), b.attrs['aria-pressed'], 'disabled' in b.attrs, b.attrs['aria-label']]), why: text(row.find(withClass('why'))[0] ?? null) };
+  const why = row.find(withClass('why'))[0] ?? null, i = row.find(withClass('i'))[0] ?? null;
+  // The sentence is the note behind the row's ⓘ, #measure-i.
+  return { id: row.attrs.id, buttons: row.find((b) => b.tag === 'button' && 'data-measure' in b.attrs).map((b) => [b.attrs['data-measure'], text(b), b.attrs['aria-pressed'], 'disabled' in b.attrs, b.attrs['aria-label']]), why: text(why), info: why ? [i?.attrs.id, i?.attrs['aria-controls'] === why.attrs.id, why.hidden] : null };
 }
 /** What the toggle must show for a view's `program` (null: no toggle): both measures, the one drawn pressed, one the year or purpose lacks disabled with its sentence; shorter words on a phone. */
-const measureFor = (p, narrow) => (p ? { id: 'measure', buttons: MEASURES.map((m) => [m, MEASURE_WORDS[m][narrow ? 1 : 0], String(p.measure === m), !p[m].on, MEASURE_WORDS[m][2]]), why: MEASURES.map((m) => p[m].why).filter(Boolean).join(' ') || null } : null);
+const measureFor = (p, narrow) => { if (!p) return null; const why = MEASURES.map((m) => p[m].why).filter(Boolean).join(' ') || null; return { id: 'measure', buttons: MEASURES.map((m) => [m, MEASURE_WORDS[m][narrow ? 1 : 0], String(p.measure === m), !p[m].on, MEASURE_WORDS[m][2]]), why, info: why ? ['measure-i', true, page.state.notes !== 'open'] : null }; };
 /**
  * The way the page shows amounts now (`page.state.show`), with what the views give for the year on show in that way:
  * its headline numbers, the note over the main diagram, and the chart of the gap. The perspective data is the page's own.
@@ -419,11 +470,12 @@ const firstDifference = (a, b) => { const i = a.findIndex((line, k) => line !== 
 async function overtake(slow, older, newer) {
   assert.ok(unasked(slow), `${slow} has been loaded already, so it cannot be made to arrive late`);
   delays.set(slow, 60);
-  Object.assign(page.state, older.state ?? {}); if ('place' in older) page.stateView.name = older.place;
+  const place = (view) => { if ('place' in view) Object.assign(page.state, { tab: 'states', st: codeOf(view.place, page.state.fy) }); };
+  Object.assign(page.state, older.state ?? {}); place(older);
   const first = page.render();
   await turn(); // the older render is now waiting for its file
   assert.ok(!unasked(slow), `the page did not ask for ${slow}`);
-  Object.assign(page.state, newer.state ?? {}); if ('place' in newer) page.stateView.name = newer.place;
+  Object.assign(page.state, newer.state ?? {}); place(newer);
   const second = page.render();
   await Promise.all([first, second]);
   delays.delete(slow);
@@ -441,15 +493,36 @@ const someState = file(`states/${defaultYear}.json`).states.find((st) => planOf(
 const listed = awardYears.flatMap((fy) => file(`states/${fy}.json`).states.filter((st) => planOf(st, fy) === 'list').map((st) => ({ fy, st })));
 const unasked = (path) => !requested.some((url) => url.endsWith(path));
 
-test('the page as it loads: the default year, with its title, headline numbers and map', async () => {
+test('the page as it loads: Overview of the default year at its own address; nothing from the CDN, and no map, until the States tab is shown', async () => {
   const year = file(`fiscal-years/${defaultYear}.json`);
-  assert.equal(page.state.fy, defaultYear);
+  assert.deepEqual([page.state.tab, page.state.fy], ['overview', defaultYear]);
   assert.match(text($('title')), new RegExp(`^Where \\$[\\d.]+ (trillion|billion) went${defaultYear}`));
   assert.equal($('kpis').children.length, 3);
-  assert.ok($('mapstage').find(withClass('state')).length >= ATLAS.length, 'the national map is drawn');
-  // The browser now draws the page for the first time. The map is there in its colours: no area fades in from black.
-  assert.deepEqual(paint($('mapstage')).map((el) => el.attrs['aria-label']), [], 'areas of the national map fade in when the page loads');
-  assert.equal(text($('years').children.find((b) => b.attrs['aria-current'])), year.complete ? String(defaultYear) : `${defaultYear} so far`);
+  // The address names the tab and the year, in the same entry of the history; the window is named; the focus has not moved.
+  assert.deepEqual([location.hash, history.length, document.title, document.activeElement], [`#/overview?fy=${defaultYear}`, 1, `Overview, ${defaultYear} · OpenGov`, null]);
+  assert.equal($('year').value, String(defaultYear));
+  assert.equal(text($('year').children.find((o) => o.attrs.value === String(defaultYear))), year.complete ? String(defaultYear) : `${defaultYear} so far`);
+  assert.deepEqual(TABS.filter((t) => !$(`panel-${t.key}`).hidden).map((t) => t.key), ['overview']);
+  // The map is drawn only once the States tab is shown: until then nothing is asked of the CDN, and no award file either.
+  assert.deepEqual(requested.filter((url) => !url.startsWith(root.href) || url.includes('/charts/')), [], 'something was asked of the CDN, or of the Charts tab, as the page loaded');
+  assert.ok(unasked(`states/${defaultYear}.json`), 'the award file was loaded before the States tab was shown');
+  assert.equal($('mapstage').find(withClass('state')).length, 0, 'the national map is drawn on a tab that is not shown');
+  switches.find((a) => a.dataset.tab === 'states').fire('click', { button: 0 });
+  for (let i = 0; i < 6; i++) await turn();
+  assert.ok($('mapstage').find(withClass('state')).length >= ATLAS.length, 'the national map is not drawn once the States tab is shown');
+  // The browser now draws the tab for the first time. The map is there in its colours: no area fades in from black.
+  assert.deepEqual(paint($('mapstage')).map((el) => el.attrs['aria-label']), [], 'areas of the national map fade in when the tab is shown');
+  // Shown again later, the map is measured again (the place of the District of Columbia's square depends on its width), not drawn again.
+  const map = page.mapState.map, update = map.update, outlines = requested.filter((url) => url.endsWith('/states-albers-10m.json')).length;
+  let measured = 0;
+  try {
+    map.update = (...args) => { measured++; return update(...args); };
+    switches.find((a) => a.dataset.tab === 'overview').fire('click', { button: 0 });
+    for (let i = 0; i < 4; i++) await turn();
+    switches.find((a) => a.dataset.tab === 'states').fire('click', { button: 0 });
+    for (let i = 0; i < 4; i++) await turn();
+  } finally { map.update = update; }
+  assert.deepEqual([measured, page.mapState.map, requested.filter((url) => url.endsWith('/states-albers-10m.json')).length], [1, map, outlines]);
   assert.deepEqual(document.body.children.map(text), [], 'no error message was put on the page');
 });
 
@@ -485,7 +558,7 @@ test('a slow answer never lands on a newer page: a state\'s programs and contrac
   const gone = spare.find((fy) => unasked(`state-detail/${fy}.json`));
   const { raced, alone } = await overtake(`state-detail/${gone}.json`, { state: { fy: gone }, place: someState.name }, { state: { fy: defaultYear }, place: someState.name });
   assert.equal(firstDifference(raced, alone), null, `after asking for ${someState.name} in ${gone} and then in ${defaultYear}, the state page is not the one for ${defaultYear}`);
-  assert.match(text($('st-cap')), new RegExp(`${someState.name}, ${defaultYear}`));
+  assert.deepEqual([text($('st-name')), text($('st-cap').children[0])], [someState.name, recordedBadge(file(`states/${defaultYear}.json`))]);
 });
 
 test('a slow answer never lands on a newer page: a state\'s county figures', async () => {
@@ -529,6 +602,8 @@ function chartLines() {
   const runs = (paths) => paths.map((path) => ({ dashed: !solid(path), faint: path.attrs['stroke-opacity'] ?? null, points: pts(path) }));
   return { out: points(out), in: points(into), pieces: [out.filter(solid).length, into.filter(solid).length], runs: { out: runs(out), in: runs(into) } };
 }
+/** The area of the chart of the gap that a pointer moves over and clicks: an unseen rectangle across all of it. The label of the widest gap is drawn over it, a button of its own. */
+const trendHit = () => $('trend').children.find((el) => el.tag === 'rect' && el.attrs.fill === 'transparent');
 /** The year a tooltip of the chart of the gap is for: the start of its first line, or of its second for a projected year (whose first line says what it is). */
 const tipYear = (tip) => (/^CBO projection \(/.test(tip?.[0] ?? '') ? tip[1] : tip?.[0])?.split(':')[0];
 // Node cannot measure text. In Chrome on macOS the ten characters of "Out $7.40T" are 84.3 pixels wide at the size the
@@ -545,7 +620,7 @@ const YEAR_SIZE = Number(/#trend text \{[^}]*font-size: (\d+)px/.exec(css)[1]), 
  * between the newest finished year and the first projected one, and a click on a projected year opens its pop-up.
  */
 function checkChart(where, problems, fy = page.state.fy) {
-  const chart = $('trend'), hit = chart.children.at(-1), lines = chartLines(), T = inMode(fy).trend;
+  const chart = $('trend'), hit = trendHit(), lines = chartLines(), T = inMode(fy).trend;
   const wide = Number(chart.attrs.viewBox.split(' ')[2]);
   const projected = (i) => Boolean(T.projected?.(i));
   // Each line has a point for every year drawn on it: money in can stop before money out where CBO gives fewer shares of GDP.
@@ -588,7 +663,7 @@ function checkChart(where, problems, fy = page.state.fy) {
   const marks = chart.find((el) => el.tag === 'line' && 'stroke-dasharray' in el.attrs).map((el) => ['x1', 'x2', 'y1', 'y2'].map((k) => Number(Number(el.attrs[k]).toFixed(1)))), on = drawn.out.findIndex((x) => x.row.fiscal_year === fy && !projected(x.i));
   same(problems, where, `the mark of the year on show, ${fy}`, marks, on < 0 ? [] : [[lines.out[on].x, lines.out[on].x, lines.out[on].y, lines.in[drawn.in.findIndex((x) => x.i === drawn.out[on].i)].y]]);
   // The years under the chart: each stands under its own year's point, so pointing at the chart above it gives that year. The newest year drawn has one.
-  const yearLabels = chart.find((el) => el.tag === 'text' && !withClass('big')(el) && !withClass('unit')(el) && !withClass('seam')(el));
+  const yearLabels = chart.find((el) => el.tag === 'text' && !withClass('big')(el) && !withClass('unit')(el) && !withClass('seam')(el) && !withClass('tick')(el) && !withClass('widest')(el.parent));
   for (const label of yearLabels) {
     hit.fire('pointermove', { clientX: Number(label.attrs.x), clientY: 100 });
     same(problems, `${where} / chart`, `the year the chart gives above the label “${text(label)}”`, tipYear(readTip()), text(label));
@@ -641,6 +716,59 @@ function checkChart(where, problems, fy = page.state.fy) {
     const need = Math.max(a.lines, b.lines) === 2 ? LABEL_SIZE + YEAR_SIZE + 4 : LABEL_SIZE + 3;
     if (a.x < b.right + 4 && b.x < a.right + 4 && Math.abs(a.y - b.y) < need) problems.push(`${where}: the labels “${a.words}” and “${b.words}” are ${Math.abs(a.y - b.y).toFixed(1)} pixels apart`);
   }
+  checkAxis(chart, T, lines, where, problems);
+  // The tags: under the chart, the view's; in the legend, the projection's while it is drawn.
+  const words = (el) => el.children.filter((b) => withClass('tag')(b)).map((b) => [b.attrs['data-rule'], b.children.filter((c) => c instanceof Text).map(text).join('')]);
+  same(problems, where, 'the tags under the chart', words($('trend-tags')), T.tags.map((t) => [t.rule, t.words]));
+  same(problems, where, 'the tag in the legend', words($('trend-legend-tags')), T.legendTag ? [[T.legendTag.rule, T.legendTag.words]] : []);
+}
+
+/**
+ * The amounts up the side of the chart of the gap and its widest gap. Up the side: from zero at the bottom of the plot,
+ * in what the chart shows ($4T, 20%, $20K), evenly spaced, each on its gridline, all on the chart and never touching. The
+ * label of the widest gap: the view's words, at that year, inside the plot, clear of every other word on the chart, and
+ * a button that opens that year's gap.
+ */
+function checkAxis(chart, T, lines, where, problems) {
+  const wide = Number(chart.attrs.viewBox.split(' ')[2]);
+  const grid = chart.find((el) => el.tag === 'line' && withClass('grid')(el)), ticks = chart.find((el) => el.tag === 'text' && withClass('tick')(el));
+  const plot = chart.find((el) => el.tag === 'line' && el.attrs.stroke === 'var(--faint)' && !withClass('seam')(el))[0];
+  const [top, bottom] = [Number(plot.attrs.y1), Number(plot.attrs.y2)], [left, right] = [Number(grid[0]?.attrs.x1), Number(grid[0]?.attrs.x2)];
+  if (ticks.length < 2 || ticks.length !== grid.length) { problems.push(`${where}: ${ticks.length} amounts up the side, ${grid.length} gridlines`); return; }
+  const ys = ticks.map((t) => Number(t.attrs.y) - 4);
+  same(problems, where, 'the gridlines of the amounts up the side', grid.map((g) => Number(Number(g.attrs.y1).toFixed(3))), ys.map((y) => Number(y.toFixed(3))));
+  if (Math.abs(ys[0] - bottom) > 1e-6) problems.push(`${where}: the lowest amount up the side, “${text(ticks[0])}”, is not at the bottom of the plot`);
+  if (!/^(\$0|0%)$/.test(text(ticks[0]))) problems.push(`${where}: the axis starts at “${text(ticks[0])}”, not zero`);
+  ys.forEach((y, i) => {
+    if (y < top - 1e-6 || y > bottom + 1e-6) problems.push(`${where}: “${text(ticks[i])}” is outside the plot`);
+    if (i && ys[i - 1] - y < YEAR_SIZE * 1.2) problems.push(`${where}: “${text(ticks[i - 1])}” and “${text(ticks[i])}” are ${(ys[i - 1] - y).toFixed(1)} pixels apart`);
+    if (i > 1 && Math.abs((ys[i - 1] - y) - (ys[0] - ys[1])) > 1e-6) problems.push(`${where}: the amounts up the side are not evenly spaced`);
+    if (Number(ticks[i].attrs.x) - yearWidth(text(ticks[i])) < 0) problems.push(`${where}: “${text(ticks[i])}” runs off the left of the chart`);
+  });
+  const unit = { dollars: /^\$[\d.]+[MBT]?$|^\$0$/, real: /^\$[\d.]+[MBT]?$|^\$0$/, share: /^\d+(\.\d+)?%$/, per_person: /^\$[\d.]+K?$|^\$0$/ }[T.mode];
+  for (const t of ticks) if (!unit.test(text(t))) problems.push(`${where}: “${text(t)}” up the side of a chart in ${T.mode}`);
+  // The widest gap.
+  const g = chart.find(withClass('widest'))[0] ?? null, w = T.widest && T.points[T.widest.at]?.outlays !== null ? T.widest : null;
+  if (Boolean(g) !== Boolean(w)) { problems.push(`${where}: the label of the widest gap is ${g ? 'drawn' : 'not drawn'}, the view's is ${w?.text}`); return; }
+  if (!g) return;
+  const label = g.children[0], x = Number(label.attrs.x), y = Number(label.attrs.y), wd = yearWidth(w.text);
+  same(problems, where, 'the label of the widest gap', [text(label), g.attrs.role, g.attrs.tabindex], [w.text, 'button', '0']);
+  if (x < left - 1e-6 || x + wd > right + 1e-6 || y - YEAR_SIZE * 0.8 < top - 1e-6 || y + YEAR_SIZE * 0.25 > bottom + 1e-6) problems.push(`${where}: “${w.text}” is outside the plot (${x.toFixed(1)}–${(x + wd).toFixed(1)} across ${left.toFixed(1)}–${right.toFixed(1)}, at ${y.toFixed(1)} in ${top}–${bottom})`);
+  const at = lines.out[T.points.slice(0, w.at).filter((p) => p.outlays !== null).length].x;
+  // (A point is read from its line's path, which gives it to a tenth of a pixel.)
+  if (at < x - 4 - 0.05 || at > x + wd + 4 + 0.05) problems.push(`${where}: “${w.text}” is not over ${w.fiscal_year} (at ${at.toFixed(1)})`);
+  // Clear of every other word on the chart: the years, the amounts up the side, the labels at the ends, the words at a change of source.
+  const box = { l: x, r: x + wd, t: y - YEAR_SIZE * 0.8, b: y + YEAR_SIZE * 0.25 };
+  // And of both lines: no stretch of either crosses it.
+  for (const line of [lines.out, lines.in]) for (let k = 1; k < line.length; k++) {
+    const [a, b] = [line[k - 1], line[k]];
+    for (let u = 0; u <= 1; u += 0.02) { const px = a.x + (b.x - a.x) * u, py = a.y + (b.y - a.y) * u; if (px > box.l && px < box.r && py > box.t && py < box.b) { problems.push(`${where}: a line crosses “${w.text}”`); k = line.length; break; } }
+  }
+  for (const other of chart.find((el) => el.tag === 'text' && el !== label)) {
+    const ox = Number(other.attrs.x), oy = Number(other.attrs.y), size = withClass('big')(other) ? LABEL_SIZE : YEAR_SIZE, ow = text(other).length * 0.63 * size;
+    const ol = other.attrs['text-anchor'] === 'end' ? ox - ow : other.attrs['text-anchor'] === 'middle' ? ox - ow / 2 : ox;
+    if (ol < box.r && box.l < ol + ow && oy - size * 0.8 < box.b && box.t < oy + size * 0.25) problems.push(`${where}: “${w.text}” sits on “${text(other)}”`);
+  }
 }
 
 /**
@@ -681,16 +809,18 @@ function checkTop(year, where, problems) {
   same(problems, where, 'the title', $('title').children.map(text), [`Where ${money(spent).replace('T', ' trillion').replace('B', ' billion')} went`, '', `${fy}${year.complete ? '' : ', so far'}`]);
   // In the way the page shows amounts: converted, with what they are in on a line under each, or in dollars.
   const M = inMode(fy), kpis = M.kpis;
-  same(problems, where, 'the headline numbers', $('kpis').children.map((b) => b.children.map(text)), kpis.map((k) => [k.label, ...(k.when ? [k.when] : []), k.text, ...(k.unit ? [k.unit] : [])]));
+  const sparkYears = `${finished[0].fiscal_year}–${finished.at(-1).fiscal_year}`;
+  same(problems, where, 'the headline numbers', $('kpis').children.map((b) => b.children.map(text)), kpis.map((k) => [k.label, ...(k.when ? [k.when] : []), k.text, ...(k.unit ? [k.unit] : []), sparkYears]));
   $('kpis').children.forEach((button, i) => {
     button.fire('click');
     same(problems, `${where} / ${kpis[i].label}`, 'the pop-up', readSheet(), sheetFor({ ...kpis[i].sheet, conv: kpis[i].conv }));
     page.closeSheet();
   });
-  same(problems, where, 'the year buttons', $('years').children.map((b) => [text(b), b.attrs['aria-current'] ?? null]), index.fiscal_years.map((y) => [y.complete ? String(y.fiscal_year) : `${y.fiscal_year} so far`, y.fiscal_year === fy ? 'true' : null]));
+  // The year control in the bar: every year, the one in progress "so far"; the year on show chosen; ‹ and › stop at the ends.
+  same(problems, where, 'the year control', [$('year').children.map((o) => [o.attrs.value, text(o)]), $('year').value, $('year-prev').disabled, $('year-next').disabled], [index.fiscal_years.map((y) => [String(y.fiscal_year), y.complete ? String(y.fiscal_year) : `${y.fiscal_year} so far`]), String(fy), fy === years[0], fy === years.at(-1)]);
   same(problems, where, 'the sentence over the chart of the gap', text($('timecap')), M.trend.caption);
   checkChart(where, problems, fy);
-  for (const id of ['title', 'kpis', 'years', 'trend', 'timecap']) for (const bad of slips($(id))) problems.push(`${where}: #${id} prints “${bad}”`);
+  for (const id of ['title', 'kpis', 'year', 'trend', 'timecap']) for (const bad of slips($(id))) problems.push(`${where}: #${id} prints “${bad}”`);
 }
 
 test('every federal diagram, in every year and both groupings, and inside a purpose in both measures: the page prints the heading, numbers, tooltips and pop-ups the view gives, at every level', async () => {
@@ -738,15 +868,24 @@ test('in every way of showing amounts and every year: the headline numbers and t
         same(problems, where, 'the branches and their shares', shares(), inDollars);
         // The sections that stay in dollars say so at their top.
         const charted = { debt: Boolean(debtChartModel(page.hist.H, year, mode, page.persp.P, cboOf())), interest: Boolean(interestChartModel(page.hist.H, year, mode, page.persp.P, cboOf())) };
-        for (const id of ['debt', 'interest', 'trust-funds']) if (!$(id).hidden) same(problems, where, `the first line of #${id}`, text($(`${id}-body`).find(withClass('kept'))[0] ?? null), dollarsOnly(id, mode, { chart: charted[id] ?? false }));
-        // The charts since 1940 at the end of the debt and interest sections follow the switch.
-        for (const [id, make] of [['debt', debtChartModel], ['interest', interestChartModel]]) if (!$(id).hidden) await checkSince($(`${id}-body`), make(page.hist.H, year, mode, page.persp.P, cboOf()), `${where} #${id}`, problems);
+        for (const id of ['debt', 'interest', 'trust-funds']) if (!$(id).hidden) {
+          same(problems, where, `the first line of #${id}`, text($(`${id}-body`).find(withClass('kept'))[0] ?? null), dollarsOnly(id, mode, { chart: charted[id] ?? false }));
+          // In view: the tag "In dollars"; its sentences behind it, hidden until it is pressed.
+          const tag = $(`${id}-body`).find(withClass('tag'))[0], kept = $(`${id}-body`).find(withClass('kept'))[0];
+          same(problems, where, `the tag at the top of #${id}`, [tag?.attrs['data-rule'], tag?.attrs['aria-controls'], kept?.attrs.id, kept?.hidden], ['kept', `${id}-i1`, `${id}-i1`, true]);
+        }
+        // The charts since 1940 at the end of the debt and interest sections follow the switch; every tag of the two tabs is the view's, its note too.
+        for (const [id, make] of [['debt', debtChartModel], ['interest', interestChartModel]]) if (!$(id).hidden) {
+          const chart = make(page.hist.H, year, mode, page.persp.P, cboOf());
+          await checkSince($(`${id}-body`), chart, `${where} #${id}`, problems);
+          const own = id === 'debt' ? tagsIn(debtOf(fy)).map(([, t]) => t) : [interestOf(fy)?.rates?.scope];
+          same(problems, where, `the tags of #${id}`, tagsDrawn($(`${id}-body`)), tagsWanted([keptOf(id, chart), ...own, chart?.legendTag, ...(chart?.tags ?? [])]));
+        }
         // The outlook: CBO's own shares of GDP, or in dollars where CBO publishes none, and the line that says which.
         await checkOutlook(fy, `${where} #outlook`, problems, { sheets: false });
-        // The footer names the source the amounts are converted with.
-        const footer = text($('footer'));
-        for (const [m, name] of [['share', 'Bureau of Economic Analysis'], ['real', 'Bureau of Labor Statistics'], ['per_person', 'population estimates']]) if (footer.includes(name) !== (m === mode)) problems.push(`${where}: the footer ${footer.includes(name) ? 'names' : 'does not name'} ${name}`);
-        if (!/ Amounts are in dollars of each year unless Show amounts as says otherwise\. /.test(footer)) problems.push(`${where}: the footer says ${footer}`);
+        // The sources line of Overview names the source the amounts are converted with.
+        const footer = await sourceWords('overview');
+        for (const [m, name] of [['share', 'Bureau of Economic Analysis'], ['real', 'Bureau of Labor Statistics'], ['per_person', 'population estimates']]) if (footer.includes(name) !== (m === mode)) problems.push(`${where}: the sources line ${footer.includes(name) ? 'names' : 'does not name'} ${name}`);
       }
     }
     // Every level of the default year, in both groupings, in one way of showing amounts.
@@ -859,9 +998,10 @@ test('the page\'s own controls: year, grouping, measure, opening a branch and go
     const rows = nationalRows(file(`states/${defaultYear}.json`)).filter((st) => outlineId(st.name)), problems = [];
     checkMap($('mapstage'), rows, [], mode, `after pressing ${mode}`, problems);
     none(problems, 'the map does not show the measure its button names');
-    assert.ok(text($('landcap')).startsWith(mode === 'total' ? 'Federal money by state' : 'Federal money per resident'), text($('landcap')));
-    // Per person, the map divides by the Census Bureau's estimates, and the footer names them.
-    assert.equal(text($('footer')).includes('population estimates'), mode === 'per_person', `the footer with the map ${mode}`);
+    // The map, not the ranked view, with its scale; what per person divides by is behind the ⓘ beside the switch, in either measure.
+    assert.deepEqual([$('mapstage').hidden, $('ranked').hidden, $('scale').hidden, text($('pop-note')), $('pop-i').attrs['aria-controls']], [false, true, false, populationNote(file(`states/${defaultYear}.json`)), 'pop-note']);
+    // Per person, the map divides by the Census Bureau's estimates, and the sources line of the States tab names them.
+    assert.equal((await sourceWords('states')).includes('population estimates'), mode === 'per_person', `the sources line with the map ${mode}`);
     // Pointing at a state gives its figure in the measure on show, and the tooltip goes when the pointer leaves.
     const pointed = rows.find((st) => typeof st[measure(mode)] === 'number'), shape = shapesOf($('mapstage')).get(pointed.name)[0];
     shape.fire('pointermove', { clientX: 300, clientY: 300 });
@@ -875,10 +1015,10 @@ test('the page\'s own controls: year, grouping, measure, opening a branch and go
   switches.find((el) => el.dataset.mode === 'total').fire('click');
   await turn();
   assert.equal(readSheet().open, false, 'a pop-up stayed open when the measure was changed');
-  // Another year, from its button.
+  // Another year, from the year control in the bar.
   const other = years.find((fy) => fy !== defaultYear);
   leftOpen();
-  $('years').children[years.indexOf(other)].fire('click');
+  $('year').fire('change', { target: { value: String(other) } });
   await turn();
   assert.equal(readSheet().open, false, 'a pop-up stayed open when the year was changed');
   assert.equal(page.state.fy, other);
@@ -918,7 +1058,7 @@ test('the page\'s own controls: year, grouping, measure, opening a branch and go
   // A click on the chart of the gap, at a year other than the one on show, shows that year.
   // Neither the year on show nor the newest, so a click that always lands on the newest year fails.
   const picked = finished.findLast((y) => y.fiscal_year !== page.state.fy && y !== finished.at(-1));
-  $('trend').children.at(-1).fire('click', { clientX: chartLines().out[finished.indexOf(picked)].x });
+  trendHit().fire('click', { clientX: chartLines().out[finished.indexOf(picked)].x });
   await turn();
   assert.equal(page.state.fy, picked.fiscal_year);
   assert.equal($('title').children.map(text).at(-1), String(picked.fiscal_year));
@@ -964,7 +1104,7 @@ test('inside a purpose, the measure toggle: paid out first where the year has bo
     const purpose = top.R.find((n) => n.kids && n.id !== 'flow.other_functions');
     item(purpose.label).fire('click');
     assert.deepEqual([page.mainFlow.path, pressed(), heading()], [[purpose.id], [['paid', 'true', false], ['committed', 'false', false]], 'OMB · paid out']);
-    assert.ok(page.flowUses.has('omb') && text($('footer')).includes('Office of Management and Budget'), 'the footer does not name OMB beside its accounts');
+    assert.ok(page.flowUses.has('omb') && (await sourceWords('overview')).includes('Office of Management and Budget'), 'the sources line does not name OMB beside its accounts');
     checkFlow(page.mainFlow, federal(fy, 'purpose', 'paid'), `${fy} paid`, problems, [purpose.id], false);
     const back = () => { page.mainFlow.path = [purpose.id]; page.drawFlow(page.mainFlow); }; // checkFlow leaves the diagram's path at the top
     back();
@@ -1035,18 +1175,20 @@ test('inside a purpose, the measure toggle: paid out first where the year has bo
     try {
       index.files = { ...files, history: null, request: null };
       await show({ fy, group: 'purpose' });
-      assert.ok(!text($('footer')).includes('Office of Management and Budget'), 'the footer names OMB at the top of the diagram');
+      assert.ok(!(await sourceWords('overview')).includes('Office of Management and Budget'), 'the sources line names OMB at the top of the diagram');
       item(purpose.label).fire('click');
-      assert.ok(text($('footer')).includes('Office of Management and Budget'), 'the footer does not name OMB beside its accounts');
+      assert.ok((await sourceWords('overview')).includes('Office of Management and Budget'), 'the sources line does not name OMB beside its accounts');
       toggleButton('committed').fire('click');
-      assert.ok(!text($('footer')).includes('Office of Management and Budget'), 'the footer names OMB beside USAspending.gov\'s programs');
+      assert.ok(!(await sourceWords('overview')).includes('Office of Management and Budget'), 'the sources line names OMB beside USAspending.gov\'s programs');
+      assert.ok((await sourceWords('overview')).includes('USAspending.gov'), 'the sources line does not name USAspending.gov beside its programs');
       page.state.measure = 'paid';
     } finally { index.files = files; }
     // On a phone: shorter words, and the toggle fits on one line inside the page's margins.
     setScreen(390);
     await show({ fy, group: 'purpose', path: [purpose.id] });
     const narrowSeg = /@media \(max-width: 760px\) \{[^\n]*\.seg button \{ padding: 5px (\d+)px; font-size: (\d+)px; \}/.exec(css);
-    const row = readMeasure(page.mainFlow).buttons.reduce((w, [, words]) => w + words.length * 0.63 * Number(narrowSeg[2]) + 2 * Number(narrowSeg[1]), 6);
+    // With its ⓘ beside it where a measure cannot be chosen: 12 pixels on, 18 across.
+    const row = readMeasure(page.mainFlow).buttons.reduce((w, [, words]) => w + words.length * 0.63 * Number(narrowSeg[2]) + 2 * Number(narrowSeg[1]), 6) + (readMeasure(page.mainFlow).info ? 12 + 18 : 0);
     assert.deepEqual(readMeasure(page.mainFlow).buttons.map((b) => b[1]), MEASURES.map((m) => MEASURE_WORDS[m][1]));
     assert.ok(row <= 390 - 2 * 16, `the toggle needs about ${row.toFixed(0)} pixels`);
     checkFlow(page.mainFlow, federal(fy, 'purpose', 'paid'), `390 wide, ${fy} paid`, problems, [purpose.id], false);
@@ -1084,60 +1226,291 @@ test('thin branches: two neighbouring one-line labels never touch, on a phone or
   none(problems, 'the labels of thin branches touch');
 });
 
-// ---- 2b. The page around the diagrams: its order, the jump row, the switch and the footer ------------
+// ---- 2b. The page around the diagrams: the tabs, the address, the switch and the sources line ------------
 
 /** The heading a section has in the page's markup. */
 const headingOf = (id) => new RegExp(`<section[^>]* id="${id}"[^>]*>\\s*<h2[^>]*>([^<]*)</h2>`).exec(markup)?.[1] ?? null;
-/** The page's links to its sections, as [href, words], in the order shown. */
-const jumpLinks = () => $('jumps').children.map((a) => [a.attrs.href, text(a)]);
 const SECTION_IDS = ['debt', 'interest', 'trust-funds', 'outlook'];
+/** The tabs in the bar, and one of them by its key. A tab is offered when it is not hidden. */
+const tabLinks = () => switches.filter((el) => 'tab' in el.dataset);
+const tabLink = (key) => tabLinks().find((a) => a.dataset.tab === key);
+const offered = (key) => !tabLink(key).hidden;
+/** A plain click on a tab, as the reader makes it, and the page given time to draw. */
+const idle = async (n = 4) => { for (let i = 0; i < n; i++) await turn(); };
+async function choose(key) { tabLink(key).fire('click', { button: 0 }); await idle(); }
+/** The sources line of a tab, after showing that tab: [name, full words] of each pill. */
+async function sourcesOn(tab) {
+  await page.go({ tab });
+  return $('footer-src').hidden ? [] : $('footer-src').children.filter(withClass('pub')).map((p) => [text(p), p.attrs.title]);
+}
+const sourceWords = async (tab) => (await sourcesOn(tab)).map(([, words]) => words).join(', ');
+/** The panels shown, by tab key. */
+const panelsShown = () => TABS.filter((t) => !$(`panel-${t.key}`).hidden).map((t) => t.key);
+/**
+ * The words in a tab's panel. The stand-in page does not nest the elements of the markup in one another, so the panel's
+ * words are those of every element with an id inside it in the markup, each with what the page has put in it.
+ */
+const panelText = (key, leave = []) => {
+  const at = (id) => markup.indexOf(` id="${id}"`), from = at(`panel-${key}`), i = TABS.findIndex((t) => t.key === key);
+  const to = i + 1 < TABS.length ? at(`panel-${TABS[i + 1].key}`) : at('footer');
+  return [...byId].filter(([id]) => at(id) > from && at(id) < to && !$(id).hidden && !leave.includes(id)).map(([, el]) => text(el)).join(' ');
+};
+/** The element with an id in the markup that holds each element with an id (the stand-in page does not nest them). */
+const staticParent = (() => {
+  const out = new Map(), stack = [], VOID = new Set(['br', 'input', 'img', 'meta', 'link', 'hr']);
+  for (const [whole, close, tag, rest] of markup.matchAll(/<(\/?)([a-z][a-z0-9]*)\b([^>]*)>/g)) {
+    if (close) { const k = stack.map((x) => x.tag).lastIndexOf(tag); if (k >= 0) stack.length = k; continue; }
+    const id = /\bid="([^"]*)"/.exec(rest)?.[1] ?? null;
+    if (id) out.set(id, stack.findLast((x) => x.id)?.id ?? null);
+    if (!VOID.has(tag) && !whole.endsWith('/>')) stack.push({ tag, id });
+  }
+  return out;
+})();
+/** Whether an element is shown: neither it nor anything it is in is hidden, in what the page put there and in the markup. */
+function shown(el) {
+  let x = el, top = el;
+  for (; x; top = x, x = x.parent) if (x.hidden) return false;
+  for (let id = [...byId].find(([, e]) => e === top)?.[0] ?? null; id; id = staticParent.get(id)) if ($(id).hidden) return false;
+  return true;
+}
+/** Every element of a tab's panel: those of the markup in it and everything the page has put in them. */
+const panelNodes = (key) => {
+  const at = (id) => markup.indexOf(` id="${id}"`), from = at(`panel-${key}`), i = TABS.findIndex((t) => t.key === key);
+  const to = i + 1 < TABS.length ? at(`panel-${TABS[i + 1].key}`) : at('footer');
+  const tops = [...byId].filter(([id]) => at(id) > from && at(id) < to).map(([, el]) => el);
+  return [...new Set(tops.flatMap((el) => [el, ...el.find(() => true)]))];
+};
+/**
+ * The words a reader sees in an element: what is in it, leaving out whatever is hidden. Each run of words between two
+ * elements is a line of its own, so the sentences of one element are never joined to another's.
+ */
+const visibleRuns = (el) => (!shown(el) ? [] : [el.children.filter((c) => c instanceof Text).map((c) => c.data).join(''), ...el.children.filter((c) => !(c instanceof Text) && !c.hidden).flatMap((c) => visibleRuns(c))].filter((w) => w.trim()));
 
-test('the page in order: the diagram, the year buttons, the gap, the debt, interest, the trust funds, the outlook, then the states', () => {
+test('the tab bar: the eight tabs in order, each a link to the address of its view; the tab on show marked and its panel alone shown; a click focuses the tab\'s heading and names the window', async () => {
+  // The markup: the bar holds the name, the eight tabs and the year control; each panel is a region named by its heading.
+  // (The stand-in page keeps elements, not the words written between their tags in the markup: those are read from the markup.)
+  assert.deepEqual([...markup.matchAll(/<a class="tab[^"]*" data-tab="([^"]+)"[^>]*>([^<]*)<\/a>/g)].map((m) => m.slice(1)), TABS.map((t) => [t.key, t.label]));
+  assert.deepEqual(tabLinks().map((a) => a.dataset.tab), TABS.map((t) => t.key));
+  assert.equal($('mark').attrs.href, '#/overview');
+  assert.deepEqual(['year-prev', 'year', 'year-next'].map((id) => $(id).attrs['aria-label']), ['Previous fiscal year', 'Fiscal year', 'Next fiscal year']);
+  for (const t of TABS) {
+    const panel = $(`panel-${t.key}`);
+    assert.deepEqual([panel.attrs.role, panel.attrs['aria-labelledby'], $(t.heading)?.attrs.tabindex], ['region', t.heading, '-1'], `panel-${t.key}`);
+  }
+  // Each section keeps its id and its heading, inside its tab's panel.
   const at = (id) => markup.indexOf(` id="${id}"`);
-  const order = ['title', 'kpis', 'show', 'jumps', 'trail', 'stage', 'years', 'history', ...SECTION_IDS, 'states', 'statepanel', 'footer'];
-  for (const id of order) assert.ok(at(id) >= 0, `the page has no #${id}`);
-  assert.deepEqual([...order].sort((a, b) => at(a) - at(b)), order);
+  const inside = { overview: ['title', 'kpis', 'show', 'diagram-bar', 'trail', 'stage', 'history'], debt: ['debt', 'empty-debt'], interest: ['interest', 'empty-interest'], 'trust-funds': ['trust-funds', 'empty-trust-funds'], outlook: ['outlook', 'empty-outlook'], states: ['states', 'national', 'mapstage', 'ranked', 'landnote', 'statepanel', 'empty-states'], charts: ['charts'], about: ['about', 'about-body'] };
+  TABS.forEach((t, i) => { const from = at(`panel-${t.key}`), to = i + 1 < TABS.length ? at(`panel-${TABS[i + 1].key}`) : at('footer'); for (const id of inside[t.key]) assert.ok(at(id) > from && at(id) < to, `#${id} is not in panel-${t.key}`); });
   assert.deepEqual(['history', ...SECTION_IDS].map(headingOf), ['The gap, year by year', 'The debt', 'Interest on the debt', 'Social Security and Medicare trust funds', 'Where it is heading']);
-  // The map's section keeps its class, and gets the id the jump row links to.
-  assert.match(markup, /<section class="land" id="states">/);
-  // A section the page has no drawing for yet is hidden as the page opens, and so are the switch and the jump row.
-  for (const id of [...SECTION_IDS, 'show', 'jumps']) assert.ok(new RegExp(`id="${id}"[^>]* hidden`).test(markup), `#${id} is not hidden as the page opens`);
+  assert.ok(switches.filter((el) => 'group' in el.dataset).every((b) => at('diagram-bar') < markup.indexOf(`data-group="${b.dataset.group}"`)), 'the grouping is not in the bar over the diagram');
+  // What the old page had and this one does not.
+  for (const id of ['years', 'jumps', 'trend-past']) assert.equal($(id), undefined, `#${id} is still on the page`);
+  // The labels of the switch and of the list of years before 2015 are for a screen reader; the way to Charts is shown while the site offers that tab.
+  assert.deepEqual(['show-k', 'history-year-k'].map((id) => $(id).attrs.class), ['sr-only', 'sr-only']);
+  assert.deepEqual([$('trend-open').hidden, text($('trend-open')) || /id="trend-open"[^>]*>([^<]*)</.exec(markup)[1]], [!offered('charts'), 'Open in Charts →']);
+  // The footer: the sources line, the way to About, and the independence line; the toast for a link the data does not hold.
+  assert.match(markup, /<footer id="footer"><span id="footer-src"><\/span><a id="footer-about" href="#\/about">Sources &amp; method<\/a><span id="footer-own">OpenGov is independent and not affiliated with the U\.S\. government\.<\/span><\/footer>/);
+  assert.deepEqual([$('toast').attrs.role, $('toast').attrs['aria-live'], $('toast').hidden], ['status', 'polite', true]);
+  // As drawn: a click on each tab offered shows it alone, marks it, gives every tab the address of its view, focuses its heading and names the window.
+  try {
+    await show({ fy: defaultYear });
+    for (const t of TABS.filter((x) => offered(x.key))) {
+      globalThis.scrollY = 500;
+      await choose(t.key);
+      const where = `the ${t.key} tab`;
+      assert.deepEqual(panelsShown(), [t.key], where);
+      assert.deepEqual(tabLinks().filter((a) => a.attrs['aria-current']).map((a) => [a.dataset.tab, a.attrs['aria-current']]), [[t.key, 'page']], where);
+      for (const a of tabLinks()) assert.equal(a.attrs.href, formatRoute({ ...page.state, tab: a.dataset.tab }, index), `${where}: the link of ${a.dataset.tab}`);
+      assert.equal(location.hash, formatRoute(page.state, index), where);
+      assert.deepEqual([document.activeElement, document.activeElement?.focused?.preventScroll, globalThis.scrollY], [$(t.heading), true, 0], `${where}: the heading is not focused at the top of the page`);
+      assert.equal(document.title, t.year ? `${t.label}, ${page.state.fy} · OpenGov` : `${t.label} · OpenGov`, where);
+      assert.equal($('yearpick').hidden, !t.year, `${where}: the year control`);
+    }
+    // Charts is offered exactly while index.json names its catalog.
+    assert.equal(offered('charts'), Boolean(fileOf(index, 'charts')));
+    // A middle click, or one with a key held, is the browser's: it opens the tab's address elsewhere and this page stays as it is.
+    const before = [page.state.tab, location.hash];
+    tabLink('debt').fire('click', { button: 1 }); tabLink('debt').fire('click', { button: 0, metaKey: true });
+    await idle();
+    assert.deepEqual([page.state.tab, location.hash], before);
+    // Back is not a click: the tab before is shown and the focus stays where it was.
+    const focused = document.activeElement;
+    history.back();
+    await idle();
+    assert.equal(document.activeElement, focused, 'Back moved the focus');
+  } finally { await show({ fy: defaultYear }); }
 });
 
-test('the jump row: a link to each section that is drawn, in the order of the page, and none to a section that is not', async () => {
-  const check = (where) => {
-    const links = jumpLinks();
-    for (const [href] of links) assert.ok($(href.slice(1)) && !$(href.slice(1)).hidden, `${where}: the jump row links ${href}, which is not drawn`);
-    // Each section that is drawn has its link. "Since 1940" goes to the gap chart, and only once the chart can start in 1940.
-    for (const id of [...SECTION_IDS, 'states']) assert.equal(links.some(([href]) => href === `#${id}`), !$(id).hidden, `${where}: #${id} is ${$(id).hidden ? 'hidden' : 'drawn'}`);
-    assert.equal(links.some(([href]) => href === '#history'), page.trendRanges.since1940, `${where}: the link to the chart from 1940`);
-    assert.equal($('jumps').hidden, links.length === 0, `${where}: the jump row`);
-    for (const bad of slips($('jumps'))) assert.fail(`${where}: the jump row prints “${bad}”`);
-  };
-  await show({ fy: defaultYear, group: 'purpose' });
-  check('as the data stands');
-  for (const fy of years) { await show({ fy }); check(`${fy}`); }
-  // Made up: a section with a drawing. It is drawn, and linked, only when its data exists and the drawing says it drew.
-  const debtPart = page.SECTIONS.debt, kept = { ...debtPart };
+test('no tab prints an instruction to click or tap: the words on the page are about the numbers', async () => {
+  const said = [];
+  const place = file(`states/${defaultYear}.json`).states.find((st) => st.name === someState.name);
   try {
-    Object.assign(debtPart, { has: () => true, draw: async () => true });
-    page.trendRanges.since1940 = true;
-    await show({ fy: defaultYear });
-    assert.equal($('debt').hidden, false);
-    check('with a drawing for the debt');
-    assert.deepEqual(jumpLinks().filter(([href]) => ['#debt', '#history', '#states'].includes(href)), [['#debt', 'The debt'], ['#history', 'Since 1940'], ['#states', 'States']]);
-    for (const made of [{ has: () => false }, { has: () => true, draw: async () => false }]) {
-      Object.assign(debtPart, made);
-      await show({ fy: defaultYear });
-      assert.equal($('debt').hidden, true, 'a section is drawn without its data or its drawing');
-      check('without its data or its drawing');
+    for (const view of [...TABS.filter((t) => offered(t.key)).map((t) => ({ fy: defaultYear, tab: t.key })), { fy: defaultYear, place: place.name }, { fy: defaultYear, group: 'agency' }]) {
+      await show(view);
+      // Inside a purpose too, where the trail used to say it.
+      if (view.tab === 'overview') { page.mainFlow.path = [resolve({ top: page.mainFlow.top, path: [] }).R.find((n) => n.kids).id]; page.drawFlow(page.mainFlow); }
+      // The hint over the diagram on a first visit is the one line that says how to use it (its own test is below).
+      const words = `${panelText(page.state.tab, ['hint'])} ${text($('footer-src'))}`;
+      assert.ok(words.length > 50, `${JSON.stringify(view)}: the panel has no words`);
+      if (/\b(click|tap)\b/i.test(words)) said.push(`${JSON.stringify(view)}: “${/[^.]*\b(click|tap)\b[^.]*/i.exec(words)[0].trim()}”`);
     }
-  } finally {
-    Object.assign(debtPart, kept);
-    page.trendRanges.since1940 = false;
-    await show({ fy: defaultYear });
-  }
+  } finally { await show({ fy: defaultYear, group: 'purpose' }); }
+  assert.deepEqual(said, []);
+});
+
+test('a tab for each part of the site that has data, the same in every year; a year without a tab\'s data shows the tab\'s empty state, whose button shows the default year', async () => {
+  const def = file(`fiscal-years/${defaultYear}.json`);
+  const check = (where) => {
+    for (const id of SECTION_IDS) assert.equal(offered(id), page.SECTIONS[id].has(index, def), `${where}: the ${id} tab`);
+    assert.equal(offered('states'), index.fiscal_years.some((y) => y.states_file), `${where}: the states tab`);
+    for (const id of ['overview', 'about']) assert.ok(offered(id), `${where}: ${id}`);
+    // A tab offered shows its section or its empty state, never both and never neither.
+    for (const id of [...SECTION_IDS, 'states']) if (offered(id)) assert.equal($(id).hidden, !$(`empty-${id}`).hidden, `${where}: #${id} and its empty state`);
+    for (const id of [...SECTION_IDS, 'states']) for (const bad of slips($(`empty-${id}`))) assert.fail(`${where}: the empty state of ${id} prints “${bad}”`);
+  };
+  await show({ fy: defaultYear });
+  check('as the data stands');
+  const tabs = tabLinks().map((a) => a.hidden);
+  for (const fy of years) { await show({ fy }); check(`${fy}`); assert.deepEqual(tabLinks().map((a) => a.hidden), tabs, `${fy}: the tabs changed with the year`); }
+  // Made up: the debt's data only in the default year. Its tab stays; another year shows the empty state, and its button the default year.
+  const debtPart = page.SECTIONS.debt, kept = { ...debtPart }, other = years.find((fy) => fy !== defaultYear);
+  try {
+    Object.assign(debtPart, { has: (ix, year) => year?.fiscal_year === defaultYear && kept.has(ix, year) });
+    await show({ fy: other, tab: 'debt' });
+    check('the debt only in the default year');
+    assert.deepEqual([offered('debt'), $('debt').hidden, $('empty-debt').hidden], [kept.has(index, def), true, !kept.has(index, def)]);
+    if (kept.has(index, def)) {
+      assert.deepEqual($('empty-debt').children.map(text), [`Debt has nothing for fiscal year ${other}.`, `Show ${defaultYear}`]);
+      const at = browser.at;
+      $('empty-debt').children[1].fire('click');
+      await idle();
+      assert.deepEqual([page.state.fy, page.state.tab, $('debt').hidden, $('empty-debt').hidden, browser.at], [defaultYear, 'debt', false, true, at + 1]);
+    }
+    // No data in any year: no tab, in any year.
+    Object.assign(debtPart, { has: () => false });
+    for (const fy of [defaultYear, other]) { await show({ fy }); assert.equal(offered('debt'), false); }
+  } finally { Object.assign(debtPart, kept); await show({ fy: defaultYear }); }
   check('as the data stands, again');
+});
+
+test('the address: every tab opens from its own, and a shared address draws the same page as the same view reached by clicks', async () => {
+  const other = finished.findLast((y) => y.fiscal_year !== defaultYear).fiscal_year;
+  const top = resolve({ top: federal(other, 'agency'), path: [] }), agency = top.R.find((n) => n.kids);
+  const funds = trustFile()?.funds.map((f) => f.key) ?? [];
+  const place = file(`states/${other}.json`).states.find((st) => st.name === someState.name);
+  const views = [
+    [`#/debt?fy=${other}${page.persp.on.share ? '&show=share' : ''}`, async () => { if (page.persp.on.share) { switches.find((b) => b.dataset.show === 'share').fire('click'); await idle(); } $('year').fire('change', { target: { value: String(other) } }); await idle(); await choose('debt'); }],
+    [`#/overview?fy=${other}&group=agency&at=${encodeURIComponent(agency.id)}`, async () => { $('year').fire('change', { target: { value: String(other) } }); await idle(); switches.find((b) => b.dataset.group === 'agency').fire('click'); await idle(); $('flow').find(withClass('item')).find((g) => g.attrs['aria-label'].startsWith(`${agency.label}:`)).fire('click'); await idle(); }],
+    ...(funds.length > 1 ? [[`#/trust-funds?fy=${other}&fund=${funds.at(-1)}`, async () => { $('year').fire('change', { target: { value: String(other) } }); await idle(); await choose('trust-funds'); $('trust-funds-body').find(withClass('funds'))[0].children.at(-1).fire('click'); await idle(); }]] : []),
+    [`#/states?fy=${other}&map=per_person&st=${place.code}`, async () => { $('year').fire('change', { target: { value: String(other) } }); await idle(); await choose('states'); switches.find((b) => b.dataset.mode === 'per_person').fire('click'); await idle(); shapesOf($('mapstage')).get(place.name)[0].fire('click'); await idle(6); }],
+    ['#/about', async () => { await choose('about'); }],
+  ];
+  for (const [i, [hash, clicks]] of views.entries()) {
+    let opened, clicked;
+    await inNewTab(`address${i}`, async () => { await idle(); opened = { page: snapshot(), hash: location.hash, toast: $('toast').hidden }; }, hash);
+    await inNewTab(`clicks${i}`, async () => { await idle(); await clicks(); clicked = { page: snapshot(), hash: location.hash }; });
+    assert.equal(opened.hash, hash, `${hash} was rewritten as ${opened.hash}`);
+    assert.equal(clicked.hash, hash, `the clicks for ${hash} led to ${clicked.hash}`);
+    assert.equal(opened.toast, true, `${hash}: the page said part of the link was not in the data`);
+    assert.equal(firstDifference(opened.page, clicked.page), null, `${hash} does not draw the page the clicks draw`);
+  }
+  // Every tab offered opens from an address with nothing but its name.
+  // Charts with no series named opens its first preset, and the address says which (but not its way of showing amounts, which is the site's).
+  const arrival = (key) => { if (key !== 'charts') return {}; const { show, ...rest } = presetPatch(presetsOf(CATALOG)[0], CATALOG); return rest; };
+  for (const t of TABS.filter((x) => offered(x.key))) await inNewTab(`tab${t.key.replace(/\W/g, '')}`, async () => { await idle(8); assert.deepEqual([panelsShown(), location.hash], [[t.key], formatRoute({ tab: t.key, fy: defaultYear, ...arrival(t.key) }, index)]); }, `#/${t.key}`);
+});
+
+test('an address the data does not hold: the page draws what it can, replaces the address, and says once what it left out', async () => {
+  const cases = [
+    ['#/overview?fy=2999', `#/overview?fy=${defaultYear}`, 'fy=2999'],
+    [`#/overview?fy=${defaultYear}&at=flow.no_such_branch`, `#/overview?fy=${defaultYear}`, `flow.no_such_branch (${defaultYear})`],
+    [`#/states?fy=${defaultYear}&st=ZZ`, `#/states?fy=${defaultYear}`, `ZZ (${defaultYear})`],
+    [`#/debt?fy=${defaultYear}&group=agency&show=sideways`, `#/debt?fy=${defaultYear}`, 'group=agency; show=sideways'],
+    ['#/no-such-tab', `#/overview?fy=${defaultYear}`, 'no-such-tab'],
+  ];
+  for (const [i, [hash, kept, what]] of cases.entries()) {
+    await inNewTab(`dropped${i}`, async (tab) => {
+      await idle(6);
+      assert.equal(location.hash, kept, hash);
+      assert.deepEqual([$('toast').hidden, text($('toast'))], [false, `Part of this link is not in the data: ${what}.`], hash);
+      assert.equal(history.length, 1, `${hash}: the address was not replaced`);
+      // Said once: the page drawn again later says nothing more.
+      $('toast').textContent = '';
+      await tab.render();
+      assert.equal(text($('toast')), '', `${hash}: the toast was said again`);
+    }, hash);
+  }
+  // A path the year has in part is cut back to its deepest level that exists, and names the rest.
+  const purpose = resolve({ top: federal(defaultYear, 'purpose'), path: [] }).R.find((n) => n.kids && n.id !== 'flow.other_functions');
+  await inNewTab('cut', async (tab) => {
+    await idle(6);
+    assert.deepEqual([location.hash, tab.mainFlow.path, text($('toast'))], [`#/overview?fy=${defaultYear}&at=${encodeURIComponent(purpose.id)}`, [purpose.id], `Part of this link is not in the data: ${purpose.label} › nothing.here (${defaultYear}).`]);
+  }, `#/overview?fy=${defaultYear}&at=${encodeURIComponent(purpose.id)}/nothing.here`);
+  // The old anchors of the page of one column open their tabs.
+  for (const [hash, tab] of [['#debt', 'debt'], ['#interest', 'interest'], ['#trust-funds', 'trust-funds'], ['#outlook', 'outlook'], ['#states', 'states'], ['#statepanel', 'states'], ['#footer', 'about'], ['#anything', 'overview']]) {
+    if (!offered(tab)) continue;
+    await inNewTab(`legacy${tab.replace(/\W/g, '')}${hash.replace(/\W/g, '')}`, async (opened) => { await idle(6); assert.deepEqual([opened.state.tab, location.hash, $('toast').hidden], [tab, formatRoute({ tab, fy: defaultYear }, index), true], hash); }, hash);
+  }
+});
+
+test('Back and Forward: a tab, a year, a level of the diagram and a state are each a step; how amounts are shown, the grouping, the measure, the range, the fund and the map\'s measure replace the step they are in; Back restores the place scrolled to', async () => {
+  try {
+    await show({ fy: defaultYear });
+    const other = finished.findLast((y) => y.fiscal_year !== defaultYear).fiscal_year;
+    // Where the page is in the history: earlier tests may have left steps ahead of it, which a new step replaces, as in a browser.
+    const base = browser.at;
+    const step = async (what, act, push) => { const n = browser.at; await act(); await idle(); assert.deepEqual([browser.at, history.length], [n + (push ? 1 : 0), browser.at + 1], `${what}: ${push ? 'not a step in the history' : 'a new step in the history'}`); return location.hash; };
+    const press = (name, value) => async () => switches.find((b) => b.dataset[name] === value).fire('click');
+    if (page.persp.on.share) await step('how amounts are shown', press('show', 'share'), false);
+    await step('the grouping', press('group', 'agency'), false);
+    await step('the grouping, back', press('group', 'purpose'), false);
+    if (page.hist.H) await step('the range', press('range', '1940'), false);
+    const both = (fy) => resolve({ top: federal(fy, 'purpose'), path: [] }).R.filter((n) => n.kids && n.id !== 'flow.other_functions').map((n) => n.id);
+    const id = both(defaultYear).find((x) => both(other).includes(x));
+    const e0 = location.hash;
+    const e1 = await step('a level of the diagram', async () => $('flow').find(withClass('item')).find((g) => g.attrs['aria-label'].startsWith(`${resolve({ top: page.mainFlow.top, path: [] }).R.find((n) => n.id === id).label}:`)).fire('click'), true);
+    const measured = page.state.measure;
+    globalThis.scrollY = 1234;
+    const e2 = await step('a year', async () => $('year').fire('change', { target: { value: String(other) } }), true);
+    const keys = trustFile()?.funds.map((f) => f.key) ?? [];
+    let e3 = null;
+    if (offered('trust-funds')) {
+      globalThis.scrollY = 321;
+      e3 = await step('a tab', () => choose('trust-funds'), true);
+      if (keys.length > 1) e3 = await step('the fund', async () => $('trust-funds-body').find(withClass('funds'))[0].children.at(-1).fire('click'), false);
+    }
+    const e4a = await step('the States tab', () => choose('states'), true);
+    const e4 = await step('the map\'s measure', press('mode', 'per_person'), false);
+    const place = file(`states/${other}.json`).states.find((st) => st.name === someState.name);
+    const e5 = await step('a state', async () => shapesOf($('mapstage')).get(place.name)[0].fire('click'), true);
+    assert.equal(e4a.replace(/&map=per_person/, ''), e4.replace(/&map=per_person/, ''));
+    assert.deepEqual([page.state.st, $('statepanel').hidden, $('national').hidden], [place.code, false, true]);
+    // Back, step by step: each restores what the step changed, and the place scrolled to where one was kept.
+    const back = async () => { history.back(); await idle(6); return location.hash; };
+    assert.equal(await back(), e4);
+    assert.deepEqual([page.state.tab, page.state.st, page.state.map, $('statepanel').hidden, $('national').hidden], ['states', null, 'per_person', true, false]);
+    if (e3) {
+      assert.equal(await back(), e3);
+      assert.deepEqual([page.state.tab, panelsShown(), page.state.fund], ['trust-funds', ['trust-funds'], keys.length > 1 ? keys.at(-1) : null]);
+      if (keys.length > 1) assert.equal($('trust-funds-body').find(withClass('funds'))[0].children.at(-1).attrs['aria-pressed'], 'true');
+    }
+    assert.equal(await back(), e2);
+    assert.deepEqual([page.state.tab, page.state.fy, page.mainFlow.path, globalThis.scrollY], ['overview', other, [id], e3 ? 321 : 1234]);
+    assert.equal(await back(), e1);
+    assert.deepEqual([page.state.fy, page.mainFlow.path, page.state.measure, text($('title').children.at(-1)), globalThis.scrollY], [defaultYear, [id], measured, `${defaultYear}${file(`fiscal-years/${defaultYear}.json`).complete ? '' : ', so far'}`, 1234]);
+    assert.equal(await back(), e0);
+    assert.deepEqual(page.mainFlow.path, []);
+    assert.deepEqual([browser.at, history.length], [base, base + (e3 ? 5 : 4) + 1], 'Back added or lost steps');
+    // And Forward to the state again.
+    for (let i = 0; i < (e3 ? 5 : 4); i++) { history.forward(); await idle(6); }
+    assert.deepEqual([location.hash, page.state.st, $('statepanel').hidden, text($('st-name'))], [e5, place.code, false, place.name]);
+    // "‹ All states" closes the page as a step of its own, and Back opens it again.
+    $('st-close').fire('click');
+    await idle(6);
+    assert.deepEqual([page.state.st, $('statepanel').hidden, browser.at], [null, true, base + (e3 ? 6 : 5)]);
+    history.back(); await idle(6);
+    assert.deepEqual([page.state.st, text($('st-name'))], [place.code, place.name]);
+  } finally { page.state.show = 'dollars'; page.state.range = '2015'; page.state.measure = 'paid'; page.state.fund = null; await show({ fy: defaultYear, mode: 'total', tab: 'overview' }); }
 });
 
 /**
@@ -1179,10 +1552,337 @@ async function withPerspective(P, work) {
   }
 }
 
+// ---- 2b'. The ⓘ, the tags, the hint, and the lines under the headline numbers ---------------------------------------
+
+/** The Overview views these tests walk: the top in dollars and converted, inside a purpose in each measure, since 1940, the year in progress. */
+async function overviewViews(each) {
+  const both = index.fiscal_years.filter((y) => y.accounts_file && y.detail_file).map((y) => y.fiscal_year).at(-1);
+  const committedOnly = index.fiscal_years.find((y) => !y.accounts_file && y.detail_file && y.complete)?.fiscal_year;
+  const views = [
+    { where: 'the top, in dollars', fy: defaultYear },
+    ...(page.persp.on.share ? [{ where: 'the top, as a share of GDP', fy: defaultYear, show: 'share' }] : []),
+    { where: 'by agency', fy: defaultYear, group: 'agency' },
+    ...(both ? [{ where: `inside a purpose, paid out, ${both}`, fy: both, open: true }] : []),
+    ...(committedOnly ? [{ where: `inside a purpose, committed only, ${committedOnly}`, fy: committedOnly, open: true }] : []),
+    ...(page.hist.H ? [{ where: 'since 1940', fy: defaultYear, range: '1940' }] : []),
+    ...(page.persp.on.per_person && page.hist.H ? [{ where: 'since 1940, per person', fy: defaultYear, range: '1940', show: 'per_person' }] : []),
+    { where: 'the year in progress', fy: years.at(-1) },
+  ];
+  try {
+    for (const v of views) {
+      Object.assign(page.state, { show: v.show ?? 'dollars', range: v.range ?? '2015', measure: 'paid' });
+      await show({ fy: v.fy, group: v.group ?? 'purpose' });
+      if (v.open) { page.mainFlow.path = [resolve({ top: page.mainFlow.top, path: [] }).R.find((n) => n.kids && n.id !== 'flow.other_functions').id]; page.drawFlow(page.mainFlow); }
+      await each(v.where);
+    }
+  } finally { Object.assign(page.state, { show: 'dollars', range: '2015', measure: 'paid' }); await show({ fy: defaultYear }); }
+}
+/** Every ⓘ and tag on a tab that a reader can reach, and the note each names. */
+const triggers = (key = 'overview') => { const nodes = panelNodes(key); return nodes.filter((el) => el.tag === 'button' && (withClass('i')(el) || withClass('tag')(el)) && shown(el)).map((b) => ({ b, note: nodes.find((n) => n.attrs.id === b.attrs['aria-controls']) ?? null })); };
+/**
+ * The views of the Debt and Interest tabs these tests walk: the default year in dollars and converted, the year in
+ * progress, and every year whose views give a tag the default year's do not (a Table 6 that does not match, a weekend
+ * year-end), so every kind of tag the saved data has is drawn.
+ */
+async function tabViews(tab, each) {
+  if (tab === 'trust-funds' || tab === 'outlook') return moreViews(tab, each);
+  if (tab === 'states') return statesViews(each);
+  const kinds = (fy) => { const year = file(`fiscal-years/${fy}.json`), m = tab === 'debt' ? debtOf(fy) : interestOf(fy); return m ? (tab === 'debt' ? tagsIn(m).map(([id, t]) => `${id}:${t.words.replace(/[−+]?\$[\d,.]+[KMBT]?/g, '$').replace(/[A-Z][a-z]{2} \d+/g, 'day')}`) : [m.bridge ? 'steps' : 'none']).concat(year.complete ? [] : ['in progress']) : []; };
+  const seen = new Set(kinds(defaultYear)), more = [];
+  for (const fy of years) if (kinds(fy).some((k) => !seen.has(k))) { more.push(fy); kinds(fy).forEach((k) => seen.add(k)); }
+  const views = [{ where: `${defaultYear}, in dollars`, fy: defaultYear }, ...(page.persp.on.share ? [{ where: `${defaultYear}, as a share of GDP`, fy: defaultYear, show: 'share' }] : []), ...(page.persp.on.per_person ? [{ where: `${defaultYear}, per person`, fy: defaultYear, show: 'per_person' }] : []), ...more.map((fy) => ({ where: `${fy}`, fy }))];
+  try {
+    for (const v of views) {
+      page.state.show = v.show ?? 'dollars';
+      await show({ fy: v.fy, tab });
+      await each(v.where);
+    }
+  } finally { page.state.show = 'dollars'; await show({ fy: defaultYear }); }
+}
+
+/**
+ * The views of the States tab these tests walk: the map of the default year, the newest year (in progress) and a settled
+ * year; the ranked view per person; a state's page in the default and the newest year; a state shown as a list.
+ */
+async function statesViews(each) {
+  const settled = awardYears.find((fy) => file(`states/${fy}.json`).awards_settled), last = awardYears.at(-1);
+  const views = [
+    { where: `${defaultYear}, the map`, fy: defaultYear, mode: 'total' },
+    { where: `${defaultYear}, ranked per person`, fy: defaultYear, mode: 'per_person', view: 'ranked' },
+    { where: `${last}, the map`, fy: last, mode: 'total' },
+    ...(settled ? [{ where: `${settled}, settled, the map`, fy: settled, mode: 'total' }] : []),
+    { where: `${defaultYear}, ${someState.name}`, fy: defaultYear, mode: 'total', place: someState.name },
+    { where: `${last}, ${someState.name}, per person`, fy: last, mode: 'per_person', place: someState.name },
+    ...listed.slice(0, 1).map(({ fy, st }) => ({ where: `${fy}, ${st.name}, a list`, fy, mode: 'total', place: st.name })),
+  ];
+  try {
+    for (const v of views) {
+      page.state.view = v.view ?? 'map';
+      await show({ fy: v.fy, mode: v.mode, place: v.place ?? null });
+      await each(v.where);
+    }
+  } finally { page.state.view = 'map'; await show({ fy: defaultYear, mode: 'total', tab: 'overview' }); }
+}
+
+/**
+ * The views of the Trust funds and Outlook tabs these tests walk. Trust funds: the default year with each fund, the year
+ * in progress, a year a fund has no holdings for, and a converted mode. Outlook: the default year in every way of showing
+ * amounts that converts anything.
+ */
+async function moreViews(tab, each) {
+  const T = trustFile(), modes = ['dollars', 'share', 'real', 'per_person'].filter((m) => m === 'dollars' || page.persp.on[m]);
+  const bare = T ? T.funds.map((f) => [f.key, T.years.find((E) => E.funds[f.key] && !E.funds[f.key].held_end)?.fiscal_year]).filter(([, fy]) => fy && years.includes(fy)) : [];
+  const views = tab === 'outlook' ? modes.map((show) => ({ where: `${defaultYear}, ${show}`, fy: defaultYear, show }))
+    : [...(T?.funds ?? []).map((f) => ({ where: `${defaultYear} ${f.key}`, fy: defaultYear, fund: f.key })), { where: `${years.at(-1)}, in progress`, fy: years.at(-1) },
+      ...bare.slice(0, 1).map(([fund, fy]) => ({ where: `${fy} ${fund}, no holdings`, fy, fund })), ...modes.slice(1, 2).map((show) => ({ where: `${defaultYear}, ${show}`, fy: defaultYear, show }))];
+  try {
+    for (const v of views) {
+      Object.assign(page.state, { show: v.show ?? 'dollars', fund: v.fund ?? null });
+      await show({ fy: v.fy, tab });
+      await each(v.where);
+    }
+  } finally { Object.assign(page.state, { show: 'dollars', fund: null }); await show({ fy: defaultYear }); }
+}
+
+test('every ⓘ and tag on Overview: closed as drawn, pointing at a note on the page that is hidden and has words; a press opens it and another closes it; Escape on it or in its note closes it and gives the focus back', async () => {
+  const problems = [];
+  let seen = 0;
+  await overviewViews(async (where) => {
+    for (const { b, note } of triggers()) {
+      seen++;
+      const what = `${where}: “${b.attrs['aria-label']}”`;
+      if (b.attrs['aria-expanded'] !== 'false') problems.push(`${what} is drawn open`);
+      if (!note) { problems.push(`${what} points at ${b.attrs['aria-controls']}, which is not on the page`); continue; }
+      if (!note.hidden || !text(note).trim()) problems.push(`${what}: its note is ${note.hidden ? '' : 'not '}hidden, with words “${text(note)}”`);
+      if (withClass('tag')(b) && b.attrs['aria-describedby'] !== note.attrs.id) problems.push(`${what} is not described by its note`);
+      b.fire('click');
+      if (note.hidden || b.attrs['aria-expanded'] !== 'true' || !shown(note)) problems.push(`${what}: a press does not open its note`);
+      b.fire('click');
+      if (!note.hidden || b.attrs['aria-expanded'] !== 'false') problems.push(`${what}: a second press does not close it`);
+      for (const on of [b, note]) {
+        b.fire('click'); document.activeElement = null;
+        on.fire('keydown', { key: 'Escape' });
+        if (!note.hidden || document.activeElement !== b) problems.push(`${what}: Escape ${on === b ? 'on it' : 'in its note'} does not close it and give it the focus`);
+      }
+    }
+  });
+  assert.ok(seen > 20, `only ${seen} ⓘ and tags were found`);
+  none(problems, 'the ⓘ and tags of Overview');
+});
+
+test('with every note closed, the words in view on Overview keep the rules: each tag\'s words its own rule; the ⓘ of the switch, the diagram and the chart; and no sentence outside a note or a pop-up runs past 25 words', async () => {
+  const problems = [];
+  await overviewViews(async (where) => {
+    const tags = triggers().filter(({ b }) => withClass('tag')(b));
+    for (const { b, note } of tags) {
+      const words = b.children.filter((c) => c instanceof Text).map((c) => c.data).join('');
+      const bad = checkTag({ rule: b.attrs['data-rule'], words, names: b.attrs['data-names']?.split('|') ?? [], body: [text(note)] });
+      if (bad) problems.push(`${where}: ${bad}`);
+      if (b.attrs['aria-label'] !== `${words}, explanation`) problems.push(`${where}: “${words}” is read as “${b.attrs['aria-label']}”`);
+    }
+    // In a converted mode the diagram says it stays in dollars, in view.
+    if (page.state.show !== 'dollars' && !tags.some(({ b }) => b.attrs['data-rule'] === 'kept')) problems.push(`${where}: nothing in view says the diagram stays in dollars`);
+    for (const id of ['flow-i', 'trend-i', ...(!$('show').hidden ? ['show-i'] : [])]) if (!shown($(id))) problems.push(`${where}: #${id} is not in view`);
+    // What the page put on the panel, and the words written in its markup (which the stand-in page does not keep).
+    const at = (id) => markup.indexOf(` id="${id}"`), written = markup.slice(at('panel-overview'), at('panel-debt')).split(/<[^>]*>/).filter((w) => w.trim());
+    for (const run of [...panelNodes('overview').filter((el) => !(el instanceof Text) && !el.parent).flatMap(visibleRuns), ...written]) {
+      for (const sentence of run.split(/(?<=[.!?])\s+/)) { const n = sentence.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length; if (n > 25) problems.push(`${where}: ${n} words in view: “${sentence}”`); }
+    }
+  });
+  none(problems, 'the words in view on Overview');
+});
+
+test('an address with notes=open draws every note on Overview open, and the page drawn again keeps them open', async () => {
+  await inNewTab('notesopen', async (tab) => {
+    await idle(6);
+    const all = triggers();
+    assert.ok(all.length >= 4, `${all.length} ⓘ and tags`);
+    for (const { b, note } of all) assert.deepEqual([b.attrs['aria-expanded'], note?.hidden], ['true', false], b.attrs['aria-label']);
+    switches.find((x) => x.dataset.group === 'agency').fire('click');
+    await idle(6);
+    assert.ok(triggers().every(({ b, note }) => b.attrs['aria-expanded'] === 'true' && note && !note.hidden), 'a note was closed when the page was drawn again');
+    assert.match(location.hash, /[?&]notes=open\b/);
+  }, `#/overview?fy=${defaultYear}&notes=open`);
+});
+
+test('every ⓘ and tag on the Debt, Interest, Trust funds, Outlook and States tabs: closed as drawn, pointing at a note on the page that is hidden and has words; a press opens it and another closes it; Escape on it or in its note closes it and gives the focus back; with every note closed, each tag\'s words keep its rule, and no sentence in view runs past 25 words', async () => {
+  const problems = [];
+  const seen = { debt: 0, interest: 0, 'trust-funds': 0, outlook: 0, states: 0 };
+  for (const tab of ['debt', 'interest', 'trust-funds', 'outlook', 'states'].filter(offered)) {
+    await tabViews(tab, async (where) => {
+      where = `${tab}, ${where}`;
+      for (const { b, note } of triggers(tab)) {
+        seen[tab]++;
+        const what = `${where}: “${b.attrs['aria-label']}”`;
+        if (b.attrs['aria-expanded'] !== 'false') problems.push(`${what} is drawn open`);
+        if (!note) { problems.push(`${what} points at ${b.attrs['aria-controls']}, which is not on the page`); continue; }
+        if (!note.hidden || !text(note).trim()) problems.push(`${what}: its note is ${note.hidden ? '' : 'not '}hidden, with words “${text(note)}”`);
+        if (withClass('tag')(b)) {
+          if (b.attrs['aria-describedby'] !== note.attrs.id) problems.push(`${what} is not described by its note`);
+          const bad = checkTag({ rule: b.attrs['data-rule'], words: tagWords(b), names: b.attrs['data-names']?.split('|') ?? [], body: [text(note)] });
+          if (bad) problems.push(`${where}: ${bad}`);
+          // Every amount in its words is in its note: as printed, or to the cent there.
+          const said = text(note).replace(/−/g, ''), full = [...said.matchAll(/\$[\d,]+\.\d\d/g)].map((x) => money(Number(x[0].replace(/[$,]/g, ''))));
+          for (const a of [...tagWords(b).matchAll(/−?\$\d[\d,]*(\.\d+)?[KMBT]?/g)].map((x) => x[0].replace(/^−/, ''))) if (!said.includes(a) && !full.includes(a)) problems.push(`${where}: “${tagWords(b)}” gives ${a}, its note does not`);
+          if (b.attrs['aria-label'] !== `${tagWords(b)}, explanation`) problems.push(`${where}: “${tagWords(b)}” is read as “${b.attrs['aria-label']}”`);
+        }
+        b.fire('click');
+        if (note.hidden || b.attrs['aria-expanded'] !== 'true' || !shown(note)) problems.push(`${what}: a press does not open its note`);
+        b.fire('click');
+        if (!note.hidden || b.attrs['aria-expanded'] !== 'false') problems.push(`${what}: a second press does not close it`);
+        for (const on of [b, note]) {
+          b.fire('click'); document.activeElement = null;
+          on.fire('keydown', { key: 'Escape' });
+          if (!note.hidden || document.activeElement !== b) problems.push(`${what}: Escape ${on === b ? 'on it' : 'in its note'} does not close it and give it the focus`);
+        }
+      }
+      // In a converted mode the section says it stays in dollars, in view; the outlook, as a share of GDP, whose GDP each share is of.
+      const rules = triggers(tab).map(({ b }) => b.attrs['data-rule']);
+      if (tab === 'outlook' && page.state.show === 'share') { if (!rules.includes('measure')) problems.push(`${where}: nothing in view says whose GDP the shares are of`); }
+      else if (page.state.show !== 'dollars' && !rules.includes('kept')) problems.push(`${where}: nothing in view says the section stays in dollars`);
+      // Where a projection or the request is drawn, what it is stays in view.
+      if (tab === 'outlook') {
+        const words = panelNodes(tab).filter((el) => !(el instanceof Text) && !el.parent).flatMap(visibleRuns).join(' ');
+        if (page.proj.Pr && !words.includes('CBO projection · not money spent')) problems.push(`${where}: “not money spent” is not in view`);
+        if (requestFile() && !words.includes('A proposal, not law and not money spent')) problems.push(`${where}: “not law and not money spent” is not in view`);
+      }
+      // The words in view with every note closed: no sentence past 25 words (the tab's markup is its heading alone).
+      const at = (id) => markup.indexOf(` id="${id}"`), next = TABS[TABS.findIndex((t) => t.key === tab) + 1].key;
+      const written = markup.slice(at(`panel-${tab}`), at(`panel-${next}`)).split(/<[^>]*>/).filter((w) => w.trim());
+      for (const run of [...panelNodes(tab).filter((el) => !(el instanceof Text) && !el.parent).flatMap(visibleRuns), ...written]) {
+        for (const sentence of run.split(/(?<=[.!?])\s+/)) { const n = sentence.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length; if (n > 25) problems.push(`${where}: ${n} words in view: “${sentence}”`); }
+      }
+    });
+  }
+  assert.ok(seen.debt > 5 || !offered('debt'), `only ${seen.debt} ⓘ and tags on the Debt tab`);
+  assert.ok(seen.interest > 3 || !offered('interest'), `only ${seen.interest} ⓘ and tags on the Interest tab`);
+  assert.ok(seen['trust-funds'] > 8 || !offered('trust-funds'), `only ${seen['trust-funds']} ⓘ and tags on the Trust funds tab`);
+  assert.ok(seen.outlook > 12 || !offered('outlook'), `only ${seen.outlook} ⓘ and tags on the Outlook tab`);
+  assert.ok(seen.states > 20 || !offered('states'), `only ${seen.states} ⓘ and tags on the States tab`);
+  none(problems, 'the ⓘ, tags and words of the Debt, Interest, Trust funds, Outlook and States tabs');
+});
+
+test('an address with notes=open draws every note on the Debt tab open, and so does a redraw', async (t) => {
+  if (!offered('debt')) return t.skip('no Debt tab');
+  await inNewTab('debtnotesopen', async () => {
+    await idle(8);
+    const all = triggers('debt');
+    assert.ok(all.length >= 4, `${all.length} ⓘ and tags`);
+    for (const { b, note } of all) assert.deepEqual([b.attrs['aria-expanded'], note?.hidden], ['true', false], b.attrs['aria-label']);
+    $('year').fire('change', { target: { value: String(years.at(-1)) } });
+    await idle(8);
+    assert.ok(triggers('debt').every(({ b, note }) => b.attrs['aria-expanded'] === 'true' && note && !note.hidden), 'a note was closed when the page was drawn again');
+    assert.match(location.hash, /^#\/debt\?.*notes=open/);
+  }, `#/debt?fy=${defaultYear}&notes=open`);
+});
+
+test('an address with notes=open draws every note on the Trust funds, Outlook and States tabs open, and on a state\'s page, and so does a redraw', async (t) => {
+  for (const tab of ['trust-funds', 'outlook', 'states', `states?st=${someState.code}`].filter((x) => offered(x.replace(/\?.*/, '')))) {
+    await inNewTab(`${tab.replace(/\W/g, '')}notesopen`, async () => {
+      await idle(8);
+      const key = tab.replace(/\?.*/, ''), all = triggers(key);
+      assert.ok(all.length >= 3, `${tab}: ${all.length} ⓘ and tags`);
+      for (const { b, note } of all) assert.deepEqual([b.attrs['aria-expanded'], note?.hidden], ['true', false], `${tab}: ${b.attrs['aria-label']}`);
+      $('year').fire('change', { target: { value: String(years.at(-1)) } });
+      await idle(8);
+      assert.ok(triggers(key).length >= 3 && triggers(key).every(({ b, note }) => b.attrs['aria-expanded'] === 'true' && note && !note.hidden), `${tab}: a note was closed when the page was drawn again`);
+    }, `#/${tab.replace(/\?.*/, '')}?fy=${defaultYear}${tab.includes('?') ? `&${tab.replace(/^.*\?/, '')}` : ''}&notes=open`);
+  }
+});
+
+test('the copies of "Show amounts as" beside the charts since 1940: pressing one changes how amounts are shown everywhere, as Overview\'s switch does; the address keeps it; a way that converts nothing cannot be pressed', async (t) => {
+  const run = async () => {
+    const minis = (id) => $(`${id}-body`).find(withClass('show-mini'))[0]?.children ?? [];
+    const pressed = (id) => minis(id).find((b) => b.attrs['aria-pressed'] === 'true')?.attrs['data-mini'] ?? null;
+    page.state.show = 'dollars';
+    await show({ fy: defaultYear, tab: 'debt' });
+    if (!minis('debt').length && !minis('interest').length) return t.skip('neither chart since 1940 is drawn');
+    const problems = [];
+    for (const [tab, mode] of [['debt', 'share'], ['interest', 'per_person'], ['debt', 'dollars']].filter(([, m]) => page.persp.on[m])) {
+      await show({ fy: defaultYear, tab });
+      const b = minis(tab).find((x) => x.attrs['data-mini'] === mode);
+      b.fire('click');
+      await idle(6);
+      const where = `pressing ${mode} on the ${tab} tab`;
+      // One choice: the state, the address, Overview's switch, the other copy, and the chart it is beside, drawn in it.
+      same(problems, where, 'the way amounts are shown', [page.state.show, page.state.tab], [mode, tab]);
+      if ((mode === 'dollars') === /[?&]show=/.test(location.hash)) problems.push(`${where}: the address is ${location.hash}`);
+      same(problems, where, 'what Overview\'s switch presses', switches.filter((x) => 'show' in x.dataset && x.attrs['aria-pressed'] === 'true').map((x) => x.dataset.show), [mode]);
+      same(problems, where, 'what each copy presses', ['debt', 'interest'].map(pressed), ['debt', 'interest'].map((id) => (minis(id).length ? mode : null)));
+      for (const [id, make] of [['debt', debtChartModel], ['interest', interestChartModel]]) if (!$(id).hidden) await checkSince($(`${id}-body`), make(page.hist.H, file(`fiscal-years/${defaultYear}.json`), mode, page.persp.P, cboOf()), `${where} #${id}`, problems);
+      same(problems, where, 'the headline numbers', $('kpis').children.map((k) => text(k.children.find(withClass('v')))), kpisIn(headline(file(`fiscal-years/${defaultYear}.json`), debtBefore(defaultYear)), file(`fiscal-years/${defaultYear}.json`), mode, page.persp.P).map((k) => k.text));
+    }
+    // A way that converts nothing is not pressable, and a press on it changes nothing.
+    const off = MODES.find((m) => !page.persp.on[m]);
+    if (off) { const before = page.state.show; minis('debt').find((x) => x.attrs['data-mini'] === off)?.fire('click'); await idle(); same(problems, `pressing ${off}`, 'the way amounts are shown', page.state.show, before); }
+    none(problems, 'the copies of the switch');
+  };
+  try {
+    if (fileOf(index, 'perspective')) await run();
+    else await withPerspective(madeUpPerspective(), run);
+  } finally { page.state.show = 'dollars'; await show({ fy: defaultYear }); }
+});
+
+test('the hint over the diagram: shown on a first visit, kept in this browser once shown, gone with its ×, and shown when the browser keeps nothing or refuses to', async () => {
+  // As this page loaded, the browser had no storage at all (the stand-in has none): the hint is shown.
+  assert.equal($('hint').hidden, false);
+  assert.deepEqual([$('hint-x').attrs['aria-label'], text($('hint'))], ['Dismiss', '']);
+  assert.match(markup, /<p class="hint" id="hint" hidden><span>Tap a branch to open it · tap a number for its source<\/span><button class="x" id="hint-x" type="button" aria-label="Dismiss">×<\/button><\/p>/);
+  const visit = async (name, storage) => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    let hint;
+    try {
+      Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => { if (storage === 'refuses') throw new DOMException('The operation is insecure.', 'SecurityError'); return storage; } });
+      await inNewTab(name, async () => { await idle(); hint = !$('hint').hidden; if (name === 'hintdismissed') { $('hint-x').fire('click'); hint = [hint, !$('hint').hidden]; } });
+    } finally { if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage; }
+    return hint;
+  };
+  const kept = new Map(), store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)) };
+  assert.equal(await visit('hintrefused', 'refuses'), true, 'a browser that refuses storage does not show the hint');
+  assert.equal(await visit('hintfirst', store), true, 'the first visit does not show the hint');
+  assert.equal(kept.get('og.hint'), 'seen');
+  assert.equal(await visit('hintsecond', store), false, 'the second visit shows the hint again');
+  kept.clear();
+  assert.deepEqual(await visit('hintdismissed', store), [true, false], 'the × does not take the hint away');
+  assert.equal(kept.get('og.hint'), 'dismissed');
+  const full = { getItem: () => null, setItem: () => { throw new DOMException('Quota exceeded', 'QuotaExceededError'); } };
+  assert.equal(await visit('hintfull', full), true, 'a browser whose storage is full does not show the hint');
+});
+
+test('the line under each headline number: every finished year, oldest first, as the number is shown; zero at its bottom; a gap where a year cannot be converted; the year on show a dot when it is finished; and its years under it', async () => {
+  const problems = [];
+  const fys = [defaultYear, years.at(-1), finished[0].fiscal_year];
+  try {
+    for (const mode of ['dollars', 'share', 'real', 'per_person'].filter((m) => page.persp.on[m])) for (const fy of fys) {
+      page.state.show = mode;
+      await show({ fy });
+      const where = `${fy} ${mode}`, kpis = inMode(fy).kpis;
+      $('kpis').children.forEach((b, k) => {
+        const series = sparkOf(index, kpis[k].key, mode, page.persp.P), c = spark(series.map((p) => p.value)), svg = b.find(tag('svg'))[0];
+        // The series is every finished year of the index, as the tile converts its own number.
+        same(problems, `${where} ${kpis[k].label}`, 'the years of the line', series.map((p) => p.fiscal_year), finished.map((y) => y.fiscal_year));
+        for (const [i, y] of finished.entries()) {
+          const v = { receipts: y.receipts, borrowed: -y.balance, debt: y.debt }[kpis[k].key];
+          if (mode === 'dollars' && series[i].value !== v) problems.push(`${where} ${kpis[k].label}: ${y.fiscal_year} is ${series[i].value}, the index gives ${v}`);
+        }
+        if (!svg) { problems.push(`${where} ${kpis[k].label}: no line`); return; }
+        same(problems, `${where} ${kpis[k].label}`, 'the line', [svg.attrs['aria-hidden'], svg.find(tag('path')).map((x) => x.attrs.d)], ['true', c.runs.filter((r) => r.points.length > 1).map((r) => pathOf(r.points))]);
+        // Zero-based: zero is the bottom where every year is above zero, and a line marks it.
+        if (series.every((p) => p.value === null || p.value >= 0) && Math.abs(c.zero - (c.height - 3)) > 1e-9) problems.push(`${where} ${kpis[k].label}: zero is not at the bottom`);
+        same(problems, `${where} ${kpis[k].label}`, 'the zero line', svg.find(tag('line')).map((l) => Number(l.attrs.y1)), [c.zero]);
+        const on = series.findIndex((p) => p.fiscal_year === fy), dot = svg.find(withClass('on'));
+        same(problems, `${where} ${kpis[k].label}`, 'the dot', dot.map((d) => [Number(d.attrs.cx), Number(d.attrs.cy)]), on >= 0 && c.points[on].y !== null ? [[c.points[on].x, c.points[on].y]] : []);
+        same(problems, `${where} ${kpis[k].label}`, 'the years under it', text(b.find(withClass('yrs'))[0]), `${finished[0].fiscal_year}–${finished.at(-1).fiscal_year}`);
+      });
+    }
+  } finally { page.state.show = 'dollars'; await show({ fy: defaultYear }); }
+  none(problems, 'the lines under the headline numbers');
+});
+
 test('the switch "Show amounts as": offered only when a way of showing amounts other than dollars converts something; a way that converts nothing cannot be pressed; the pressed one is the reader\'s, with shorter words on a narrow screen', async () => {
   const buttons = () => switches.filter((el) => 'show' in el.dataset);
   const read = () => buttons().map((b) => [b.dataset.show, text(b), b.attrs['aria-label'] ?? null, b.attrs['aria-pressed'], Boolean(b.disabled)]);
-  const footer = () => text($('footer'));
+  const modesOnAbout = () => $('about-body').find(tag('dt')).map(text);
   const press = async (i) => { buttons()[i].fire('click'); await turn(); };
   await show({ fy: defaultYear });
   // It is its own switch: the map's Total and Per person keep their own attribute and state.
@@ -1196,31 +1896,35 @@ test('the switch "Show amounts as": offered only when a way of showing amounts o
     assert.equal($('show').hidden, !offered);
     if (offered) assert.deepEqual(read().map((b) => b[4]), ['dollars', 'share', 'real', 'per_person'].map((m) => !on[m]));
   } else assert.equal($('show').hidden, true);
-  // No perspective data: hidden, and the footer says amounts are not adjusted for inflation.
+  // No perspective data: hidden, and so are its copies beside the charts since 1940; About gives Dollars alone, not adjusted for inflation.
+  const copies = () => ['debt', 'interest'].flatMap((id) => $(`${id}-body`).find(withClass('show-mini')));
   await withPerspective(null, async () => {
     await show({ fy: defaultYear });
     assert.equal($('show').hidden, true, 'the switch is shown without perspective data');
-    assert.match(footer(), / Amounts are in dollars of each year, not adjusted for inflation\. /);
+    assert.equal(copies().length, 0, 'a copy of the switch is drawn without perspective data');
+    assert.deepEqual(modesOnAbout(), ['Dollars']);
+    assert.match(text($('about-body')), /Dollars of each year, as published: not adjusted for inflation\./);
   });
   // Perspective data that converts nothing: hidden too. Its buttons would change nothing.
   await withPerspective(madeUpPerspective({ gdp: false, cpi: false, pop: false }), async () => {
     await show({ fy: defaultYear });
     assert.equal($('show').hidden, true, 'the switch is shown although no way of showing amounts converts anything');
+    assert.equal(copies().length, 0, 'a copy of the switch is drawn although no way of showing amounts converts anything');
     assert.equal(page.state.show, 'dollars');
   });
   // Data for a share of GDP only: offered, with the two ways that convert nothing not pressable. Pressing one changes nothing.
   await withPerspective(madeUpPerspective({ cpi: false, pop: false }), async () => {
     await show({ fy: defaultYear });
     assert.equal($('show').hidden, false);
-    assert.deepEqual(read(), [['dollars', 'Dollars', 'Dollars', 'true', false], ['share', '% of GDP', 'Percent of GDP', 'false', false], ['real', '2031 dollars', '2031 dollars', 'false', true], ['per_person', 'Per person', 'Per person', 'false', true]]);
+    assert.deepEqual(read(), [['dollars', 'Dollars', 'Dollars of each year', 'true', false], ['share', '% of GDP', 'Percent of GDP', 'false', false], ['real', '2031 dollars', '2031 dollars', 'false', true], ['per_person', 'Per person', 'Per person', 'false', true]]);
     for (const i of [2, 3]) { await press(i); assert.equal(page.state.show, 'dollars', `${buttons()[i].dataset.show} could be pressed`); }
     assert.deepEqual(read().map((b) => b[3]), ['true', 'false', 'false', 'false']);
-    assert.match(footer(), / Amounts are in dollars of each year unless Show amounts as says otherwise\. /);
+    assert.deepEqual(modesOnAbout(), ['Dollars', '% of GDP', '2031 dollars', 'Per person']);
   });
   // Everything converts: a press moves the switch and is kept; the map's own switch does not move; an open pop-up closes.
   await withPerspective(madeUpPerspective(), async () => {
     await show({ fy: defaultYear });
-    assert.deepEqual(read(), [['dollars', 'Dollars', 'Dollars', 'true', false], ['share', '% of GDP', 'Percent of GDP', 'false', false], ['real', '2031 dollars', '2031 dollars', 'false', false], ['per_person', 'Per person', 'Per person', 'false', false]]);
+    assert.deepEqual(read(), [['dollars', 'Dollars', 'Dollars of each year', 'true', false], ['share', '% of GDP', 'Percent of GDP', 'false', false], ['real', '2031 dollars', '2031 dollars', 'false', false], ['per_person', 'Per person', 'Per person', 'false', false]]);
     const mapBefore = switches.filter((el) => 'mode' in el.dataset).map((el) => el.attrs['aria-pressed']);
     $('kpis').children[0].fire('click');
     await press(2);
@@ -1233,7 +1937,7 @@ test('the switch "Show amounts as": offered only when a way of showing amounts o
     // Under 760 pixels the words are shorter, and a screen reader is still given the full words.
     setScreen(390);
     await show({ fy: defaultYear });
-    assert.deepEqual(read().map((b) => b.slice(1, 3)), [['Dollars', 'Dollars'], ['% GDP', 'Percent of GDP'], ['2031 $', '2031 dollars'], ['Per person', 'Per person']]);
+    assert.deepEqual(read().map((b) => b.slice(1, 3)), [['Dollars', 'Dollars of each year'], ['% GDP', 'Percent of GDP'], ['2031 $', '2031 dollars'], ['Per person', 'Per person']]);
   });
   // The reader's choice stops converting (here the data no longer has a price index): the page goes back to dollars.
   await withPerspective(madeUpPerspective(), async () => {
@@ -1268,7 +1972,7 @@ test('the chart of the gap with a year that cannot be converted, and with its tw
       assert.deepEqual([lines.pieces, lines.out.length - projectedDrawn()], [[2, 2], finished.length - 1], `the lines are not broken at ${gap}`);
       assert.ok(text($('timecap')).includes(` ${gap} is not drawn: a share of GDP is given once BEA has published all four quarters of the fiscal year. For ${gap} it has published 1 of 4.`), text($('timecap')));
       // Pointing at the year left out gives it in dollars, and why.
-      $('trend').children.at(-1).fire('pointermove', { clientX: Number($('trend').find((el) => el.tag === 'text' && text(el) === String(gap))[0]?.attrs.x ?? 0), clientY: 100 });
+      trendHit().fire('pointermove', { clientX: Number($('trend').find((el) => el.tag === 'text' && text(el) === String(gap))[0]?.attrs.x ?? 0), clientY: 100 });
       const problems = [];
       checkChart('made up, a year left out and the ends close', problems);
       none(problems, 'the chart of the gap');
@@ -1278,32 +1982,128 @@ test('the chart of the gap with a year that cannot be converted, and with its tw
   });
 });
 
-test('the footer names the sources of what the page shows, and no source the page does not draw on', async () => {
-  const USES = { bulletin: 'Treasury Bulletin', rates: 'Average Interest Rates', census_population: 'population estimates', bea: 'Bureau of Economic Analysis', bls: 'Bureau of Labor Statistics', omb: 'Office of Management and Budget', cbo: 'Congressional Budget Office' };
-  const check = (where) => {
-    const words = text($('footer'));
-    assert.match(words, /^Sources: the U\.S\. Treasury \(Monthly Treasury Statement, Debt to the Penny(, Treasury Bulletin)?(, Average Interest Rates on U\.S\. Treasury Securities)?\), USAspending\.gov, (and )?the U\.S\. Census Bureau \(state government finances( and population estimates)?\)/, where);
-    for (const [key, name] of Object.entries(USES)) assert.equal(words.includes(name), page.uses.has(key) || page.flowUses.has(key), `${where}: the footer ${words.includes(name) ? 'names' : 'does not name'} ${name}`);
-    assert.match(words, /OpenGov is independent and not affiliated with the U\.S\. government\.$/, where);
+test('the sources line: on each tab, exactly the sources that tab drew on, each a pill with its full words; none on About; the way to About and "not affiliated" on every tab', async () => {
+  const NAMES = { Treasury: ['treasury', 'bulletin', 'rates'], OMB: ['omb'], CBO: ['cbo'], BEA: ['bea'], BLS: ['bls'], Census: ['census', 'census_population', 'census_series'], 'Fed Board': ['fed'], FHFA: ['fhfa'], 'USAspending.gov': ['usaspending'] };
+  const drew = (tab) => new Set([...page.uses.get(tab), ...(tab === 'overview' ? page.flowUses : [])]);
+  const check = async (tab, where) => {
+    const pills = await sourcesOn(tab), on = drew(tab);
+    assert.deepEqual(pills.map(([name]) => name), Object.keys(NAMES).filter((name) => NAMES[name].some((k) => on.has(k))), `${where}: the pills of the ${tab} tab`);
+    const words = Object.fromEntries(pills);
+    // On Charts a pill names the publisher alone: its series are many, and each pop-up names its own.
+    if (tab === 'charts') {
+      for (const [name, full] of pills.filter(([name]) => !['OMB', 'CBO'].includes(name))) assert.doesNotMatch(full, /\(/, `${where}: the ${name} pill on Charts says “${full}”`);
+      if (words.Census) assert.equal(words.Census, 'the U.S. Census Bureau', where);
+    } else {
+      if (words.Treasury) assert.equal(words.Treasury, `the U.S. Treasury (Monthly Treasury Statement, Debt to the Penny${on.has('bulletin') ? ', Treasury Bulletin' : ''}${on.has('rates') ? ', Average Interest Rates on U.S. Treasury Securities' : ''})`, where);
+      if (words.Census) assert.equal(words.Census, `the U.S. Census Bureau (${[on.has('census') ? 'state government finances' : null, on.has('census_population') ? 'population estimates' : null].filter(Boolean).join(' and ')})`, where);
+    }
+    // The way to About and the independence line are the footer's own markup, the same on every tab, and never hidden.
+    assert.deepEqual([$('footer').hidden, $('footer-about').hidden, $('footer-own').hidden, $('footer-about').attrs.href], [false, false, false, '#/about'], where);
     assert.deepEqual(slips($('footer')), [], where);
   };
-  await show({ fy: defaultYear });
-  check('as the data stands');
-  const debtPart = page.SECTIONS.debt, kept = { ...debtPart };
   try {
-    // Made up: a section that draws on OMB's tables and CBO's projections.
-    Object.assign(debtPart, { has: () => true, draw: async () => { page.uses.add('omb'); page.uses.add('cbo'); return true; } });
     await show({ fy: defaultYear });
-    check('with a section that draws on OMB and CBO');
-    assert.match(text($('footer')), /the Office of Management and Budget \(the Budget and its Historical Tables\), and the Congressional Budget Office \(projections\)\./);
-    // The Census Bureau is named once, with both of the things it supplies.
-    Object.assign(debtPart, { draw: async () => { page.uses.add('census_population'); return true; } });
+    for (const t of TABS.filter((x) => offered(x.key) && x.key !== 'about')) await check(t.key, 'as the data stands');
+    // What each tab draws on, as the data stands: Treasury's statements everywhere but States, whose awards are USAspending.gov's.
+    if (offered('trust-funds')) assert.deepEqual((await sourcesOn('trust-funds')).map(([name]) => name), ['Treasury']);
+    if (offered('outlook')) assert.ok((await sourcesOn('outlook')).some(([name]) => name === 'CBO'), 'the outlook does not name CBO');
+    if (offered('states')) assert.deepEqual((await sourcesOn('states')).map(([name]) => name), ['USAspending.gov']);
+    assert.ok((await sourcesOn('overview')).some(([name]) => name === 'Treasury'));
+    // About lists every source itself: no line of pills there.
+    await sourcesOn('about');
+    assert.equal($('footer-src').hidden, true);
+    // Made up: the debt section draws on OMB's tables and CBO's projections. The Debt tab names them, and no other tab takes them.
+    const debtPart = page.SECTIONS.debt, kept = { ...debtPart };
+    try {
+      Object.assign(debtPart, { has: () => true, draw: async () => { page.uses.get('debt').add('omb'); page.uses.get('debt').add('cbo'); return true; } });
+      await show({ fy: defaultYear });
+      await check('debt', 'with a section that draws on OMB and CBO');
+      assert.deepEqual((await sourcesOn('debt')).map(([name]) => name), ['OMB', 'CBO']);
+      if (offered('trust-funds')) assert.deepEqual((await sourcesOn('trust-funds')).map(([name]) => name), ['Treasury']);
+    } finally { Object.assign(debtPart, kept); }
+    // A state's page with its own budget, per person: the Census Bureau once, with both of the things it supplies.
+    if (offered('states')) {
+      const budgets = index.state_budget_years.length ? file(`state-budgets/${index.state_budget_years.at(-1)}.json`) : null;
+      const st = file(`states/${defaultYear}.json`).states.find((x) => outlineId(x.name) && budgets?.states[x.name] && x.population_estimate > 0);
+      if (st && file(`states/${defaultYear}.json`).population_estimates) {
+        await show({ fy: defaultYear, mode: 'per_person', place: st.name });
+        await check('states', `${st.name}, per person`);
+        assert.deepEqual(Object.fromEntries(await sourcesOn('states')).Census, 'the U.S. Census Bureau (state government finances and population estimates)');
+      }
+    }
+  } finally { await show({ fy: defaultYear, mode: 'total', tab: 'overview' }); }
+});
+
+test('the About tab as drawn: every source of index.json under its role, the checks bar and its counts, the ways of showing amounts, the sections behind a disclosure, and when the data last changed', async () => {
+  try {
+    await show({ fy: defaultYear, tab: 'about' });
+    const m = aboutView(index, page.persp.P, { charts: offered('charts') }), body = $('about-body');
+    assert.deepEqual(body.find((el) => 'data-role' in el.attrs).map((g) => [g.attrs['data-role'], g.find(tag('li')).map((li) => li.attrs['data-source'])]), m.groups.map((g) => [g.role, g.sources.map((x) => x.key)]));
+    for (const li of body.find((el) => 'data-source' in el.attrs)) { const x = index.sources[li.attrs['data-source']]; assert.ok(text(li).startsWith(`${x.publisher} · ${x.title}`), text(li)); }
+    const bar = body.find(withClass('checks'))[0];
+    assert.deepEqual(bar.children.map((i) => Number(/flex:(\d+) /.exec(i.attrs.style)[1])), m.checks.parts.map((x) => x.count));
+    assert.ok(body.find(tag('p')).some((p) => text(p) === m.checks.parts.map((x) => `${x.count.toLocaleString('en-US')} ${x.status}`).join(' · ')), 'the counts are not under the bar');
+    assert.deepEqual(body.find(tag('dt')).map(text), m.modes.map((x) => x.label));
+    assert.deepEqual(body.find(tag('details')).map((d) => [d.attrs.id, text(d.find(tag('summary'))[0])]), m.details.map((d) => [`about-${d.id}`, d.title]));
+    assert.ok(body.find(tag('p')).some((p) => text(p) === `Data last changed ${m.changed} · Code and data on GitHub ↗`));
+    assert.deepEqual(slips(body), []);
+    assert.equal($('footer-src').hidden, true, 'the About tab has a line of sources under it');
+  } finally { await show({ fy: defaultYear }); }
+});
+
+test('the price index is named by where its numbers come from: "through FRED" only while perspective.json says FRED republishes the copy read; with its own publisher\'s copy (republished_by null), no text on any tab or in any pop-up names FRED as where a number came from', async () => {
+  const sources = index.sources;
+  // A Charts series links its FRED id for reference only ("Also on FRED as UNRATE ↗"), and says whose numbers OpenGov takes: that names FRED, not as a source.
+  // So does a series' note that says how FRED's copy differs from the publisher's.
+  const reference = (words) => words.replace(/Also on FRED as [\w.]+ ↗/g, '').replace(/[^.]*\bFRED's copy\b[^.]*\./g, '');
+  const fredOn = (el) => /\bFRED\b/.test(reference(text(el)));
+  const seen = async (where) => {
+    const said = [];
+    for (const t of TABS.filter((x) => offered(x.key))) {
+      await show({ fy: defaultYear, tab: t.key });
+      // About lists every source and has a section on FRED: FRED may be named there, under the sources used only to cross-check, and in that section.
+      if (t.key === 'about') {
+        for (const el of $('about-body').find((x) => x.tag === 'li' || x.tag === 'p')) {
+          if (!fredOn(el)) continue;
+          let up = el; while (up && !(up.attrs?.['data-role'] === 'validation' || up.attrs?.id === 'about-fred')) up = up.parent;
+          if (!up) said.push(`${where} About: “${text(el)}”`);
+        }
+      } else {
+        // On Charts, the list's notes are each series' own words from the catalog, which name FRED's copy for reference (spec §8.8): the rest of the tab is checked.
+        const words = reference(t.key === 'charts' ? panelText(t.key).split(text($('ch-list'))).join(' ') : panelText(t.key));
+        if (/\bFRED\b/.test(words)) said.push(`${where} ${t.key}: “${/[^.]*\bFRED\b[^.]*/.exec(words)[0].trim()}”`);
+      }
+      for (const [name, words] of await sourcesOn(t.key)) if (/\bFRED\b/.test(words)) said.push(`${where} ${t.key}: the ${name} pill says “${words}”`);
+    }
+    // In dollars of one year, every headline number's pop-up says what it was converted with.
     await show({ fy: defaultYear });
-    check('with a section that divides by population');
-    assert.match(text($('footer')), /the U\.S\. Census Bureau \(state government finances and population estimates\)(\. |, )/);
-    assert.equal(text($('footer')).split('Census Bureau').length, 2, 'the Census Bureau is named twice');
-  } finally { Object.assign(debtPart, kept); await show({ fy: defaultYear }); }
-  check('as the data stands, again');
+    for (const b of $('kpis').children) { b.fire('click'); if (/\bFRED\b/.test(`${readSheet().converted} ${readSheet().chips.join(' ')}`)) said.push(`${where}: the pop-up of ${text(b.children[0])} says “${readSheet().converted}”`); page.closeSheet(); }
+    return said;
+  };
+  const P = madeUpPerspective();
+  try {
+    // As after the price index is read from BLS itself: perspective.json says so, and index.json lists no FRED copy of it.
+    index.sources = Object.fromEntries(Object.entries(sources).filter(([key]) => key !== 'fred_CPIAUCNS').map(([key, x]) => [key, key === 'bls_cpi' ? { ...x, role: 'context', used_for: 'The price index an amount is converted to the dollars of one year with.' } : x]));
+    await withPerspective({ ...P, sources: { ...P.sources, cpi: { ...P.sources.cpi, source: 'bls_cpi', publisher: 'U.S. Bureau of Labor Statistics', republished_by: null } } }, async () => {
+      page.state.show = 'real';
+      assert.deepEqual(await seen('BLS\'s own copy'), []);
+      // The pop-up still names the publisher and its series.
+      $('kpis').children[0].fire('click');
+      assert.match(readSheet().converted, /CPI-U is the U\.S\. Bureau of Labor Statistics' series CUUR0000SA0, not seasonally adjusted · /);
+      page.closeSheet();
+      assert.deepEqual(Object.fromEntries(await sourcesOn('overview')).BLS, 'the Bureau of Labor Statistics (consumer prices)');
+    });
+    index.sources = sources;
+    // A file written before `republished_by` existed: FRED is named by its source key, and the words say so.
+    await withPerspective({ ...P, sources: { ...P.sources, cpi: { ...P.sources.cpi, source: 'fred_CPIAUCNS', url: 'https://example.invalid/fred.csv' } } }, async () => {
+      page.state.show = 'real';
+      await show({ fy: defaultYear });
+      $('kpis').children[0].fire('click');
+      assert.match(readSheet().converted, /CPI-U is the U\.S\. Bureau of Labor Statistics' series CUUR0000SA0, not seasonally adjusted, as FRED republishes it \(series CPIAUCNS\) · /);
+      page.closeSheet();
+      assert.deepEqual(Object.fromEntries(await sourcesOn('overview')).BLS, 'the Bureau of Labor Statistics, through FRED (consumer prices)');
+    });
+  } finally { index.sources = sources; page.state.show = 'dollars'; await show({ fy: defaultYear }); }
 });
 
 // ---- 2b''. Since 1940: the range of the chart of the gap, the list of years before 2015, and their cards -----------
@@ -1366,7 +2166,7 @@ test('the two ranges and the list of years before 2015: offered with history.jso
     assert.deepEqual(pressedRange(), [['2015', 'Since 2015', 'true'], ['1940', 'Since 1940', 'false']]);
     assert.equal(text($('history-year-k')), `Look at a year before ${first}`);
     // Every year before Treasury's statements, newest first, after a first line that chooses nothing: each reachable by keyboard.
-    assert.deepEqual($('history-year').children.map((o) => [o.attrs.value, text(o)]), [['', 'Choose a year'], ...cardYears(H).reverse().map((fy) => [String(fy), String(fy)])]);
+    assert.deepEqual($('history-year').children.map((o) => [o.attrs.value, text(o)]), [['', `Year before ${first}…`], ...cardYears(H).reverse().map((fy) => [String(fy), String(fy)])]);
     // A press on Since 1940 draws every year since 1940, and is kept when the year changes; an open pop-up closes.
     $('kpis').children[0].fire('click');
     rangeButtons()[1].fire('click');
@@ -1379,12 +2179,12 @@ test('the two ranges and the list of years before 2015: offered with history.jso
     // Pointing at a year before 2015 and clicking opens its card; at 2015 or later it shows that year, at the top of the page.
     const at = (fy) => chartLines().out[H.years.findIndex((y) => y.fiscal_year === fy)].x;
     const early = cardYears(H)[Math.floor(cardYears(H).length / 2)];
-    $('trend').children.at(-1).fire('click', { clientX: at(early) });
+    trendHit().fire('click', { clientX: at(early) });
     await turn(); await turn();
     await checkCard(early, `the card of ${early}, from the chart`, problems);
     page.closeSheet();
     const later = years.find((fy) => fy >= first && fy !== page.state.fy && file(`fiscal-years/${fy}.json`).complete);
-    $('trend').children.at(-1).fire('click', { clientX: at(later) });
+    trendHit().fire('click', { clientX: at(later) });
     await turn();
     assert.equal(page.state.fy, later);
     // From the list: each year's card, in every way of showing amounts, with the list back on its first line.
@@ -1412,31 +2212,29 @@ test('the two ranges and the list of years before 2015: offered with history.jso
   none(problems, 'a card does not show what the view gives');
 });
 
-test('"Since 1940" in the jump row: the chart starts in 1940 and amounts are shown as a share of GDP, where the page can show them so', async (t) => {
+test('the address #/overview?range=1940 draws the gap since 1940 and leaves how amounts are shown alone; so does the old anchor #history, which also scrolls to the chart', async (t) => {
   if (!hasHistory(historyFile())) return t.skip('there is no history.json with years before Treasury\'s');
   try {
     await show({ fy: defaultYear });
-    const link = $('jumps').children.find((a) => a.attrs.href === '#history');
-    assert.ok(link, 'the jump row has no link to the chart since 1940');
-    assert.equal(text(link), 'Since 1940');
-    let stopped = false;
-    link.fire('click', { preventDefault: () => { stopped = true; } });
-    await turn(); await turn();
-    assert.deepEqual([page.state.range, page.state.show], ['1940', page.persp.on.share ? 'share' : 'dollars']);
-    assert.ok(stopped, 'the link also jumped before the page was drawn again');
+    const n = browser.at;
+    history.go(`#/overview?fy=${defaultYear}&range=1940`);
+    await idle(6);
+    assert.deepEqual([page.state.range, page.state.show, location.hash], ['1940', 'dollars', `#/overview?fy=${defaultYear}&range=1940`]);
     assert.equal(chartLines().out.length - projectedDrawn(), historyFile().years.length);
-    // Without perspective data the chart starts in 1940 and amounts stay in dollars.
-    page.state.range = '2015';
-    await withPerspective(null, async () => {
-      await show({ fy: defaultYear });
-      $('jumps').children.find((a) => a.attrs.href === '#history').fire('click');
-      await turn(); await turn();
-      assert.deepEqual([page.state.range, page.state.show], ['1940', 'dollars']);
-    });
-  } finally { page.state.range = '2015'; page.state.show = 'dollars'; await show({ fy: defaultYear }); }
+    // The old anchor, while amounts are shown another way: the range changes and nothing else, the address takes its new form, and the chart is scrolled to.
+    page.state.range = '2015'; page.state.show = page.persp.on.share ? 'share' : 'dollars';
+    await show({ fy: defaultYear });
+    let scrolled = 0;
+    $('history').scrollIntoView = () => { scrolled++; };
+    history.go('#history');
+    await idle(6);
+    assert.deepEqual([page.state.range, page.state.show, page.state.tab, scrolled], ['1940', page.persp.on.share ? 'share' : 'dollars', 'overview', 1]);
+    assert.equal(location.hash, formatRoute(page.state, index));
+    assert.equal(browser.at, n + 2, 'an address followed is one step in the history');
+  } finally { delete $('history').scrollIntoView; page.state.range = '2015'; page.state.show = 'dollars'; await show({ fy: defaultYear }); }
 });
 
-test('without history.json: no ranges, no list of years, no "Since 1940" link, no chart at the end of the debt and interest sections, and the footer does not name OMB', async () => {
+test('without history.json: no ranges, no list of years, no chart at the end of the debt and interest sections, and the sources line does not name OMB', async () => {
   const files = index.files;
   try {
     // The President's request is OMB's too: without it as well, nothing on the page is OMB's.
@@ -1445,10 +2243,9 @@ test('without history.json: no ranges, no list of years, no "Since 1940" link, n
     await show({ fy: defaultYear });
     assert.equal($('history-controls').hidden, true);
     assert.equal(page.state.range, '2015');
-    assert.ok(!jumpLinks().some(([href]) => href === '#history'), 'the jump row links the chart since 1940');
     assert.equal(chartLines().out.length - projectedDrawn(), finished.length);
     for (const id of ['debt-body', 'interest-body']) assert.equal($(id).find(withClass('sincechart')).length, 0, `#${id} has a chart since 1940`);
-    assert.ok(!text($('footer')).includes('Office of Management and Budget'), 'the footer names OMB');
+    assert.ok(!(await sourceWords('overview')).includes('Office of Management and Budget'), 'the sources line names OMB');
     const problems = [];
     await checkDebt(defaultYear, 'without history.json', problems);
     await checkInterest(defaultYear, 'without history.json', problems);
@@ -1456,13 +2253,13 @@ test('without history.json: no ranges, no list of years, no "Since 1940" link, n
   } finally { index.files = files; page.state.range = '2015'; await show({ fy: defaultYear }); }
   // With it, the footer names OMB: the page offers OMB's cards of the years before 2015, even with no section drawn and the chart since 2015.
   if (!hasHistory(historyFile())) return;
-  assert.ok(text($('footer')).includes('the Office of Management and Budget (the Budget and its Historical Tables)'), 'with history.json the footer does not name OMB');
+  assert.ok((await sourceWords('overview')).includes('the Office of Management and Budget (the Budget and its Historical Tables)'), 'with history.json the sources line does not name OMB');
   const kept = Object.fromEntries(Object.entries(page.SECTIONS).map(([id, part]) => [id, { ...part }]));
   try {
     for (const part of Object.values(page.SECTIONS)) part.draw = async () => false;
     await show({ fy: defaultYear });
     assert.equal($('history-controls').hidden, false);
-    assert.ok(text($('footer')).includes('Office of Management and Budget'), 'the list of OMB\'s years is offered and the footer does not name OMB');
+    assert.ok((await sourceWords('overview')).includes('Office of Management and Budget'), 'the list of OMB\'s years is offered and the sources line does not name OMB');
   } finally { for (const [id, part] of Object.entries(kept)) Object.assign(page.SECTIONS[id], part); await show({ fy: defaultYear }); }
 });
 
@@ -1537,23 +2334,63 @@ const wordsOf = (parts) => parts.map((p) => (typeof p === 'string' ? p : p.text)
 const rowsOf = (b) => (b.kind === 'split' ? b.parts.map((p) => [p.label, p.text])
   : b.kind === 'list' ? [...b.items.map((x) => [x.label, x.text]), ...(b.more ? [[b.more.label, b.more.text]] : []), ...(b.then ? rowsOf(b.then) : [])]
   : [...b.steps, b.end].map((x) => [x.sign, x.label, x.text]));
+/** The note a trigger (an ⓘ or a tag) opens, found in `root` by its id. */
+const noteFor = (root, b) => root.find((n) => n.attrs.id === b.attrs['aria-controls'])[0] ?? null;
+/** A tag's words as the reader sees them: its own text, without its small "i". */
+const tagWords = (b) => b.children.filter((c) => c instanceof Text).map((c) => c.data).join('');
+/** Every tag in `root`, in the order drawn: [rule, words, its note's words, whether its note is hidden]; and the same of a view's tags. */
+const tagsDrawn = (root) => root.find(withClass('tag')).map((b) => [b.attrs['data-rule'], tagWords(b), text(noteFor(root, b)), noteFor(root, b)?.hidden]);
+const tagsWanted = (tags) => tags.filter(Boolean).map((t) => [t.rule, t.words, bodyText(t.body), page.state.notes !== 'open']);
+/** Every ⓘ in `root`, in the order drawn: [its name, its note's words, whether its note is hidden]. */
+const infosDrawn = (root) => root.find((b) => b.tag === 'button' && withClass('i')(b)).map((b) => [b.attrs['aria-label'], text(noteFor(root, b)), noteFor(root, b)?.hidden]);
+/** The buttons that open a pop-up: every button but an ⓘ, a tag, a note's × and a copy of the switch. */
+const amountButtons = (root) => root.find((b) => b.tag === 'button' && !['i', 'tag', 'info-x'].some((c) => withClass(c)(b)) && !('data-mini' in b.attrs));
+/** A heading's words: its title, its day or months, and its amount, without its ⓘ. */
+const headingWords = (h3) => h3.children.filter((c) => !withClass('i')(c)).map(text);
+/** The tag "In dollars" at the top of a section, as the view gives it in the way amounts are shown now. */
+const keptOf = (id, chart) => dollarsOnlyTag(id, page.state.show, { chart: Boolean(chart) });
 /**
- * The debt section as drawn for the year on show, against the view of the saved data: whether it is drawn, the lead, each
- * block's heading (title, day, amount), its rows and its note, the sentences after Table 6's steps, and the pop-up behind
- * every amount, opened one by one in the order they are drawn. Returns how many pop-ups were opened.
+ * The bar and legend of a chart since 1940 on the Debt or Interest tab, against its view: the copy of "Show amounts as"
+ * (offered where Overview's is, the way shown pressed, a way that converts nothing not pressable), the ⓘ whose note is the
+ * caption, the way to Charts (shown while the site offers that tab), and the legend (whose amounts the line is).
+ */
+function checkSinceBar(body, m, series, where, problems) {
+  const block = body.find(withClass('since'))[0];
+  if (Boolean(block) !== Boolean(m)) { problems.push(`${where}: the chart's bar is ${block ? 'drawn without its view' : 'not drawn'}`); return; }
+  if (!block) return;
+  const mini = block.find(withClass('show-mini'))[0];
+  const offered = MODES.some((x) => x !== 'dollars' && page.persp.on[x]);
+  same(problems, where, 'the copy of the switch', mini ? mini.children.map((b) => [b.attrs['data-mini'], text(b), b.attrs['aria-pressed'], 'disabled' in b.attrs, b.attrs['aria-label']]) : null,
+    offered ? MODES.map((x) => [x, modeLabel(x, page.persp.P)[1], String(page.state.show === x), !page.persp.on[x], modeLabel(x, page.persp.P)[2]]) : null);
+  same(problems, where, 'the chart\'s ⓘ', infosDrawn(block), [['About: this chart', m.caption, page.state.notes !== 'open']]);
+  const link = block.find((el) => el.tag === 'a' && withClass('charts-link')(el))[0];
+  same(problems, where, 'the way to Charts', link ? [text(link), link.hidden, link.attrs.href] : null, ['Open in Charts →', tabLink('charts').hidden, formatRoute({ tab: 'charts', s: [series], show: page.state.show, from: String(m.rows[0].fiscal_year), cbo: '1' }, index)]);
+  same(problems, where, 'the legend', block.find(withClass('legend'))[0]?.children.filter((c) => c.tag === 'span').map(text), m.legend.map((l) => l.label));
+}
+
+/**
+ * The debt section as drawn for the year on show, against the view of the saved data: whether it is drawn, each block's
+ * heading (title, day, amount) and its ⓘ, its rows, every tag with its note, the rows after Table 6's steps, the chart
+ * since 1940 and its bar, and the pop-up behind every amount, opened one by one in the order they are drawn. Returns how
+ * many pop-ups were opened.
  */
 async function checkDebt(fy, where, problems) {
   const model = debtOf(fy), body = $('debt-body'), chart = debtChartModel(page.hist.H, file(`fiscal-years/${fy}.json`), page.state.show, page.persp.P, cboOf());
   same(problems, where, 'whether the debt section is drawn', !$('debt').hidden, Boolean(model));
   if (!model) return 0;
   const blocks = model.blocks.flatMap((b) => [b, b.then].filter(Boolean));
-  same(problems, where, 'the lead', text(body.find(withClass('lead'))[0]), wordsOf(model.lead));
-  same(problems, where, 'the headings', body.find(tag('h3')).map((h3) => h3.children.map(text)), [...blocks.map((b) => [b.title, ...(b.when ? [b.when] : []), ...(b.head ? [b.head.text] : [])]), ...(chart ? [[chart.title, chart.when]] : [])]);
+  // No lead sentence: the split of total debt leads.
+  same(problems, where, 'a lead', body.find(withClass('lead')).length, 0);
+  same(problems, where, 'the headings', body.find(tag('h3')).map(headingWords), [...blocks.map((b) => [b.title, ...(b.when ? [b.when] : []), ...(b.head ? [b.head.text] : [])]), ...(chart ? [[chart.title, chart.when]] : [])]);
+  same(problems, where, 'the ⓘ at the headings', infosDrawn(body), [...blocks.filter((b) => b.background).map((b) => [`About: ${b.title}`, b.background, page.state.notes !== 'open']), ...(chart ? [['About: this chart', chart.caption, page.state.notes !== 'open']] : [])]);
   same(problems, where, 'the rows', body.find((el) => el.tag === 'button' && withClass('row')(el)).map((b) => b.children.filter((c) => (c.tag === 'span' && !withClass('track')(c)) || c.tag === 'b').map(text)), model.blocks.flatMap(rowsOf));
-  same(problems, where, 'the notes', body.find(withClass('note')).map(text), [...blocks.map((b) => b.note).filter(Boolean), ...(chart ? [chart.caption] : [])]);
+  same(problems, where, 'the tags', tagsDrawn(body), tagsWanted([keptOf('debt', chart), ...tagsIn(model).map(([, t]) => t), ...(chart ? [chart.legendTag, ...chart.tags] : [])]));
+  const bridge = model.blocks.find((b) => b.kind === 'bridge');
+  same(problems, where, 'the rows after the steps', body.find(withClass('after-row')).map((r) => r.children.filter((c) => c.tag === 'span' && !withClass('tags')(c) || withClass('amt')(c)).map(text)), (bridge?.after ?? []).map((a) => ['', a.label, a.text]));
+  same(problems, where, 'the sentences', body.find(withClass('say')).map(text), []);
   await checkSince(body, chart, `${where} / the chart since 1940`, problems);
-  same(problems, where, 'the sentences after the steps', body.find(withClass('say')).map(text), model.blocks.filter((b) => b.kind === 'bridge').flatMap((b) => b.sentences.map(wordsOf)));
-  const buttons = body.find(tag('button')), sheets = sheetsIn(model);
+  checkSinceBar(body, chart, 'debt.public_budget', `${where} / the chart since 1940`, problems);
+  const buttons = amountButtons(body), sheets = sheetsIn(model);
   if (buttons.length !== sheets.length) { problems.push(`${where}: ${buttons.length} amounts open a pop-up, the view has ${sheets.length}`); return 0; }
   buttons.forEach((b, i) => {
     page.closeSheet();
@@ -1565,46 +2402,69 @@ async function checkDebt(fy, where, problems) {
   return buttons.length;
 }
 
-test('the debt section, in every year: the lead, headings, rows, notes and sentences are the view\'s, and every amount opens its pop-up', async () => {
+test('the debt section, in every year: the headings and their ⓘ, rows, tags and the rows after the steps are the view\'s, and every amount opens its pop-up', async () => {
   const problems = [];
   let opened = 0;
   for (const fy of years) {
-    await show({ fy });
+    await show({ fy, tab: 'debt' });
     opened += await checkDebt(fy, `${fy}`, problems);
     // The pop-up behind "Borrowed" links the section where it names Table 6, and the section is there.
     $('kpis').children[1].fire('click');
     const links = $('sheet').children.filter(withClass('desc')).flatMap((p) => p.find(tag('a'))).map((a) => a.attrs.href);
-    if (links.includes('#debt') && $('debt').hidden) problems.push(`${fy}: "Borrowed" links the debt section, which is not drawn`);
+    if (links.some((l) => l.startsWith('#/debt')) && $('debt').hidden) problems.push(`${fy}: "Borrowed" links the Debt tab, which has nothing for the year`);
+    if (links.some((l) => l.startsWith('#/debt') && l !== `#/debt?fy=${fy}`)) problems.push(`${fy}: "Borrowed" links the Debt tab of another year: ${links}`);
     page.closeSheet();
   }
   assert.ok(opened > 0 || !years.some((fy) => debtOf(fy)), 'the saved data has a debt split and no pop-up of the debt section was opened');
   none(problems, 'the debt section does not print what the view gives');
-  // A link in a pop-up to a section of the page closes the pop-up, so the section is not under it.
+  // A link in a pop-up to a tab closes the pop-up and opens the tab, for the same year, at its heading.
+  await show({ fy: defaultYear });
   $('kpis').children[1].fire('click');
-  $('sheet').fire('click', { target: { closest: (selector) => (selector === 'a[href^="#"]' ? {} : null) } });
-  assert.equal(readSheet().open, false, 'a link to a section left the pop-up open');
+  let stopped = false;
+  $('sheet').fire('click', { target: { closest: (selector) => (selector === 'a[href^="#"]' ? { getAttribute: (k) => (k === 'href' ? '#/debt' : null) } : null) }, preventDefault: () => { stopped = true; } });
+  await idle();
+  assert.deepEqual([readSheet().open, page.state.tab, page.state.fy, stopped, document.activeElement], [false, offered('debt') ? 'debt' : 'overview', defaultYear, offered('debt'), offered('debt') ? $('h-debt') : document.activeElement], 'a link to a tab');
   $('kpis').children[1].fire('click');
   $('sheet').fire('click', { target: { closest: () => null } });
   assert.equal(readSheet().open, true, 'a click inside a pop-up that is not on such a link closed it');
   page.closeSheet();
+  // The pop-up of another year's gap, opened from the chart's widest label, links that year's Debt tab, and its link opens
+  // that year, as a step Back undoes; not the year on show.
+  if (!offered('debt')) return;
+  const target = (href) => ({ closest: (selector) => (selector === 'a[href^="#"]' ? { getAttribute: (k) => (k === 'href' ? href : null) } : null) });
+  await show({ fy: defaultYear });
+  const widest = $('trend').find(withClass('widest'))[0], wfy = inMode().trend.widest?.fiscal_year;
+  if (!widest || !wfy || wfy === defaultYear || !years.includes(wfy)) return;
+  widest.fire('click');
+  await idle();
+  const link = $('sheet').children.filter(withClass('desc')).flatMap((p) => p.find(tag('a')))[0];
+  assert.equal(link?.attrs.href, `#/debt?fy=${wfy}`, 'the widest gap\'s pop-up does not link its own year\'s Debt tab');
+  const at = browser.at;
+  $('sheet').fire('click', { target: target(link.attrs.href), preventDefault() {} });
+  await idle(6);
+  assert.deepEqual([readSheet().open, page.state.tab, page.state.fy, location.hash, browser.at, document.activeElement], [false, 'debt', wfy, formatRoute({ ...page.state, tab: 'debt', fy: wfy }, index), at + 1, $('h-debt')], 'the link of another year\'s pop-up');
+  history.back();
+  await idle(6);
+  assert.deepEqual([page.state.tab, page.state.fy], ['overview', defaultYear]);
+  await show({ fy: defaultYear });
 });
 
-test('the debt section without the file of who holds the debt: drawn without that list, and the footer does not name the Bulletin', async () => {
+test('the debt section without the file of who holds the debt: drawn without that list, and the sources line does not name the Bulletin', async () => {
   const files = index.files;
   try {
     index.files = { ...files, debt_holders: null };
     const problems = [];
     for (const fy of [defaultYear, years.at(-1)]) {
-      await show({ fy });
+      await show({ fy, tab: 'debt' });
       await checkDebt(fy, `${fy} without holders`, problems);
       if ($('debt-body').find(tag('h3')).some((h3) => /^Who holds/.test(text(h3)))) problems.push(`${fy}: a list of holders is drawn without its file`);
-      if (text($('footer')).includes('Treasury Bulletin')) problems.push(`${fy}: the footer names the Bulletin`);
+      if ((await sourceWords('debt')).includes('Treasury Bulletin')) problems.push(`${fy}: the sources line names the Bulletin`);
     }
     none(problems, 'the debt section without holders');
-  } finally { index.files = files; await show({ fy: defaultYear }); }
+  } finally { index.files = files; await show({ fy: defaultYear, tab: 'debt' }); }
   // With the file, the footer names the Bulletin where the year on show lists who holds the debt from it.
   const listed = Boolean(debtOf(defaultYear)?.blocks.some((b) => b.id === 'holders'));
-  assert.equal(text($('footer')).includes('Treasury Bulletin'), listed, `the footer ${listed ? 'does not name' : 'names'} the Bulletin`);
+  assert.equal((await sourceWords('debt')).includes('Treasury Bulletin'), listed, `the sources line of the Debt tab ${listed ? 'does not name' : 'names'} the Bulletin`);
   assert.ok(listed || !fileOf(index, 'debt_holders') || !holdersFile().quarters.some((q) => q.detail || q.end_of_month === `${defaultYear}-09-30`), 'the file of holders has a quarter for the default year and no list is drawn');
 });
 
@@ -1624,15 +2484,21 @@ async function checkInterest(fy, where, problems, model = interestOf(fy), year =
   const body = $('interest-body'), chart = interestChartModel(page.hist.H, year, page.state.show, page.persp.P, cboOf());
   same(problems, where, 'whether the interest section is drawn', !$('interest').hidden, Boolean(model));
   if (!model) return 0;
-  same(problems, where, 'the lead', text(body.find(withClass('lead'))[0]), model.lead ? model.lead.map(wordsOf).join(' ') : null);
+  // The tiles: each amount, its words, and the bars, as the view gives them.
+  same(problems, where, 'a lead', body.find(withClass('lead')).length, 0);
+  same(problems, where, 'the tiles', body.find(withClass('tile')).map((t) => [text(t.find(withClass('big'))[0] ?? null), text(t.find(withClass('tw'))[0]), text(t.children.find(tag('small')) ?? null), t.find(withClass('sharebar'))[0]?.children[0].attrs.style ?? null, t.find(withClass('row')).map((r) => [text(r.children.find(tag('span'))), text(r.children.find(tag('b')))])]),
+    (model.tiles ?? []).map((t) => [t.amount?.text ?? null, wordsOf([t.words].flat()), t.when ?? null, t.key === 'share' ? `width:${t.share * 100}%` : null, (t.bars ?? []).map((x) => [x.label, x.text])]));
   const blocks = [model.bridge, model.rates, chart].filter(Boolean);
-  same(problems, where, 'the headings', body.find(tag('h3')).map((h3) => h3.children.map(text)), blocks.map((b) => [b.title, b.when]));
-  same(problems, where, 'the steps', body.find((el) => el.tag === 'button' && withClass('row')(el)).map((b) => b.children.filter((c) => (c.tag === 'span' && !withClass('track')(c)) || c.tag === 'b').map(text)), model.bridge ? rowsOf(model.bridge) : []);
-  same(problems, where, 'the notes', body.find(withClass('note')).map(text), [model.bridge?.note, model.missing, model.rates?.note, chart?.caption].filter(Boolean));
+  same(problems, where, 'the headings', body.find(tag('h3')).map(headingWords), blocks.map((b) => [b.title, b.when]));
+  same(problems, where, 'the ⓘ at the headings', infosDrawn(body), [...(model.bridge ? [[`About: ${model.bridge.title}`, model.bridge.background, page.state.notes !== 'open']] : []), ...(chart ? [['About: this chart', chart.caption, page.state.notes !== 'open']] : [])]);
+  same(problems, where, 'the steps', body.find((el) => el.tag === 'button' && withClass('row')(el) && !el.parent?.parent?.cls.includes('tile')).map((b) => b.children.filter((c) => (c.tag === 'span' && !withClass('track')(c)) || c.tag === 'b').map(text)), model.bridge ? rowsOf(model.bridge) : []);
+  same(problems, where, 'the tags', tagsDrawn(body), tagsWanted([keptOf('interest', chart), model.rates?.scope, ...(chart ? [chart.legendTag, ...chart.tags] : [])]));
+  same(problems, where, 'the sentences', body.find(withClass('say')).map(text), [model.missing, model.rates?.missing].filter(Boolean));
   await checkSince(body, chart, `${where} / the chart since 1940`, problems);
-  same(problems, where, 'the sentence under the chart', body.find(withClass('say')).map(text), model.rates ? [wordsOf(model.rates.caption)] : []);
-  same(problems, where, 'the legend', body.find(withClass('legend')).map((el) => el.children.map(text)), model.rates ? [model.rates.lines.map((l) => l.label)] : []);
-  const buttons = body.find(tag('button')), sheets = sheetsOfInterest(model);
+  checkSinceBar(body, chart, 'net_interest', `${where} / the chart since 1940`, problems);
+  // The rate chart's legend: its line of all interest-bearing debt is its tag; then Treasury bills.
+  same(problems, where, 'the legend', body.find(withClass('legend')).filter((el) => !el.parent?.cls.includes('since')).map((el) => el.children.filter((c) => c.tag === 'span').map((sp) => tagWords(sp.find(withClass('tag'))[0] ?? { children: sp.children }))), model.rates ? [model.rates.lines.map((l) => (l.key === 'total' ? model.rates.scope.words : l.label))] : []);
+  const buttons = amountButtons(body), sheets = sheetsOfInterest(model).slice(0, sheetsOfInterest(model).length - (model.rates?.callouts.length ?? 0));
   if (buttons.length !== sheets.length) { problems.push(`${where}: ${buttons.length} amounts open a pop-up, the view has ${sheets.length}`); return 0; }
   buttons.forEach((b, i) => {
     page.closeSheet();
@@ -1651,7 +2517,19 @@ async function checkInterest(fy, where, problems, model = interestOf(fy), year =
     same(problems, where, 'the mark of the month on show', marks.map((x) => x.toFixed(1)), r.mark === null ? [] : [c.x(r.mark).toFixed(1)]);
     // Pointing at a month gives its rates; a click opens its pop-up. Checked at the month on show, the ends, and under each year label.
     svg.rect = { left: 0, top: 0, width: c.width, height: c.height };
-    const hit = svg.children.at(-1);
+    const hit = svg.children.find((el) => el.tag === 'rect' && el.attrs.fill === 'transparent');
+    // The labels on the chart, over everything else: each where the view puts it, a button that opens its month's pop-up, by click or key.
+    const callouts = svg.children.filter(withClass('callout'));
+    same(problems, where, 'the labels on the rate chart', callouts.map((g) => [g.attrs.role, g.attrs.tabindex, text(g.find(tag('text'))[0]), Number(g.find(tag('text'))[0].attrs.x).toFixed(1), Number(g.find(tag('text'))[0].attrs.y).toFixed(1), g.find(tag('text'))[0].attrs['text-anchor'], g.find(withClass('leader')).length]), c.callouts.map((k) => ['button', '0', k.text, k.x.toFixed(1), k.y.toFixed(1), k.anchor, k.leader ? 1 : 0]));
+    if (callouts.length && svg.children.indexOf(callouts[0]) < svg.children.indexOf(hit)) problems.push(`${where}: the labels are under the chart's pointer area`);
+    callouts.forEach((g, k) => {
+      for (const how of [['click', {}], ['keydown', { key: 'Enter' }]]) {
+        page.closeSheet();
+        g.fire(...how);
+        same(problems, `${where} / ${c.callouts[k].text}`, 'the pop-up', readSheet(), sheetFor(c.callouts[k].sheet));
+      }
+    });
+    page.closeSheet();
     const probe = [...new Set([r.mark, 0, r.months.length - 1, ...c.labels.map((l) => c.at(l.x))].filter((i) => i !== null))];
     for (const i of probe) {
       hit.fire('pointermove', { clientX: c.x(i), clientY: 50 });
@@ -1667,26 +2545,26 @@ async function checkInterest(fy, where, problems, model = interestOf(fy), year =
   return buttons.length;
 }
 
-test('the interest section, in every year: the lead, steps, notes, chart and sentence are the view\'s, and every amount and every month opens its pop-up', async () => {
+test('the interest section, in every year: the tiles, steps, tags, charts and the labels on the rate chart are the view\'s, and every amount, every label and every month opens its pop-up', async () => {
   const problems = [];
   let opened = 0;
   for (const fy of years) {
-    await show({ fy });
+    await show({ fy, tab: 'interest' });
     opened += await checkInterest(fy, `${fy}`, problems);
-    if (!$('interest').hidden && !jumpLinks().some(([href]) => href === '#interest')) problems.push(`${fy}: the interest section is drawn and the jump row does not link it`);
+    if (!$('interest').hidden && !offered('interest')) problems.push(`${fy}: the interest section is drawn and its tab is not offered`);
   }
   assert.ok(opened > 0 || !years.some((fy) => interestOf(fy)), 'the saved data has interest and no pop-up of the interest section was opened');
   none(problems, 'the interest section does not print what the view gives');
   // On a phone the chart is drawn to the column's width.
   try {
     setScreen(390);
-    await show({ fy: defaultYear });
+    await show({ fy: defaultYear, tab: 'interest' });
     const probs = [];
     await checkInterest(defaultYear, `${defaultYear} at 390`, probs);
     none(probs, 'the interest section at 390 pixels');
     const svg = $('interest-body').find(withClass('ratechart'))[0];
     if (svg) assert.ok(Number(svg.attrs.viewBox.split(' ')[2]) <= 390 - 2 * 16, 'the rate chart is wider than the column at 390 pixels');
-  } finally { setScreen(1440); await show({ fy: defaultYear }); }
+  } finally { setScreen(1440); await show({ fy: defaultYear, tab: 'interest' }); }
 });
 
 test('the interest section without the file of rates, and in a made-up year missing a line: no chart and no source it does not draw on; no steps, and a sentence in their place', async () => {
@@ -1695,14 +2573,14 @@ test('the interest section without the file of rates, and in a made-up year miss
     index.files = { ...files, interest_rates: null };
     const problems = [];
     for (const fy of [defaultYear, years.at(-1)]) {
-      await show({ fy });
+      await show({ fy, tab: 'interest' });
       await checkInterest(fy, `${fy} without rates`, problems, interestView(file(`fiscal-years/${fy}.json`), null));
       if ($('interest-body').find(withClass('ratechart')).length) problems.push(`${fy}: a rate chart is drawn without its file`);
-      if (text($('footer')).includes('Average Interest Rates')) problems.push(`${fy}: the footer names the average interest rates`);
+      if ((await sourceWords('interest')).includes('Average Interest Rates')) problems.push(`${fy}: the sources line names the average interest rates`);
     }
     none(problems, 'the interest section without rates');
-  } finally { index.files = files; await show({ fy: defaultYear }); }
-  assert.ok(!fileOf(index, 'interest_rates') || text($('footer')).includes('Average Interest Rates on U.S. Treasury Securities'), 'with the file of rates the footer does not name them');
+  } finally { index.files = files; await show({ fy: defaultYear, tab: 'interest' }); }
+  assert.ok(!fileOf(index, 'interest_rates') || (await sourceWords('interest')).includes('Average Interest Rates on U.S. Treasury Securities'), 'with the file of rates the sources line does not name them');
   // A year whose statement lacks the trust funds' line: the page draws the lead and the chart, and says why there are no steps.
   const year = structuredClone(file(`fiscal-years/${defaultYear}.json`));
   delete year.figures[TRUST];
@@ -1711,8 +2589,8 @@ test('the interest section without the file of rates, and in a made-up year miss
   await checkInterest(defaultYear, 'made-up year without the trust funds\' line', problems, interestOf(defaultYear, year), year);
   none(problems, 'the interest section of a year missing a line');
   assert.equal($('interest-body').find(withClass('bridge')).length, 0, 'steps are drawn without one of their lines');
-  assert.match(text($('interest-body')), /OpenGov has no figure for interest received by the government's own trust funds in this year's statement, so the steps/);
-  await show({ fy: defaultYear });
+  assert.match(text($('interest-body')), /The steps from gross to net interest are not shown: this year's statement has no figure for the trust funds' interest\./);
+  await show({ fy: defaultYear, tab: 'interest' });
 });
 
 test('at 390 pixels wide nothing is wider than the screen: the diagram and the chart are drawn to its width, and the rows that cannot wrap fit', async () => {
@@ -1727,12 +2605,13 @@ test('at 390 pixels wide nothing is wider than the screen: the diagram and the c
       // The switch on one row: its four buttons, in the stylesheet's narrow font and padding, inside the page's margins.
       const narrow = /@media \(max-width: 760px\) \{[^\n]*\.seg button \{ padding: 5px (\d+)px; font-size: (\d+)px; \}/.exec(css);
       const [pad, size] = [Number(narrow[1]), Number(narrow[2])];
-      const row = switches.filter((el) => 'show' in el.dataset).reduce((t, b) => t + text(b).length * 0.63 * size + 2 * pad, 6);
-      assert.ok(row <= 390 - 2 * 16, `the switch needs about ${row.toFixed(0)} pixels`);
-      // Each headline number, at its widest line in the stylesheet's narrow sizes, fits the screen; the row of three wraps (below) where they do not fit side by side.
+      // Its ⓘ beside it, 12 pixels on and 18 across.
+      const row = switches.filter((el) => 'show' in el.dataset).reduce((t, b) => t + text(b).length * 0.63 * size + 2 * pad, 6) + 12 + 18;
+      assert.ok(row <= 390 - 2 * 16, `the switch and its ⓘ need about ${row.toFixed(0)} pixels`);
+      // The headline numbers are three columns, 12 pixels apart (below): each number, which cannot wrap, fits its column.
       for (const b of $('kpis').children) {
-        const wide = Math.max(...b.children.map((line) => text(line).length * 0.63 * (withClass('v')(line) ? 22 : 13)));
-        assert.ok(wide <= 390 - 2 * 16, `${fy} ${mode}: “${b.children.map(text).join(' / ')}” needs about ${wide.toFixed(0)} pixels`);
+        const wide = text(b.children.find(withClass('v'))).length * 0.63 * 22;
+        assert.ok(wide <= (390 - 2 * 16 - 2 * 12) / 3 + 1, `${fy} ${mode}: “${text(b.children.find(withClass('v')))}” needs about ${wide.toFixed(0)} pixels`);
       }
     }
     // The debt section is one column there, and its rows wrap their words rather than run off the screen.
@@ -1748,7 +2627,10 @@ test('at 390 pixels wide nothing is wider than the screen: the diagram and the c
     }
     // The outlook's three charts go one under another below 1100 pixels; on a phone the request is a card per purpose, its three amounts side by side, each labelled, the names wrapping.
     assert.match(css, /@media \(max-width: 1099px\) \{ \.outlook \.charts \{ grid-template-columns: minmax\(0, 1fr\); \} \}/);
-    assert.match(css, /@media \(max-width: 760px\) \{[^@]*\.req \.r\.head \{ display: none; \}[^@]*\.req \.r \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);[^@]*\.req \.r \.name \{ grid-column: 1 \/ -1;[^@]*\.req \.c small \{ display: block;/);
+    assert.match(css, /@media \(max-width: 760px\) \{[^@]*\.req \.r\.head \{ display: none; \}[^@]*\.req \.r \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);[^@]*\.req \.r \.name \{ grid-column: 1 \/ -1;/);
+    // The outlook's tiles one under another, and each row of past projections a list of its own; the trust funds' tiles three across.
+    assert.match(css, /@media \(max-width: 760px\) \{[^@]*\.outlook \.cbo-tiles \{ grid-template-columns: minmax\(0, 1fr\); \}[^@]*\.past \.gr\.head \{ display: none; \}[^@]*\.past \.gr \{ grid-template-columns: minmax\(0, 1fr\);/);
+    assert.match(css, /\n\s*\.debt\.outlook, \.debt\.trust \{ grid-template-columns: minmax\(0, 1fr\); \}/);
     assert.doesNotMatch(css, /\.(req|outlook)[^{}]*\{[^}]*(white-space: nowrap|text-overflow)/);
     page.state.range = '2015';
     // The ranges and the list of years go under the heading, take the full width and wrap; the list's row fits.
@@ -1759,10 +2641,15 @@ test('at 390 pixels wide nothing is wider than the screen: the diagram and the c
     assert.ok(ranges <= 390 - 2 * 16, `the two ranges need about ${ranges.toFixed(0)} pixels`);
     // The row wraps, so its label and the list each need to fit on a line of their own.
     for (const [what, need] of [['the label of the list', text($('history-year-k')).length * 0.63 * 14], ['the list', Math.max(...$('history-year').children.map((o) => text(o).length)) * 0.63 * 14 + 24 + 30]]) assert.ok(need <= 390 - 2 * 16, `${what} needs about ${need.toFixed(0)} pixels`);
-    // The switch's buttons share the row at that width, the headline numbers wrap where they need to, and the jump row wraps.
-    assert.match(css, /@media \(max-width: 760px\) \{[^\n]*\.show \.seg \{ flex: 1 1 100%; \}/);
-    assert.match(css, /@media \(max-width: 760px\) \{[^\n]*\.kpis \{[^}]*flex-wrap: wrap;/);
-    assert.match(css, /\.jumps \{[^}]*flex-wrap: wrap;/);
+    // The switch's buttons share the row at that width with its ⓘ, and the headline numbers are three columns.
+    assert.match(css, /@media \(max-width: 760px\) \{[^\n]*\.show \.seg \{ flex: 1 1 0; min-width: 0; \}/);
+    assert.match(css, /@media \(max-width: 760px\) \{[^\n]*\.kpis \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    // The bar on a phone: the name's row scrolls away and the row of tabs stays (sticky 40 pixels above the top), 44 high;
+    // the tabs scroll sideways; the year control is the list alone, 72 wide.
+    assert.match(css, /\n\s*#bar \{ position: sticky; top: 0;/);
+    assert.match(css, /@media \(max-width: 759px\) \{\n\s*#bar \{ top: -40px; height: 84px; display: grid; grid-template-columns: minmax\(0, 1fr\) auto; grid-template-rows: 40px 44px;/);
+    assert.match(css, /\n\s*#tabs \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x/);
+    assert.match(css, /@media \(max-width: 759px\) \{[^@]*#yearpick button \{ display: none; \}[^@]*#year \{ width: 72px;/);
   });
 });
 
@@ -1775,40 +2662,51 @@ const outlookOf = (fy) => outlookView(index, page.proj.Pr, requestFile(), page.h
 /** The width the outlook's small charts are drawn to: a third of the section's column (less the gaps) from 1100 pixels, the whole column below. */
 const outlookWidth = (width) => { const page0 = Math.max(340, width), inner = Math.min(1280, page0) - 2 * Math.min(44, Math.max(16, page0 * 0.03)), cols = page0 >= 1100 ? 3 : 1; return (inner - (cols - 1) * 36) / cols; };
 /**
- * The outlook as drawn for the year on show, against the view of the saved data: whether it is drawn, the lead, the line
- * on the switch, the words over the charts, each chart (at its size, as the charts since 1940 are checked), how past
- * projections compared, and the President's request, row by row. With `sheets`, every amount's pop-up too, opened one by
- * one in the order drawn: a pop-up that needs a year's own file loads it first.
+ * The outlook as drawn for the year on show, against the view of the saved data: whether it is drawn, the copy of the
+ * switch (Dollars and % of GDP the only ways it can be pressed), the two tiles, the line under them, every ⓘ and every
+ * tag with its note, the legend, each chart (at its size, as the charts since 1940 are checked), the grid of past
+ * projections, and the President's request, row by row, with its rows of headings. With `sheets`, every amount's pop-up
+ * too, opened one by one in the order drawn: a pop-up that needs a year's own file loads it first.
  */
 async function checkOutlook(fy, where, problems, { sheets = true } = {}) {
-  const model = page.proj.Pr ? outlookOf(fy) : null, body = $('outlook-body');
+  const model = page.proj.Pr ? outlookOf(fy) : null, body = $('outlook-body'), closed = page.state.notes !== 'open';
   same(problems, where, 'whether the outlook is drawn', !$('outlook').hidden, Boolean(model));
   if (!model) return;
-  same(problems, where, 'the lead', text(body.find(withClass('lead'))[0] ?? null), model.lead ? wordsOf(model.lead) : null);
-  same(problems, where, 'the line on the switch', text(body.find(withClass('kept'))[0] ?? null), model.note);
-  same(problems, where, 'the words over the charts', text(body.find(withClass('legend-words'))[0] ?? null), model.legend);
+  const mini = body.find(withClass('show-mini'))[0] ?? null, offered = MODES.some((x) => x !== 'dollars' && page.persp.on[x]);
+  same(problems, where, 'the copy of the switch', mini ? mini.children.map((b) => [b.attrs['data-mini'], b.attrs['aria-pressed'], 'disabled' in b.attrs]) : null, offered ? MODES.map((x) => [x, String(page.state.show === x), !(page.persp.on[x] && PROJECTED_MODES.includes(x))]) : null);
+  same(problems, where, 'the tiles', body.find(withClass('cbo')).map((t) => t.children.map(text)), (model.tiles ?? []).map((t) => [t.head, wordsOf(t.words)]));
+  same(problems, where, 'the line under the tiles', body.find(withClass('vline')).map((v) => v.children[0].children.filter((c) => !withClass('i')(c)).map(text).join('')), [model.vintage]);
+  same(problems, where, 'the ⓘ', infosDrawn(body), [
+    ...(offered ? [['About: how amounts are shown here', SWITCH_NOTE, closed]] : []),
+    ...(model.lead ? [['About: the projection', model.lead, closed]] : []),
+    ...(model.legend ? [['About: the charts', model.legend.words, closed]] : []),
+    ...model.charts.map((c) => [`About: ${c.title}`, c.background, closed]),
+    ...(model.past ? [[`About: ${model.past.title}`, model.past.background, closed]] : []),
+    ...(model.request ? [[`About: ${model.request.title}`, model.request.background, closed]] : []),
+  ]);
+  same(problems, where, 'the tags', tagsDrawn(body), tagsWanted(outlookTagsIn(model).map(([, t]) => t)));
+  same(problems, where, 'the legend', body.find(withClass('legend'))[0]?.children.filter((c) => c.tag === 'span').map((x) => x.children.filter((c) => !withClass('i')(c)).map(text).join('')) ?? null, model.legend ? model.legend.items.map((x) => x.label) : null);
+  if (model.legend) same(problems, where, 'the class of the legend\'s note', body.find(withClass('legend-words')).map(text), [model.legend.words]);
   const svgs = body.find(withClass('sincechart'));
-  same(problems, where, 'the headings of the charts', body.find(withClass('charts'))[0]?.find(tag('h3')).map((h3) => h3.children.map(text)) ?? [], model.charts.map((m) => [m.title, m.when]));
+  same(problems, where, 'the headings of the charts', body.find(withClass('charts'))[0]?.find(tag('h3')).map(headingWords) ?? [], model.charts.map((m) => [m.title, m.when]));
   if (svgs.length !== model.charts.length) problems.push(`${where}: ${svgs.length} charts are drawn, the view has ${model.charts.length}`);
   else for (const [k, m] of model.charts.entries()) {
     const [, , w, h] = svgs[k].attrs.viewBox.split(' ').map(Number);
     if (Math.abs(w - Math.round(outlookWidth(screen.width))) > 0.5 || h !== (Math.max(340, screen.width) < 760 ? 220 : 240)) problems.push(`${where}: ${m.title} is drawn ${w} by ${h}`);
     await checkSince(body, m, `${where} / ${m.title}`, problems, svgs[k], { width: w, height: h });
   }
-  // How past projections compared: a sentence each, in dollars, both amounts named.
-  const past = body.find(withClass('past'))[0] ?? null;
-  same(problems, where, 'how past projections compared', past ? [text(past.find(tag('h3'))[0]), past.find(withClass('say')).map(text)] : null, model.past ? [model.past.title, model.past.groups.flatMap((g) => g.sentences.map((x) => wordsOf(x.parts)))] : null);
-  // The President's request: the heading, what it is, the columns, each purpose and each total with its three amounts (each labelled on a phone), and the note.
+  // How past projections compared: the grid, a row per series and a column per year, each cell CBO's and Treasury's amounts (and, for a phone, its column's heading).
+  const past = body.find(withClass('past'))[0] ?? null, g = model.past;
+  same(problems, where, 'how past projections compared', past ? [headingWords(past.find(tag('h3'))[0]), past.find(withClass('gr')).map((r) => r.children.map(text))] : null,
+    g ? [[g.title], [['', ...g.columns.map((c) => c.head)], ...g.rows.map((r) => [r.label, ...r.cells.map((c, k) => `${g.columns[k].head}${c ? `○ CBO ${c.cbo.text}● Treasury ${c.treasury.text}` : '—'}`)])]] : null);
+  // The President's request: the heading, the columns (and the one row of them on a phone), each purpose and each total with its three amounts.
   const req = model.request, tables = body.find(withClass('req')), table = tables[0] ?? null;
   if (Boolean(req) !== Boolean(table)) problems.push(`${where}: the request is ${table ? 'drawn without its view' : 'not drawn'}`);
   if (req && table) {
     const block = body.find((el) => el.tag === 'div' && el.children.includes(table))[0];
-    same(problems, where, 'the heading of the request', block.find(tag('h3'))[0].children.map(text), [req.title, req.when]);
-    same(problems, where, 'what the request is', text(block.find(withClass('say'))[0]), req.banner);
-    // Two tables, each with its own columns: the purposes, then the whole budget.
-    same(problems, where, 'the tables of the request and their columns', tables.map((x) => [x.attrs['aria-label'], x.children[0].children.map(text)]), [[req.title, req.heads], [req.totalsTitle, req.totalHeads]]);
-    same(problems, where, 'the rows of the request', tables.map((x) => x.children.slice(1).map((r) => [r.cls, ...r.children.map(text)])), [req.rows.map((r) => ['r', r.label, ...r.cells.map((c) => `${c.short ?? c.head}${c.text}`)]), req.totals.map((r) => ['r total', r.label, ...r.cells.map((c) => `${c.short ?? c.head}${c.text}`)])]);
-    same(problems, where, 'the note under the request', text(block.find(withClass('note'))[0]), req.note);
+    same(problems, where, 'the heading of the request', headingWords(block.find(tag('h3'))[0]), [req.title, req.when]);
+    same(problems, where, 'the tables of the request and their columns', tables.map((x) => [x.attrs['aria-label'], x.children[0].children.map(text), x.children[1].children.map(text), x.children[1].attrs['aria-hidden']]), [[req.title, req.heads, req.phone, 'true'], [req.totalsTitle, req.totalHeads, req.totalPhone, 'true']]);
+    same(problems, where, 'the rows of the request', tables.map((x) => x.children.slice(2).map((r) => [r.cls, ...r.children.map(text)])), [req.rows.map((r) => ['r', r.label, ...r.cells.map((c) => c.text)]), req.totals.map((r) => ['r total', r.label, ...r.cells.map((c) => c.text)])]);
   }
   for (const bad of slips(body)) problems.push(`${where}: the outlook prints “${bad}”`);
   if (!sheets) return;
@@ -1829,11 +2727,11 @@ test('the outlook, in every year: the lead, the three charts, how past projectio
   if (!projectionsFile()) return t.skip('there is no projections.json');
   const problems = [];
   for (const fy of years) {
-    await show({ fy });
+    await show({ fy, tab: 'outlook' });
     await checkOutlook(fy, `${fy}`, problems, { sheets: fy === defaultYear });
   }
   // What a projection's and a request's pop-ups begin with, as drawn.
-  await show({ fy: defaultYear });
+  await show({ fy: defaultYear, tab: 'outlook' });
   const model = outlookOf(defaultYear), proposal = model.request ? [...model.request.rows, ...model.request.totals].flatMap((r) => r.cells.slice(2)) : [];
   for (const part of sheetsOfOutlook(model)) {
     const sheet = part.load ? part.sheet(file(`fiscal-years/${part.load}.json`)) : part.sheet;
@@ -1841,25 +2739,26 @@ test('the outlook, in every year: the lead, the three charts, how past projectio
     else if (sheet.banner && !/^CBO projection \(.*not money spent/.test(sheet.banner)) problems.push(`the pop-up of “${part.text}” begins “${sheet.banner}”`);
   }
   none(problems, 'the outlook does not draw what the view gives');
-  assert.ok(page.uses.has('cbo'), 'the footer does not name CBO while the outlook is drawn');
+  assert.ok(page.uses.get('outlook').has('cbo'), 'the sources line of the Outlook tab does not name CBO while the outlook is drawn');
 });
 
 test('the President\'s request at every width: each amount of total outlays, total receipts and the deficit sits under a heading that names what it is, whose figure and for which year; receipts and the deficit are never headed as spent or requested', async (t) => {
   if (!projectionsFile() || !requestFile()) return t.skip('there is no projections.json or request.json');
-  // What the stylesheet shows: above 760 pixels the column headings, and not each amount's own label; at 760 and below, the other way round.
-  assert.match(css, /\n\s*\.req \.c small \{ display: none; \}/);
-  assert.match(css, /@media \(max-width: 760px\) \{[^@]*\.req \.r\.head \{ display: none; \}[^@]*\.req \.c small \{ display: block;/);
+  // What the stylesheet shows: above 760 pixels the column headings; at 760 and below one shorter row of them, which stays in view (under the bar) while the table scrolls by.
+  assert.match(css, /\n\s*\.req \.r\.phone \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 760px\) \{[^@]*\.req \.r\.head \{ display: none; \}[^@]*\.req \.r\.phone \{ display: grid; position: sticky; top: 44px;/);
+  assert.match(css, /@media \(max-width: 759px\) \{\n\s*#bar \{ top: -40px; height: 84px;/, 'the bar no longer leaves 44 pixels in view');
   const R = requestFile(), est = R.estimate_year, req = R.request_year;
   // What a heading claims an amount is, by its words; a total row is one of these, by its name (the third is the surplus or deficit).
   const CLAIMS = [['spent', /\b(spent|requested)\b/i], ['collected', /\bcollected\b/i], ['the balance', /\b(deficit|surplus)\b/i]];
   const kindOf = (name) => ({ 'Total outlays': 'spent', 'Total receipts': 'collected' }[name] ?? 'the balance');
   // Whose figure each column is, and for which year.
-  const WHOSE = [[`OMB's estimate`, String(est)], ['Treasury', String(est)], ['', String(req)]];
+  const WHOSE = [['OMB', String(est)], ['Treasury', String(est)], ['', String(req)]];
   const problems = [];
   try {
     for (const width of [390, 760, 761, 1000, 1440]) {
       setScreen(width);
-      await show({ fy: defaultYear });
+      await show({ fy: defaultYear, tab: 'outlook' });
       const rows = $('outlook-body').find(withClass('total'));
       if (rows.length !== outlookOf(defaultYear).request.totals.length) problems.push(`${width}: ${rows.length} total rows are drawn`);
       for (const row of rows) {
@@ -1867,7 +2766,7 @@ test('the President\'s request at every width: each amount of total outlays, tot
         // The heading a reader sees over each amount: on a phone its own label; on a wider screen the nearest row of column headings above it, in its table.
         const above = table.children.slice(0, table.children.indexOf(row)).filter(withClass('head')).at(-1) ?? null;
         row.children.slice(1).forEach((cell, k) => {
-          const heading = width <= 760 ? text(cell.find(tag('small'))[0] ?? null) : text(above?.children[k + 1] ?? null), where = `${width} pixels, ${name}, column ${k + 1}: “${heading}”`;
+          const heading = width <= 760 ? text(table.children.find(withClass('phone'))?.children[k] ?? null) : text(above?.children[k + 1] ?? null), where = `${width} pixels, ${name}, column ${k + 1}: “${heading}”`;
           if (!heading) { problems.push(`${where}: no heading`); return; }
           for (const [claim, words] of CLAIMS) if (words.test(heading) && claim !== kind) problems.push(`${where} heads an amount that is not ${claim}`);
           const [who, year] = WHOSE[k];
@@ -1875,7 +2774,7 @@ test('the President\'s request at every width: each amount of total outlays, tot
         });
       }
     }
-  } finally { setScreen(1440); await show({ fy: defaultYear }); }
+  } finally { setScreen(1440); await show({ fy: defaultYear, tab: 'outlook' }); }
   none(problems, 'a total of the request under a heading untrue of it');
 });
 
@@ -1895,35 +2794,25 @@ test('in real terms and per person the charts of the gap, the debt and interest 
       }
       if (!text($('timecap')).endsWith(NOT_CONVERTED)) problems.push(`${where}: the sentence over the chart of the gap does not say why there is no projection`);
       for (const id of ['debt-body', 'interest-body']) for (const note of $(id).find(withClass('note')).slice(-1)) if (!text(note).endsWith(NOT_CONVERTED)) problems.push(`${where}: #${id}'s chart since 1940 does not say why there is no projection`);
-      if (!text($('outlook-body').find(withClass('kept'))[0] ?? null)?.startsWith(NOT_CONVERTED)) problems.push(`${where}: the outlook does not say why it is in dollars`);
-      if (!$('trend-past').hidden) problems.push(`${where}: the past projections are given under a chart without them`);
+      const kept = $('outlook-body').find(withClass('tag')).find((b) => b.attrs['data-rule'] === 'kept');
+      if (!kept || tagWords(kept) !== 'In dollars' || !text(noteFor($('outlook-body'), kept)).startsWith(NOT_CONVERTED)) problems.push(`${where}: the outlook does not say in view that it is in dollars, and why`);
       await checkOutlook(defaultYear, where, problems, { sheets: false });
     }
   } finally { page.state.show = 'dollars'; page.state.range = '2015'; await show({ fy: defaultYear }); }
   none(problems, 'a projection in real terms or per person');
 });
 
-test('under the chart of the gap, how CBO\'s past projections of the deficit compared: each sentence the view\'s, each amount opening its pop-up; with no past projection, nothing', async (t) => {
+test('how CBO\'s past projections compared is given once, in the Outlook tab: nothing of it under the chart of the gap', async (t) => {
   if (!projectionsFile()) return t.skip('there is no projections.json');
-  const problems = [];
   for (const range of ['2015', '1940']) {
     page.state.range = range;
     await show({ fy: defaultYear });
-    const T = inMode().trend, el = $('trend-past');
-    same(problems, range, 'the line under the chart', el.hidden ? null : text(el), T.past.length ? `How past projections compared: ${T.past.map((x) => wordsOf(x.parts)).join(' ')}` : null);
-    const parts = T.past.flatMap((x) => x.parts.filter((p) => typeof p !== 'string')), buttons = el.find(tag('button'));
-    same(problems, range, 'the amounts under the chart', buttons.map(text), parts.map((p) => p.text));
-    for (const [k, b] of buttons.entries()) {
-      page.closeSheet(); b.fire('click'); await turn(); await turn();
-      same(problems, `${range} / ${parts[k].text}`, 'the pop-up', readSheet(), sheetFor(parts[k].load ? parts[k].sheet(file(`fiscal-years/${parts[k].load}.json`)) : parts[k].sheet));
-    }
-    page.closeSheet();
+    assert.equal($('trend-past'), undefined);
+    assert.ok(!/How past projections compared|CBO projected/.test(panelText('overview')), `since ${range}: the panel of Overview says how past projections compared`);
+    if (outlookOf(defaultYear).past) assert.match(text($('outlook-body')), /How past projections compared/);
   }
   page.state.range = '2015';
-  // Made up: no past projection saved.
-  const Pr = page.proj.Pr, kept = Pr.track_record;
-  try { Pr.track_record = []; await show({ fy: defaultYear }); assert.equal($('trend-past').hidden, true); assert.deepEqual($('trend-past').children, []); } finally { Pr.track_record = kept; await show({ fy: defaultYear }); }
-  none(problems, 'the past projections under the chart of the gap');
+  await show({ fy: defaultYear });
 });
 
 test('the outlook\'s three charts: side by side from 1100 pixels, each a third of the section\'s column less the gaps; one under another below, each the whole column, and 220 high on a phone', async (t) => {
@@ -1931,7 +2820,7 @@ test('the outlook\'s three charts: side by side from 1100 pixels, each a third o
   try {
     for (const width of [390, 760, 1099, 1100, 1440]) {
       setScreen(width);
-      await show({ fy: defaultYear });
+      await show({ fy: defaultYear, tab: 'outlook' });
       const page0 = Math.max(340, width), column = Math.min(1280, page0) - 2 * Math.min(44, Math.max(16, page0 * 0.03));
       const sizes = $('outlook-body').find(withClass('sincechart')).map((svg) => svg.attrs.viewBox.split(' ').slice(2).map(Number));
       assert.ok(sizes.length, `${width}: no chart in the outlook`);
@@ -1940,7 +2829,7 @@ test('the outlook\'s three charts: side by side from 1100 pixels, each a third o
         assert.equal(h, width < 760 ? 220 : 240, `${width}: a chart is ${h} high`);
       }
     }
-  } finally { setScreen(1440); await show({ fy: defaultYear }); }
+  } finally { setScreen(1440); await show({ fy: defaultYear, tab: 'outlook' }); }
 });
 
 /**
@@ -1983,7 +2872,7 @@ test('CBO\'s projected years can be reached with the keyboard on every chart tha
       await show({ fy: defaultYear });
       const T = inMode().trend, n = T.rows.length, projected = (i) => Boolean(T.projected?.(i));
       projectedSeen += T.rows.filter((r, i) => projected(i)).length;
-      await checkKeys($('trend').children.at(-1), n, (i) => T.tip(i).filter((x) => x !== null && x !== undefined), (i) => T.sheet(i), projected, `the chart of the gap since ${range}, ${mode}`, problems);
+      await checkKeys(trendHit(), n, (i) => T.tip(i).filter((x) => x !== null && x !== undefined), (i) => T.sheet(i), projected, `the chart of the gap since ${range}, ${mode}`, problems);
     }
     page.state.show = 'dollars'; page.state.range = '2015';
     await show({ fy: defaultYear });
@@ -2004,7 +2893,7 @@ test('CBO\'s projected years can be reached with the keyboard on every chart tha
   none(problems, 'a year a pointer reaches and the keyboard does not');
 });
 
-test('without projections.json: no outlook and no link to it, no projection on any chart, no line of past projections, and the footer does not name CBO', async () => {
+test('without projections.json: no Outlook tab, no projection on any chart, and the sources line does not name CBO', async () => {
   const files = index.files;
   try {
     index.files = { ...files, projections: null };
@@ -2013,14 +2902,13 @@ test('without projections.json: no outlook and no link to it, no projection on a
       await show({ fy: defaultYear });
       assert.equal(page.proj.Pr, null);
       assert.equal($('outlook').hidden, true);
-      assert.ok(!jumpLinks().some(([href]) => href === '#outlook'), 'the jump row links the outlook');
+      assert.ok(!offered('outlook'), 'the Outlook tab is offered');
       for (const c of [$('trend'), ...['debt-body', 'interest-body'].flatMap((id) => $(id).find(withClass('sincechart')))]) assert.equal(c.find((el) => withClass('band')(el) || (el.tag === 'path' && 'stroke-dasharray' in el.attrs)).length, 0, 'a chart draws a projection');
       assert.equal(chartLines().out.length, range === '2015' ? finished.length : historyFile()?.years.length ?? finished.length);
-      assert.equal($('trend-past').hidden, true);
-      assert.ok(!/CBO|Congressional Budget Office/.test(text($('timecap')) + text($('footer'))), 'the page names CBO');
+      assert.ok(!/CBO|Congressional Budget Office/.test(text($('timecap')) + (await sourceWords('overview'))), 'the page names CBO');
     }
   } finally { index.files = files; page.state.range = '2015'; await show({ fy: defaultYear }); }
-  if (projectionsFile()) assert.ok(text($('footer')).includes('the Congressional Budget Office (projections)'), 'with projections.json the footer does not name CBO');
+  if (projectionsFile()) assert.ok((await sourceWords('overview')).includes('the Congressional Budget Office (projections)'), 'with projections.json the sources line does not name CBO');
 });
 
 // ---- 2e. The Social Security and Medicare trust funds ----------------------------------------------
@@ -2034,20 +2922,25 @@ const at3 = (v) => Number(v).toFixed(3);
 
 /**
  * The trust funds section as drawn for the year and fund on show, against the view of the saved data: whether it is
- * drawn, the fund buttons, the lead, the notes, the chart's heading and legend, the links to the Trustees, every amount's
- * pop-up (opened one by one in the order drawn), and the chart: its size, each bar where the view puts it, the one
- * outlined, what pointing at each bar gives, and the pop-up a click or Enter on it opens. Returns how many pop-ups were opened.
+ * drawn, the fund cards (name, what each held, its bars, "so far", pressed), the tiles, every tag with its note and every
+ * ⓘ, the holdings row, the chart's heading, legend and unit, the line to the Trustees, every amount's pop-up (opened one
+ * by one in the order drawn), and the chart: its size, each bar where the view puts it, the one outlined, what pointing
+ * at each bar gives, and the pop-up a click or Enter on it opens. Returns how many pop-ups were opened.
  */
 function checkTrust(fy, key, where, problems, model = trustOf(fy, key)) {
   const body = $('trust-funds-body');
   same(problems, where, 'whether the trust funds section is drawn', !$('trust-funds').hidden, Boolean(model));
   if (!model) return 0;
-  const narrow = screen.width < 760, m = model.chart;
-  same(problems, where, 'the fund buttons', fundButtons().map((b) => [text(b), b.attrs['aria-label'] ?? null, b.attrs['aria-pressed']]), model.funds.map((f) => [narrow ? f.short : f.label, narrow && f.short !== f.label ? f.label : null, String(f.pressed)]));
-  same(problems, where, 'the lead', text(body.find(withClass('lead'))[0]), model.lead.map(wordsOf).join(' '));
-  same(problems, where, 'the notes', body.find(withClass('note')).map(text), [...model.notes.map(wordsOf), m.missing, model.caption, textOf(model.trustees)].filter(Boolean));
-  same(problems, where, 'the heading of the chart', body.find(tag('h3')).map((h3) => h3.children.map(text)), [[m.title, m.when]]);
-  same(problems, where, 'the legend', body.find(withClass('legend')).map((el) => el.children.map(text)), m.legend ? [m.legend.map((l) => l.label)] : []);
+  const narrow = screen.width < 760, m = model.chart, closed = page.state.notes !== 'open';
+  same(problems, where, 'the fund cards', fundButtons().map((b) => [...b.children.map(text), b.attrs['aria-label'], b.attrs['aria-pressed'], b.find(tag('rect')).length, b.find(tag('rect')).map((r) => r.attrs['fill-opacity'])]),
+    model.funds.map((f) => [narrow ? f.short : f.label, f.words, f.spark.some((p) => !p.complete) ? 'so far' : '', f.name, String(f.pressed), f.spark.filter((p) => p.value !== null).length, f.spark.filter((p) => p.value !== null).map((p) => (!p.complete ? '0.3' : p.on ? '1' : '0.6'))]));
+  same(problems, where, 'the tiles', body.find(withClass('tile')).map((t) => [t.children[0].children.filter((c) => !withClass('i')(c)).map(text).join(''), text(t.children[1])]), (model.tiles ?? []).map((t) => [t.label, t.amount?.text ?? '—']));
+  same(problems, where, 'the tags', tagsDrawn(body), tagsWanted([keptOf('trust-funds', false), ...trustTagsIn(model).map(([, t]) => t)]));
+  same(problems, where, 'the ⓘ', infosDrawn(body), [...(model.tiles ? [['About: money in', MONEY_IN, closed]] : []), [`About: ${m.title}`, m.background, closed]]);
+  same(problems, where, 'the holdings row', text(body.find(withClass('hrow'))[0] ?? null), model.holdings ? wordsOf(model.holdings.parts) : null);
+  same(problems, where, 'what the year lacks', body.find(withClass('say')).map(text), [...(model.none ? [model.none] : []), textOf(model.trustees)]);
+  same(problems, where, 'the heading of the chart', body.find(tag('h3')).map(headingWords), [[m.title]]);
+  same(problems, where, 'the legend', body.find(withClass('legend')).map((el) => el.children.filter((c) => !withClass('info')(c)).map(text)), [[...m.legend.map((l) => l.label), m.unit]]);
   same(problems, where, 'the links to the Trustees', body.find(tag('a')).map((a) => a.attrs.href), hrefsOf(model.trustees));
   const buttons = body.find(withClass('amt')), sheets = sheetsOfTrust(model);
   if (buttons.length !== sheets.length) { problems.push(`${where}: ${buttons.length} amounts open a pop-up, the view has ${sheets.length}`); return 0; }
@@ -2090,13 +2983,13 @@ test('the trust funds section, in every year and for every fund: the buttons, le
   const keys = trustFile()?.funds.map((f) => f.key) ?? [];
   try {
     for (const fy of years) {
-      await show({ fy });
+      await show({ fy, tab: 'trust-funds' });
       if (!keys.length) { checkTrust(fy, null, `${fy}`, problems); continue; }
       for (const [i, key] of keys.entries()) {
         fundButtons()[i].fire('click');
         opened += checkTrust(fy, key, `${fy} ${key}`, problems);
       }
-      if (!$('trust-funds').hidden && !jumpLinks().some(([href]) => href === '#trust-funds')) problems.push(`${fy}: the trust funds section is drawn and the jump row does not link it`);
+      if (!$('trust-funds').hidden && !offered('trust-funds')) problems.push(`${fy}: the trust funds section is drawn and its tab is not offered`);
     }
   } finally { fundButtons()[0]?.fire('click'); }
   assert.ok(opened > 0 || !trustFile(), 'the saved data has trust funds and no pop-up of the section was opened');
@@ -2131,7 +3024,7 @@ test('pressing a fund: the buttons stay where they are, an open pop-up closes, t
   if (!trustFile()) return t.skip('there is no trust-funds.json');
   const keys = trustFile().funds.map((f) => f.key), other = years.find((fy) => fy !== defaultYear);
   try {
-    await show({ fy: defaultYear });
+    await show({ fy: defaultYear, tab: 'trust-funds' });
     const before = fundButtons();
     $('trust-funds-body').find(withClass('amt'))[0].fire('click');
     assert.equal(readSheet().open, true);
@@ -2141,32 +3034,37 @@ test('pressing a fund: the buttons stay where they are, an open pop-up closes, t
     assert.equal(pressedFund(), keys.length - 1);
     const problems = [];
     checkTrust(defaultYear, keys.at(-1), `${defaultYear} after a press`, problems);
-    await show({ fy: other });
+    await show({ fy: other, tab: 'trust-funds' });
     assert.equal(pressedFund(), keys.length - 1, 'the fund was lost when the year changed');
     checkTrust(other, keys.at(-1), `${other} with the fund kept`, problems);
     // A phone: short names, which fit two to a row inside the page's margins; the full name for a screen reader.
     setScreen(390);
-    await show({ fy: defaultYear });
+    await show({ fy: defaultYear, tab: 'trust-funds' });
     checkTrust(defaultYear, keys.at(-1), `${defaultYear} at 390`, problems);
     none(problems, 'the trust funds section after a press and at 390 pixels');
     const narrow = /@media \(max-width: 760px\) \{[^\n]*\.seg button \{ padding: 5px (\d+)px; font-size: (\d+)px; \}/.exec(css);
-    for (const b of fundButtons()) assert.ok(text(b).length * 0.63 * Number(narrow[2]) + 2 * Number(narrow[1]) <= (390 - 2 * 16) / 2 - 3, `“${text(b)}” does not fit half the row`);
-    assert.match(css, /@media \(max-width: 760px\) \{\n\s*\.trust \.funds \{ display: grid; grid-template-columns: 1fr 1fr; width: 100%; \}/);
+    // Each card's amount and its bars (120 wide), which cannot wrap, fit half the row inside the card's padding; its short name may wrap.
+    const card = /\n\s*\.fund \{[^}]*padding: \d+px (\d+)px;/.exec(css), held = /\.fund \.held \{[^}]*font-size: (\d+)px/.exec(css);
+    const room = (390 - 2 * 16 - 10) / 2 - 2 * Number(card[1]) - 2;
+    for (const b of fundButtons()) assert.ok(text(b.children[1]).length * 0.63 * Number(held[1]) <= room, `“${text(b.children[1])}” does not fit its card`);
+    assert.ok(120 <= room, 'the bars do not fit a card');
+    assert.match(css, /@media \(max-width: 760px\) \{\n\s*\.trust \.funds \{ grid-template-columns: 1fr 1fr; \}/);
+    assert.match(css, /\n\s*\.trust \.funds \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); gap: 10px; \}/);
     const svg = $('trust-funds-body').find(withClass('trustchart'))[0];
     assert.ok(Number(svg.attrs.viewBox.split(' ')[2]) <= 390 - 2 * 16, 'the chart is wider than the column at 390 pixels');
     assert.equal(svg.attrs.viewBox.split(' ')[3], '220', 'the chart is not 220 high on a phone');
-  } finally { setScreen(1440); await show({ fy: defaultYear }); fundButtons()[0]?.fire('click'); }
+  } finally { setScreen(1440); await show({ fy: defaultYear, tab: 'trust-funds' }); fundButtons()[0]?.fire('click'); }
   assert.equal(pressedFund(), 0);
 });
 
-test('the trust funds section without its file is not drawn or linked; a year the file does not have says so and still draws the chart', async () => {
+test('the trust funds section without its file is not drawn and its tab not offered; a year the file does not have says so and still draws the chart', async () => {
   const files = index.files;
   try {
     index.files = { ...files, trust_funds: null };
-    await show({ fy: defaultYear });
+    await show({ fy: defaultYear, tab: 'trust-funds' });
     assert.equal($('trust-funds').hidden, true, 'drawn without its file');
-    assert.ok(!jumpLinks().some(([href]) => href === '#trust-funds'), 'linked without its file');
-  } finally { index.files = files; await show({ fy: defaultYear }); }
+    assert.ok(!offered('trust-funds'), 'its tab is offered without its file');
+  } finally { index.files = files; await show({ fy: defaultYear, tab: 'trust-funds' }); }
   if (!trustFile()) return;
   // A year after the newest in the file: the lead says there is no Table 8 for it; the chart outlines no bar.
   const year = { ...structuredClone(file(`fiscal-years/${defaultYear}.json`)), fiscal_year: 2099 };
@@ -2174,9 +3072,9 @@ test('the trust funds section without its file is not drawn or linked; a year th
   const problems = [];
   checkTrust(2099, trustFile().funds[0].key, 'made-up year 2099', problems, trustOf(2099, trustFile().funds[0].key, year));
   none(problems, 'the trust funds section of a year the file does not have');
-  assert.match(text($('trust-funds-body').find(withClass('lead'))[0]), /^OpenGov has no Table 8 for fiscal year 2099/);
+  assert.match(text($('trust-funds-body').find(withClass('say'))[0]), /^OpenGov has no Table 8 for fiscal year 2099/);
   assert.ok(!$('trust-funds-body').find(withClass('bar')).some((r) => r.attrs.stroke), 'a bar is outlined for a year the file does not have');
-  await show({ fy: defaultYear });
+  await show({ fy: defaultYear, tab: 'trust-funds' });
 });
 
 // ---- 3. The maps ----------------------------------------------------------------------------------
@@ -2236,6 +3134,43 @@ function checkMap(stage, outlined, others, mode, where, problems) {
   return [...shapes.values()].flat().filter((el) => isHatch(el.style.fill)).length;
 }
 
+/** A tag as drawn: its rule, its words (without the small "i"), and its note's words and whether the note is hidden. */
+const tagAsDrawn = (b, root) => [b.attrs['data-rule'], tagWords(b), text(root.find((n) => n.attrs.id === b.attrs['aria-controls'])[0] ?? $(b.attrs['aria-controls'])), (root.find((n) => n.attrs.id === b.attrs['aria-controls'])[0] ?? $(b.attrs['aria-controls']))?.hidden];
+const tagAsWanted = (t) => [t.rule, t.words, bodyText(t.body), page.state.notes !== 'open'];
+/**
+ * Over and under the national map, against the year's file, worked out here: the badge and tags over it (#landcap, the note
+ * of what it counts in #landnote), the ⓘ of Total / Per person, where the colours stop (#scale-tag), the total and the
+ * territories under it (#landstat, #territories), and every amount there opening its pop-up.
+ */
+function checkLand(data, outlined, mode, where, problems) {
+  const has = (name) => Boolean(outlineId(name)), fy = data.fiscal_year ?? page.state.fy, key = measure(mode), format = formatFor(mode);
+  const T = landTags(data, has, { capped: capOf(outlined.filter((r) => typeof r[key] === 'number'), key), format });
+  const cap = $('landcap');
+  same(problems, where, 'the badge over the map', text(cap.children[0]), `As recorded ${new Date(`${data.downloaded_at.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`);
+  same(problems, where, 'the tags over the map', cap.find(withClass('tag')).map((b) => tagAsDrawn(b, cap)), [T.late, T.scope].filter(Boolean).map(tagAsWanted));
+  // "Not final" exactly when the year's awards are not settled; the note behind it says why.
+  same(problems, where, 'whether “Not final” is in view', cap.find(withClass('tag')).some((b) => /^Not final/.test(tagWords(b))), !data.awards_settled);
+  same(problems, where, 'what the map counts', [text($('landnote')), $('landnote').hidden], [landNote(data, has).text, page.state.notes !== 'open']);
+  if (!text($('landnote')).includes('and the District of Columbia')) problems.push(`${where}: the note of what the map counts does not count the District of Columbia`);
+  same(problems, where, 'the ⓘ of per person', [$('pop-i').attrs['aria-expanded'], text($('pop-note')), $('pop-note').hidden], [String(page.state.notes === 'open'), populationNote(data), page.state.notes !== 'open']);
+  same(problems, where, 'where the colours stop', $('scale-tag').find(withClass('tag')).map((b) => tagAsDrawn(b, $('scale-tag'))), page.state.view === 'map' && T.cap ? [tagAsWanted(T.cap)] : []);
+  // Under the map: the total of the places on it, worked out here, and the territories, whose amounts add up to their tag's.
+  const on = data.states.filter((x) => has(x.name)), off = data.states.filter((x) => !has(x.name)).sort((a, b) => b.amount - a.amount);
+  const total = on.reduce((t, x) => t + Math.round(x.amount * 100), 0) / 100, rest = off.reduce((t, x) => t + Math.round(x.amount * 100), 0) / 100;
+  const stat = $('landstat'), S = landStat(data, has, fy);
+  if (page.state.view === 'map') {
+    same(problems, where, 'the line under the map', text(stat.children[0]), `${money(total)} in federal awards · ${on.length - 1} states + DC`);
+    const button = stat.children[0].find(withClass('amt'))[0];
+    if (!button) problems.push(`${where}: the total under the map is not an amount that opens its pop-up`);
+    else { button.fire('click'); same(problems, where, 'the pop-up of the total', readSheet(), sheetFor(mapTotal(data, has, fy).sheet)); page.closeSheet(); }
+  } else if (stat.children[0]?.tag === 'span' && !withClass('tag')(stat.children[0])) problems.push(`${where}: the total is said twice in the ranked view`);
+  same(problems, where, 'the tag of the places not drawn', stat.find(withClass('tag')).map((b) => tagAsDrawn(b, stat)), off.length ? [['absent', `${rest < 0 ? '' : '+'}${money(rest)} in ${off.length === 1 ? 'one territory' : `${off.length} territories`}, not drawn`, bodyText(S.tag.body), page.state.notes !== 'open']] : []);
+  const amounts = $('territories').find(withClass('amt'));
+  same(problems, where, 'the territories', $('territories').find(withClass('t')).map((t) => [t.children[0].data ?? text(t.children[0]), text(t.find(withClass('amt'))[0])]), off.map((x) => [`${x.name} `, money(x.amount)]));
+  if (off.length && money(off.reduce((t, x) => t + Math.round(x.amount * 100), 0) / 100) !== money(rest)) problems.push(`${where}: the territories do not add up to their tag`);
+  amounts.forEach((b, i) => { b.fire('click'); same(problems, `${where} / ${off[i]?.name}`, 'the pop-up', readSheet(), sheetFor(stateSheet(off[i], fy, data, i + 1, off.length, off.length === 1 ? 'territory' : 'territories'))); page.closeSheet(); });
+}
+
 test('the national map, in every year and both measures: every row with an outline is drawn with its figure, the District of Columbia among them', async () => {
   const problems = [];
   for (const fy of awardYears) for (const mode of ['total', 'per_person']) {
@@ -2247,46 +3182,51 @@ test('the national map, in every year and both measures: every row with an outli
     // A row with no outline (a territory) is not on the map under any name.
     const shapes = shapesOf($('mapstage'));
     for (const st of off) if (shapes.has(st.name)) problems.push(`${where}: ${st.name} has no outline and is on the map`);
-    // The sentences beside the map are about the map as drawn: what is counted, what is not, and where the colours stop.
-    const when = awardsWhen(data).replace(/^ /, ', ');
-    same(problems, where, 'the sentence over the map', text($('landcap')), [`${mode === 'total' ? 'Federal money by state' : 'Federal money per resident'}${when}.`, 'Brighter means more.', capNote(capOf(outlined, key), format)].filter(Boolean).join(' '));
-    same(problems, where, 'the note under the map', text($('landnote')), landNote(data, (name) => Boolean(outlineId(name)), lateAwards(data)).text);
+    // Over the map, about the map as drawn: the day the figures are from, "Not final" exactly when they are not settled, what
+    // the map counts (behind its tag, #landnote), what per person divides by (#pop-note), and where the colours stop.
+    checkLand(data, outlined, mode, where, problems);
     // The largest areas carry a label with their figure; no label names a place that is not a row.
     for (const [name, value] of labelsOf($('mapstage'))) {
       const st = outlined.find((x) => x.name === name || x.code === name);
       if (!st) problems.push(`${where}: a label names “${name}”`);
       else if (value !== undefined && value !== format(st[key])) problems.push(`${where}: the label of ${name} says ${value}, its figure is ${format(st[key])}`);
     }
-    for (const id of ['mapstage', 'landcap', 'landnote']) for (const bad of slips($(id))) problems.push(`${where}: #${id} prints “${bad}”`);
+    for (const id of ['mapstage', 'landcap', 'landnote', 'pop-note', 'scale-tag', 'landstat', 'territories']) for (const bad of slips($(id))) problems.push(`${where}: #${id} prints “${bad}”`);
     // The District of Columbia: its outline is matched whatever capitals the row uses, and it has a square of its own.
     const dc = data.states.find((st) => placeKey(st.name) === placeKey(DC));
     if (!dc) { problems.push(`${where}: the saved data has no row for the District of Columbia`); continue; }
     const drawn = shapes.get(dc.name) ?? [];
     same(problems, where, 'the shapes of the District of Columbia', drawn.map((el) => el.tag).sort(), ['path', 'rect']);
     if (!labelsOf($('mapstage')).some(([name]) => name === dc.code)) problems.push(`${where}: the square is not labelled ${dc.code}`);
-    if (!text($('landnote')).includes('and the District of Columbia')) problems.push(`${where}: the note under the map does not count the District of Columbia`);
   }
   none(problems, 'the national map does not show the saved rows');
 });
 
-test('the sentence over the national map says where the colours stop when the map reports that they stop short', async () => {
+test('beside the colour scale, a tag says where the colours stop when the map reports that they stop short, with the sentence behind it; none in the ranked view', async () => {
   // Whether one state is more than twice the next depends on the saved data (none is today), so here the map is made to report it, and then not to.
   await show({ fy: defaultYear, mode: 'per_person' });
   const map = page.mapState.map, update = map.update;
+  const drawn = () => $('scale-tag').find(withClass('tag')).map((b) => tagAsDrawn(b, $('scale-tag')));
+  const want = ['scope', 'Top colour from $44,935', 'The colours stop at $44,935: North Zed is above that and has the top colour.', true];
   try {
     map.update = (...args) => ({ ...update(...args), capped: { at: 44935.2, above: ['North Zed'] } });
     await show({ fy: defaultYear, mode: 'per_person' });
-    assert.ok(text($('landcap')).endsWith(' Brighter means more. The colours stop at $44,935: North Zed is above that and has the top colour.'), text($('landcap')));
+    assert.deepEqual(drawn(), [want]);
     await show({ fy: defaultYear, mode: 'total' });
-    assert.ok(text($('landcap')).endsWith(' Brighter means more. The colours stop at $44,935: North Zed is above that and has the top colour.'), text($('landcap')));
+    assert.deepEqual(drawn(), [['scope', `Top colour from ${money(44935.2)}`, `The colours stop at ${money(44935.2)}: North Zed is above that and has the top colour.`, true]]);
+    // The ranked view has no colours: no scale and no tag.
+    page.state.view = 'ranked';
+    await show({ fy: defaultYear, mode: 'total' });
+    assert.deepEqual([drawn(), $('scale').hidden], [[], true]);
+    page.state.view = 'map';
     map.update = (...args) => ({ ...update(...args), capped: null });
     await show({ fy: defaultYear, mode: 'total' });
-    assert.ok(text($('landcap')).endsWith('. Brighter means more.'), text($('landcap')));
-  } finally { map.update = update; }
+    assert.deepEqual([drawn(), $('scale').hidden], [[], false]);
+  } finally { map.update = update; page.state.view = 'map'; }
 });
 
-test('in the light theme the map runs from light to dark, as its legend does, and the sentence over it says darker means more', async () => {
-  // The page is dark today and has no switch. Its stylesheet and its map have a light theme all the same, and the sentence must follow it.
+test('in the light theme the map runs from light to dark, as its legend does, and no sentence says which way more runs: the scale does', async () => {
+  // The page is dark today and has no switch. Its stylesheet and its map have a light theme all the same.
   try {
     document.documentElement.dataset.theme = 'light';
     await show({ fy: defaultYear, mode: 'total' });
@@ -2294,9 +3234,9 @@ test('in the light theme the map runs from light to dark, as its legend does, an
     const fill = (st) => shapesOf($('mapstage')).get(st.name)[0].style.fill;
     assert.equal(fill(rows[0]), asRgb(LEGEND.light[2]), 'the place with the most money does not have the last colour of the light legend');
     assert.ok(brightness(fill(rows[0])) < brightness(fill(rows.at(-1))), 'the place with the most money is not darker than the place with the least');
-    assert.ok(/\. Darker means more\.( |$)/.test(text($('landcap'))) && !/Brighter/.test(text($('landcap'))), text($('landcap')));
+    assert.doesNotMatch(panelText('states'), /(Brighter|Darker) means more/);
   } finally { document.documentElement.dataset.theme = 'dark'; await show({ fy: defaultYear, mode: 'total' }); }
-  assert.ok(/\. Brighter means more\.( |$)/.test(text($('landcap'))) && !/Darker/.test(text($('landcap'))), text($('landcap')));
+  assert.doesNotMatch(panelText('states'), /(Brighter|Darker) means more/);
 });
 
 test('the square for the District of Columbia opens its page, and so does the unseen area around it, which is wide enough for a finger at any width', async () => {
@@ -2333,7 +3273,7 @@ test('the square for the District of Columbia opens its page, and so does the un
       // "All states" closes the page again, and a pop-up of the state's with it.
       $('st-kpis').children[0].fire('click');
       $('st-close').fire('click');
-      assert.deepEqual([$('statepanel').hidden, page.stateView.name, readSheet().open], [true, null, false]);
+      assert.deepEqual([$('statepanel').hidden, page.state.st, readSheet().open], [true, null, false]);
     } finally { setScreen(1440); }
   }
 });
@@ -2543,8 +3483,13 @@ async function checkStatePage(fy, st, mode, problems) {
   const budgetYear = index.state_budget_years.at(-1), budgets = budgetYear ? file(`state-budgets/${budgetYear}.json`) : null, tree = budgets?.states[st.name];
   if ($('statepanel').hidden) { problems.push(`${where}: the page did not open`); return; }
   same(problems, where, 'the name', text($('st-name')), st.name);
-  // Under the name: the year, how far its award figures run, and that they are not final when they are not.
-  same(problems, where, 'the sentence under the name', text($('st-cap')), [`Federal money used in ${st.name}, ${fy}${awardsWhen(states)}${tree ? ', and the state government’s own budget' : ''}.`, lateAwards(states)].filter(Boolean).join(' '));
+  // The map is not beside a state's page, so its Total and Per person are repeated there, pressed as the map's are.
+  same(problems, where, 'the Total and Per person of the page', $('st-mode').children.map((b) => [b.attrs['data-st-mode'], text(b), b.attrs['aria-pressed']]), [['total', 'Total', String(mode === 'total')], ['per_person', 'Per person', String(mode === 'per_person')]]);
+  same(problems, where, 'the map beside the page', [$('national').hidden, $('h-states').classes.has('sr-only')], [true, true]);
+  // Beside the name: only the day its award figures are from, and "Not final" exactly when they are not settled.
+  same(problems, where, 'the badge beside the name', text($('st-cap').children[0]), recordedBadge(states));
+  same(problems, where, 'the tags beside the name', $('st-cap').find(withClass('tag')).map((b) => tagAsDrawn(b, $('st-cap'))), [lateTag(states)].filter(Boolean).map(tagAsWanted));
+  same(problems, where, 'whether “Not final” is beside the name', $('st-cap').find(withClass('tag')).some((b) => /^Not final/.test(tagWords(b))), !states.awards_settled);
   // The headline numbers. The state is ranked among the places on the map.
   const ranked = states.states.filter((x) => x.amount > 0 && outlineId(x.name)).sort((a, b) => b.amount - a.amount);
   const award = stateSheet(st, fy, states, ranked.indexOf(st) + 1, ranked.length);
@@ -2558,7 +3503,7 @@ async function checkStatePage(fy, st, mode, problems) {
   const d = detail.states[st.code];
   same(problems, where, 'whether the awards diagram is hidden', $('st-awards').hidden, !d);
   if (d) {
-    same(problems, where, 'the heading over the awards diagram', text($('st-awards-h')), `What the federal money in ${st.name} was for`);
+    same(problems, where, 'the heading over the awards diagram', text($('st-awards-h')), 'What it was for');
     same(problems, where, 'the amount in the heading of the awards diagram', $('st-flow').find(withClass('ctotal')).map(text), [money(st.amount)]);
     same(problems, where, 'the heading over the counties', text($('st-counties-h')), `Where in ${st.name}`);
     // Where in the state: a map of its counties, or a list where the county figures hold next to none of its money.
@@ -2573,7 +3518,9 @@ async function checkStatePage(fy, st, mode, problems) {
     if (countyPlan(st, fy, rows) === 'list') {
       const lines = rows.filter((r) => typeof r[key] === 'number').sort((a, b) => b[key] - a[key]), bars = stage.find(withClass('bar'));
       same(problems, where, 'the list of counties', bars.map((b) => [text(b.find(tag('span'))[0]), text(b.find(tag('b'))[0])]), lines.map((r) => [r.name, format(r[key])]));
-      same(problems, where, 'the note under the list', note, countyNote(st, fy, rows, (k) => !k.endsWith('000'), { plan: 'list', mode, states }).text);
+      const expected = countyNote(st, fy, rows, (k) => !k.endsWith('000'), { plan: 'list', mode, states });
+      same(problems, where, 'the note under the list', note, expected.text);
+      same(problems, where, 'the tag beside the heading over the list', $('st-counties-stat').children.map((b) => tagAsDrawn(b, $('st-counties-stat'))), [tagAsWanted(expected.tag)]);
       if (stage.find(tag('svg')).length) problems.push(`${where}: a map is drawn where the list belongs`);
       if (bars.length === lines.length) bars.forEach((b, i) => checkPick(b, lines[i], values(lines)));
       // A row of the list is a button: the keyboard reaches it, and Enter or Space opens what a click opens.
@@ -2583,6 +3530,8 @@ async function checkStatePage(fy, st, mode, problems) {
       const hatched = checkMap(stage, drawn, [], mode, `${where} counties`, problems);
       const expected = countyNote(st, fy, rows, has, { mode, capped: capOf(drawn, key), format, states });
       same(problems, where, 'the note under the county map', note, expected.text);
+      // Beside the heading: what the counties add up to, of the state's total, and what is in no county, with the note behind it.
+      same(problems, where, 'the tag beside the heading over the county map', $('st-counties-stat').children.map((b) => tagAsDrawn(b, $('st-counties-stat'))), [tagAsWanted(expected.tag)]);
       // The note counts the counties below zero; the map hatches the same ones.
       if (mode === 'total') same(problems, where, 'how many counties are hatched', hatched, expected.below.length);
       const shapes = shapesOf(stage);
@@ -2594,7 +3543,8 @@ async function checkStatePage(fy, st, mode, problems) {
   // The state government's own budget: headed by what the state spent.
   same(problems, where, 'whether the budget is hidden', $('st-budget').hidden, !tree);
   if (tree) {
-    same(problems, where, 'the heading over the budget', text($('st-budget-h')), `${st.name}'s own budget, ${budgetYear}`);
+    same(problems, where, 'the heading over the budget', text($('st-budget-h')), `State budget, ${budgetYear}`);
+    same(problems, where, 'the tag beside the budget\'s heading', $('st-budget-tags').children.map((b) => tagAsDrawn(b, $('st-budget-tags'))), [tagAsWanted(budgetTag(tree, budgetYear))]);
     // Under it: the year the budget is for, and what the pension and insurance funds, which the diagram keeps apart, took in and paid out.
     // The Bureau's own row names say which is which: "Insurance trust revenue" and "Insurance trust expenditure".
     const cap = text($('st-budget-cap')), funds = Object.values(tree.insurance_trust).filter(Boolean);
@@ -2604,7 +3554,7 @@ async function checkStatePage(fy, st, mode, problems) {
     same(problems, where, 'the amount in the heading of the budget', $('sb-flow').find(withClass('ctotal')).map(text), [money(tree.spending.value)]);
     checkFlow(page.budgetFlow, () => budgetView(tree, budgets), `${where} budget`, problems);
   }
-  for (const id of ['st-name', 'st-cap', 'st-kpis', 'st-budget-cap']) for (const bad of slips($(id))) problems.push(`${where}: #${id} prints “${bad}”`);
+  for (const id of ['st-name', 'st-cap', 'st-kpis', 'st-budget-cap', 'st-budget-tags', 'st-counties-stat']) for (const bad of slips($(id))) problems.push(`${where}: #${id} prints “${bad}”`);
 }
 
 test('a state\'s page: every place on the map in the default year and in the newest year, the District of Columbia in every year, and every state shown as a list', async () => {
@@ -2652,12 +3602,68 @@ test('picking a state on the map, by a click or with Enter, opens its page at th
   assert.equal(text($('st-name')), second.name, 'Enter on a state did not open its page');
   assert.equal(readSheet().open, false, `a pop-up about ${first.name} stayed open over ${second.name}'s page`);
   for (const [svg, trail, view] of diagrams(second)) {
-    assert.deepEqual($(trail).find((el) => el.tag === 'button' || withClass('here')(el)).map(text), [], `${second.name}'s page opened inside a branch of ${first.name}'s`);
+    assert.deepEqual($(trail).find((el) => (el.tag === 'button' && !['tag', 'i', 'info-x'].some((c) => withClass(c)(el))) || withClass('here')(el)).map(text), [], `${second.name}'s page opened inside a branch of ${first.name}'s`);
     const drawn = $(svg).find(withClass('item')), nodes = [...view.L, ...view.R];
     assert.ok(drawn.length === nodes.length && drawn.every((g, i) => g.attrs['aria-label'].startsWith(`${nodes[i].label}: `)), `${second.name}: the diagram is not its top level`);
     assert.deepEqual($(svg).find(withClass('ctotal')).map(text), [money(view.centerValue)]);
   }
+  // Per person from the page's own switch: the same choice as the map's, kept in the address, the page still open.
+  $('st-mode').children[1].fire('click');
+  await idle(6);
+  assert.deepEqual([page.state.map, page.state.st, $('st-kpis').children.length > 0, switches.filter((b) => 'mode' in b.dataset).map((b) => b.attrs['aria-pressed'])], ['per_person', second.code, true, ['false', 'true']]);
+  assert.match(location.hash, /&map=per_person&st=/);
   await show({ fy: defaultYear, mode: 'total' });
+});
+
+test('Map | Ranked: the ranked view lists the places on the map in its measure, largest first, each with a bar on one scale from zero, and the map\'s total last; the choice replaces the step it is in and is kept in the address; a row opens its state\'s page, and Back returns to the list; the map is shown again before it is measured', async () => {
+  const data = file(`states/${defaultYear}.json`), views = () => switches.filter((b) => 'view' in b.dataset), press = (v) => views().find((b) => b.dataset.view === v).fire('click');
+  const map = () => page.mapState.map;
+  try {
+    await show({ fy: defaultYear, mode: 'total' });
+    const at = browser.at;
+    press('ranked');
+    await idle(6);
+    assert.deepEqual([page.state.view, browser.at, $('mapstage').hidden, $('ranked').hidden, views().map((b) => b.attrs['aria-pressed'])], ['ranked', at, true, false, ['false', 'true']], 'the ranked view in place of the map, in the same step');
+    assert.match(location.hash, /[?&]view=ranked(&|$)/);
+    for (const mode of ['total', 'per_person']) {
+      if (mode === 'per_person') { switches.find((b) => b.dataset.mode === mode).fire('click'); await idle(6); }
+      // Worked out here from the year's file: the places with an outline, in the measure the map shows, largest first.
+      const key = measure(mode), onMap = nationalRows(data).filter((st) => outlineId(st.name));
+      const valued = onMap.filter((st) => typeof st[key] === 'number').sort((a, b) => b[key] - a[key]), blank = onMap.filter((st) => typeof st[key] !== 'number');
+      const rows = $('ranked').find(withClass('rank-row'));
+      assert.deepEqual(rows.map((b) => [text(b.children[0]), text(b.children[1]), text(b.children[3])]), [...valued.map((st, i) => [String(i + 1), st.name, formatFor(mode)(st[key])]), ...blank.map((st) => ['', st.name, '—'])], mode);
+      rows.forEach((b, i) => {
+        const bar = b.find(tag('i'))[0], width = bar ? Number(/width:([^%]+)%/.exec(bar.attrs.style)[1]) / 100 : 0, v = valued[i]?.[key] ?? 0;
+        assert.ok(Math.abs(width - (v > 0 ? v / valued[0][key] : 0)) < 1e-9, `${mode} ${valued[i]?.name}: a bar ${width} long`);
+      });
+      // The last line: the total of the places on the map, in dollars in either measure; its pop-up says it is calculated.
+      const total = onMap.reduce((t, st) => t + Math.round(st.amount * 100), 0) / 100, last = $('ranked').find(withClass('rank-total'))[0];
+      assert.deepEqual(last.children.map(text), [`Total, ${onMap.length - 1} states + DC${mode === 'total' ? '' : ' (not per person)'}`, money(total)], mode);
+      last.find(withClass('amt'))[0].fire('click');
+      assert.equal(readSheet().amount, money(total));
+      assert.ok(readSheet().source.includes(`calculated by OpenGov: the sum of the ${onMap.length} places on the map`), readSheet().source);
+      page.closeSheet();
+      // The total is not said twice: under the list only the places it leaves out.
+      assert.ok($('landstat').children.every((c) => withClass('tag')(c) || withClass('info')(c)), 'the total is said again under the list');
+    }
+    // A row opens its state's page, a step in the history; Back returns to the list.
+    const first = $('ranked').find(withClass('rank-row'))[0], name = text(first.children[1]), n = browser.at;
+    first.fire('click');
+    await idle(6);
+    assert.deepEqual([page.state.st, text($('st-name')), $('statepanel').hidden, browser.at], [codeOf(name, defaultYear), name, false, n + 1]);
+    history.back();
+    await idle(6);
+    assert.deepEqual([page.state.st, page.state.view, $('statepanel').hidden, $('national').hidden, $('ranked').hidden], [null, 'ranked', true, false, false]);
+    // The map again: shown before it is coloured and measured, in the same step.
+    const update = map().update, hiddenWhenMeasured = [];
+    map().update = (...args) => { hiddenWhenMeasured.push($('mapstage').hidden); return update(...args); };
+    const m = browser.at;
+    press('map');
+    await idle(6);
+    map().update = update;
+    assert.deepEqual([page.state.view, $('mapstage').hidden, $('ranked').hidden, $('ranked').children.length, browser.at, hiddenWhenMeasured], ['map', false, true, 0, m, [false]]);
+    assert.doesNotMatch(location.hash, /view=/);
+  } finally { page.state.view = 'map'; await show({ fy: defaultYear, mode: 'total', tab: 'overview' }); }
 });
 
 test('every county map, in every state and year and both measures: each county row with an outline is drawn with its figure, below zero is hatched, and the map reports what the note says', () => {
@@ -2695,16 +3701,17 @@ test('with no connection for the outline files the page still loads: the place o
     await inNewTab('offline', async () => {
       const year = file(`fiscal-years/${defaultYear}.json`), problems = [];
       const said = () => text($('mapstage'));
+      await choose('states');
       assert.match(said(), /internet connection/, `where the map belongs the page says “${said()}”`);
       assert.equal($('mapstage').find(tag('svg')).length, 0);
       assert.deepEqual(document.body.children.map(text), [], 'the page says it could not load its data');
       // The rest of the page is there: the title, the headline numbers, the diagram, the chart.
       checkTop(year, 'with no connection', problems);
       assert.ok($('flow').find(withClass('item')).length > 0, 'the diagram is not drawn');
-      // Another year, from its button: the page follows, and the message stays where the map belongs.
+      // Another year, from the year control: the page follows, and the message stays where the map belongs.
       const other = years.find((fy) => fy !== defaultYear);
-      $('years').children[years.indexOf(other)].fire('click');
-      await turn();
+      $('year').fire('change', { target: { value: String(other) } });
+      await idle();
       checkTop(file(`fiscal-years/${other}.json`), `with no connection, ${other}`, problems);
       none(problems, 'without the map the rest of the page is not what it should be');
       assert.match(said(), /internet connection/);
@@ -2714,9 +3721,10 @@ test('with no connection for the outline files the page still loads: the place o
     reach = (url) => !url.endsWith('/counties-albers-10m.json');
     await inNewTab('nocounties', async () => {
       const states = file(`states/${defaultYear}.json`), st = states.states.find((x) => x.name === someState.name);
+      await choose('states');
       assert.ok($('mapstage').find(withClass('state')).length >= ATLAS.length, 'the national map is drawn');
       shapesOf($('mapstage')).get(st.name)[0].fire('click');
-      await turn();
+      await idle();
       // The state's page opens with its numbers and diagrams. Where its county map belongs it says what the map needs, and no note is left about a map that is not there.
       assert.deepEqual([$('statepanel').hidden, text($('st-name')), $('st-kpis').children[0].children.map(text)], [false, st.name, ['Federal money', money(st.amount)]]);
       assert.ok($('st-flow').find(withClass('item')).length > 0, 'the diagram of the state\'s awards is not drawn');
@@ -2726,5 +3734,552 @@ test('with no connection for the outline files the page still loads: the place o
   } finally { reach = () => true; }
   // The first tab is as it was, map and all.
   await show({ fy: defaultYear, mode: 'total' });
+  await show({ fy: defaultYear, mode: 'total', tab: 'states' });
   assert.ok($('mapstage').find(withClass('state')).length >= ATLAS.length);
+});
+
+// ---- 6. The Charts tab: drawn while shown, on the real catalog and a made-up one ------------------------------------
+// The tab is offered while index.json names its catalog (files.charts).
+
+const chartsPath = () => fileOf(index, 'charts');
+const CATALOG = chartsPath() ? file(chartsPath()) : null;
+/** What the Charts tab must draw for the page's state now: the model of web/charts-views.js, from the files on disk and the page's own perspective, projections and history, and where everything goes at the page's width. */
+function chartsNow(tab = page, catalog = CATALOG, read = (path) => file(path)) {
+  const sel = selectionOf(tab.state, catalog);
+  const files = new Map(sel.chosen.map((c) => { const parts = partsFor(c.def, sel.from, sel.to); return [c.id, { data: joinParts(parts.map((x) => read(x.file))) }]; }));
+  const m = chartsModel({ catalog, state: tab.state, files, index, P: tab.persp.P, Pr: tab.proj.Pr, H: tab.hist.H });
+  // From 1100 pixels the side panel takes 324 of the main column's width (web/charts-page.js SIDE).
+  const size = chartSize(screen.width, globalThis.innerHeight, m, { side: screen.width >= 1100 ? 324 : 0 });
+  return { m, g: chartGeometry(m, size.width, size.height) };
+}
+/** The Charts tab shown, at `hash` if one is given: as a reader following a link to it. */
+async function openCharts(tab = page, hash = null) {
+  await tab.render();
+  if (hash) { history.go(hash); await idle(8); } else { await tab.go({ tab: 'charts' }, { push: true }); await idle(8); }
+}
+const pathNumbers = (d) => [...String(d).matchAll(/[MLHV](-?[\d.]+)(?:,(-?[\d.]+))?/g)].map((x) => [x[0][0], Number(x[1]), x[2] === undefined ? null : Number(x[2])]);
+
+test('the Charts tab is offered exactly while index.json names its catalog: without it, no tab, no way to it, no series source on About, and its address opens Overview and says so; nothing under charts/ is asked for while the tab is not shown', async () => {
+  // (That nothing under charts/ is asked for as the page loads is checked first of all.) Another tab asks for nothing of it.
+  const before = requested.length;
+  for (const t of TABS.filter((x) => offered(x.key) && x.key !== 'charts')) await choose(t.key);
+  assert.equal(offered('charts'), Boolean(fileOf(index, 'charts')));
+  assert.deepEqual(requested.slice(before).filter((u) => u.includes('/charts/')), [], 'the page asked for chart files with the Charts tab not shown');
+  await show({ fy: defaultYear });
+  const files = index.files;
+  try {
+    index.files = { ...files, charts: null };
+    await inNewTab('nocharts', async (tab) => {
+      await idle(8);
+      assert.deepEqual([offered('charts'), location.hash, text($('toast'))], [false, `#/overview?fy=${defaultYear}`, 'Part of this link is not in the data: charts.']);
+      assert.equal($('trend-open').hidden, true, 'the way to Charts is shown with no Charts tab');
+      await choose('about');
+      assert.ok(!$('about-body').find((el) => 'data-role' in el.attrs).some((g) => g.attrs['data-role'] === 'series'), 'About lists the series group with no Charts tab');
+      assert.doesNotMatch(text($('about-body')), /Charts tab/);
+    }, '#/charts');
+  } finally { index.files = files; }
+});
+
+test('the Charts tab: the catalog is asked for only when it is shown; with no series in the address the first preset opens, and the address says so, but the way the site shows amounts stays as it was; the page draws the chips, lines, words, legend and tags web/charts-views.js gives, at 340, 390, 760, 1280 and 1440 pixels, every line inside the plot', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const first = presetsOf(CATALOG)[0];
+  try {
+    const before = requested.filter((u) => u.includes('/charts/')).length;
+    await page.render();
+    assert.ok(offered('charts'), 'the tab is not offered');
+    assert.equal(requested.filter((u) => u.includes('/charts/')).length, before, 'the catalog was asked for before the tab was shown');
+    // In every way of showing amounts the site offers, arriving on Charts with no series named keeps it.
+    for (const show of MODES.filter((m) => page.persp.on[m])) {
+      Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, show });
+      await choose('overview');
+      await choose('charts');
+      assert.ok(requested.some((u) => u.endsWith(chartsPath())), 'the catalog was not asked for');
+      // The first preset: its series, years, transform and projection, in the address; not its way of showing amounts.
+      const want = presetPatch(first, CATALOG);
+      for (const k of ['s', 't', 'from', 'to', 'cbo']) assert.deepEqual(page.state[k], want[k], `${show}: ${k}`);
+      assert.equal(page.state.show, show, `arriving on Charts changed how the site shows amounts from ${show}`);
+      await choose('overview');
+      assert.deepEqual([page.state.show, switches.find((b) => b.dataset.show === show)?.attrs['aria-pressed'] ?? 'true'], [show, 'true'], `back on Overview from Charts, ${show}`);
+      await choose('charts');
+    }
+    Object.assign(page.state, { show: 'dollars' });
+    await page.render();
+    assert.equal(location.hash, formatRoute(page.state, index));
+    assert.match(location.hash, /[?&]s=/);
+    assert.deepEqual([panelsShown(), document.title], [['charts'], 'Charts · OpenGov']);
+    for (const width of [340, 390, 760, 1280, 1440]) {
+      setScreen(width);
+      await page.render();
+      const { m, g } = chartsNow(), where = `at ${width}`;
+      // Chips: one a series, its short title, its publisher and a way to remove it.
+      assert.deepEqual($('ch-chips').children.map((c) => [c.attrs['data-series'], text(c.find(withClass('nm'))[0]), text(c.find(withClass('pub'))[0])]), m.series.map((x) => [x.id, x.def.short, x.def.publisher_short]), where);
+      // The lines: the paths the geometry gives, in order, every point of each inside the plot.
+      const paths = $('ch-plot').find((el) => el.tag === 'path' && withClass('line')(el));
+      assert.deepEqual(paths.map((el) => el.attrs.d), g.panels.flatMap((pn) => pn.lines.filter((l) => l.d).map((l) => l.d)), where);
+      for (const el of paths) for (const [, x, y] of pathNumbers(el.attrs.d)) if (!(x >= g.left - 0.5 && x <= g.right + 0.5) || (y !== null && !(y >= g.top - 0.5 && y <= g.bottom + 0.5))) assert.fail(`${where}: a line runs outside the plot at ${x},${y}`);
+      assert.deepEqual(paths.map((el) => el.attrs['stroke-dasharray'] ?? null), g.panels.flatMap((pn) => pn.lines.filter((l) => l.d).map((l) => (l.dashed ? '6 5' : null))), `${where}: dashed only for CBO`);
+      // The words on the chart: those the geometry places (and checks for overlaps), drawn as given.
+      const words = $('ch-plot').find((el) => el.tag === 'text').map(text).sort();
+      assert.deepEqual(words, g.texts.map((x) => x.text).sort(), where);
+      // The legend and the tags, in view: what the model says, each tag keeping its rule; the ⓘ on lines that move together where the series' categories differ.
+      assert.deepEqual($('ch-legend').children.filter(withClass('lk')).map((lk) => lk.children.filter((c) => !withClass('i')(c)).map(text).join('')), m.legend.map((l) => `${l.title} · ${l.who}${l.projection ?? ''}`), where);
+      assert.equal($('ch-legend').find(withClass('i')).length, m.together ? 1 : 0, where);
+      const tags = $('ch-tags').children.filter(withClass('tag'));
+      assert.deepEqual(tags.map((b) => [b.attrs['data-rule'], b.children.filter((c) => c instanceof Text).map(text).join('')]), m.tags.map((x) => [x.rule, x.words]), where);
+      for (const b of tags) assert.equal(checkTag({ rule: b.attrs['data-rule'], words: b.children.filter((c) => c instanceof Text).map(text).join(''), names: b.attrs['data-names']?.split('|') ?? [], body: [text($('ch-tags').find((n) => n.attrs.id === b.attrs['aria-controls'])[0])] }), '', where);
+      for (const bad of slips($('ch-plot'))) assert.fail(`${where}: the chart prints “${bad}”`);
+    }
+    // The sources line names the publishers of what is drawn.
+    assert.ok((await sourcesOn('charts')).length > 0);
+  } finally { setScreen(1440); Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+});
+
+test('the Charts tab: the pointer gives each series\' own point and period, a click pins them under the chart, each value opens its pop-up; the keyboard moves from point to point and a year at a time, and Enter pins', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  try {
+    await openCharts();
+    Object.assign(page.state, { s: ['mts.balance', 'receipts', 'unemployment'], t: 'published', show: 'dollars', from: '2010', to: null, cbo: null });
+    await page.render();
+    const { m, g } = chartsNow(), svg = $('ch-plot');
+    for (const px of [g.left + 3, (g.left + g.right) / 2, g.right - 3]) {
+      svg.fire('pointermove', { clientX: px, clientY: 100 });
+      const tp = tipAt(m, g.at(px));
+      assert.deepEqual(readTip(), [tp.title, ...tp.rows.map((r) => `${r.short} · ${r.text}${r.period ? ` · ${r.period}` : ''} · ${r.publisher}`)], `at ${px}`);
+    }
+    svg.fire('pointerleave');
+    assert.equal(readTip(), null);
+    // The hairline is drawn in each panel's own frame, never across the words between panels or the labels at the ends.
+    svg.fire('pointermove', { clientX: (g.left + g.right) / 2, clientY: 100 });
+    assert.deepEqual(svg.find(withClass('cross')).map((l) => [Number(l.attrs.y1), Number(l.attrs.y2), l.attrs.visibility]), g.panels.map((pn) => [pn.frame.top, pn.frame.bottom, 'visible']));
+    // Past the plot, in the margins where the amounts and the lines' labels are, nothing: no tooltip of a month with no data, no hairline, no pin.
+    for (const px of [g.right + 6, g.width - 2, g.left - 6, 1]) {
+      svg.fire('pointermove', { clientX: px, clientY: 100 });
+      assert.equal(readTip(), null, `at ${px}, outside the plot, a tooltip`);
+      assert.ok(svg.find(withClass('cross')).every((l) => l.attrs.visibility === 'hidden'), `at ${px}: a hairline outside the plot`);
+      svg.fire('click', { clientX: px, clientY: 100 });
+      assert.equal($('ch-readout').hidden, true, `at ${px}: values pinned from outside the plot`);
+    }
+    // A slider over the days the chart spans, its value inside them.
+    const [lo, hi, now] = ['aria-valuemin', 'aria-valuemax', 'aria-valuenow'].map((k) => Number(svg.attrs[k]));
+    assert.deepEqual([svg.attrs.role, lo, hi], ['slider', Math.round(m.domain[0]), Math.round(m.domain[1])]);
+    assert.ok(now >= lo && now <= hi, `the slider's value ${now} is outside ${lo}–${hi}`);
+    // A click pins the values; each is an amount that opens the pop-up of that point.
+    const px = (g.left + g.right) / 2;
+    svg.fire('click', { clientX: px, clientY: 100 });
+    assert.equal($('ch-readout').hidden, false);
+    const tp = tipAt(m, g.at(px)), rows = $('ch-readout').children.filter(withClass('rr'));
+    assert.deepEqual(rows.map((r) => text(r.find(withClass('nm'))[0])), tp.rows.map((r) => r.short));
+    let opened = 0;
+    for (const [i, r] of tp.rows.entries()) {
+      if (r.k < 0) continue;
+      const part = pointPart(m, r.id, r.k, { H: page.hist.H }), button = rows[i].find(withClass('amt'))[0];
+      assert.equal(text(button), part.text);
+      page.closeSheet();
+      button.fire('click');
+      await idle(4);
+      const file0 = part.load ? file(`fiscal-years/${part.load}.json`) : null;
+      assert.deepEqual(readSheet(), sheetFor(part.sheet(file0)), `${r.id}: the pop-up`);
+      assert.match(readSheet().label, new RegExp(r.period.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `${r.id}: the pop-up names no period`);
+      opened++;
+    }
+    assert.ok(opened > 0);
+    page.closeSheet();
+    // The keyboard: focus shows the last point of the first series; the arrows move one point, Page Up a year, Home and End the ends; Enter pins.
+    const lead = m.series.find((x) => x.points.some((p) => p.inRange && p.value !== null)).points.filter((p) => p.inRange && p.value !== null).map((p) => p.place.x);
+    const at = () => Number(svg.attrs['aria-valuenow']);
+    svg.fire('focus');
+    assert.equal(at(), Math.round(lead.at(-1)));
+    svg.fire('keydown', { key: 'ArrowLeft' });
+    assert.equal(at(), Math.round(lead.at(-2)));
+    svg.fire('keydown', { key: 'Home' });
+    assert.equal(at(), Math.round(lead[0]));
+    svg.fire('keydown', { key: 'PageDown' });
+    assert.ok(Math.abs(Number(svg.attrs['aria-valuenow']) - lead[0] - 365.25) <= 20, `Page Down moved ${Number(svg.attrs['aria-valuenow']) - lead[0]} days, not a year`);
+    svg.fire('keydown', { key: 'End' });
+    assert.equal(at(), Math.round(lead.at(-1)));
+    svg.fire('keydown', { key: 'Enter' });
+    assert.deepEqual([$('ch-readout').hidden, text($('ch-readout').children[0].find(tag('b'))[0])], [false, tipAt(m, lead.at(-1)).title]);
+    assert.match(svg.attrs['aria-valuetext'], new RegExp(m.series[0].def.short.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  } finally { Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+});
+
+test('the Charts tab: each control replaces the step it is in and is kept in the address; Index = 100 cannot be pressed for a series it does not suit, and says why; the table, the CSV and the link', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const made = [], copied = [];
+  const blob = globalThis.Blob, url = URL.createObjectURL, nav = Object.getOwnPropertyDescriptor(globalThis.navigator, 'clipboard');
+  try {
+    globalThis.Blob = class { constructor(parts, opts) { this.parts = parts; this.type = opts?.type; } };
+    URL.createObjectURL = (b) => { made.push(b); return `blob:made-${made.length}`; };
+    await openCharts(page, '#/charts?s=debt.public_budget,unemployment');
+    assert.deepEqual(page.state.s, ['debt.public_budget', 'unemployment']);
+    const press = async (name, value) => { const n = history.length; switches.find((b) => b.dataset[name] === value).fire('click'); await idle(6); assert.equal(history.length, n, `${name}=${value} made a new step`); };
+    // Index = 100 does not suit a percentage: it cannot be pressed, and its ⓘ says why.
+    const ix = switches.find((b) => b.dataset.ct === 'index');
+    assert.equal(ix.disabled, true);
+    assert.match(text($('ch-ct-note')), /Index = 100 is not offered for .*\(a percentage\)/);
+    // A span: the last 25 years of the data, in the address.
+    await press('span', '25');
+    const last = Math.max(...chartsNow().m.series.map((x) => yearOfDay(x.points.filter((p) => p.value !== null).at(-1).place.x)));
+    assert.equal(page.state.from, String(last - 24));
+    assert.match(location.hash, new RegExp(`from=${last - 24}`));
+    // The years from the selects.
+    $('ch-to').fire('change', { target: { value: String(last - 5) } });
+    await idle(6);
+    assert.deepEqual([page.state.from, page.state.to], [String(last - 24), String(last - 5)]);
+    const { m } = chartsNow();
+    assert.ok(m.series.every((x) => x.points.filter((p) => p.inRange).every((p) => yearOfDay(p.place.x1 - 1) >= last - 24 - 1 && yearOfDay(p.place.x0) <= last - 5)), 'a point outside the years asked for');
+    // CBO's projection off, then on: nothing dashed while off.
+    $('ch-to').fire('change', { target: { value: String(Math.max(...chartsNow().m.series.map((x) => yearOfDay(x.def.projection ? 99999 : 0)))) } });
+    page.state.to = null;
+    $('ch-cbo').fire('change', { target: { checked: false } });
+    await idle(6);
+    assert.equal(page.state.cbo, '0');
+    assert.equal($('ch-plot').find((el) => el.attrs['stroke-dasharray'] === '6 5').length, 0);
+    $('ch-cbo').fire('change', { target: { checked: true } });
+    await idle(6);
+    assert.equal(page.state.cbo, '1');
+    // The table: newest first, a column a series, as the model gives it.
+    $('ch-table-toggle').fire('click');
+    await idle(6);
+    assert.equal(page.state.tbl, '1');
+    const tb = tableOf(chartsNow().m), rows = $('ch-table').find(tag('tbody'))[0].children;
+    assert.deepEqual(rows.slice(0, 5).map((r) => r.children.map(text)), tb.rows.slice(0, 5).map((r) => [r.period, ...r.cells]));
+    assert.equal(rows.length, tb.rows.length);
+    // The CSV of what is drawn, made in the browser.
+    $('ch-csv').fire('click');
+    const now = chartsNow().m;
+    assert.equal(made.length, 1);
+    assert.deepEqual([made[0].parts.join(''), made[0].type], [csvOf(now), 'text/csv;charset=utf-8']);
+    const a = document.body.children.findLast((el) => el.tag === 'a');
+    assert.deepEqual([a.attrs.href, a.attrs.download], ['blob:made-1', csvName(now)]);
+    // The link: copied where the clipboard can be used, and said so; else the address in a box, selected.
+    Object.defineProperty(globalThis.navigator, 'clipboard', { value: { writeText: async (x) => { copied.push(x); } }, configurable: true });
+    $('ch-link').fire('click');
+    await idle(4);
+    assert.deepEqual([copied, text($('toast'))], [[location.href], 'Link copied']);
+    Object.defineProperty(globalThis.navigator, 'clipboard', { value: undefined, configurable: true });
+    $('ch-link').fire('click');
+    await idle(4);
+    const box = $('ch-linkbox').children[0];
+    assert.deepEqual([$('ch-linkbox').hidden, box.tag, box.attrs.value, 'readonly' in box.attrs, document.activeElement === box], [false, 'input', location.href, true, true]);
+    // The address copied, opened again in a new tab: the series, how they are drawn, the years, the way amounts are shown,
+    // CBO's projection and the table come back, and the tab is drawn the same (but for the box of the copied link).
+    page.state.show = page.persp.on.share ? 'share' : page.state.show;
+    await page.render();
+    // Values pinned under the chart are the reader's moment, not in the address: unpinned first, with the readout's ×.
+    $('ch-readout').find((el) => el.tag === 'button' && withClass('x')(el))[0]?.fire('click');
+    // (Which categories of the list are open is the reader's and not in the address; the categories of the series chosen are open in both: the side panel's test.)
+    // (Nor is where the keyboard last was on the chart: the slider's value and its words.)
+    const hash = location.hash, charts = () => snapshot().filter((line) => line.startsWith('#ch-') && !/^#ch-(linkbox|list) /.test(line)).map((line) => line.replace(/ aria-value(now|text)="[^"]*"/g, ''));
+    const here = charts();
+    let reopened;
+    await inNewTab('chartsagain', async (tab) => { await openCharts(tab, hash); reopened = { hash: location.hash, page: charts(), state: ['s', 't', 'show', 'from', 'to', 'cbo', 'tbl'].map((k) => tab.state[k]) }; });
+    assert.equal(reopened.hash, hash);
+    assert.deepEqual(reopened.state, ['s', 't', 'show', 'from', 'to', 'cbo', 'tbl'].map((k) => page.state[k]));
+    assert.equal(firstDifference(reopened.page, here), null, `${hash} opened again does not draw the same chart`);
+  } finally {
+    globalThis.Blob = blob; URL.createObjectURL = url;
+    if (nav) Object.defineProperty(globalThis.navigator, 'clipboard', nav); else delete globalThis.navigator.clipboard;
+    Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear });
+  }
+});
+
+test('a Charts address with more series than the chart draws keeps the first four and says the rest were left out, not that they are missing; a last year before the first becomes the first, and the toast says so', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const ids = CATALOG.series.slice(0, MAX_SERIES + 1).map((d) => d.id);
+  if (ids.length <= MAX_SERIES) return t.skip('the catalog has no more series than the chart draws');
+  await inNewTab('fifth', async (tab) => {
+    await idle(8);
+    assert.deepEqual(tab.state.s, ids.slice(0, MAX_SERIES));
+    assert.equal(location.hash, formatRoute({ tab: 'charts', s: ids.slice(0, MAX_SERIES) }, index));
+    assert.deepEqual([$('toast').hidden, text($('toast'))], [false, `Up to ${MAX_SERIES} at once: ${ids[MAX_SERIES]} was left out.`]);
+    assert.equal(history.length, 1, 'the address was not replaced');
+  }, `#/charts?s=${ids.join(',')}`);
+  await inNewTab('backwards', async (tab) => {
+    await idle(8);
+    assert.deepEqual([tab.state.from, tab.state.to, location.hash], ['2020', '2020', formatRoute({ tab: 'charts', s: ids.slice(0, 1), from: '2020', to: '2020' }, index)]);
+    assert.equal(text($('toast')), 'The last year asked for, 2010, is before the first: the chart shows 2020.');
+  }, `#/charts?s=${ids[0]}&from=2020&to=2010`);
+});
+
+test('the Charts tab after "Show amounts as" was changed on another tab: shown again, it is drawn in the new way, its own copy of the switch pressed, and so is an address that names it', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const others = MODES.filter((m) => m !== 'dollars' && page.persp.on[m]);
+  if (!others.length) return t.skip('no way of showing amounts but dollars converts anything');
+  const units = () => $('ch-plot').find(withClass('unit')).map(text);
+  const pressed = () => $('ch-show').children.filter((b) => b.attrs['aria-pressed'] === 'true').map((b) => b.attrs['data-chshow']);
+  try {
+    for (const mode of others) {
+      await show({ fy: defaultYear });
+      await openCharts(page, '#/charts?s=receipts,outlays');
+      const before = units();
+      assert.deepEqual(pressed(), ['dollars']);
+      // On Overview, its switch: then back to Charts.
+      await choose('overview');
+      switches.find((b) => b.dataset.show === mode).fire('click');
+      await idle();
+      assert.equal(page.state.show, mode);
+      await choose('charts');
+      const { g } = chartsNow();
+      assert.equal(page.state.show, mode);
+      assert.notDeepEqual(units(), before, `${mode}: the panels' units are still those of dollars`);
+      assert.deepEqual($('ch-plot').find((el) => el.tag === 'text').map(text).sort(), g.texts.map((x) => x.text).sort(), mode);
+      assert.deepEqual(pressed(), [mode], `${mode}: the Charts tab's switch`);
+      assert.match(location.hash, new RegExp(`[?&]show=${mode}(&|$)`));
+    }
+  } finally { Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+});
+
+test('the Charts tab on a made-up catalog: a chip reads "Loading…" until its file arrives, a file that cannot be loaded says so with a way to ask again while the others draw, a series the catalog does not have is dropped and said once, and no series at all shows the presets', async () => {
+  const base = 'made-up/charts-s6', files = index.files;
+  const def = (id, over = {}) => ({ id, title: `Made-up ${id}`, short: `Made ${id}`, category: 'budget', group: null, origin: 'publisher', publisher: 'Made-up Publisher', publisher_short: 'BLS', program: 'x', compilers: [{ name: 'x', publisher_short: 'BLS', from: null, to: null }], code: null, fred_id: null, measure: 'Made up.', frequency: 'month', kind: 'rate', unit: { key: 'percent', label: 'Percent', published_as: 'percent', scale: 1, base: null, adjustment: null, decimals: 1 }, axis: 'percent:of_labor_force', zero: true, crosses_zero: false, sign: 1, transforms: ['published'], converts: [], projection: null, calc: null, revision: { rule: 'not_revised', words: 'x' }, first: '2020-01', last: '2020-12', count: 12, latest: null, in_progress: null, updated: '2026-01-01', parts: [{ from: '2020-01', to: '2020-12', file: `${base}/${id}.json` }], info: { what: 'Made up.', why: 'x', facts: [], not_the_same_as: [] }, ...over });
+  const months = Array.from({ length: 12 }, (_, i) => `2020-${String(i + 1).padStart(2, '0')}`);
+  const series = (id) => ({ id, schema: 1, period_format: 'month', periods: months, values: months.map((x, i) => 4 + i / 10), texts: months.map((x, i) => (4 + i / 10).toFixed(1)), refs: months.map(() => 0), marks: {}, restated: {}, inputs: {}, sources: [{ source: 'made', publisher: 'Made-up Publisher', title: 'Made-up', table: null, line: null, row: null, column: null, code: 'X', date: null, request: { method: 'POST', url: 'https://example.invalid/api', body: { seriesid: ['X'] } }, page: 'https://example.invalid/x', raw_path: 'data/raw/made/x.json', figure: null, cell: null, published_as: 'percent', scale: 1 }], seams: [] });
+  const catalog = { schema: 1, data_changed_at: '2026-01-01T00:00:00Z', categories: [{ key: 'budget', label: 'x', info: 'x', groups: [] }], series: [def('a'), def('b')], presets: [{ id: 'p', title: 'Made-up preset', series: ['a'], transform: 'published', show: 'dollars', from: null, to: null, cbo: false, info: 'One made-up series.' }] };
+  fakes.set(`${base}/catalog.json`, catalog);
+  fakes.set(`${base}/a.json`, series('a'));
+  try {
+    index.files = { ...files, charts: `${base}/catalog.json` };
+    await inNewTab('chartsmadeup', async (tab) => {
+      await tab.render();
+      // a arrives late; b is not there at all; "zz" is not in the catalog.
+      delays.set(`${base}/a.json`, 40);
+      history.go('#/charts?s=a,b,zz');
+      await idle(3);
+      const chips = () => $('ch-chips').children.map((c) => text(c.find(withClass('nm'))[0]));
+      assert.ok(chips().includes('Made a · Loading…'), `the chips read ${JSON.stringify(chips())}`);
+      await sleep(80); await idle(8);
+      delays.delete(`${base}/a.json`);
+      assert.deepEqual(chips(), ['Made a', 'Could not load Made b']);
+      assert.deepEqual(tab.state.s, ['a', 'b'], 'the series not in the catalog is still in the state');
+      assert.equal(text($('toast')), 'Part of this link is not in the data: zz.');
+      assert.ok($('ch-plot').find((el) => el.attrs['data-series'] === 'a').length > 0, 'a is not drawn');
+      // Asked again once its file is there, b draws.
+      fakes.set(`${base}/b.json`, series('b'));
+      $('ch-chips').children[1].find(withClass('retry'))[0].fire('click');
+      await idle(10);
+      assert.deepEqual(chips(), ['Made a', 'Made b']);
+      assert.ok($('ch-plot').find((el) => el.attrs['data-series'] === 'b').length > 0, 'b is not drawn after Retry');
+      // Remove both: nothing chosen, the address says so, and the presets are offered; one opens its chart as a step of its own.
+      for (let i = 0; i < 2; i++) { $('ch-chips').children[0].find((el) => el.tag === 'button' && withClass('x')(el))[0].fire('click'); await idle(6); }
+      assert.deepEqual([tab.state.s, location.hash.includes('s=&') || location.hash.endsWith('s=')], [[], true]);
+      // An SVG element has no `hidden` property in a browser: the attribute hides it.
+      assert.deepEqual([$('ch-empty').hidden, $('ch-plot').hidden, 'hidden' in $('ch-plot').attrs, 'hidden' in $('ch-toolbar').attrs], [false, true, true, true]);
+      assert.match(text($('ch-empty')), /^Pick up to 4 series from the list, or start from one of these:/);
+      const n = history.length, preset = $('ch-empty').find((el) => el.tag === 'button' && withClass('pill')(el))[0];
+      assert.equal(text(preset), 'Made-up preset');
+      preset.fire('click');
+      await idle(8);
+      assert.deepEqual([tab.state.s, history.length], [['a'], n + 1]);
+    }, '#/overview');
+  } finally { index.files = files; for (const k of ['catalog', 'a', 'b']) fakes.delete(`${base}/${k}.json`); delays.delete(`${base}/a.json`); }
+});
+
+test('the Charts tab: drawn only while shown; another tab and another year draw nothing of it and ask for nothing under charts/; arriving again draws it only when what it shows has changed', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  try {
+    await openCharts(page, '#/charts?s=receipts');
+    const drawn = page.chartsState.model;
+    assert.ok(drawn && page.chartsState.drawn);
+    const asked = requested.filter((u) => u.includes('/charts/')).length;
+    await choose('overview');
+    $('year').fire('change', { target: { value: String(years.find((fy) => fy !== page.state.fy)) } });
+    await idle(6);
+    assert.equal(page.chartsState.model, drawn, 'the chart was drawn again while not shown');
+    assert.equal(requested.filter((u) => u.includes('/charts/')).length, asked);
+    await choose('charts');
+    assert.equal(page.chartsState.model, drawn, 'arriving again with nothing changed drew it again');
+    setScreen(390);
+    await choose('overview'); await choose('charts');
+    assert.notEqual(page.chartsState.model, drawn, 'a narrower window did not draw it again');
+  } finally { setScreen(1440); Object.assign(page.state, { s: null }); await show({ fy: defaultYear }); }
+});
+
+test('every ⓘ and tag on the Charts tab: closed as drawn, pointing at a note on the page that is hidden and has words; a press opens it, Escape closes it and gives the focus back; each tag keeps its rule; and no sentence in view runs past 25 words', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const problems = [];
+  try {
+    for (const hash of ['#/charts', '#/charts?s=receipts,unemployment&show=share&cbo=1', '#/charts?s=cpi_u,payrolls&t=yoy', '#/charts?s=debt.total,fed_holdings&show=real']) {
+      await openCharts(page, hash);
+      for (const { b, note } of triggers('charts')) {
+        const what = `${hash}: “${b.attrs['aria-label']}”`;
+        if (b.attrs['aria-expanded'] !== 'false') problems.push(`${what} is drawn open`);
+        if (!note || !note.hidden || !text(note).trim()) { problems.push(`${what}: its note is missing, open or empty`); continue; }
+        b.fire('click');
+        if (note.hidden) problems.push(`${what}: a press does not open its note`);
+        document.activeElement = null;
+        note.fire('keydown', { key: 'Escape' });
+        if (!note.hidden || document.activeElement !== b) problems.push(`${what}: Escape does not close it and give it the focus`);
+        if (withClass('tag')(b)) { const bad = checkTag({ rule: b.attrs['data-rule'], words: b.children.filter((c) => c instanceof Text).map(text).join(''), names: b.attrs['data-names']?.split('|') ?? [], body: [text(note)] }); if (bad) problems.push(`${hash}: ${bad}`); }
+      }
+      for (const run of panelNodes('charts').filter((el) => !(el instanceof Text) && !el.parent).flatMap(visibleRuns)) for (const sentence of run.split(/(?<=[.!?])\s+/)) { const n = sentence.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length; if (n > 25) problems.push(`${hash}: ${n} words in view: “${sentence}”`); }
+    }
+  } finally { Object.assign(page.state, { s: null, t: 'published', show: 'dollars', cbo: null }); await show({ fy: defaultYear }); }
+  none(problems, 'the ⓘ and tags of Charts');
+});
+
+/** The row of a series in the side panel, and the words of a part of a note as the page draws them. */
+const rowOf = (id) => $('ch-list').find((el) => withClass('ch-row')(el) && el.attrs['data-series'] === id)[0];
+const partWords = (parts) => parts.map((x) => (typeof x === 'string' ? x : text(x))).join('');
+/** Whether an element is open: a <details> with its attribute, and every <details> it is in. */
+const openAll = (el) => { for (let up = el.parent; up; up = up.parent) if (up.tag === 'details' && !('open' in up.attrs)) return false; return true; };
+
+test('the side panel from 1100 pixels: every series once, under its category and group in the catalog\'s order with how many each lists; a row adds its series (the same step), marks it in its colour and opens its category, and a second press takes it off; a fifth is refused and said; the search finds by title, short name, publisher, code and FRED id; each row\'s ⓘ says what the catalog says', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  try {
+    setScreen(1440);
+    await openCharts(page, '#/charts?s=');
+    assert.deepEqual([$('ch-panel').hidden, $('ch-add').hidden, $('ch-grid').classes.has('with-panel'), $('ch-panel').attrs.role ?? null, $('ch-sheet-head').hidden], [false, true, true, null, true]);
+    assert.deepEqual([$('ch-search').attrs.type, $('ch-search').attrs.placeholder], ['search', 'Find data or a FRED id']);
+    const rows = () => $('ch-list').find(withClass('ch-row'));
+    // Every series once, in the catalog's categories and groups, each heading with its count.
+    const tree = listOf(CATALOG, '');
+    assert.deepEqual(rows().map((r) => r.attrs['data-series']), tree.flatMap((c) => [...c.series, ...c.groups.flatMap((g) => g.series)]).map((d) => d.id));
+    assert.deepEqual(rows().map((r) => r.attrs['data-series']).sort(), CATALOG.series.map((d) => d.id).sort());
+    assert.deepEqual($('ch-list').children.filter(tag('details')).map((d) => text(d.children.find(tag('summary'))).replace(/i$/, '')), tree.map((c) => `${c.label} · ${c.count}`));
+    // Each row: the short title, the newest value and its period, the publisher, and where it stops when it stops early; its ⓘ's note is the catalog's words.
+    for (const r of rows()) {
+      const d = CATALOG.series.find((x) => x.id === r.attrs['data-series']), line = rowLine(d, CATALOG), item = r.parent;
+      assert.deepEqual([text(r.find(withClass('nm'))[0]), text(r.find(withClass('ln'))[0]), r.attrs['aria-pressed'], r.attrs.title], [d.short, `${[line.value, line.period].filter(Boolean).join(' · ')} ${line.publisher}${line.late ? ` to ${line.late}` : ''}`, 'false', d.title], d.id);
+      const i = item.children.find(withClass('i')), note = item.children.find((el) => el.attrs.id === i?.attrs['aria-controls']);
+      assert.deepEqual([i.attrs['aria-label'], note.hidden, text(note)], [`About: ${d.title}`, true, seriesNote(d).map(partWords).join('')], d.id);
+      for (const bad of slips(item)) assert.fail(`${d.id}: the row prints “${bad}”`);
+    }
+    // A series from each of five categories: four are taken in order, in the slots' colours, each in the same step of the history; the fifth is refused.
+    const five = tree.slice(0, 5).map((c) => (c.series[0] ?? c.groups[0].series[0]).id);
+    assert.equal(five.length, MAX_SERIES + 1);
+    const steps = history.length;
+    for (const [k, id] of five.slice(0, MAX_SERIES).entries()) {
+      const el = rowOf(id);
+      el.fire('click');
+      await idle(8);
+      assert.deepEqual(page.state.s, five.slice(0, k + 1), id);
+      assert.deepEqual([history.length, rowOf(id), el.attrs['aria-pressed'], el.find(withClass('sw'))[0].attrs.style], [steps, el, 'true', `background:${SLOTS[k]};border-color:${SLOTS[k]}`], `${id}: a new step, a new row, or not marked`);
+      assert.ok(openAll(el), `${id}: its category is closed`);
+    }
+    assert.equal(text($('ch-panel-h')), `Data · ${MAX_SERIES} of ${MAX_SERIES}`);
+    rowOf(five[MAX_SERIES]).fire('click');
+    await idle(8);
+    assert.deepEqual([page.state.s, text($('toast')), rowOf(five[MAX_SERIES]).attrs['aria-pressed']], [five.slice(0, MAX_SERIES), FIFTH, 'false']);
+    // A chosen row pressed again takes its series off; the others keep their slots and colours.
+    rowOf(five[1]).fire('click');
+    await idle(8);
+    assert.deepEqual([page.state.s, rowOf(five[1]).attrs['aria-pressed'], rowOf(five[1]).find(withClass('sw'))[0].attrs.style, rowOf(five[2]).find(withClass('sw'))[0].attrs.style], [[five[0], null, five[2], five[3]], 'false', '', `background:${SLOTS[2]};border-color:${SLOTS[2]}`]);
+    // Every category closed by the reader, then a series chosen another way (an address): its category opens, so its row is in view.
+    for (const d of $('ch-list').find(tag('details'))) { d.removeAttribute('open'); d.fire('toggle'); }
+    const far = tree.at(-1), farId = (far.series[0] ?? far.groups[0].series[0]).id;
+    await openCharts(page, `#/charts?s=${five[0]},${farId}`);
+    assert.ok(openAll(rowOf(farId)) && rowOf(farId).attrs['aria-pressed'] === 'true', `${farId}: chosen by the address, its category stays closed`);
+    const other = tree[1].series[0] ?? tree[1].groups[0].series[0];
+    assert.equal(openAll(rowOf(other.id)), false, 'a category with no series newly chosen in it was opened');
+    await openCharts(page, `#/charts?s=${five[0]},,${five[2]},${five[3]}`);
+    // Series of more than one category: the ⓘ on lines that move together.
+    assert.equal(text($('ch-legend').find((el) => el.attrs.id === 'ch-together')[0]), 'Lines that move together do not show that one causes the other.');
+    // The Census Bureau's series name the Bureau alone in the sources line.
+    const census = CATALOG.series.find((d) => d.publisher_short === 'Census' && d.category !== 'people');
+    if (census) { await openCharts(page, `#/charts?s=${census.id}`); assert.equal(Object.fromEntries(await sourcesOn('charts')).Census, 'the U.S. Census Bureau'); await openCharts(page, '#/charts?s='); }
+    // The search: by a word of the title in capitals, the short name, the publisher, the code and the FRED id in small letters.
+    const search = async (q) => { $('ch-search').value = q; $('ch-search').fire('input', { target: { value: q } }); await idle(2); return rows().map((r) => r.attrs['data-series']); };
+    for (const d of [CATALOG.series[0], CATALOG.series.find((x) => x.fred_id), CATALOG.series.find((x) => x.code && x.publisher_short !== 'OpenGov'), CATALOG.series.at(-1)].filter(Boolean)) {
+      for (const q of [d.title.split(/\s+/)[0].toUpperCase(), d.short, d.publisher, d.code, d.fred_id?.toLowerCase()].filter(Boolean)) {
+        const found = await search(q);
+        assert.ok(found.includes(d.id), `“${q}” does not find ${d.id}`);
+        assert.deepEqual(found, listOf(CATALOG, q).flatMap((c) => [...c.series, ...c.groups.flatMap((g) => g.series)]).map((x) => x.id), q);
+        assert.ok(found.every((id) => openAll(rowOf(id))), `“${q}”: a row found is in a closed category`);
+      }
+    }
+    assert.deepEqual([await search('zz no such series zz'), text($('ch-list'))], [[], 'Nothing matches “zz no such series zz”.']);
+    assert.equal((await search('')).length, CATALOG.series.length);
+    // A category's ⓘ opens its note, and the category with it.
+    const cat = $('ch-list').children.filter(tag('details')).find((d) => !('open' in d.attrs) && d.find(withClass('i'))[0]?.parent?.tag === 'summary');
+    if (cat) { const i = cat.children.find(tag('summary')).children.find(withClass('i')); i.fire('click'); assert.deepEqual(['open' in cat.attrs, cat.find((el) => el.attrs.id === i.attrs['aria-controls'])[0].hidden], [true, false]); }
+  } finally { setScreen(1440); $('ch-search').value = ''; $('ch-search').fire('input', { target: { value: '' } }); Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+});
+
+test('below 1100 pixels the list is a sheet "+ Data" opens: a dialog that keeps the focus, says how many are chosen, stays open while series are chosen, and closes with Done, with Escape and with a press beside it, each giving the focus back to "+ Data"', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  try {
+    for (const width of [390, 760, 1099]) {
+      setScreen(width);
+      await openCharts(page, '#/charts');
+      const n = page.state.s.filter(Boolean).length, where = `at ${width}`;
+      assert.deepEqual([$('ch-add').hidden, text($('ch-add')), $('ch-panel').hidden, $('ch-grid').classes.has('with-panel'), $('ch-scrim').hidden], [false, `+ Data (${n})`, true, false, true], where);
+      const open = () => { $('ch-add').fire('click'); };
+      open();
+      assert.deepEqual([$('ch-panel').hidden, $('ch-panel').attrs.role, $('ch-panel').attrs['aria-modal'], $('ch-panel').attrs['aria-labelledby'], text($('ch-panel-h')), $('ch-sheet-head').hidden, $('ch-scrim').hidden, $('ch-add').attrs['aria-expanded'], document.activeElement === $('ch-search'), document.body.classes.has('ch-sheet-open')], [false, 'dialog', 'true', 'ch-panel-h', `Data · ${n} of ${MAX_SERIES}`, false, false, 'true', true, true], where);
+      // Tab goes round inside it: from its first element back past the start to its last, and on from the last to the first.
+      document.activeElement = $('ch-done');
+      $('ch-panel').fire('keydown', { key: 'Tab', shiftKey: true });
+      const last = document.activeElement;
+      assert.ok(last !== $('ch-done') && $('ch-list').find((el) => el === last).length === 1, `${where}: Shift+Tab from Done did not go to the end of the list`);
+      $('ch-panel').fire('keydown', { key: 'Tab' });
+      assert.equal(document.activeElement, $('ch-done'), `${where}: Tab from the last element left the sheet`);
+      // A series chosen in it: the sheet stays open and counts it.
+      const id = CATALOG.series.find((d) => !page.state.s.includes(d.id)).id;
+      rowOf(id).fire('click');
+      await idle(8);
+      assert.deepEqual([$('ch-panel').hidden, text($('ch-panel-h')), text($('ch-add'))], [false, `Data · ${n + 1} of ${MAX_SERIES}`, `+ Data (${n + 1})`], where);
+      // Escape, Done and a press beside it each close it, and the focus goes back to "+ Data".
+      for (const close of [() => $('ch-panel').fire('keydown', { key: 'Escape' }), () => $('ch-done').fire('click'), () => $('ch-scrim').fire('click')]) {
+        if ($('ch-panel').hidden) open();
+        document.activeElement = $('ch-search');
+        close();
+        assert.deepEqual([$('ch-panel').hidden, $('ch-panel').attrs.role ?? null, $('ch-panel').attrs['aria-modal'] ?? null, $('ch-scrim').hidden, document.activeElement === $('ch-add'), $('ch-add').attrs['aria-expanded'], document.body.classes.has('ch-sheet-open')], [true, null, null, true, true, 'false', false], `${where}: ${close}`);
+      }
+    }
+    // Left open, and another tab shown: the sheet is closed and the page scrolls again; Back to Charts does not reopen it.
+    $('ch-add').fire('click');
+    assert.deepEqual([$('ch-panel').hidden, document.body.classes.has('ch-sheet-open')], [false, true]);
+    await choose('overview');
+    history.back();
+    await idle(8);
+    assert.deepEqual([page.state.tab, $('ch-panel').hidden, document.body.classes.has('ch-sheet-open')], ['charts', true, false], 'Back to Charts reopened the sheet');
+    // Left open, and an address of another tab followed: the same.
+    $('ch-add').fire('click');
+    history.go('#/about');
+    await idle(8);
+    assert.deepEqual([page.state.tab, document.body.classes.has('ch-sheet-open'), page.chartsState.sheet], ['about', false, false], 'leaving Charts with the sheet open left the page unable to scroll');
+    // From 1100 pixels the same list is the side panel again, not a dialog.
+    setScreen(1440);
+    await openCharts(page, '#/charts');
+    assert.deepEqual([$('ch-panel').hidden, $('ch-panel').attrs.role ?? null, $('ch-add').hidden], [false, null, true]);
+  } finally { setScreen(1440); Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+});
+
+test('the presets over the chart: a chip each for those whose series are all listed, pressed while the chart is that preset\'s; a press is a step of its own and sets all the preset names, its way of showing amounts included; with nothing chosen they are the cards of the empty chart instead', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const list = presetsOf(CATALOG);
+  try {
+    await openCharts(page, '#/charts?s=');
+    assert.deepEqual([$('ch-presets').hidden, $('ch-empty').hidden], [true, false]);
+    await openCharts(page, '#/charts');
+    const chips = () => $('ch-presets').find((el) => el.tag === 'button');
+    assert.deepEqual(chips().map((b) => [b.attrs['data-preset'], text(b), b.attrs.title]), list.map((p) => [p.id, p.title, p.info]));
+    for (const p of list) {
+      const b = chips().find((x) => x.attrs['data-preset'] === p.id), steps = history.length;
+      b.fire('click');
+      await idle(8);
+      const want = presetPatch(p, CATALOG);
+      for (const k of ['s', 't', 'from', 'to', 'cbo']) assert.deepEqual(page.state[k], want[k], `${p.id}: ${k}`);
+      assert.equal(page.state.show, page.persp.on[want.show] ? want.show : 'dollars', `${p.id}: show`);
+      assert.equal(history.length, steps + 1, `${p.id}: not a step of its own`);
+      assert.deepEqual(chips().map((x) => x.attrs['aria-pressed']), list.map((q) => String(presetOn(q, page.state, CATALOG))), p.id);
+      assert.equal(chips().find((x) => x.attrs['data-preset'] === p.id).attrs['aria-pressed'], String(page.state.show === want.show), `${p.id}: its chip is not pressed`);
+    }
+  } finally { Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+});
+
+test('the hint over the diagram on a first visit that starts on another tab: not counted as seen until Overview is shown', async () => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const kept = new Map(), store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)) };
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => store });
+    await inNewTab('hintelsewhere', async () => {
+      await idle(6);
+      assert.deepEqual([page.state && location.hash.startsWith('#/debt'), kept.has('og.hint')], [true, false], 'the hint was counted as seen on the Debt tab');
+      await choose('overview');
+      assert.deepEqual([$('hint').hidden, kept.get('og.hint')], [false, 'seen']);
+    }, '#/debt');
+    await inNewTab('hintagain', async () => { await idle(6); assert.equal($('hint').hidden, true, 'the hint is shown on the second visit'); });
+  } finally { if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage; }
 });

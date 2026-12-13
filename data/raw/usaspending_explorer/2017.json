@@ -18,7 +18,7 @@
    "classes_per_account": 3,
    "class_min_share": 0.01,
    "recipients_kept": 15,
-   "concurrency": 4
+   "concurrency": 2
   },
   "end_date": "2017-09-30T00:00:00Z"
  },
@@ -28,7 +28,8 @@
   "amount": "Obligations, fiscal year 2017 through 2017-09-30",
   "budget_function": "Parent budget function code",
   "federal_account": "Parent federal account id",
-  "object_class": "Parent object class code"
+  "object_class": "Parent object class code",
+  "downloaded_at": "On a recipient_summary row: when that one list was downloaded, where that was not with the rest of the file"
  },
  "rows": [
   {
@@ -11976,7 +11977,7 @@
    "id": "5261",
    "code": "4236",
    "account_number": "070-4236",
-   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security.",
+   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security",
    "amount": 5247116066
   },
   {
@@ -24845,7 +24846,8 @@
    "name": "All recipients",
    "amount": 25422750552.45,
    "recipient_count": 6747,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T22:39:34.580Z"
   },
   {
    "level": "recipient",
@@ -30012,7 +30014,8 @@
    "name": "All recipients",
    "amount": 1218908496.76,
    "recipient_count": 4384,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T22:39:34.580Z"
   },
   {
    "level": "recipient",
@@ -34701,7 +34704,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 112287719.19
+   "amount": 114130056.84
   },
   {
    "level": "recipient",
@@ -35127,7 +35130,8 @@
    "name": "All recipients",
    "amount": 3286227307.67,
    "recipient_count": 26054,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T22:39:34.580Z"
   },
   {
    "level": "recipient_summary",
@@ -37764,27 +37768,18 @@
    "budget_function": "370",
    "federal_account": "3667",
    "object_class": "30",
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 742132.39
+  },
+  {
+   "level": "recipient",
+   "budget_function": "370",
+   "federal_account": "3667",
+   "object_class": "30",
    "id": "0787fff0-806e-cc83-d045-d61b67c9d04d",
    "name": "ABM FEDERAL SALES, INC.",
    "amount": 605683.63
-  },
-  {
-   "level": "recipient",
-   "budget_function": "370",
-   "federal_account": "3667",
-   "object_class": "30",
-   "id": "a1980d7c-a11a-89c5-686e-f6ae7ab15e53",
-   "name": "SIRIUS FEDERAL LLC",
-   "amount": 410012.1
-  },
-  {
-   "level": "recipient",
-   "budget_function": "370",
-   "federal_account": "3667",
-   "object_class": "30",
-   "id": "None",
-   "name": "Blank Recipient",
-   "amount": 332120.29
   },
   {
    "level": "recipient",
@@ -37886,13 +37881,22 @@
    "amount": 28512.6
   },
   {
+   "level": "recipient",
+   "budget_function": "370",
+   "federal_account": "3667",
+   "object_class": "30",
+   "id": "df7c6a07-e6f1-95fa-8e50-3022dcd5ea6d",
+   "name": "PITNEY BOWES INC.",
+   "amount": 27262.91
+  },
+  {
    "level": "recipient_summary",
    "budget_function": "370",
    "federal_account": "3667",
    "object_class": "30",
    "name": "All recipients",
    "amount": 3375347.55,
-   "recipient_count": 25,
+   "recipient_count": 24,
    "recipients_kept": 15
   },
   {
@@ -38536,6 +38540,15 @@
    "budget_function": "370",
    "federal_account": "3706",
    "object_class": "20",
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 3630177.09
+  },
+  {
+   "level": "recipient",
+   "budget_function": "370",
+   "federal_account": "3706",
+   "object_class": "20",
    "id": "ba54128b-d307-1a1b-8efb-7fd3c35ec697",
    "name": "INCENTIVE TECHNOLOGY GROUP LLC",
    "amount": 3419020.75
@@ -38575,15 +38588,6 @@
    "id": "ffca72e5-fba2-798a-6969-2a6c45e9f985",
    "name": "BOOZ ALLEN HAMILTON INC",
    "amount": 3063827.4
-  },
-  {
-   "level": "recipient",
-   "budget_function": "370",
-   "federal_account": "3706",
-   "object_class": "20",
-   "id": "c0aa4884-6621-8b31-0942-50047a976c83",
-   "name": "ATT MOBILITY LLC",
-   "amount": 2843300
   },
   {
    "level": "recipient_summary",
@@ -39045,6 +39049,15 @@
    "budget_function": "450",
    "federal_account": "5237",
    "object_class": "40",
+   "id": "e138afe2-4289-9a88-a3c0-e32c7028a545",
+   "name": "TEXAS DEPARTMENT OF PUBLIC SAFETY",
+   "amount": 1015580945.12
+  },
+  {
+   "level": "recipient",
+   "budget_function": "450",
+   "federal_account": "5237",
+   "object_class": "40",
    "id": "6578da0b-704c-b0d7-0a14-eb757e07bac4",
    "name": "STATE OF FLORIDA DIVISION OF EMERGENCY MANAGEMENT",
    "amount": 942161636.24
@@ -39057,24 +39070,6 @@
    "id": "None",
    "name": "Blank Recipient",
    "amount": 697964697.54
-  },
-  {
-   "level": "recipient",
-   "budget_function": "450",
-   "federal_account": "5237",
-   "object_class": "40",
-   "id": "e138afe2-4289-9a88-a3c0-e32c7028a545",
-   "name": "TEXAS DEPARTMENT OF PUBLIC SAFETY",
-   "amount": 691904853.26
-  },
-  {
-   "level": "recipient",
-   "budget_function": "450",
-   "federal_account": "5237",
-   "object_class": "40",
-   "id": "8e554ad4-15a3-9810-1c5c-b6d69adea428",
-   "name": "TEXAS DIVISION OF EMERGENCY MANAGEMENT",
-   "amount": 324901052.26
   },
   {
    "level": "recipient",
@@ -39174,6 +39169,15 @@
    "id": "0224b1f8-50b3-78f2-6e14-d5db9575ecf1",
    "name": "EMERGENCY MGMT DEPARTMENT OF",
    "amount": 33545010.99
+  },
+  {
+   "level": "recipient",
+   "budget_function": "450",
+   "federal_account": "5237",
+   "object_class": "40",
+   "id": "8d91f32b-3248-c14b-7736-6521019f11ac",
+   "name": "MILITARY DEPARTMENT, WASHINGTON STATE",
+   "amount": 32283495.93
   },
   {
    "level": "recipient_summary",

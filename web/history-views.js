@@ -7,11 +7,11 @@
 // amounts. index.html draws what it returns.
 
 import { h, money, exact, gdpShare, day, month } from './lib.js';
-import { C, link, saved, moved, sourceOf } from './views.js';
+import { C, colorOf, link, saved, moved, sourceOf, gapSheet, gapDebtTag, widestOf, tagOf } from './views.js';
 import { convert, trendIn, trendHint, howConverted, yearOf, lower } from './perspective.js';
 import { frame, segments, ticks, nearest, textWidth, seamPlaces, SEAM_ROW } from './chart-draw.js';
 import { gridStep, axisMoney } from './trust-views.js';
-import { gapTail, seriesTail, trackRecord } from './outlook-views.js';
+import { gapTail, seriesTail, trackRecord, projectionTag, noProjectionTag } from './outlook-views.js';
 
 const cents = (v) => Math.round(v * 100);
 const add = (xs) => xs.reduce((t, v) => t + cents(v), 0) / 100;
@@ -118,7 +118,8 @@ export function historyModel(index, H, year, mode, P, range = '2015', Pr = null)
   const seams = seamsOf(rows, T.points.map((p) => p.outlays !== null), mode, P);
   const pick = (i) => ({ fiscal_year: rows[i].fiscal_year, card: rows[i].from === 'omb' });
   const tail = Pr ? gapTail(index, Pr, mode) : null;
-  if (!tail?.rows) return { ...T, caption: [T.caption, tail?.off].filter(Boolean).join(' '), range: r, rows, seams, pick, projected: () => false, tail: null, past: [] };
+  const notes = gapNotes(H, rows, year, mode, P, T, tail);
+  if (!tail?.rows) return { ...T, ...notes, caption: [T.caption, tail?.off].filter(Boolean).join(' '), range: r, rows, seams, pick, projected: () => false, tail: null, past: [] };
   // The projection follows on from the newest finished year: its rows and points after the chart's own.
   const n = rows.length, all = [...rows, ...tail.rows], points = [...T.points, ...tail.points];
   // Each line's label goes at the end of that line as drawn: CBO's last year where the projection reaches, saying so.
@@ -131,7 +132,7 @@ export function historyModel(index, H, year, mode, P, range = '2015', Pr = null)
   };
   const [outAt, outWords] = endWords('outlays', 'Out'), [inAt, inWords] = endWords('receipts', 'In');
   return {
-    ...T, range: r, rows: all, points,
+    ...T, ...notes, range: r, rows: all, points,
     caption: [T.caption, tail.caption].join(' '),
     ends: outWords && inWords ? { out: outWords, in: inWords, at: T.ends?.at ?? -1, outAt, inAt } : T.ends,
     seams: [...seams, { ...tail.seam, row: seams.length }],
@@ -142,6 +143,47 @@ export function historyModel(index, H, year, mode, P, range = '2015', Pr = null)
     tail: { from: tail.rows[0].fiscal_year, to: tail.rows.at(-1).fiscal_year, label: tail.v.label },
     past: trackRecord(index, Pr, ['balance']),
   };
+}
+
+/**
+ * What the chart of the gap says in tags, and the label of its widest gap. `tags` go under the chart: how the gap of the
+ * year on show (or the last finished year) compares with how total debt moved, both in dollars and named, with "widest
+ * since" in dollars; the years a way of showing amounts cannot convert, not drawn; and, where the way of showing amounts
+ * draws no projection, that there is none. `legendTag` goes in the legend while the projection is drawn. `widest` is the
+ * widest gap of the years drawn, as shown (never a projected year, never a surplus): { at, fiscal_year, value, short,
+ * text, needsYear, sheet(file) }, its pop-up that year's gap, from the year's own file where it is Treasury's.
+ */
+function gapNotes(H, rows, year, mode, P, T, tail) {
+  const shown = rows.map((r) => ({ fy: r.fiscal_year, gap: -cents(r.balance), text: money(Math.abs(r.balance)) }));
+  const since = mode === 'dollars' && year.complete ? widestOf(shown, year.fiscal_year)?.since ?? null : null;
+  const left = T.notDrawn ?? [];
+  const tags = [
+    gapDebtTag(rows, year, { since, body: T.debtNote }),
+    left.length ? tagOf('absent', `${left.map((x) => x.fiscal_year).join(', ')} not drawn`, left.map((x) => x.words).join(' ')) : null,
+    tail?.off ? tail.tag : null,
+  ].filter(Boolean);
+  const w = T.widest;
+  const widest = w ? { ...w, text: `Widest: ${w.short}, ${w.fiscal_year}`, needsYear: rows[w.at].from !== 'omb', sheet: (file = null) => widestSheet(H, rows[w.at], mode, P, file) } : null;
+  return { tags, legendTag: tail?.rows ? tail.tag : null, widest };
+}
+/** The pop-up of one year's gap from the chart: Treasury's, as the headline "Borrowed" of that year gives it, or OMB's, from Table 1.1; converted as the chart shows it. */
+function widestSheet(H, r, mode, P, file) {
+  const fy = r.fiscal_year, value = Math.abs(r.balance), color = colorOf('flow.deficit');
+  const conv = mode === 'dollars' ? null : convert(value, fy, mode, P);
+  if (r.from === 'omb') {
+    const y = H?.years?.find((x) => x.fiscal_year === fy), c = y?.omb?.balance;
+    return { label: `Borrowed, ${fy}`, color, value, desc: `What the government spent in fiscal year ${fy} (${y?.period ?? fy}) beyond what it collected, as OMB's Historical Tables count it: the deficit. ${restated(H)}`, src: c ? [...ombSrc(H, c), ' (a deficit, printed there as a negative number)'] : null, conv };
+  }
+  const bal = file?.figures?.balance;
+  if (bal && cents(Math.abs(bal.value)) === cents(value)) { const g = gapSheet(file, null); return { color, ...g, label: `${g.label}, ${fy}`, conv }; }
+  return { label: `Borrowed, ${fy}`, color, value, desc: `What the government spent in fiscal year ${fy} beyond what it collected: the deficit.`, src: [`Exactly ${exact(value)} · U.S. Treasury, Monthly Treasury Statement, money paid out minus money collected, fiscal year ${fy}`], conv };
+}
+
+/** Words for an amount up the side of the chart of the gap: "$4T" in dollars and real terms, "20%" as a share of GDP, "$20K" per person. */
+export function gapAxisWords(v, mode) {
+  if (mode === 'share') return `${Number((v * 100).toPrecision(10))}%`;
+  if (mode === 'per_person') return v === 0 ? '$0' : Math.abs(v) >= 1000 ? `$${Number((v / 1000).toPrecision(10))}K` : `$${Number(v.toPrecision(10))}`;
+  return axisMoney(Number(v.toPrecision(10)));
 }
 
 // ---- The card of a year before 2015 ----------------------------------------------------------------------------
@@ -278,9 +320,14 @@ export function sinceModel(H, year, mode, P, spec, cbo = null) {
   const mark = year?.complete ? rows.findIndex((r) => r.fiscal_year === year.fiscal_year) : -1;
   const seams = seamsOf(rows, points.map((p) => p !== null), mode, P);
   const all = has ? [...rows, ...tail.rows] : rows;
+  // In view with every note closed: what the line is (whose amounts), the projection's tag while it is drawn, and what is
+  // not drawn: the years the way of showing amounts cannot convert, and the projection where it draws none.
+  const notDrawn = rows.filter((r, i) => conv[i].reason).map((r) => r.fiscal_year);
+  const legend = [{ label: [rows.some((r) => r.from === 'omb') ? 'OMB' : null, rows.some((r) => r.from === 'treasury') ? 'Treasury' : null].filter(Boolean).join(' / '), color: spec.color }];
+  const tags = [notDrawn.length ? tagOf('absent', `${runsWords(notDrawn)} not drawn`, left.join(' ')) : null, tail?.off ? noProjectionTag(tail.off) : null].filter(Boolean);
   return {
-    kind: 'since', id: spec.id, title: spec.title, when: `${rows[0].fiscal_year} to ${all.at(-1).fiscal_year}${mode === 'dollars' ? '' : `, ${{ share: 'as a share of GDP', real: `in ${P?.base?.fiscal_year} dollars`, per_person: 'per person' }[mode]}`}`,
-    mode, rows: all, points: has ? [...points, ...tail.points] : points, color: spec.color, mark: mark >= 0 ? mark : null, caption,
+    kind: 'since', id: spec.id, title: spec.title, when: `${rows[0].fiscal_year}–${all.at(-1).fiscal_year}`,
+    mode, rows: all, points: has ? [...points, ...tail.points] : points, color: spec.color, mark: mark >= 0 ? mark : null, caption, legend, tags, legendTag: has ? projectionTag(tail.caption) : null,
     seams: has ? [...seams, { ...tail.seam, row: seams.length }] : seams,
     projected: (i) => i >= n, tail: has ? { from: tail.rows[0].fiscal_year, to: tail.to, label: tail.v.label } : null, rings: [],
     tip: (i) => { if (i >= n) return tail.tip(i - n); const r = rows[i], c = conv[i]; return [`${spec.label}, ${r.fiscal_year}`, c.reason ? money(r.value) : c.text, [c.reason ?? (mode === 'dollars' ? null : trendHint(mode, r.fiscal_year, P)), name(r)].filter(Boolean).join(' · ')]; },
@@ -296,6 +343,9 @@ export function sinceModel(H, year, mode, P, spec, cbo = null) {
     },
   };
 }
+
+/** Years in runs: "1976", "1940–1947, 1976". */
+const runsWords = (fys) => fys.reduce((out, fy) => { const last = out.at(-1); if (last && fy === last[1] + 1) last[1] = fy; else out.push([fy, fy]); return out; }, []).map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ');
 
 /** Words for an amount on the side of a chart in the way `mode` shows it: "$30T", "100%", "$90,000". */
 export function axisWords(v, mode) {

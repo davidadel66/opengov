@@ -18,7 +18,7 @@
    "classes_per_account": 3,
    "class_min_share": 0.01,
    "recipients_kept": 15,
-   "concurrency": 4
+   "concurrency": 2
   },
   "end_date": "2018-09-30T00:00:00Z"
  },
@@ -28,7 +28,8 @@
   "amount": "Obligations, fiscal year 2018 through 2018-09-30",
   "budget_function": "Parent budget function code",
   "federal_account": "Parent federal account id",
-  "object_class": "Parent object class code"
+  "object_class": "Parent object class code",
+  "downloaded_at": "On a recipient_summary row: when that one list was downloaded, where that was not with the rest of the file"
  },
  "rows": [
   {
@@ -8466,7 +8467,7 @@
    "id": "5261",
    "code": "4236",
    "account_number": "070-4236",
-   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security.",
+   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security",
    "amount": 11407906619.84
   },
   {
@@ -28047,7 +28048,8 @@
    "name": "All recipients",
    "amount": 30175500493.37,
    "recipient_count": 6759,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T22:39:34.580Z"
   },
   {
    "level": "recipient",
@@ -28792,7 +28794,8 @@
    "name": "All recipients",
    "amount": 5049547891.87,
    "recipient_count": 3958,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T22:39:34.580Z"
   },
   {
    "level": "recipient",
@@ -30381,7 +30384,8 @@
    "name": "All recipients",
    "amount": 1700574022.24,
    "recipient_count": 4835,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T22:39:34.580Z"
   },
   {
    "level": "recipient",
@@ -31634,18 +31638,18 @@
    "budget_function": "450",
    "federal_account": "5237",
    "object_class": "40",
-   "id": "aab053c7-d25a-65d6-d341-f8d5bced86ed",
-   "name": "OFFICE OF EMERGENCY SERVICES",
-   "amount": 1078343941.01
+   "id": "e138afe2-4289-9a88-a3c0-e32c7028a545",
+   "name": "TEXAS DEPARTMENT OF PUBLIC SAFETY",
+   "amount": 1391335241.35
   },
   {
    "level": "recipient",
    "budget_function": "450",
    "federal_account": "5237",
    "object_class": "40",
-   "id": "8e554ad4-15a3-9810-1c5c-b6d69adea428",
-   "name": "TEXAS DIVISION OF EMERGENCY MANAGEMENT",
-   "amount": 870324366.06
+   "id": "aab053c7-d25a-65d6-d341-f8d5bced86ed",
+   "name": "OFFICE OF EMERGENCY SERVICES",
+   "amount": 1078343941.01
   },
   {
    "level": "recipient",
@@ -31664,15 +31668,6 @@
    "id": "6578da0b-704c-b0d7-0a14-eb757e07bac4",
    "name": "STATE OF FLORIDA DIVISION OF EMERGENCY MANAGEMENT",
    "amount": 724574222.9
-  },
-  {
-   "level": "recipient",
-   "budget_function": "450",
-   "federal_account": "5237",
-   "object_class": "40",
-   "id": "e138afe2-4289-9a88-a3c0-e32c7028a545",
-   "name": "TEXAS DEPARTMENT OF PUBLIC SAFETY",
-   "amount": 700282873.3
   },
   {
    "level": "recipient",
@@ -31700,6 +31695,15 @@
    "id": "cca2ccf9-7906-7188-8c10-e40589505812",
    "name": "ADJUTANT GENERAL SOUTH CAROLINA",
    "amount": 202832699.26
+  },
+  {
+   "level": "recipient",
+   "budget_function": "450",
+   "federal_account": "5237",
+   "object_class": "40",
+   "id": "8e554ad4-15a3-9810-1c5c-b6d69adea428",
+   "name": "TEXAS DIVISION OF EMERGENCY MANAGEMENT",
+   "amount": 179271998.01
   },
   {
    "level": "recipient",
@@ -32933,7 +32937,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1059211190.77,
-   "recipient_count": 1577,
+   "recipient_count": 1578,
    "recipients_kept": 15
   },
   {
@@ -34634,7 +34638,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 94917775.73
+   "amount": 96785129.6
   },
   {
    "level": "recipient",
@@ -35543,7 +35547,8 @@
    "name": "All recipients",
    "amount": 2211211053.34,
    "recipient_count": 27165,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T22:39:34.580Z"
   },
   {
    "level": "recipient_summary",

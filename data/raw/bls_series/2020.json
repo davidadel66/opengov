@@ -1,0 +1,5916 @@
+{
+ "source": "bls_series",
+ "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+ "request": {
+  "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+  "body": {
+   "seriesid": [
+    "CUSR0000SA0",
+    "CUSR0000SA0L1E",
+    "CUSR0000SAM",
+    "LNS14000000",
+    "LNS11300000",
+    "LNS12300060",
+    "CES0000000001",
+    "CES9091000001",
+    "JTS000000000000000JOL",
+    "CES0500000003"
+   ],
+   "startyear": "2020",
+   "endyear": "2029"
+  }
+ },
+ "record_date": "2020",
+ "labels": {
+  "series": "BLS series id (series_units in src/sources.mjs gives the unit of each)",
+  "year": "Year",
+  "period": "M01 to M12: the month",
+  "value": "As published, in the unit of its series (\"-\" where BLS published none)",
+  "footnotes": "Footnotes as published (code P: preliminary)"
+ },
+ "rows": [
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M01",
+   "value": "259.127",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M02",
+   "value": "259.250",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M03",
+   "value": "258.076",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M04",
+   "value": "256.032",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M05",
+   "value": "255.802",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M06",
+   "value": "257.042",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M07",
+   "value": "258.352",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M08",
+   "value": "259.316",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M09",
+   "value": "259.997",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M10",
+   "value": "260.319",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M11",
+   "value": "260.911",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2020",
+   "period": "M12",
+   "value": "262.045",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M01",
+   "value": "262.687",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M02",
+   "value": "263.579",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M03",
+   "value": "264.961",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M04",
+   "value": "266.614",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M05",
+   "value": "268.383",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M06",
+   "value": "270.654",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M07",
+   "value": "271.903",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M08",
+   "value": "272.676",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M09",
+   "value": "273.910",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M10",
+   "value": "276.550",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M11",
+   "value": "278.919",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2021",
+   "period": "M12",
+   "value": "280.845",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M01",
+   "value": "282.543",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M02",
+   "value": "284.500",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M03",
+   "value": "287.674",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M04",
+   "value": "288.561",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M05",
+   "value": "291.298",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M06",
+   "value": "294.957",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M07",
+   "value": "294.913",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M08",
+   "value": "295.097",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M09",
+   "value": "296.349",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M10",
+   "value": "298.007",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M11",
+   "value": "298.786",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2022",
+   "period": "M12",
+   "value": "298.832",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M01",
+   "value": "300.420",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M02",
+   "value": "301.450",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M03",
+   "value": "301.821",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M04",
+   "value": "302.845",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M05",
+   "value": "303.334",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M06",
+   "value": "304.014",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M07",
+   "value": "304.609",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M08",
+   "value": "306.082",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M09",
+   "value": "307.276",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M10",
+   "value": "307.696",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M11",
+   "value": "308.148",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2023",
+   "period": "M12",
+   "value": "308.741",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M01",
+   "value": "309.698",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M02",
+   "value": "310.967",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M03",
+   "value": "312.345",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M04",
+   "value": "313.023",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M05",
+   "value": "313.175",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M06",
+   "value": "313.044",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M07",
+   "value": "313.569",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M08",
+   "value": "314.062",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M09",
+   "value": "314.732",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M10",
+   "value": "315.631",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M11",
+   "value": "316.528",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2024",
+   "period": "M12",
+   "value": "317.604",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M01",
+   "value": "318.961",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M02",
+   "value": "319.679",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M03",
+   "value": "319.785",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M04",
+   "value": "320.302",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M05",
+   "value": "320.620",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M06",
+   "value": "321.435",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M07",
+   "value": "322.169",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M08",
+   "value": "323.291",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M09",
+   "value": "324.245",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M10",
+   "value": "-",
+   "footnotes": [
+    {
+     "code": "X",
+     "text": "Data unavailable due to the 2025 lapse in appropriations"
+    }
+   ]
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M11",
+   "value": "325.063",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2025",
+   "period": "M12",
+   "value": "326.031",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M01",
+   "value": "326.588",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M02",
+   "value": "327.460",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M03",
+   "value": "330.293",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M04",
+   "value": "332.407",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M05",
+   "value": "333.979",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M06",
+   "value": "332.568",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M07",
+   "value": "332.813",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M08",
+   "value": "334.131",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M09",
+   "value": "336.298",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M10",
+   "value": "337.476",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0",
+   "year": "2026",
+   "period": "M11",
+   "value": "337.196",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M01",
+   "value": "266.716",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M02",
+   "value": "267.370",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M03",
+   "value": "267.054",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M04",
+   "value": "265.746",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M05",
+   "value": "265.412",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M06",
+   "value": "265.849",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M07",
+   "value": "267.389",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M08",
+   "value": "268.422",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M09",
+   "value": "268.933",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M10",
+   "value": "269.306",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M11",
+   "value": "269.981",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2020",
+   "period": "M12",
+   "value": "270.341",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M01",
+   "value": "270.387",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M02",
+   "value": "270.793",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M03",
+   "value": "271.459",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M04",
+   "value": "273.660",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M05",
+   "value": "275.465",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M06",
+   "value": "277.651",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M07",
+   "value": "278.648",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M08",
+   "value": "278.997",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M09",
+   "value": "279.698",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M10",
+   "value": "281.668",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M11",
+   "value": "283.406",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2021",
+   "period": "M12",
+   "value": "285.180",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M01",
+   "value": "286.757",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M02",
+   "value": "288.273",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M03",
+   "value": "289.056",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M04",
+   "value": "290.514",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M05",
+   "value": "292.063",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M06",
+   "value": "294.050",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M07",
+   "value": "295.088",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M08",
+   "value": "296.535",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M09",
+   "value": "298.226",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M10",
+   "value": "299.399",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M11",
+   "value": "300.325",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2022",
+   "period": "M12",
+   "value": "301.394",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M01",
+   "value": "302.642",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M02",
+   "value": "304.123",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M03",
+   "value": "305.147",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M04",
+   "value": "306.534",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M05",
+   "value": "307.652",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M06",
+   "value": "308.322",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M07",
+   "value": "308.960",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M08",
+   "value": "309.580",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M09",
+   "value": "310.539",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M10",
+   "value": "311.457",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M11",
+   "value": "312.392",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2023",
+   "period": "M12",
+   "value": "313.195",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M01",
+   "value": "314.319",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M02",
+   "value": "315.564",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M03",
+   "value": "316.792",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M04",
+   "value": "317.649",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M05",
+   "value": "318.095",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M06",
+   "value": "318.390",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M07",
+   "value": "318.940",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M08",
+   "value": "319.750",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M09",
+   "value": "320.732",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M10",
+   "value": "321.731",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M11",
+   "value": "322.657",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2024",
+   "period": "M12",
+   "value": "323.259",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M01",
+   "value": "324.638",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M02",
+   "value": "325.465",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M03",
+   "value": "325.690",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M04",
+   "value": "326.467",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M05",
+   "value": "326.893",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M06",
+   "value": "327.658",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M07",
+   "value": "328.682",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M08",
+   "value": "329.700",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M09",
+   "value": "330.418",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M10",
+   "value": "-",
+   "footnotes": [
+    {
+     "code": "X",
+     "text": "Data unavailable due to the 2025 lapse in appropriations"
+    }
+   ]
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M11",
+   "value": "331.043",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2025",
+   "period": "M12",
+   "value": "331.814",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M01",
+   "value": "332.793",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M02",
+   "value": "333.512",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M03",
+   "value": "334.165",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M04",
+   "value": "335.423",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M05",
+   "value": "336.121",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M06",
+   "value": "336.065",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M07",
+   "value": "336.789",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M08",
+   "value": "337.765",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M09",
+   "value": "338.896",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M10",
+   "value": "339.900",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SA0L1E",
+   "year": "2026",
+   "period": "M11",
+   "value": "340.732",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M01",
+   "value": "511.854",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M02",
+   "value": "512.967",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M03",
+   "value": "514.743",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M04",
+   "value": "516.770",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M05",
+   "value": "519.152",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M06",
+   "value": "520.867",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M07",
+   "value": "522.675",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M08",
+   "value": "522.922",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M09",
+   "value": "522.947",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M10",
+   "value": "520.943",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M11",
+   "value": "520.567",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2020",
+   "period": "M12",
+   "value": "519.866",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M01",
+   "value": "521.832",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M02",
+   "value": "523.675",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M03",
+   "value": "524.024",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M04",
+   "value": "524.465",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M05",
+   "value": "523.970",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M06",
+   "value": "523.099",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M07",
+   "value": "524.307",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M08",
+   "value": "524.693",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M09",
+   "value": "524.874",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M10",
+   "value": "527.649",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M11",
+   "value": "529.542",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2021",
+   "period": "M12",
+   "value": "531.045",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M01",
+   "value": "534.695",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M02",
+   "value": "536.583",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M03",
+   "value": "539.050",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M04",
+   "value": "541.376",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M05",
+   "value": "543.544",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M06",
+   "value": "546.741",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M07",
+   "value": "549.846",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M08",
+   "value": "552.902",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M09",
+   "value": "556.309",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M10",
+   "value": "554.065",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M11",
+   "value": "551.498",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2022",
+   "period": "M12",
+   "value": "552.002",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M01",
+   "value": "550.992",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M02",
+   "value": "549.313",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M03",
+   "value": "547.138",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M04",
+   "value": "546.990",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M05",
+   "value": "547.446",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M06",
+   "value": "547.299",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M07",
+   "value": "547.141",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M08",
+   "value": "547.687",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M09",
+   "value": "548.398",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M10",
+   "value": "549.793",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M11",
+   "value": "552.420",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2023",
+   "period": "M12",
+   "value": "554.406",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M01",
+   "value": "556.741",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M02",
+   "value": "557.163",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M03",
+   "value": "559.269",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M04",
+   "value": "561.275",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M05",
+   "value": "564.191",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M06",
+   "value": "564.997",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M07",
+   "value": "564.593",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M08",
+   "value": "564.183",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M09",
+   "value": "566.256",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M10",
+   "value": "567.974",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M11",
+   "value": "569.476",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2024",
+   "period": "M12",
+   "value": "570.110",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M01",
+   "value": "571.366",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M02",
+   "value": "573.284",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M03",
+   "value": "574.069",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M04",
+   "value": "576.548",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M05",
+   "value": "578.073",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M06",
+   "value": "580.527",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M07",
+   "value": "584.450",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M08",
+   "value": "583.809",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M09",
+   "value": "584.872",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M10",
+   "value": "-",
+   "footnotes": [
+    {
+     "code": "X",
+     "text": "Data unavailable due to the 2025 lapse in appropriations"
+    }
+   ]
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M11",
+   "value": "585.987",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2025",
+   "period": "M12",
+   "value": "588.092",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M01",
+   "value": "589.610",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M02",
+   "value": "592.554",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M03",
+   "value": "591.587",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M04",
+   "value": "591.202",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M05",
+   "value": "593.057",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M06",
+   "value": "592.283",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M07",
+   "value": "594.393",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M08",
+   "value": "592.934",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M09",
+   "value": "593.666",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M10",
+   "value": "595.675",
+   "footnotes": []
+  },
+  {
+   "series": "CUSR0000SAM",
+   "year": "2026",
+   "period": "M11",
+   "value": "595.470",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M01",
+   "value": "3.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M02",
+   "value": "3.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M03",
+   "value": "4.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M04",
+   "value": "14.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M05",
+   "value": "13.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M06",
+   "value": "11.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M07",
+   "value": "10.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M08",
+   "value": "8.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M09",
+   "value": "7.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M10",
+   "value": "6.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M11",
+   "value": "6.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2020",
+   "period": "M12",
+   "value": "6.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M01",
+   "value": "6.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M02",
+   "value": "6.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M03",
+   "value": "6.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M04",
+   "value": "6.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M05",
+   "value": "5.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M06",
+   "value": "5.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M07",
+   "value": "5.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M08",
+   "value": "5.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M09",
+   "value": "4.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M10",
+   "value": "4.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M11",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2021",
+   "period": "M12",
+   "value": "3.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M01",
+   "value": "4.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M02",
+   "value": "3.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M03",
+   "value": "3.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M04",
+   "value": "3.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M05",
+   "value": "3.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M06",
+   "value": "3.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M07",
+   "value": "3.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M08",
+   "value": "3.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M09",
+   "value": "3.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M10",
+   "value": "3.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M11",
+   "value": "3.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2022",
+   "period": "M12",
+   "value": "3.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M01",
+   "value": "3.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M02",
+   "value": "3.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M03",
+   "value": "3.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M04",
+   "value": "3.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M05",
+   "value": "3.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M06",
+   "value": "3.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M07",
+   "value": "3.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M08",
+   "value": "3.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M09",
+   "value": "3.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M10",
+   "value": "3.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M11",
+   "value": "3.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2023",
+   "period": "M12",
+   "value": "3.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M01",
+   "value": "3.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M02",
+   "value": "3.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M03",
+   "value": "3.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M04",
+   "value": "3.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M05",
+   "value": "3.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M06",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M07",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M08",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M09",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M10",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M11",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2024",
+   "period": "M12",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M01",
+   "value": "4.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M02",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M03",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M04",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M05",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M06",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M07",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M08",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M09",
+   "value": "4.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M10",
+   "value": "-",
+   "footnotes": [
+    {
+     "code": "9",
+     "text": "Data unavailable due to the 2025 lapse in appropriations."
+    }
+   ]
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M11",
+   "value": "4.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2025",
+   "period": "M12",
+   "value": "4.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M01",
+   "value": "4.3",
+   "footnotes": [
+    {
+     "code": "12",
+     "text": "January 2026 estimates were revised to incorporate updated population controls. For more information, see www.bls.gov/cps/documentation.htm#pop."
+    }
+   ]
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M02",
+   "value": "4.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M03",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M04",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M05",
+   "value": "4.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M06",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M07",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M08",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M09",
+   "value": "4.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M10",
+   "value": "4.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS14000000",
+   "year": "2026",
+   "period": "M11",
+   "value": "4.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M01",
+   "value": "63.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M02",
+   "value": "63.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M03",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M04",
+   "value": "60.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M05",
+   "value": "60.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M06",
+   "value": "61.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M07",
+   "value": "61.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M08",
+   "value": "61.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M09",
+   "value": "61.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M10",
+   "value": "61.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M11",
+   "value": "61.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2020",
+   "period": "M12",
+   "value": "61.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M01",
+   "value": "61.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M02",
+   "value": "61.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M03",
+   "value": "61.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M04",
+   "value": "61.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M05",
+   "value": "61.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M06",
+   "value": "61.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M07",
+   "value": "61.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M08",
+   "value": "61.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M09",
+   "value": "61.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M10",
+   "value": "61.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M11",
+   "value": "61.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2021",
+   "period": "M12",
+   "value": "62.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M01",
+   "value": "62.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M02",
+   "value": "62.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M03",
+   "value": "62.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M04",
+   "value": "62.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M05",
+   "value": "62.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M06",
+   "value": "62.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M07",
+   "value": "62.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M08",
+   "value": "62.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M09",
+   "value": "62.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M10",
+   "value": "62.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M11",
+   "value": "62.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2022",
+   "period": "M12",
+   "value": "62.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M01",
+   "value": "62.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M02",
+   "value": "62.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M03",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M04",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M05",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M06",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M07",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M08",
+   "value": "62.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M09",
+   "value": "62.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M10",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M11",
+   "value": "62.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2023",
+   "period": "M12",
+   "value": "62.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M01",
+   "value": "62.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M02",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M03",
+   "value": "62.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M04",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M05",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M06",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M07",
+   "value": "62.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M08",
+   "value": "62.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M09",
+   "value": "62.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M10",
+   "value": "62.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M11",
+   "value": "62.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2024",
+   "period": "M12",
+   "value": "62.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M01",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M02",
+   "value": "62.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M03",
+   "value": "62.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M04",
+   "value": "62.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M05",
+   "value": "62.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M06",
+   "value": "62.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M07",
+   "value": "62.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M08",
+   "value": "62.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M09",
+   "value": "62.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M10",
+   "value": "-",
+   "footnotes": [
+    {
+     "code": "9",
+     "text": "Data unavailable due to the 2025 lapse in appropriations."
+    }
+   ]
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M11",
+   "value": "62.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2025",
+   "period": "M12",
+   "value": "62.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M01",
+   "value": "62.1",
+   "footnotes": [
+    {
+     "code": "12",
+     "text": "January 2026 estimates were revised to incorporate updated population controls. For more information, see www.bls.gov/cps/documentation.htm#pop."
+    }
+   ]
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M02",
+   "value": "62.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M03",
+   "value": "61.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M04",
+   "value": "61.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M05",
+   "value": "61.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M06",
+   "value": "61.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M07",
+   "value": "61.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M08",
+   "value": "61.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M09",
+   "value": "61.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M10",
+   "value": "61.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS11300000",
+   "year": "2026",
+   "period": "M11",
+   "value": "61.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M01",
+   "value": "80.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M02",
+   "value": "80.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M03",
+   "value": "79.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M04",
+   "value": "69.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M05",
+   "value": "71.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M06",
+   "value": "73.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M07",
+   "value": "73.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M08",
+   "value": "75.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M09",
+   "value": "75.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M10",
+   "value": "76.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M11",
+   "value": "76.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2020",
+   "period": "M12",
+   "value": "76.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M01",
+   "value": "76.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M02",
+   "value": "76.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M03",
+   "value": "76.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M04",
+   "value": "76.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M05",
+   "value": "77.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M06",
+   "value": "77.1",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M07",
+   "value": "77.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M08",
+   "value": "77.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M09",
+   "value": "78.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M10",
+   "value": "78.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M11",
+   "value": "79.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2021",
+   "period": "M12",
+   "value": "79.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M01",
+   "value": "79.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M02",
+   "value": "79.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M03",
+   "value": "80.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M04",
+   "value": "79.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M05",
+   "value": "80.0",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M06",
+   "value": "79.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M07",
+   "value": "79.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M08",
+   "value": "80.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M09",
+   "value": "80.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M10",
+   "value": "79.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M11",
+   "value": "79.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2022",
+   "period": "M12",
+   "value": "80.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M01",
+   "value": "80.3",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M02",
+   "value": "80.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M03",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M04",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M05",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M06",
+   "value": "80.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M07",
+   "value": "80.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M08",
+   "value": "80.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M09",
+   "value": "80.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M10",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M11",
+   "value": "80.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2023",
+   "period": "M12",
+   "value": "80.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M01",
+   "value": "80.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M02",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M03",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M04",
+   "value": "80.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M05",
+   "value": "80.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M06",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M07",
+   "value": "80.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M08",
+   "value": "80.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M09",
+   "value": "80.9",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M10",
+   "value": "80.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M11",
+   "value": "80.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2024",
+   "period": "M12",
+   "value": "80.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M01",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M02",
+   "value": "80.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M03",
+   "value": "80.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M04",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M05",
+   "value": "80.5",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M06",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M07",
+   "value": "80.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M08",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M09",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M10",
+   "value": "-",
+   "footnotes": [
+    {
+     "code": "9",
+     "text": "Data unavailable due to the 2025 lapse in appropriations."
+    }
+   ]
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M11",
+   "value": "80.6",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2025",
+   "period": "M12",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M01",
+   "value": "80.8",
+   "footnotes": [
+    {
+     "code": "12",
+     "text": "January 2026 estimates were revised to incorporate updated population controls. For more information, see www.bls.gov/cps/documentation.htm#pop."
+    }
+   ]
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M02",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M03",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M04",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M05",
+   "value": "80.8",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M06",
+   "value": "80.2",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M07",
+   "value": "80.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M08",
+   "value": "80.4",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M09",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M10",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "LNS12300060",
+   "year": "2026",
+   "period": "M11",
+   "value": "80.7",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M01",
+   "value": "152031",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M02",
+   "value": "152293",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M03",
+   "value": "150895",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M04",
+   "value": "130426",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M05",
+   "value": "133040",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M06",
+   "value": "137671",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M07",
+   "value": "139255",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M08",
+   "value": "140821",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M09",
+   "value": "141770",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M10",
+   "value": "142460",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M11",
+   "value": "142733",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2020",
+   "period": "M12",
+   "value": "142548",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M01",
+   "value": "142863",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M02",
+   "value": "143380",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M03",
+   "value": "144232",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M04",
+   "value": "144587",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M05",
+   "value": "145065",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M06",
+   "value": "145820",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M07",
+   "value": "146762",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M08",
+   "value": "147314",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M09",
+   "value": "147771",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M10",
+   "value": "148572",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M11",
+   "value": "149230",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2021",
+   "period": "M12",
+   "value": "149816",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M01",
+   "value": "150006",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M02",
+   "value": "150825",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M03",
+   "value": "151315",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M04",
+   "value": "151623",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M05",
+   "value": "151924",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M06",
+   "value": "152358",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M07",
+   "value": "153072",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M08",
+   "value": "153362",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M09",
+   "value": "153582",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M10",
+   "value": "153939",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M11",
+   "value": "154242",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2022",
+   "period": "M12",
+   "value": "154342",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M01",
+   "value": "154776",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M02",
+   "value": "155066",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M03",
+   "value": "155134",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M04",
+   "value": "155375",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M05",
+   "value": "155655",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M06",
+   "value": "155880",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M07",
+   "value": "156043",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M08",
+   "value": "156261",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M09",
+   "value": "156417",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M10",
+   "value": "156576",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M11",
+   "value": "156703",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2023",
+   "period": "M12",
+   "value": "156857",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M01",
+   "value": "157032",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M02",
+   "value": "157238",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M03",
+   "value": "157466",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M04",
+   "value": "157530",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M05",
+   "value": "157608",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M06",
+   "value": "157695",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M07",
+   "value": "157748",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M08",
+   "value": "157757",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M09",
+   "value": "157912",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M10",
+   "value": "157945",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M11",
+   "value": "158079",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2024",
+   "period": "M12",
+   "value": "158316",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M01",
+   "value": "158268",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M02",
+   "value": "158310",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M03",
+   "value": "158377",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M04",
+   "value": "158485",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M05",
+   "value": "158498",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M06",
+   "value": "158478",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M07",
+   "value": "158542",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M08",
+   "value": "158472",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M09",
+   "value": "158548",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M10",
+   "value": "158408",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M11",
+   "value": "158449",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2025",
+   "period": "M12",
+   "value": "158432",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M01",
+   "value": "158592",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M02",
+   "value": "158436",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M03",
+   "value": "158650",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M04",
+   "value": "158798",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M05",
+   "value": "158861",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M06",
+   "value": "158892",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M07",
+   "value": "158882",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M08",
+   "value": "159068",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M09",
+   "value": "159071",
+   "footnotes": []
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M10",
+   "value": "159215",
+   "footnotes": [
+    {
+     "code": "P",
+     "text": "preliminary"
+    }
+   ]
+  },
+  {
+   "series": "CES0000000001",
+   "year": "2026",
+   "period": "M11",
+   "value": "159209",
+   "footnotes": [
+    {
+     "code": "P",
+     "text": "preliminary"
+    }
+   ]
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M01",
+   "value": "2855",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M02",
+   "value": "2857",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M03",
+   "value": "2876",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M04",
+   "value": "2875",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M05",
+   "value": "2876",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M06",
+   "value": "2883",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M07",
+   "value": "2908",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M08",
+   "value": "3156",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M09",
+   "value": "3123",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M10",
+   "value": "2981",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M11",
+   "value": "2892",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2020",
+   "period": "M12",
+   "value": "2897",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M01",
+   "value": "2884",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M02",
+   "value": "2883",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M03",
+   "value": "2885",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M04",
+   "value": "2894",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M05",
+   "value": "2886",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M06",
+   "value": "2887",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M07",
+   "value": "2892",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M08",
+   "value": "2888",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M09",
+   "value": "2887",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M10",
+   "value": "2878",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M11",
+   "value": "2889",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2021",
+   "period": "M12",
+   "value": "2882",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M01",
+   "value": "2879",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M02",
+   "value": "2874",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M03",
+   "value": "2867",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M04",
+   "value": "2866",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M05",
+   "value": "2862",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M06",
+   "value": "2853",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M07",
+   "value": "2862",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M08",
+   "value": "2861",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M09",
+   "value": "2865",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M10",
+   "value": "2870",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M11",
+   "value": "2877",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2022",
+   "period": "M12",
+   "value": "2874",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M01",
+   "value": "2880",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M02",
+   "value": "2887",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M03",
+   "value": "2893",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M04",
+   "value": "2904",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M05",
+   "value": "2915",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M06",
+   "value": "2925",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M07",
+   "value": "2930",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M08",
+   "value": "2946",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M09",
+   "value": "2951",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M10",
+   "value": "2956",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M11",
+   "value": "2960",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2023",
+   "period": "M12",
+   "value": "2964",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M01",
+   "value": "2971",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M02",
+   "value": "2980",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M03",
+   "value": "2989",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M04",
+   "value": "2992",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M05",
+   "value": "3001",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M06",
+   "value": "3005",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M07",
+   "value": "3007",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M08",
+   "value": "3011",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M09",
+   "value": "3012",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M10",
+   "value": "3013",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M11",
+   "value": "3009",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2024",
+   "period": "M12",
+   "value": "3009",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M01",
+   "value": "3010",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M02",
+   "value": "2997",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M03",
+   "value": "2988",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M04",
+   "value": "2976",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M05",
+   "value": "2952",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M06",
+   "value": "2944",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M07",
+   "value": "2935",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M08",
+   "value": "2916",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M09",
+   "value": "2914",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M10",
+   "value": "2748",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M11",
+   "value": "2733",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2025",
+   "period": "M12",
+   "value": "2722",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M01",
+   "value": "2685",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M02",
+   "value": "2689",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M03",
+   "value": "2682",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M04",
+   "value": "2681",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M05",
+   "value": "2685",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M06",
+   "value": "2685",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M07",
+   "value": "2686",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M08",
+   "value": "2681",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M09",
+   "value": "2679",
+   "footnotes": []
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M10",
+   "value": "2677",
+   "footnotes": [
+    {
+     "code": "P",
+     "text": "preliminary"
+    }
+   ]
+  },
+  {
+   "series": "CES9091000001",
+   "year": "2026",
+   "period": "M11",
+   "value": "2670",
+   "footnotes": [
+    {
+     "code": "P",
+     "text": "preliminary"
+    }
+   ]
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M01",
+   "value": "7124",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M02",
+   "value": "6966",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M03",
+   "value": "5894",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M04",
+   "value": "4606",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M05",
+   "value": "5612",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M06",
+   "value": "6129",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M07",
+   "value": "6530",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M08",
+   "value": "6429",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M09",
+   "value": "6511",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M10",
+   "value": "6798",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M11",
+   "value": "6820",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2020",
+   "period": "M12",
+   "value": "6773",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M01",
+   "value": "7162",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M02",
+   "value": "7827",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M03",
+   "value": "8499",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M04",
+   "value": "9346",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M05",
+   "value": "9954",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M06",
+   "value": "10319",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M07",
+   "value": "10983",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M08",
+   "value": "10872",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M09",
+   "value": "10834",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M10",
+   "value": "11238",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M11",
+   "value": "11199",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2021",
+   "period": "M12",
+   "value": "11520",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M01",
+   "value": "11210",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M02",
+   "value": "11698",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M03",
+   "value": "12301",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M04",
+   "value": "11861",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M05",
+   "value": "11535",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M06",
+   "value": "11283",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M07",
+   "value": "11576",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M08",
+   "value": "10092",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M09",
+   "value": "10800",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M10",
+   "value": "10447",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M11",
+   "value": "10632",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2022",
+   "period": "M12",
+   "value": "10902",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M01",
+   "value": "10318",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M02",
+   "value": "9857",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M03",
+   "value": "9655",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M04",
+   "value": "9966",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M05",
+   "value": "9368",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M06",
+   "value": "9180",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M07",
+   "value": "8657",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M08",
+   "value": "9254",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M09",
+   "value": "9259",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M10",
+   "value": "8580",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M11",
+   "value": "8602",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2023",
+   "period": "M12",
+   "value": "8520",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M01",
+   "value": "8378",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M02",
+   "value": "8440",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M03",
+   "value": "8206",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M04",
+   "value": "7529",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M05",
+   "value": "7782",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M06",
+   "value": "7416",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M07",
+   "value": "7426",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M08",
+   "value": "7520",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M09",
+   "value": "6943",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M10",
+   "value": "7379",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M11",
+   "value": "7566",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2024",
+   "period": "M12",
+   "value": "7295",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M01",
+   "value": "7431",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M02",
+   "value": "7242",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M03",
+   "value": "6952",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M04",
+   "value": "7098",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M05",
+   "value": "7310",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M06",
+   "value": "7204",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M07",
+   "value": "7089",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M08",
+   "value": "6919",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M09",
+   "value": "7169",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M10",
+   "value": "7170",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M11",
+   "value": "6846",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2025",
+   "period": "M12",
+   "value": "6550",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2026",
+   "period": "M01",
+   "value": "7240",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2026",
+   "period": "M02",
+   "value": "6922",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2026",
+   "period": "M03",
+   "value": "6887",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2026",
+   "period": "M04",
+   "value": "7585",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2026",
+   "period": "M05",
+   "value": "7537",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2026",
+   "period": "M06",
+   "value": "7182",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2026",
+   "period": "M07",
+   "value": "7335",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2026",
+   "period": "M08",
+   "value": "7190",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2026",
+   "period": "M09",
+   "value": "7525",
+   "footnotes": []
+  },
+  {
+   "series": "JTS000000000000000JOL",
+   "year": "2026",
+   "period": "M10",
+   "value": "7739",
+   "footnotes": [
+    {
+     "code": "P",
+     "text": "preliminary"
+    }
+   ]
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M01",
+   "value": "28.43",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M02",
+   "value": "28.54",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M03",
+   "value": "28.73",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M04",
+   "value": "30.04",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M05",
+   "value": "29.72",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M06",
+   "value": "29.38",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M07",
+   "value": "29.39",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M08",
+   "value": "29.49",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M09",
+   "value": "29.51",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M10",
+   "value": "29.54",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M11",
+   "value": "29.64",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2020",
+   "period": "M12",
+   "value": "29.91",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M01",
+   "value": "29.93",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M02",
+   "value": "30.05",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M03",
+   "value": "30.03",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M04",
+   "value": "30.22",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M05",
+   "value": "30.41",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M06",
+   "value": "30.54",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M07",
+   "value": "30.66",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M08",
+   "value": "30.78",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M09",
+   "value": "30.98",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M10",
+   "value": "31.14",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M11",
+   "value": "31.23",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2021",
+   "period": "M12",
+   "value": "31.39",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M01",
+   "value": "31.60",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M02",
+   "value": "31.64",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M03",
+   "value": "31.80",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M04",
+   "value": "31.96",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M05",
+   "value": "32.10",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M06",
+   "value": "32.19",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M07",
+   "value": "32.34",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M08",
+   "value": "32.44",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M09",
+   "value": "32.57",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M10",
+   "value": "32.70",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M11",
+   "value": "32.82",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2022",
+   "period": "M12",
+   "value": "32.94",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M01",
+   "value": "33.02",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M02",
+   "value": "33.15",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M03",
+   "value": "33.27",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M04",
+   "value": "33.43",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M05",
+   "value": "33.50",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M06",
+   "value": "33.69",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M07",
+   "value": "33.85",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M08",
+   "value": "33.89",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M09",
+   "value": "34.01",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M10",
+   "value": "34.08",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M11",
+   "value": "34.17",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2023",
+   "period": "M12",
+   "value": "34.29",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M01",
+   "value": "34.47",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M02",
+   "value": "34.52",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M03",
+   "value": "34.65",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M04",
+   "value": "34.76",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M05",
+   "value": "34.89",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M06",
+   "value": "35.01",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M07",
+   "value": "35.08",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M08",
+   "value": "35.22",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M09",
+   "value": "35.34",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M10",
+   "value": "35.46",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M11",
+   "value": "35.60",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2024",
+   "period": "M12",
+   "value": "35.69",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M01",
+   "value": "35.84",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M02",
+   "value": "35.94",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M03",
+   "value": "36.11",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M04",
+   "value": "36.12",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M05",
+   "value": "36.28",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M06",
+   "value": "36.36",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M07",
+   "value": "36.47",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M08",
+   "value": "36.62",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M09",
+   "value": "36.70",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M10",
+   "value": "36.85",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M11",
+   "value": "37.00",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2025",
+   "period": "M12",
+   "value": "37.02",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M01",
+   "value": "37.15",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M02",
+   "value": "37.27",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M03",
+   "value": "37.35",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M04",
+   "value": "37.41",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M05",
+   "value": "37.49",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M06",
+   "value": "37.59",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M07",
+   "value": "37.64",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M08",
+   "value": "37.76",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M09",
+   "value": "37.88",
+   "footnotes": []
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M10",
+   "value": "38.02",
+   "footnotes": [
+    {
+     "code": "P",
+     "text": "preliminary"
+    }
+   ]
+  },
+  {
+   "series": "CES0500000003",
+   "year": "2026",
+   "period": "M11",
+   "value": "38.10",
+   "footnotes": [
+    {
+     "code": "P",
+     "text": "preliminary"
+    }
+   ]
+  }
+ ]
+}

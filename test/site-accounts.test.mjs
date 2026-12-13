@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs';
 import { topView, resolve, printed } from '../web/views.js';
 import { accountsLevel, offerOf, programOf, MEASURES } from '../web/accounts-views.js';
 import { money, exact, month } from '../web/lib.js';
+import { DEFAULTS, parseRoute } from '../web/route.js';
 
 // Stand-ins for the few browser objects the view code touches.
 class El {
@@ -129,6 +130,9 @@ test('the note gives OMB\'s total and the Budget it is from, Treasury\'s amount 
     } else if (!note.includes(`${said}, the same amount.`)) problems.push(`${where}: the note does not say Treasury gives the same amount: ${note}`);
     // Where the diagram's figure is another statement's (Treasury restated the purpose), the note gives it too.
     if (other !== note.includes(`The diagram shows Treasury's statement of ${month(fig.date)}, ${show(fig.value)}.`)) problems.push(`${where}: the diagram's ${fig.value} against Treasury's ${t.value}, and the note ${other ? 'does not give' : 'gives'} the diagram's statement, told apart from the other two: ${note}`);
+    // The tag in view: both compilers, and where Treasury's amount is another statement's than the diagram's, that statement, so Treasury never gives two amounts unnamed.
+    const tag = view.tags.find((x) => x.rule === 'measure') ?? null, lead2 = `${other ? `Treasury (${month(date, true)} statement)` : 'Treasury'} ${money(t.value)} · OMB `;
+    if (Boolean(d || other) !== Boolean(tag) || (tag && (!tag.words.startsWith(lead2) || tag.names.join() !== 'Treasury,OMB'))) problems.push(`${where}: Treasury's ${t.value} (${date}) beside the diagram's ${fig.value} (${fig.date}), and the tag is “${tag?.words}”`);
     const known = year.validations.find((v) => v.check_id === `compilation.omb.${o.id}`)?.status === 'known';
     if ((known && d > 0) !== /OpenGov records this difference in its checks/.test(note)) problems.push(`${where}: the check is ${known ? '' : 'not '}known with a difference of ${d}, and the note ${known ? 'does not say so' : 'says it is recorded'}`);
   }
@@ -143,11 +147,13 @@ test('parts plus what is subtracted reach the total: in every level of money pai
     const where = `${o.fy} ${path.join(' / ')}`, last = path.at(-1), f = o.f;
     // Every level beneath the purpose keeps the purpose's toggle, a group of smaller ones included: a press goes back to the purpose.
     if (view.program?.id !== o.id || view.program.depth !== o.path.length - 1 || view.program.measure !== 'paid') problems.push(`${where}: the toggle is ${JSON.stringify(view.program)}`);
-    // Inside a group of smaller ones, the heading is the group's own sum (test/site.test.mjs checks it), so the note gives no
-    // amount, least of all the amount of the level the group was made from.
+    // Inside a group of smaller ones, the heading is the group's own sum (test/site.test.mjs checks it), so nothing gives
+    // the amount of the level the group was made from: no note and no tag of the level's own (the column heading names OMB
+    // and the measure).
     if (last === 'other') {
       groups++;
-      if (!/^These are OMB's figures for money paid out, net of collections: the smaller (accounts|subfunctions) .* in fiscal year \d{4}\.$/.test(view.note ?? '') || /\$/.test(view.note)) problems.push(`${where}: inside a group of ${money(view.centerValue)} the note is “${view.note}”`);
+      if (view.note !== null || view.tags.some((t) => t.rule === 'measure')) problems.push(`${where}: inside a group of ${money(view.centerValue)} the note is “${view.note}”, the tags ${JSON.stringify(view.tags.map((t) => t.words))}`);
+      if (view.headL !== 'OMB · paid out') problems.push(`${where}: inside a group the heading is “${view.headL}”`);
       continue;
     }
     const sub = /^s\d+$/.test(last) ? f.subfunctions.find((s) => `s${s.code}` === last) : null;
@@ -258,7 +264,10 @@ test('the toggle: paid out where the year has OMB\'s accounts, committed where i
   }
   // Paid out opens first: the page's default choice, and the default of programOf.
   assert.equal(programOf(index, lastPaid, null).measure, 'paid');
-  assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /const state = \{[^}]*measure: 'paid'/, 'the page does not open a purpose on money paid out first');
+  // The page's state starts from the address's defaults (web/route.js), and an address that does not name a measure opens paid out.
+  assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /const state = \{ \.\.\.structuredClone\(DEFAULTS\)/, 'the page does not start from the defaults of its address');
+  assert.equal(DEFAULTS.measure, 'paid', 'the page does not open a purpose on money paid out first');
+  assert.equal(parseRoute('#/overview', { default_fiscal_year: 2030, fiscal_years: [{ fiscal_year: 2030 }] }).measure, 'paid');
   // Which of the four cases the saved years hold changes with the data; the made-up ones below hold each.
   assert.ok(cases.size > 0, 'no purpose was opened');
   none(problems, 'a measure is offered where it cannot be drawn, or is not where it can');
@@ -340,7 +349,10 @@ test('made-up purpose in one subfunction: its accounts are the level, those belo
   assert.deepEqual([view.headR, view.centerValue, view.R.map((n) => n.label)], ['Accounts', 900_000_000, ['Benefits']]);
   // 1,300 − 250 − 100 − 30 − 20.0005 = 899.9995 (millions): $500 of rounding, and $400,000,500 subtracted.
   assert.deepEqual(view.gaps.map((g) => g.value).sort((a, b) => a - b), [-400_000_500, 500]);
-  assert.equal(view.note, 'These are OMB\'s figures: $900M paid out under Medicare in fiscal year 2030, net of collections, account by account, from the database published with the Budget for Fiscal Year 2032 (February 2031). Treasury\'s statement of September 2030 gives $900M for fiscal year 2030, the same amount. 4 accounts are below zero, so they are counted and not drawn: the largest are Premiums (−$250M), Contributions (−$100M), Recoveries (−$30.0M) and 1 more. OMB\'s accounts here add up to $899,999,500.00, $500 less than the $900,000,000.00 Table 3.2 gives for Medicare: OMB publishes that table in millions of dollars and its accounts in thousands. The parts shown add up to $1.30B. $400M of collections and transfers between accounts is subtracted to reach $900M.');
+  // The note: its background, then the note of each tag, each once. The tags keep in view the rounding and what is subtracted, in dollars.
+  assert.equal(view.background, 'These are OMB\'s figures: $900M paid out under Medicare in fiscal year 2030, net of collections, account by account, from the database published with the Budget for Fiscal Year 2032 (February 2031). Treasury\'s statement of September 2030 gives $900M for fiscal year 2030, the same amount.');
+  assert.deepEqual(view.tags.map((t) => [t.rule, t.words]), [['gap', '≠ $500 (rounding)'], ['gap', 'Parts $1.30B − $400M below zero = $900M']]);
+  assert.equal(view.note, 'These are OMB\'s figures: $900M paid out under Medicare in fiscal year 2030, net of collections, account by account, from the database published with the Budget for Fiscal Year 2032 (February 2031). Treasury\'s statement of September 2030 gives $900M for fiscal year 2030, the same amount. OMB\'s accounts here add up to $899,999,500.00, $500 less than the $900,000,000.00 Table 3.2 gives for Medicare: OMB publishes that table in millions of dollars and its accounts in thousands. 4 accounts are below zero, so they are counted and not drawn: the largest are Premiums (−$250M), Contributions (−$100M), Recoveries (−$30.0M) and 1 more. The parts shown add up to $1.30B. $400M of collections and transfers between accounts is subtracted to reach $900M.');
   // An account OMB gives no Treasury account for, and no budget authority: neither is mentioned.
   assert.equal(textOf(view.R[0].src), 'Exactly $1,300,000,000.00 (published in thousands: 1300000) · OMB, Public Budget Database, Budget for Fiscal Year 2032, net outlays (money paid out, minus collections credited to the accounts), fiscal year 2030 · account 001-01-0001 · row 100 (Mandatory · Nongrant · On-budget): 1300000 · the published workbook ↗ · see the saved data ↗');
   assert.equal(printed(view, view.R[0]).shareText, '100% of the $1.30B shown');
@@ -348,13 +360,22 @@ test('made-up purpose in one subfunction: its accounts are the level, those belo
   assert.doesNotMatch(textOf(view.L[0].src) + view.L[0].desc, /Budget authority/);
   // Treasury's figure differs: both, and the difference in full under a million. It is the diagram's own statement, so that is not given again.
   const differs = open({ acc: madeUpAccounts({ medicareTreasury: 900_250_000.5 }) }, 'function.medicare');
-  assert.match(differs.note, /Treasury's statement of September 2030 gives \$900,250,000\.50 for fiscal year 2030, and OMB \$900,000,000\.00: the two differ by \$250,000\.50\. 4 accounts/);
+  assert.match(differs.note, /Treasury's statement of September 2030 gives \$900,250,000\.50 for fiscal year 2030, and OMB \$900,000,000\.00: the two differ by \$250,000\.50\. OMB's accounts/);
+  // Two compilers side by side: the tag names both, with the difference; behind it, Treasury's sentences, not in the background.
+  assert.deepEqual(differs.tags[0], { rule: 'measure', words: 'Treasury $900M · OMB differs by $250,000.50', body: ["Treasury's statement of September 2030 gives $900,250,000.50 for fiscal year 2030, and OMB $900,000,000.00: the two differ by $250,000.50."], names: ['Treasury', 'OMB'] });
+  assert.doesNotMatch(differs.background, /Treasury/);
 });
 
 test('made-up notes: the diagram\'s own figure where Treasury restated the purpose, and the checks\' known difference only where the check is known and there is a difference', () => {
   const known = [{ check_id: 'compilation.omb.function.health', status: 'known' }];
   const restated = open({ year: madeUpYear({ health: 2_100_000_000, checks: known }), acc: madeUpAccounts({ treasury: 2_050_000_000 }) }, 'function.health');
   assert.match(restated.note, /Treasury's statement of September 2031 gives \$2\.05B for fiscal year 2030 in its prior-year column, and OMB \$2\.00B: the two differ by \$50\.0M\. The diagram shows Treasury's statement of September 2030, \$2\.10B\. OMB compiles its figures apart from Treasury and can classify an account differently; OpenGov records this difference in its checks, with what is known of its cause\./);
+  // The tag names the statement Treasury's amount is from, which is not the diagram's; and says so where OMB's is the same.
+  assert.deepEqual(restated.tags.map((x) => [x.rule, x.words, x.names]), [['measure', 'Treasury (Sep 2031 statement) $2.05B · OMB differs by $50.0M', ['Treasury', 'OMB']]]);
+  const sameAsOmb = open({ year: madeUpYear({ health: 2_100_000_000 }), acc: madeUpAccounts({ treasury: 2_000_000_000 }) }, 'function.health');
+  assert.deepEqual(sameAsOmb.tags.map((x) => [x.rule, x.words]), [['measure', 'Treasury (Sep 2031 statement) $2.00B · OMB the same']]);
+  assert.match(sameAsOmb.note, /the same amount\. The diagram shows Treasury's statement of September 2030, \$2\.10B\./);
+  assert.doesNotMatch(sameAsOmb.background, /Treasury/, 'the diagram\'s other statement only behind the ⓘ');
   // The diagram's figure rounds to OMB's short figure: all three in full, so they can be told apart.
   assert.match(open({ year: madeUpYear({ health: 2_003_000_000 }), acc: madeUpAccounts({ treasury: 2_050_000_000 }) }, 'function.health').note, /gives \$2,050,000,000\.00 for fiscal year 2030 in its prior-year column, and OMB \$2,000,000,000\.00: the two differ by \$50\.0M\. The diagram shows Treasury's statement of September 2030, \$2,003,000,000\.00\./);
   // The check passes: nothing about the checks. Known but no difference: nothing either.

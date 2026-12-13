@@ -1,26 +1,43 @@
-// Downloads the three context sources (see sources.mjs, role "context"): BEA's quarterly GDP, BLS's CPI-U (a check of
-// FRED's copy, which fetch.mjs downloads with the other FRED series), and the Census Bureau's population estimates.
+// Downloads the three context sources (see sources.mjs, role "context"): BEA's quarterly GDP, with BEA's quarterly series for
+// the Charts tab read from the same file, BLS's CPI-U, with BLS's monthly series for the Charts tab in the same request, and
+// the Census Bureau's population estimates; and BEA's monthly series for the Charts tab, from BEA's file of monthly series.
 // Each function returns { rows, request } as read from the answer, with every value as published; fetch.mjs decides
 // what is saved, holds a new release to the newest saved one, and writes nothing until every source has answered.
 // The parsers are exported so the tests can read made-up answers with them.
 
 import { createHash } from 'node:crypto';
 import { GDP_SERIES, CPI_SERIES, vintageOrder } from './perspective.mjs';
+import { SOURCES } from './sources.mjs';
 
 export { GDP_SERIES, CPI_SERIES, vintageOrder };
 
 const UA = 'opengov-data-pipeline';
 
-async function attempt(url, work, { tries = 4, timeout = 120_000 } = {}) {
+/**
+ * Do `work`, asking again after a failure, up to `tries` times. An error marked `final` is an answer that asking again
+ * would not change (BLS's daily limit), so it is not asked again, and the error thrown is marked `final` too. Either way the
+ * error says how many times it was asked. An error marked `refused` (see `refusal`) is an answer that came and is not taken:
+ * it is thrown as it is, at once, so that fetch.mjs counts it as a refused answer, not as no answer.
+ */
+export async function attempt(url, work, { tries = 4, timeout = 120_000 } = {}) {
   for (let n = 1; ; n++) {
     try {
       return await work(AbortSignal.timeout(timeout));
     } catch (err) {
-      if (n >= tries) throw new Error(`${url}\n  failed after ${n} attempts: ${err.message}`);
+      if (err.refused) throw err;
+      if (err.final || n >= tries) throw Object.assign(new Error(`${url}\n  failed after ${n} attempt${n === 1 ? '' : 's'}: ${err.message}`), { final: Boolean(err.final) });
       await new Promise((r) => setTimeout(r, 1000 * n));
     }
   }
 }
+
+/**
+ * An answer that came, whole, and is not taken because it is not laid out as OpenGov reads it (a changed header, a line of a series
+ * kept that is not a period and a value): asking again would get the same, and a source that keeps answering so has changed, which
+ * a person has to look at. So it is a refused answer, as a lost entry or a moved reference year is: the saved copy is kept, and the
+ * same refusal in the next run fails the run (fetch.mjs, summary.mjs).
+ */
+export const refusal = (err) => Object.assign(typeof err === 'string' ? new Error(err) : err, { refused: true });
 
 async function text(url) {
   return attempt(url, async (signal) => {
@@ -34,20 +51,59 @@ async function text(url) {
 
 export const BEA_URL = 'https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt';
 const NIPA_HEADER = '%SeriesCode,Period,Value';
+/**
+ * The chart series read from BEA's file in the same pass as GDP (sources.mjs bea_series), by BEA's code: real GDP in chained
+ * dollars, its percent change at an annual rate, and the implicit price deflator for GDP.
+ */
+export const BEA_SERIES = Object.keys(SOURCES.bea_series.series_units);
 
-/** One line of BEA's file, `A191RC,2025Q3,"31,180,493"`, as { series, period, value } with the value as published; null for any other series. */
+/**
+ * One line of BEA's file, `A191RC,2025Q3,"31,180,493"`, as { series, period, value } with the value as published, for a line
+ * of `series` (a code, or a list of codes); null for any other series.
+ */
 export function nipaLine(line, series = GDP_SERIES) {
-  if (!line.startsWith(`${series},`)) return null;
+  const code = [].concat(series).find((c) => line.startsWith(`${c},`));
+  if (!code) return null;
   const m = /^([A-Z0-9]+),(\d{4}Q[1-4]),"?([-\d,.]+)"?$/.exec(line.trim());
-  if (!m) throw new Error(`BEA's file has a line for ${series} that is not a quarter and a value: ${line.slice(0, 80)}`);
+  if (!m) throw new Error(`BEA's file has a line for ${code} that is not a quarter and a value: ${line.slice(0, 80)}`);
   return { series: m[1], period: m[2], value: m[3] };
 }
 
-/** The rows of `series` in the whole text of BEA's file, after checking its header. */
+/** The rows of `series` (a code, or a list of codes) in the whole text of BEA's file, after checking its header. */
 export function parseNipa(textOf, series = GDP_SERIES) {
   const lines = textOf.split(/\r?\n/);
   if (lines[0].trim() !== NIPA_HEADER) throw new Error(`BEA's file does not begin "${NIPA_HEADER}" but "${lines[0].slice(0, 60)}". Has BEA changed the layout?`);
   return lines.slice(1).map((l) => nipaLine(l, series)).filter(Boolean);
+}
+
+const codeOrder = (c) => BEA_SERIES.indexOf(c);
+/** BEA's reference year, as OpenGov names it (sources.mjs bea_series): the year of its chained dollars and of 100 on its implicit price deflator. */
+export const BEA_REFERENCE_YEAR = String(SOURCES.bea_series.reference_year);
+const mean = (xs) => xs.reduce((t, x) => t + x, 0) / xs.length;
+
+/**
+ * The chart series as read from BEA's file (`series`, the lines of BEA_SERIES as read; `bad`, why any other line of theirs
+ * could not be read; `rows`, GDP's), checked. Refused, with the reason:
+ *   - a line of one that is not a quarter and a value, or a quarter of one given twice;
+ *   - a file whose reference year is not BEA_REFERENCE_YEAR, the year the Charts tab's units name: the implicit price deflator
+ *     does not average 100 over its quarters (within 0.5), or real GDP does not average current-dollar GDP over them
+ *     (within 0.5%). Each holds by BEA's definitions in the reference year; moving it moves them by the inflation between
+ *     the two years. A value is never rescaled.
+ * Returns { rows, missing }: the rows series by series in BEA_SERIES's order, each oldest quarter first (so a file BEA writes
+ * in another order is the same saved file), and the codes the file has no line of.
+ */
+export function beaSeriesOf({ series = [], bad = [], rows: gdp = [] }) {
+  if (bad.length) throw new Error(`${bad[0]}${bad.length > 1 ? ` (and ${bad.length - 1} more line(s) like it)` : ''}`);
+  const keys = series.map((r) => `${r.series} ${r.period}`);
+  const twice = [...new Set(keys.filter((k, i) => keys.indexOf(k) !== i))];
+  if (twice.length) throw new Error(`BEA's file gives ${twice.length} quarter(s) of its chart series twice (${twice.slice(0, 3).join(', ')}), so it is not taken for them`);
+  const year = (code, list) => list.filter((r) => r.series === code && r.period.startsWith(`${BEA_REFERENCE_YEAR}Q`)).map((r) => Number(r.value.replace(/,/g, '')));
+  const moved = `BEA has moved the year its chained dollars and implicit price deflator are given in, and OpenGov names ${BEA_REFERENCE_YEAR} (bea_series.reference_year in src/sources.mjs, and the Charts tab's units). The file is not taken for the chart series until OpenGov is changed to the new year`;
+  const deflator = year('A191RD', series), real = year('A191RX', series), nominal = year(GDP_SERIES, gdp);
+  if (deflator.length === 4 && Math.abs(mean(deflator) - 100) > 0.5) throw new Error(`BEA's GDP implicit price deflator (A191RD) averages ${mean(deflator).toFixed(3)} over the quarters of ${BEA_REFERENCE_YEAR}, not 100: ${moved}`);
+  if (real.length === 4 && nominal.length === 4 && Math.abs(mean(real) / mean(nominal) - 1) > 0.005) throw new Error(`BEA's real GDP (A191RX) averages ${(mean(real) / mean(nominal) * 100).toFixed(2)}% of current-dollar GDP over the quarters of ${BEA_REFERENCE_YEAR}, not 100%: ${moved}`);
+  const sorted = [...series].sort((a, b) => codeOrder(a.series) - codeOrder(b.series) || (a.period < b.period ? -1 : a.period > b.period ? 1 : 0));
+  return { rows: sorted, missing: BEA_SERIES.filter((c) => !series.some((r) => r.series === c)) };
 }
 
 /** "Wed, 25 Nov 2026 13:30:03 GMT" -> "2026-11-25" (the day BEA's file was last changed, in UTC): the key of the saved release. */
@@ -59,9 +115,12 @@ export const releaseDay = (lastModified) => {
 
 /**
  * BEA's file of every quarterly series of the national accounts (about 36 MB), asked for only if it has changed since
- * `since` (an HTTP date, from the newest saved release's manifest entry). Returns { notModified: true } on HTTP 304.
- * Otherwise the body is read as it arrives and only the A191RC rows are kept, with the file's SHA-256 and size.
- * Returns { rows, request: { url, last_modified, file_sha256, file_bytes }, release (YYYY-MM-DD), last_modified }.
+ * `since` (an HTTP date, from the manifest), or in full when `since` is null. Returns { notModified: true } on HTTP 304.
+ * Otherwise the body is read as it arrives, once, and two sets of rows are kept, with the file's SHA-256 and size: GDP's
+ * (A191RC), as before, and the chart series' (BEA_SERIES), as read, with any line of theirs that could not be read in
+ * `bad` (beaSeriesOf checks them, so that a fault in them does not cost GDP). A line of GDP that cannot be read stops the
+ * whole answer, as it always has.
+ * Returns { rows, series, bad, request: { url, last_modified, file_sha256, file_bytes }, release (YYYY-MM-DD), last_modified }.
  */
 export async function fetchBea(since = null) {
   return attempt(BEA_URL, async (signal) => {
@@ -73,15 +132,26 @@ export async function fetchBea(since = null) {
     const hash = createHash('sha256');
     const decoder = new TextDecoder();
     let bytes = 0, rest = '', first = null;
-    const rows = [];
+    const rows = [], series = [], bad = [];
     const take = (line) => {
       if (first === null) {
         first = line;
-        if (line.trim() !== NIPA_HEADER) throw new Error(`BEA's file does not begin "${NIPA_HEADER}" but "${line.slice(0, 60)}". Has BEA changed the layout?`);
+        if (line.trim() !== NIPA_HEADER) throw refusal(`BEA's file does not begin "${NIPA_HEADER}" but "${line.slice(0, 60)}". Has BEA changed the layout? The answer is not taken until OpenGov is changed to read it`);
         return;
       }
-      const row = nipaLine(line);
-      if (row) rows.push(row);
+      let row;
+      try {
+        row = nipaLine(line);
+      } catch (err) {
+        throw refusal(err);
+      }
+      if (row) return rows.push(row);
+      try {
+        const other = nipaLine(line, BEA_SERIES);
+        if (other) series.push(other);
+      } catch (err) {
+        bad.push(err.message);
+      }
     };
     for await (const chunk of res.body) {
       hash.update(chunk);
@@ -92,62 +162,210 @@ export async function fetchBea(since = null) {
     }
     rest += decoder.decode();
     if (rest) take(rest);
-    if (!rows.length) throw new Error(`BEA's file has no rows of series ${GDP_SERIES}`);
-    return { rows, release, last_modified: lastModified, request: { url: BEA_URL, last_modified: lastModified, file_sha256: hash.digest('hex'), file_bytes: bytes } };
+    // A file read to its end without a line of GDP: BEA has renamed or dropped the series (a file cut off in transfer fails the read).
+    if (!rows.length) throw refusal(`BEA's file has no rows of series ${GDP_SERIES}`);
+    return { rows, series, bad, release, last_modified: lastModified, request: { url: BEA_URL, last_modified: lastModified, file_sha256: hash.digest('hex'), file_bytes: bytes } };
   }, { timeout: 600_000 });
 }
 
-// ---- BLS: CPI-U, a decade at a time ----
+// ---- BEA: the monthly chart series, from NipaDataM.txt ----
+
+/** BEA's file of every monthly series of the national accounts (about 37 MB), written as NipaDataQ.txt is, a month a line. */
+export const BEA_MONTHLY_URL = SOURCES.bea_series_monthly.url;
+/** The monthly chart series kept (sources.mjs bea_series_monthly), by BEA's code. */
+export const BEA_MONTHLY = Object.keys(SOURCES.bea_series_monthly.series_units);
+/** The two price indexes of BEA_MONTHLY, which are 100 over the months of BEA's reference year. */
+const PCE_INDEXES = ['DPCERG', 'DPCCRG'];
+
+/** One line of BEA's monthly file, `DPCERG,2026M10,"132.703"`, as { series, period, value } with the value as published, for a line of `codes`; null for any other series. */
+export function nipaMonthLine(line, codes = BEA_MONTHLY) {
+  const code = codes.find((c) => line.startsWith(`${c},`));
+  if (!code) return null;
+  const m = /^([A-Z0-9]+),(\d{4}M(?:0[1-9]|1[0-2])),"?([-\d,.]+)"?$/.exec(line.trim());
+  if (!m) throw new Error(`BEA's monthly file has a line for ${code} that is not a month and a value: ${line.slice(0, 80)}`);
+  return { series: m[1], period: m[2], value: m[3] };
+}
+
+/**
+ * The monthly chart series as read from BEA's file (`series`, the lines of BEA_MONTHLY as read; `bad`, why any other line of theirs
+ * could not be read), checked. Refused, with the reason: a line of one that is not a month and a value, a month of one given twice,
+ * or a file whose reference year is not BEA_REFERENCE_YEAR (either price index of personal consumption expenditures does not
+ * average 100 over its months, within 0.5: BEA rebases every chained series at once, the real income series with them).
+ * Returns { rows, missing }: the rows series by series in BEA_MONTHLY's order, each oldest month first, and the codes the file has
+ * no line of.
+ */
+export function beaMonthlyOf({ series = [], bad = [] }) {
+  if (bad.length) throw new Error(`${bad[0]}${bad.length > 1 ? ` (and ${bad.length - 1} more line(s) like it)` : ''}`);
+  const keys = series.map((r) => `${r.series} ${r.period}`);
+  const twice = [...new Set(keys.filter((k, i) => keys.indexOf(k) !== i))];
+  if (twice.length) throw new Error(`BEA's monthly file gives ${twice.length} month(s) of its chart series twice (${twice.slice(0, 3).join(', ')}), so it is not taken for them`);
+  for (const code of PCE_INDEXES) {
+    const year = series.filter((r) => r.series === code && r.period.startsWith(`${BEA_REFERENCE_YEAR}M`)).map((r) => Number(r.value.replace(/,/g, '')));
+    if (year.length === 12 && Math.abs(mean(year) - 100) > 0.5) throw new Error(`BEA's price index ${code} averages ${mean(year).toFixed(3)} over the months of ${BEA_REFERENCE_YEAR}, not 100: BEA has moved the year its chained dollars and price indexes are given in, and OpenGov names ${BEA_REFERENCE_YEAR} (bea_series_monthly.reference_year in src/sources.mjs, and the Charts tab's units). The file is not taken for the chart series until OpenGov is changed to the new year`);
+  }
+  const order = (c) => BEA_MONTHLY.indexOf(c);
+  const rows = [...series].sort((a, b) => order(a.series) - order(b.series) || (a.period < b.period ? -1 : a.period > b.period ? 1 : 0));
+  return { rows, missing: BEA_MONTHLY.filter((c) => !series.some((r) => r.series === c)) };
+}
+
+/**
+ * BEA's monthly file, asked for only if it has changed since `since` (an HTTP date, from the manifest), or in full when `since` is
+ * null. Returns { notModified: true } on HTTP 304. Otherwise the body is read as it arrives, once, and only the lines of BEA_MONTHLY
+ * are kept, as read, with any of theirs that could not be read in `bad` (beaMonthlyOf checks them), and the file's SHA-256 and size.
+ * Returns { series, bad, request: { url, last_modified, file_sha256, file_bytes }, release (YYYY-MM-DD), last_modified }.
+ */
+export async function fetchBeaMonthly(since = null) {
+  return attempt(BEA_MONTHLY_URL, async (signal) => {
+    const res = await fetch(BEA_MONTHLY_URL, { headers: { 'user-agent': UA, ...(since ? { 'if-modified-since': since } : {}) }, signal });
+    if (res.status === 304) return { notModified: true };
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const lastModified = res.headers.get('last-modified');
+    const release = releaseDay(lastModified);
+    const hash = createHash('sha256');
+    const decoder = new TextDecoder();
+    let bytes = 0, rest = '', first = null;
+    const series = [], bad = [];
+    const take = (line) => {
+      if (first === null) {
+        first = line;
+        if (line.trim() !== NIPA_HEADER) throw refusal(`BEA's monthly file does not begin "${NIPA_HEADER}" but "${line.slice(0, 60)}". Has BEA changed the layout? The answer is not taken until OpenGov is changed to read it`);
+        return;
+      }
+      try {
+        const row = nipaMonthLine(line);
+        if (row) series.push(row);
+      } catch (err) {
+        bad.push(err.message);
+      }
+    };
+    for await (const chunk of res.body) {
+      hash.update(chunk);
+      bytes += chunk.length;
+      const lines = (rest + decoder.decode(chunk, { stream: true })).split(/\r?\n/);
+      rest = lines.pop();
+      lines.forEach(take);
+    }
+    rest += decoder.decode();
+    if (rest) take(rest);
+    if (first === null) throw new Error('BEA\'s monthly file is empty');
+    return { series, bad, release, last_modified: lastModified, request: { url: BEA_MONTHLY_URL, last_modified: lastModified, file_sha256: hash.digest('hex'), file_bytes: bytes } };
+  }, { timeout: 600_000 });
+}
+
+// ---- BLS: CPI-U and the chart series, a decade at a time ----
 
 export const BLS_URL = 'https://api.bls.gov/publicAPI/v1/timeseries/data/';
 /** The first year of the decade a date falls in: the key of BLS's saved file. Version 1 of BLS's API answers up to 10 years. */
 export const decadeOf = (date) => String(Math.floor(Number(String(date).slice(0, 4)) / 10) * 10);
+/** The chart series asked for with CPI-U in every request (sources.mjs bls_series): 11 series of the 25 a request may carry. */
+export const BLS_SERIES = Object.keys(SOURCES.bls_series.series_units);
+/** The earliest decade saved: CPI-U's months from July 1939, fiscal year 1940's first, are in it. */
+export const BLS_FIRST_DECADE = '1930';
+/** How many earlier decades one run asks for, one request each, besides the current decade. */
+export const BLS_PER_RUN = 2;
 
 /**
- * The decade to ask BLS for: that of the newest month FRED's CPI-U has a value for (`rows` as saved, each
- * { observation_date, value }), or of `now` when there is none. FRED republishes BLS's months, so BLS has published a
- * month of that decade. Today's date would not do: from 1 January of a decade's first year until BLS publishes its
- * January, in mid-February, BLS has no month of the new decade, and December of the decade before is still to come.
+ * The earlier decades not saved whole (`saved(decade)` is false while either of the two files of the decade is missing),
+ * from the 1930s to the decade before `current`, newest first: the order they are asked for in, so the saved decades run
+ * back from the current one without a break.
  */
-export function blsDecade(rows, now) {
-  const newest = (rows ?? []).filter((r) => /^\d/.test(r.value ?? '')).map((r) => r.observation_date).sort().at(-1);
-  return decadeOf(newest ?? now);
+export function blsBackfill(current, saved) {
+  const out = [];
+  for (let d = Number(current) - 10; d >= Number(BLS_FIRST_DECADE); d -= 10) if (!saved(String(d))) out.push(String(d));
+  return out;
 }
+
+/** The newest month, 'YYYY-MM', that saved BLS rows ({ year, period, value }) give a value for; undefined when none does. */
+export const newestMonth = (rows) => (rows ?? []).filter((r) => MONTH.test(r.period) && VALUE.test(String(r.value))).map((r) => `${r.year}-${r.period.slice(1)}`).sort().at(-1);
 
 /**
- * The months in BLS's answer, as published. An answer that is not a success, or has no month of the series, is no
- * answer: BLS answers so when its limit of requests a day is reached ("REQUEST_NOT_PROCESSED"), and for years it has
- * no month of. fetchBls asks again, and then gives up on it as on a request that failed: it is not a refusal.
+ * The decades a run asks BLS for besides the earlier ones not saved yet (blsBackfill), from what is saved of it:
+ *   current   the decade of the newest month of CPI-U saved with a value (`cpi`, the rows of the saved bls_cpi files), or of
+ *             `now` when none is: BLS has published a month of it. Asked for on every run, and BLS must answer with a month
+ *             of it. Today's date would not do: from 1 January of a decade's first year until BLS publishes its January, in
+ *             mid-February, BLS has no month of the new decade, and December of the decade before is still to come.
+ *   next      the decade after, while the newest month saved is December of the current decade's last year: BLS publishes
+ *             the new decade's first months some weeks into it, so until then it may answer with none (not required).
+ *   previous  the decade before, while a month of it saved here is marked preliminary (`preliminary(decade)`): BLS revises
+ *             those months in its next releases and then drops the mark, which a decade no longer asked for would keep.
+ * Returns { current, next, previous }, each a decade's first year, or null.
  */
-function blsMonths(body) {
-  if (body?.status !== 'REQUEST_SUCCEEDED') throw new Error(`BLS answered "${body?.status}"${body?.message?.length ? `: ${body.message.join(' ')}` : ''}`);
-  const series = body.Results?.series?.find((s) => s.seriesID === CPI_SERIES);
-  if (!series?.data?.length) throw new Error(`BLS's answer has no data for series ${CPI_SERIES}`);
-  return series.data;
+export function blsDecades(cpi, now, preliminary = () => false) {
+  const newest = newestMonth(cpi);
+  const current = decadeOf(newest ?? now);
+  const before = String(Number(current) - 10);
+  return {
+    current,
+    next: newest && newest === `${Number(current) + 9}-12` ? String(Number(current) + 10) : null,
+    previous: Number(before) >= Number(BLS_FIRST_DECADE) && preliminary(before) ? before : null,
+  };
 }
 
-/** BLS's answer for one decade as rows { year, period, value, footnotes } as published. An answer with a year outside the decade is refused. */
-export function parseBls(body, decade) {
+/** Whether saved BLS rows mark a month preliminary: BLS's footnote code P. */
+export const hasPreliminary = (rows) => (rows ?? []).some((r) => (r.footnotes ?? []).some((f) => f?.code === 'P'));
+
+/**
+ * Whether BLS answered at all. An answer that is not a success, or one that says the limit of requests a day is reached
+ * (BLS answers "REQUEST_NOT_PROCESSED" then), is no answer, and asking again the same day would not change it: the error
+ * is `final`. An answer with no month of any series asked for is no answer either when `required` (the current decade,
+ * of which a month is saved, so BLS has published one): that is asked for again like a request that failed. Neither is a
+ * refusal.
+ */
+function blsAnswered(body, required) {
+  const said = body?.message?.length ? `: ${body.message.join(' ')}` : '';
+  const no = (message, final) => Object.assign(new Error(message), { final });
+  if (body?.status !== 'REQUEST_SUCCEEDED') throw no(`BLS answered "${body?.status}"${said}`, true);
+  if ((body.message ?? []).some((m) => /daily (threshold|limit)/i.test(m))) throw no(`BLS answered that its limit of requests a day is reached${said}`, true);
+  if (required && !(body.Results?.series ?? []).some((s) => s?.data?.length)) throw no('BLS\'s answer has no month of any series asked for', false);
+}
+
+const MONTH = /^M(0[1-9]|1[0-2])$/;
+const VALUE = /^-?\d+(\.\d+)?$/;
+const byMonth = (a, b) => (a.year === b.year ? (a.period < b.period ? -1 : 1) : Number(a.year) - Number(b.year));
+
+/**
+ * The months of one series in BLS's answer for one decade, as published: [{ year, period, value, footnotes }], oldest
+ * first; none when BLS has none (it then lists the series with no data, and says so in its messages). BLS's annual
+ * average (M13) is not kept. Refused, each with the reason: a year outside the decade asked for, a period that is not a
+ * month, a month given twice, or a value that is neither a number nor BLS's "-" (a month it did not publish).
+ */
+function blsMonths(body, decade, id) {
   const from = Number(decade), to = from + 9;
-  const data = blsMonths(body);
+  const data = (body.Results?.series ?? []).filter((s) => s?.seriesID === id).flatMap((s) => s.data ?? []);
   const outside = data.filter((d) => !(Number(d.year) >= from && Number(d.year) <= to));
   if (outside.length) throw new Error(`BLS was asked for ${from} to ${to} and answered with ${outside.length} month(s) outside it (${outside.slice(0, 3).map((d) => `${d.year} ${d.period}`).join(', ')}), so the answer is not taken for that decade`);
-  return data
-    .map((d) => ({ year: d.year, period: d.period, value: d.value, footnotes: (d.footnotes ?? []).filter((f) => f && Object.keys(f).length) }))
-    .sort((a, b) => (a.year === b.year ? (a.period < b.period ? -1 : 1) : Number(a.year) - Number(b.year)));
+  const months = data.filter((d) => d.period !== 'M13');
+  const odd = months.filter((d) => !MONTH.test(d.period));
+  if (odd.length) throw new Error(`BLS answered series ${id} with ${odd.length} period(s) that are not months (${odd.slice(0, 3).map((d) => `${d.year} ${d.period}`).join(', ')})`);
+  const keys = months.map((d) => `${d.year}-${d.period}`);
+  const twice = keys.filter((k, i) => keys.indexOf(k) !== i);
+  if (twice.length) throw new Error(`BLS answered series ${id} with ${twice.length} month(s) given twice (${twice.slice(0, 3).join(', ')})`);
+  const bad = months.filter((d) => d.value !== '-' && !VALUE.test(String(d.value)));
+  if (bad.length) throw new Error(`BLS gives series ${id} for ${bad.slice(0, 3).map((d) => `${d.year} ${d.period} as "${d.value}"`).join(', ')}, which is neither a number nor "-"`);
+  return months.map((d) => ({ year: d.year, period: d.period, value: d.value, footnotes: (d.footnotes ?? []).filter((f) => f && Object.keys(f).length) })).sort(byMonth);
 }
 
-export async function fetchBls(decade) {
-  const request = { seriesid: [CPI_SERIES], startyear: decade, endyear: String(Number(decade) + 9) };
+/** CPI-U's months in BLS's answer for one decade: the rows of bls_cpi/<decade>.json, { year, period, value, footnotes }. */
+export const parseBls = (body, decade) => blsMonths(body, decade, CPI_SERIES);
+
+/** The chart series' months in BLS's answer for one decade: the rows of bls_series/<decade>.json, { series, year, period, value, footnotes }, series by series in the order asked. */
+export const parseBlsSeries = (body, decade, ids = BLS_SERIES) => ids.flatMap((series) => blsMonths(body, decade, series).map((r) => ({ series, ...r })));
+
+/**
+ * One request for one decade, carrying CPI-U and every chart series. Returns { body, request: { url, body } }: the answer
+ * is read into each file's rows by parseBls and parseBlsSeries, so that one file's rows can be refused and the other's kept.
+ * `required`: the decade must have a month (see blsAnswered).
+ */
+export async function fetchBls(decade, { required = true } = {}) {
+  const request = { seriesid: [CPI_SERIES, ...BLS_SERIES], startyear: decade, endyear: String(Number(decade) + 9) };
   const body = await attempt(BLS_URL, async (signal) => {
     const res = await fetch(BLS_URL, { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/json' }, body: JSON.stringify(request), signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const answer = await res.json();
-    // No months, or no success, is asked for again like a failed request (see blsMonths).
-    blsMonths(answer);
+    blsAnswered(answer, required);
     return answer;
   });
-  return { rows: parseBls(body, decade), request: { url: BLS_URL, body: request } };
+  return { body, request: { url: BLS_URL, body: request } };
 }
 
 // ---- Census Bureau: population on 1 July ----

@@ -9,6 +9,9 @@
 
 import { h, money, exact, month } from './lib.js';
 
+/** A tag, as web/views.js tagOf makes one (it is not imported: web/views.js imports this file). */
+const tagOf = (rule, words, body, names = null) => ({ rule, words, body: [body].flat().filter((x) => x !== null && x !== undefined && x !== ''), ...(names ? { names } : {}) });
+
 const cents = (v) => Math.round(v * 100);
 const add = (xs) => xs.reduce((t, v) => t + cents(v), 0) / 100;
 /** How to print two amounts set side by side: short, unless both round to the same short figure while they differ, when both are given in full. */
@@ -133,7 +136,8 @@ function accountItem(acc, a, color, under) {
 function rounding(own, all, of) {
   const d = (cents(own) - cents(all)) / 100;
   if (!d) return [];
-  return [{ value: d, text: `OMB's accounts here add up to ${exact(all)}, ${money(Math.abs(d))} ${d > 0 ? 'less' : 'more'} than the ${exact(own)} ${of}: OMB publishes that table in millions of dollars and its accounts in thousands.` }];
+  const text = `OMB's accounts here add up to ${exact(all)}, ${money(Math.abs(d))} ${d > 0 ? 'less' : 'more'} than the ${exact(own)} ${of}: OMB publishes that table in millions of dollars and its accounts in thousands.`;
+  return [{ value: d, text, tag: tagOf('gap', `≠ ${money(Math.abs(d))} (rounding)`, text) }];
 }
 
 /**
@@ -156,22 +160,21 @@ function subfunctionLevel(acc, f, s, color, label) {
   const under = `under “${s.title}” (subfunction ${s.code} of ${label})`;
   const items = s.accounts.map((a) => accountItem(acc, a, color, under));
   return {
-    head: 'Accounts', noun: 'accounts', one: 'account', source: 'omb', basis: basisOf(acc), items, more: belowWords(items, ACCOUNTS), groupNote: groupNote('accounts', under, acc.fiscal_year),
+    head: 'Accounts', noun: 'accounts', one: 'account', source: 'omb', basis: basisOf(acc), items, more: belowWords(items, ACCOUNTS), groupNote: null,
     gaps: rounding(s.amount.value, add(items.map((x) => x.value)), `Table 3.2 gives for ${s.title}`),
     note: `These are OMB's figures: ${money(s.amount.value)} paid out ${under} in fiscal year ${acc.fiscal_year}, account by account, net of collections.`,
   };
 }
-/** The note inside a group of a level's smaller parts: whose figures, the measure and the year, and no amount (the group's own is OpenGov's sum). */
-const groupNote = (noun, where, fy) => `These are OMB's figures for money paid out, net of collections: the smaller ${noun} ${where} in fiscal year ${fy}.`;
 /** The source and measure of a level's parts, for the pop-up of a group made from them. */
 const basisOf = (acc) => [`${database(acc)}, ${PAID}, fiscal year ${acc.fiscal_year}, in thousands · `, link(acc.outlays.url, 'the published workbook ↗'), ' · ', saved(acc.outlays.raw_path)];
 
 /**
- * The sentences that set OMB's total for a purpose beside Treasury's: Treasury's amount for the same year (as its next
- * September statement restates it, else its own September), the difference, the diagram's own figure where that is
- * another statement's, and, where OpenGov's checks record the difference as known, that it does.
+ * The sentences that set OMB's total for a purpose beside Treasury's (`words`): Treasury's amount for the same year (as its
+ * next September statement restates it, else its own September), the difference, the diagram's own figure where that is
+ * another statement's, and, where OpenGov's checks record the difference as known, that it does. Where the two differ,
+ * also the tag that names both compilers with the difference (`tag`).
  */
-function treasuryWords(acc, f, year, fnId) {
+function treasuryBeside(acc, f, year, fnId) {
   const t = f.treasury;
   if (!t || typeof t.value !== 'number') return null;
   const own = f.omb_total.value, s = statementOf(t.from), fig = year?.figures?.[fnId];
@@ -186,7 +189,13 @@ function treasuryWords(acc, f, year, fnId) {
   if (diagram) words.push(`The diagram shows Treasury's statement of ${month(diagram.date)}, ${show(diagram.value)}.`);
   const check = year?.validations?.find?.((v) => v.check_id === `compilation.omb.${fnId}`);
   if (d && check?.status === 'known') words.push('OMB compiles its figures apart from Treasury and can classify an account differently; OpenGov records this difference in its checks, with what is known of its cause.');
-  return words.join(' ');
+  const all = words.join(' ');
+  // Where Treasury's amount here is another statement's than the diagram's, the tag names that statement, so Treasury
+  // never gives two amounts for one purpose and year in view without saying whose.
+  const whose = diagram ? `Treasury (${s ? month(s.date, true) : 'September'} statement)` : 'Treasury';
+  const tag = d ? tagOf('measure', `${whose} ${money(t.value)} · OMB differs by ${(d < 1e6 ? exact : money)(d)}`, all, ['Treasury', 'OMB'])
+    : diagram ? tagOf('measure', `${whose} ${money(t.value)} · OMB the same`, all, ['Treasury', 'OMB']) : null;
+  return { words: all, tag };
 }
 
 /**
@@ -211,22 +220,25 @@ export function accountsLevel(acc, fnId, parent, { year = null, edition = null, 
     });
     const missing = f.subfunctions.filter((s) => s.amount.value === null);
     level = {
-      head: 'Subfunctions', noun: 'subfunctions', one: 'subfunction', source: 'omb', items, groupNote: groupNote('subfunctions', `of ${label}`, fy),
+      head: 'Subfunctions', noun: 'subfunctions', one: 'subfunction', source: 'omb', items, groupNote: null,
       basis: [`${tables(acc)}, Table 3.2, ${PAID}, fiscal year ${fy} · `, link(f.omb_total.url, 'the published workbook ↗'), ' · ', saved(f.omb_total.raw_path)],
       gaps: rounding(own, add(items.map((x) => x.value)), `Table 3.2 gives for ${label}`),
       more: [belowWords(items, SUBFUNCTIONS), ...missing.map((s) => `Table 3.2 gives no amount for ${s.title} (published as “${s.amount.text}”).`)].filter(Boolean).join(' ') || null,
     };
   } else {
     const items = f.subfunctions.flatMap((s) => s.accounts.map((a) => accountItem(acc, a, inherit(parent), `under ${label}`)));
-    level = { head: 'Accounts', noun: 'accounts', one: 'account', source: 'omb', basis: basisOf(acc), items, more: belowWords(items, ACCOUNTS), groupNote: groupNote('accounts', `under ${label}`, fy), gaps: rounding(own, add(items.map((x) => x.value)), `Table 3.2 gives for ${label}`) };
+    level = { head: 'Accounts', noun: 'accounts', one: 'account', source: 'omb', basis: basisOf(acc), items, more: belowWords(items, ACCOUNTS), groupNote: null, gaps: rounding(own, add(items.map((x) => x.value)), `Table 3.2 gives for ${label}`) };
   }
   const released = edition?.released ? ` (${month(edition.released)})` : '';
   const ba = f.budget_authority;
   const src = tableSrc(acc, f.omb_total);
   if (ba && ba.value !== null) src.push(line(`Budget authority for ${fy}`, tableSrc(acc, ba, COMMIT)));
+  const beside = treasuryBeside(acc, f, year, fnId);
   return {
     ...level, amount: own,
-    note: [`These are OMB's figures: ${money(own)} paid out under ${label} in fiscal year ${fy}, net of collections, account by account, from the database published with the Budget for Fiscal Year ${acc.edition}${released}.`, treasuryWords(acc, f, year, fnId)].filter(Boolean).join(' '),
+    // Where OMB's total and Treasury's differ, Treasury's sentences are the note of the tag that names both, with the difference.
+    note: [`These are OMB's figures: ${money(own)} paid out under ${label} in fiscal year ${fy}, net of collections, account by account, from the database published with the Budget for Fiscal Year ${acc.edition}${released}.`, beside?.tag ? null : beside?.words].filter(Boolean).join(' '),
+    tags: beside?.tag ? [beside.tag] : [],
     // The parent item is Treasury's figure for the purpose. This level is OMB's, so the left node carries OMB's amount and source.
     self: {
       ch: null, fig: null, list: null, req: null,

@@ -6,8 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quartersOf, monthsOf, julyOf, gdpOf, cpiMonths, meanIndex, populationOf, populationBasis, perspectiveOf, statePopulation, perPerson } from '../src/perspective.mjs';
-import { STATES, OMB_EDITION } from '../src/sources.mjs';
+import { quartersOf, monthsOf, julyOf, gdpOf, blsCpiMonths, cpiMonths, meanIndex, populationOf, populationBasis, perspectiveOf, statePopulation, perPerson } from '../src/perspective.mjs';
+import { STATES, OMB_EDITION, SOURCES } from '../src/sources.mjs';
 import { ROOT, skip, requireDatabase, exact, MANIFEST } from './database.mjs';
 
 requireDatabase();
@@ -15,7 +15,10 @@ requireDatabase();
 // --- On made-up rows ---
 
 const quarter = (period, value) => ({ series: 'A191RC', period, value });
-const month = (date, value) => ({ observation_date: `${date}-01`, value });
+/** CPI-U months as BLS's API gives them, [month, value] with "-" for a month never published, saved one file per decade: [{ key, file }]. */
+const decades = (months) => [...Map.groupBy(months, ([m]) => `${m.slice(0, 3)}0`)].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, list]) => ({
+  key, file: { url: 'https://example.test/bls', rows: list.map(([m, value]) => ({ year: m.slice(0, 4), period: `M${m.slice(5, 7)}`, value, footnotes: value === '-' ? [{ code: 'X', text: 'Data unavailable' }] : [] })) },
+}));
 const person = (place, year, population, line = 1) => ({ line, place, fips: '00', name: place, year: String(year), population: String(population) });
 
 test('a fiscal year is October to September from 1977 and July to June before; BEA’s quarters begin with fiscal year 1948', () => {
@@ -42,10 +45,16 @@ test('a fiscal year’s GDP is the mean of exactly its four quarters, to the cen
   assert.equal(gdpOf(rows, 1947), null);
 });
 
-test('CPI-U: a month FRED leaves empty before a published one was never published; one empty at the end is not published yet', () => {
-  const rows = [month('2029-10', ''), month('2029-11', '300.000'), month('2029-12', '301.500'), month('2030-01', '')];
+test('CPI-U: a month BLS prints as "-" before a published one was never published; one printed "-" at the end, one BLS has not given, or one in a decade not saved, is not published yet', () => {
+  // Two decades of BLS's answers, each as saved; the months as published, BLS's annual average (M13) not among them.
+  const files = decades([['2029-10', '-'], ['2029-11', '300.000'], ['2029-12', '301.5'], ['2030-01', '-']]);
+  files[0].file.rows.push({ year: '2029', period: 'M13', value: '299.0', footnotes: [] });
+  const rows = blsCpiMonths(files);
+  assert.deepEqual(rows, [{ month: '2029-10', value: '', file: '2020' }, { month: '2029-11', value: '300.000', file: '2020' }, { month: '2029-12', value: '301.5', file: '2020' }, { month: '2030-01', value: '', file: '2030' }]);
   const c = cpiMonths(rows, ['2029-10', '2029-11', '2029-12', '2030-01', '2030-02']);
-  assert.deepEqual(c, { published: [['2029-11', '300.000'], ['2029-12', '301.500']], never: ['2029-10'], missing: ['2030-01', '2030-02'] });
+  assert.deepEqual(c, { published: [['2029-11', '300.000'], ['2029-12', '301.5']], never: ['2029-10'], missing: ['2030-01', '2030-02'] });
+  // A decade not saved: its months are not published here yet, not never published.
+  assert.deepEqual(cpiMonths(blsCpiMonths(decades([['2009-12', '100.0'], ['2020-01', '110.0']])), ['2015-06']), { published: [], never: [], missing: ['2015-06'] });
   // The mean of the published months only, added up exactly.
   assert.equal(meanIndex(c.published), 300.75);
   assert.equal(meanIndex([['2030-01', '0.100'], ['2030-02', '0.200']]), 0.15);
@@ -77,7 +86,7 @@ test('the population is the newest file’s 1 July for the year, or the newest 1
 function inputs() {
   const statement = (fy, months, debtDate) => ({ fiscal_year: fy, months, complete: months === 12, period: `made up ${fy}`, figures: { 'debt.total': { date: debtDate } } });
   const quarters = (from, values) => values.map((v, i) => { const q = (Number(from.slice(5)) - 1 + i); return quarter(`${Number(from.slice(0, 4)) + Math.floor(q / 4)}Q${(q % 4) + 1}`, v); });
-  const cpi = [...monthsOf(2029), ...monthsOf(2030), '2030-10'].map((m) => month(m, m === '2028-10' ? '' : '100.000'));
+  const cpi = [...monthsOf(2029), ...monthsOf(2030), '2030-10'].map((m) => [m, m === '2028-10' ? '-' : '100.000']);
   return {
     years: [statement(2030, 12, '2030-09-30'), statement(2031, 1, '2030-11-15')],
     debtOnly: [{ fiscal_year: 2029, period: 'made up 2029', months: 12, figure: { date: '2029-09-30' } }],
@@ -85,7 +94,7 @@ function inputs() {
       { key: '2030-12-20', file: { url: 'https://example.test/nipa', rows: quarters('2028Q4', ['100', '100', '100', '100', '200', '200', '200', '200']) } },
       { key: '2031-01-28', file: { url: 'https://example.test/nipa', rows: quarters('2028Q4', ['100', '100', '100', '100', '200', '200', '200', '204']) } },
     ],
-    cpi: { rows: cpi },
+    cpi: decades(cpi),
     census: [{ key: 'v2020', file: { url: 'https://example.test/v2020', request: { title: 'v2020' }, rows: [person('US', 2020, 1000)] } }, { key: 'v2029', file: { url: 'https://example.test/v2029', request: { title: 'v2029' }, rows: [person('US', 2029, 2000), person('US', 2030, 2100)] } }],
   };
 }
@@ -108,14 +117,32 @@ test('perspective.json: every year from 1940 with what it is converted with; the
   // The base: 2030, not 2031 (no September statement) and not 2029 (an older year).
   assert.deepEqual(p.base, { fiscal_year: 2030, cpi: 100, months_used: 12, never_published: [] });
   assert.deepEqual(p.sources.population.map((s) => [s.file, s.years]), [['v2020', [2020, 2020]], ['v2029', [2029, 2030]]]);
+  // CPI-U is BLS's series, read from BLS's own API: no one republishes the copy read. Its files are the decades the years'
+  // months are read from (2028-10 to 2030-10 here), the newest of them first named.
+  const { source, url, raw_path, raw_paths, publisher, republished_by, bls_series, bls_page } = p.sources.cpi;
+  assert.deepEqual({ source, url, raw_path, raw_paths, publisher, republished_by, bls_series, bls_page }, { source: 'bls_cpi', url: SOURCES.bls_cpi.url, raw_path: 'data/raw/bls_cpi/2030.json', raw_paths: ['data/raw/bls_cpi/2020.json', 'data/raw/bls_cpi/2030.json'], publisher: 'U.S. Bureau of Labor Statistics', republished_by: null, bls_series: 'CUUR0000SA0', bls_page: SOURCES.bls_cpi.dataset_page });
+  // A decade saved that no year reads a month of is not among the files read.
+  const extra = inputs();
+  extra.cpi.unshift(...decades([['1999-12', '50.0']]));
+  assert.deepEqual(perspectiveOf(extra).sources.cpi.raw_paths, raw_paths);
+  // Each year names the files its own months are in (FY2030's run from 2029-10 to 2030-09: two decades), and that of its debt
+  // figure's month; every saved decade is listed with the first and last month it holds, so that any month's file can be named.
+  assert.deepEqual(p.years.map((y) => [y.fiscal_year, y.cpi_raw_paths, y.cpi_debt_raw_path]), [
+    [2029, ['data/raw/bls_cpi/2020.json'], 'data/raw/bls_cpi/2020.json'],
+    [2030, ['data/raw/bls_cpi/2020.json', 'data/raw/bls_cpi/2030.json'], 'data/raw/bls_cpi/2030.json'],
+    [2031, ['data/raw/bls_cpi/2030.json'], null],
+  ]);
+  assert.deepEqual(p.sources.cpi.files, [{ raw_path: 'data/raw/bls_cpi/2020.json', from: '2028-10', to: '2029-12' }, { raw_path: 'data/raw/bls_cpi/2030.json', from: '2030-01', to: '2030-10' }]);
+  assert.deepEqual(perspectiveOf(extra).sources.cpi.files[0], { raw_path: 'data/raw/bls_cpi/1990.json', from: '1999-12', to: '1999-12' });
   // A newer year that qualifies moves the base by itself; one missing a month of CPI-U does not.
   const later = inputs();
   later.years[1] = { ...later.years[1], months: 12, complete: true };
   assert.equal(perspectiveOf(later).base.fiscal_year, 2030, 'FY2031 has no CPI-U for most of its months yet');
-  later.cpi.rows.push(...monthsOf(2031).slice(1).map((m) => month(m, '110.000')));
+  later.cpi = decades([...later.cpi.flatMap(({ file }) => file.rows.map((r) => [`${r.year}-${r.period.slice(1)}`, r.value])), ...monthsOf(2031).slice(1).map((m) => [m, '110.000'])]);
   assert.deepEqual([perspectiveOf(later).base.fiscal_year, perspectiveOf(later).base.months_used], [2031, 12]);
   // Without one of the three, there is no file.
-  for (const missing of ['bea', 'cpi', 'census']) assert.equal(perspectiveOf({ ...inputs(), [missing]: missing === 'cpi' ? null : [] }), null, missing);
+  for (const missing of ['bea', 'cpi', 'census']) assert.equal(perspectiveOf({ ...inputs(), [missing]: [] }), null, missing);
+  assert.equal(perspectiveOf({ ...inputs(), cpi: null }), null);
 });
 
 // --- Over the saved files and the export ---
@@ -123,6 +150,8 @@ test('perspective.json: every year from 1940 with what it is converted with; the
 const exported = (path) => JSON.parse(readFileSync(join(ROOT, 'data/export', path), 'utf8'));
 const savedRows = (path) => JSON.parse(readFileSync(join(ROOT, path), 'utf8')).rows;
 const listed = (source) => MANIFEST.files.filter((f) => f.source === source).sort((a, b) => (a.record_date < b.record_date ? -1 : 1));
+/** The names under which Table I of the Daily Treasury Statement gives the Treasury General Account's closing balance, and its column. */
+const DTS_NAMES = { 'Federal Reserve Account': 'close_today_bal', 'Treasury General Account (TGA)': 'close_today_bal', 'Treasury General Account (TGA) Closing Balance': 'open_today_bal' };
 const index = skip ? null : exported('index.json');
 const P = index?.files.perspective ? exported(index.files.perspective) : null;
 // The months of a fiscal year, and its four quarters, written out here apart from src/perspective.mjs.
@@ -131,7 +160,7 @@ const fourQuarters = (fy) => (fy >= 1977 ? [`${fy - 1}Q4`, `${fy}Q1`, `${fy}Q2`,
 const millionsCents = (text) => BigInt(text.replace(/,/g, '')) * 100_000_000n;
 
 test('perspective.json is written exactly when GDP, CPI-U and the population are all saved, and runs from 1940 to the year in progress', { skip }, () => {
-  const all = ['bea_nipa', 'fred_CPIAUCNS', 'census_population'].every((s) => listed(s).length > 0);
+  const all = ['bea_nipa', 'bls_cpi', 'census_population'].every((s) => listed(s).length > 0);
   assert.equal(index.files.perspective, all ? 'perspective.json' : null);
   if (!P) return;
   const last = index.fiscal_years.at(-1).fiscal_year;
@@ -187,16 +216,22 @@ test('every fiscal year’s GDP from 1948 is the mean of its four quarters in th
   assert.ok(complete >= 75);
 });
 
-test('each fiscal year’s CPI-U is the mean of the months it lists, which with the months never published make up the year', { skip }, () => {
+test('each fiscal year’s CPI-U is the mean of the months it lists, BLS’s own as saved, which with the months never published make up the year', { skip }, () => {
   if (!P) return;
-  const fred = new Map(savedRows('data/raw/fred_CPIAUCNS.json').map((r) => [r.observation_date.slice(0, 7), r.value]));
-  const lastValue = [...fred].filter(([, v]) => v !== '').map(([m]) => m).sort().at(-1);
+  // BLS's months, from every saved decade of its API (no other copy is read), each with the file it is in.
+  const bls = new Map(listed('bls_cpi').flatMap((f) => savedRows(f.path).filter((r) => /^M(0[1-9]|1[0-2])$/.test(r.period)).map((r) => [`${r.year}-${r.period.slice(1)}`, { value: r.value, path: f.path }])));
+  const lastValue = [...bls].filter(([, r]) => r.value !== '-').map(([m]) => m).sort().at(-1);
+  const read = new Set();
   for (const y of P.years) {
     const at = `FY${y.fiscal_year}`;
     const months = span(y.fiscal_year, y.months);
-    // Each listed month is FRED's, as published; each never-published month is empty in FRED with a later month published.
-    for (const [m, text] of y.cpi_months) assert.equal(fred.get(m), text, `${at} ${m}`);
-    for (const m of y.cpi_never) assert.ok(fred.get(m) === '' && m < lastValue, `${at} ${m}`);
+    // Each listed month is BLS's, its text as published; each never-published month is "-" in BLS's answer with a later month published.
+    for (const [m, text] of y.cpi_months) assert.equal(bls.get(m)?.value, text, `${at} ${m}`);
+    for (const m of y.cpi_never) assert.ok(bls.get(m)?.value === '-' && m < lastValue, `${at} ${m}`);
+    for (const m of [...y.cpi_months.map(([x]) => x), ...y.cpi_never, ...(y.cpi_debt_month ? [y.cpi_debt_month[0]] : [])]) read.add(bls.get(m).path);
+    // The year names the saved files its own months are in, and the file of its debt figure's month: those a pop-up links.
+    assert.deepEqual(y.cpi_raw_paths, [...new Set([...y.cpi_months.map(([x]) => x), ...y.cpi_never].map((m) => bls.get(m).path))].sort(), at);
+    assert.equal(y.cpi_debt_raw_path, y.cpi_debt_month ? bls.get(y.cpi_debt_month[0]).path : null, at);
     const accounted = [...y.cpi_months.map(([m]) => m), ...y.cpi_never].sort();
     assert.equal(y.cpi_complete, accounted.length === months.length && accounted.every((m, i) => m === months[i]), at);
     if (!y.cpi_complete) { assert.equal(y.cpi, null, at); continue; }
@@ -208,6 +243,15 @@ test('each fiscal year’s CPI-U is the mean of the months it lists, which with 
   const finished = new Set(index.fiscal_years.filter((x) => x.complete).map((x) => x.fiscal_year));
   const base = P.years.filter((y) => finished.has(y.fiscal_year) && y.cpi_complete).at(-1);
   assert.deepEqual(P.base, { fiscal_year: base.fiscal_year, cpi: base.cpi, months_used: base.cpi_months.length, never_published: base.cpi_never });
+  // The files named are the decades read, and the newest saved; BLS is the publisher, and no one republishes the copy read.
+  assert.deepEqual(P.sources.cpi.raw_paths, [...read].sort());
+  // Every saved decade, with the first and last month it holds.
+  assert.deepEqual(P.sources.cpi.files.map((f) => f.raw_path), listed('bls_cpi').map((f) => f.path).sort());
+  for (const f of P.sources.cpi.files) {
+    const months = [...bls].filter(([, r]) => r.path === f.raw_path).map(([m]) => m).sort();
+    assert.deepEqual([f.from, f.to], [months[0], months.at(-1)], f.raw_path);
+  }
+  assert.deepEqual([P.sources.cpi.source, P.sources.cpi.url, P.sources.cpi.raw_path, P.sources.cpi.republished_by], ['bls_cpi', SOURCES.bls_cpi.url, listed('bls_cpi').at(-1).path, null]);
 });
 
 test('every fiscal year has the newest saved file’s 1 July, or the newest 1 July there is, marked as standing in', { skip }, () => {
@@ -282,11 +326,41 @@ test('the database has what perspective.json gives for every fiscal year, and ev
   const stored = (source) => exact('SELECT file, series, period, value_text, raw_path FROM series_values WHERE source_id = ? ORDER BY rowid', source);
   const expect = {
     bea_nipa: listed('bea_nipa').flatMap((f) => savedRows(f.path).map((r) => [f.record_date, r.series, r.period, r.value, f.path])),
-    fred_CPIAUCNS: listed('fred_CPIAUCNS').flatMap((f) => savedRows(f.path).map((r) => [null, 'CPIAUCNS', r.observation_date.slice(0, 7), r.value === '' ? null : r.value, f.path])),
+    bea_series: listed('bea_series').flatMap((f) => savedRows(f.path).map((r) => [f.record_date, r.series, r.period, r.value, f.path])),
     bls_cpi: listed('bls_cpi').flatMap((f) => savedRows(f.path).map((r) => [f.record_date, 'CUUR0000SA0', `${r.year}-${r.period === 'M13' ? 'M13' : r.period.slice(1)}`, r.value === '-' ? null : r.value, f.path])),
+    bls_series: listed('bls_series').flatMap((f) => savedRows(f.path).map((r) => [f.record_date, r.series, `${r.year}-${r.period.slice(1)}`, r.value === '-' ? null : r.value, f.path])),
+    bea_series_monthly: listed('bea_series_monthly').flatMap((f) => savedRows(f.path).map((r) => [f.record_date, r.series, r.period, r.value, f.path])),
+    // The Board's: each release's saved rows, a day marked ND, NA or NC stored with no value.
+    fed_ddp: listed('fed_ddp').flatMap((f) => savedRows(f.path).map((r) => [f.record_date, r.series, r.date, ['ND', 'NA', 'NC'].includes(r.text) ? null : r.text, f.path])),
+    // The Daily Treasury Statement's: only each day's closing balance of the Treasury General Account, under the name and from the
+    // column Table I gave it that day (written out here, not taken from src/dts.mjs).
+    dts_cash: listed('dts_cash').flatMap((f) => savedRows(f.path).filter((r) => DTS_NAMES[r.account_type]).map((r) => [f.record_date, r.account_type, r.record_date, r[DTS_NAMES[r.account_type]], f.path])),
+    // The Census Bureau's data sets: each release's saved rows, a period marked NA stored with no value. Its Table H-5: each row's
+    // median income twice, in current dollars and in dollars of the table's newest year, under the year as the table writes it. FHFA's
+    // index: each month's seasonally adjusted value and the other, a blank stored with no value.
+    census_indicators: listed('census_indicators').flatMap((f) => savedRows(f.path).map((r) => [f.record_date, r.series, r.period, r.text === 'NA' ? null : r.text, f.path])),
+    census_income: listed('census_income').flatMap((f) => {
+      const file = JSON.parse(readFileSync(join(ROOT, f.path), 'utf8'));
+      return file.rows.flatMap((r) => [[null, 'median_current_dollars', r.label, r.median, f.path], [null, `median_${file.request.base_year}_dollars`, r.label, r.median_real, f.path]]);
+    }),
+    fhfa_hpi: listed('fhfa_hpi').flatMap((f) => savedRows(f.path).flatMap((r) => ['index_sa', 'index_nsa'].map((k) => [null, k, `${r.yr}-${r.period.padStart(2, '0')}`, r[k] === '' ? null : r[k], f.path]))),
     census_population: listed('census_population').sort((a, b) => (a.record_date === '1900-1999' ? -1 : b.record_date === '1900-1999' ? 1 : a.record_date === '2000-2010' ? -1 : b.record_date === '2000-2010' ? 1 : a.record_date < b.record_date ? -1 : 1)).flatMap((f) => savedRows(f.path).map((r) => [f.record_date, r.place, r.year, r.population, f.path])),
   };
   for (const [source, rows] of Object.entries(expect)) assert.deepEqual(stored(source).map((r) => [r.file, r.series, r.period, r.value_text, r.raw_path]), rows, source);
+  // And nothing else: no value from a copy another site republishes.
+  assert.deepEqual(exact('SELECT DISTINCT source_id FROM series_values').map((r) => r.source_id).filter((s) => !['avg_interest_rates', 'ofs2_ownership', 'ust_yields', 'ust_real_yields', ...Object.keys(expect)].includes(s)), []);
+  // BLS's and BEA's chart series, each under the unit it is published in.
+  for (const source of ['bls_series', 'bea_series', 'bea_series_monthly']) assert.deepEqual(exact('SELECT DISTINCT series, unit FROM series_values WHERE source_id = ? ORDER BY series', source).map((r) => [r.series, r.unit]), [...new Set(expect[source].map((r) => r[1]))].sort().map((id) => [id, SOURCES[source].series_units[id]]), source);
+  // The Board's, each under the unit its series' header gives (its unit and multiplier); the Daily Treasury Statement's in millions.
+  const fedUnit = (c) => (c.unit === 'Currency' ? { 1000000: 'millions', '1e+09': 'billions' }[c.multiplier] : c.unit.startsWith('Percent') ? 'percent' : 'index');
+  const fedUnits = listed('fed_ddp').flatMap((f) => JSON.parse(readFileSync(join(ROOT, f.path), 'utf8')).request.series.map((c) => [f.record_date, c.series, fedUnit(c)]));
+  assert.deepEqual(exact("SELECT DISTINCT file, series, unit FROM series_values WHERE source_id = 'fed_ddp' ORDER BY file, series").map((r) => [r.file, r.series, r.unit]), fedUnits.sort((a, b) => (`${a[0]} ${a[1]}` < `${b[0]} ${b[1]}` ? -1 : 1)));
+  assert.deepEqual(exact("SELECT DISTINCT unit FROM series_values WHERE source_id = 'dts_cash'").map((r) => r.unit), expect.dts_cash.length ? ['millions'] : []);
+  // The Census Bureau's, each under the unit its data type's code gives (MLN$ millions, K thousands, PCT percent; written out here); its
+  // Table H-5's in dollars; FHFA's an index.
+  const censusUnits = listed('census_indicators').flatMap((f) => JSON.parse(readFileSync(join(ROOT, f.path), 'utf8')).request.series.map((c) => [f.record_date, c.series, { MLN$: 'millions', K: 'thousands', PCT: 'percent' }[c.unit]]));
+  assert.deepEqual(exact("SELECT DISTINCT file, series, unit FROM series_values WHERE source_id = 'census_indicators' ORDER BY file, series").map((r) => [r.file, r.series, r.unit]), censusUnits.sort((a, b) => (`${a[0]} ${a[1]}` < `${b[0]} ${b[1]}` ? -1 : 1)));
+  assert.deepEqual(['census_income', 'fhfa_hpi'].map((s) => exact('SELECT DISTINCT unit FROM series_values WHERE source_id = ?', s).map((r) => r.unit)), [expect.census_income.length ? ['dollars'] : [], expect.fhfa_hpi.length ? ['index'] : []]);
   // And every state's estimate, with the date and file it came from.
   for (const info of index.fiscal_years.filter((y) => y.states_file)) {
     const file = exported(info.states_file);
@@ -301,13 +375,12 @@ test('the database has what perspective.json gives for every fiscal year, and ev
 test('every context check is recorded for every year it covers, run or not, and none fails', { skip }, () => {
   if (!P) return;
   const count = (like) => Number(exact('SELECT COUNT(*) AS n FROM validations WHERE check_id LIKE ?', like)[0].n);
-  assert.equal(count('external.bls_cpi.%'), P.years.length);
+  // CPI-U is BLS's own, read from BLS: there is no copy of it to check it against, so no such check is recorded.
+  assert.equal(count('external.bls_cpi.%'), 0);
   assert.equal(count('revision.gdp.%'), P.years.filter((y) => y.fiscal_year >= 1948).length);
   const vintages = listed('census_population').filter((f) => /^v\d{4}$/.test(f.record_date) && Number(f.record_date.slice(1)) > 2020);
   assert.equal(count('revision.population.%'), vintages.length ? new Set(savedRows(vintages.at(-1).path).filter((r) => r.place === 'US').map((r) => r.year)).size : 0);
-  assert.deepEqual(exact("SELECT fiscal_year, check_id, detail FROM validations WHERE (check_id LIKE 'external.bls_cpi.%' OR check_id LIKE 'revision.gdp.%' OR check_id LIKE 'revision.population.%' OR check_id LIKE 'internal.census_states_sum.%') AND status = 'fail'"), []);
-  // BLS's saved months: every one in a year shown is compared with FRED, and agrees.
-  const bls = listed('bls_cpi');
-  if (bls.length) assert.ok(count('external.bls_cpi.%') > Number(exact("SELECT COUNT(*) AS n FROM validations WHERE check_id LIKE 'external.bls_cpi.%' AND status = 'skipped'")[0].n));
+  assert.deepEqual(exact("SELECT fiscal_year, check_id, detail FROM validations WHERE (check_id LIKE 'revision.gdp.%' OR check_id LIKE 'revision.population.%' OR check_id LIKE 'internal.census_states_sum.%') AND status = 'fail'"), []);
   assert.ok(existsSync(join(ROOT, P.sources.gdp.raw_path)) && existsSync(join(ROOT, P.sources.cpi.raw_path)));
+  for (const path of P.sources.cpi.raw_paths) assert.ok(existsSync(join(ROOT, path)), path);
 });

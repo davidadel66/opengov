@@ -442,7 +442,13 @@ test('a Census cell that is neither a number nor "X" stops the build, naming the
 // GDP, CPI-U and the population: made-up saved files of each, as the downloader saves them (see src/context-fetch.mjs).
 const CONTEXT = {
   [rawFile('bea_nipa', '2030-11-25')]: { source: 'bea_nipa', record_date: '2030-11-25', rows: [['2029Q4', '40,000,000'], ['2030Q1', '40,000,001'], ['2030Q2', '40,000,002'], ['2030Q3', '40,000,005']].map(([period, value]) => ({ series: 'A191RC', period, value })) },
-  [rawFile('fred_CPIAUCNS')]: { source: 'fred_CPIAUCNS', record_date: null, rows: ['2029-10', '2029-11', '2029-12', '2030-01', '2030-02', '2030-03', '2030-04', '2030-05', '2030-06', '2030-07', '2030-08', '2030-09', '2030-10'].map((m, i) => ({ observation_date: `${m}-01`, value: i === 0 ? '' : `${400 + i}.000` })) },
+  // CPI-U as BLS's API gives it, one file per decade: October 2029 printed "-" (never published), then 401 to 412.
+  ...Object.fromEntries(['2020', '2030'].map((decade) => [rawFile('bls_cpi', decade), {
+    source: 'bls_cpi', record_date: decade,
+    rows: ['2029-10', '2029-11', '2029-12', '2030-01', '2030-02', '2030-03', '2030-04', '2030-05', '2030-06', '2030-07', '2030-08', '2030-09', '2030-10']
+      .map((m, i) => ({ year: m.slice(0, 4), period: `M${m.slice(5, 7)}`, value: i === 0 ? '-' : `${400 + i}`, footnotes: i === 0 ? [{ code: 'X', text: 'Data unavailable' }] : [] }))
+      .filter((r) => r.year.slice(0, 3) === decade.slice(0, 3)),
+  }])),
   [rawFile('census_population', 'v2030')]: { source: 'census_population', record_date: 'v2030', request: { url: 'https://example.test/', title: 'Vintage 2030' }, rows: [{ line: 2, place: 'US', fips: '00', name: 'United States', year: '2030', population: String(STATES.length * 1000) }, ...STATES.map((s, i) => ({ line: i + 3, place: s, fips: '99', name: s, year: '2030', population: '1000' })), { line: 60, place: 'PR', fips: '72', name: 'Puerto Rico', year: '2030', population: '300' }] },
   [rawFile('usaspending_states', '2030')]: { source: 'usaspending_states', record_date: '2030', request: { scope: 'place_of_performance', geo_layer: 'state', filters: { time_period: PERIOD_2030 } }, rows: [...STATES, 'PR', 'GU'].map((code, i) => ({ shape_code: code, display_name: code, aggregated_amount: 1000.5 + i, population: 10, per_capita: 100.05 })) },
 };
@@ -452,31 +458,34 @@ test('GDP, CPI-U and the population write perspective.json, named in index.json,
   const built = await build(root, quiet);
   const index = await exportOf(root, 'index.json');
   assert.equal(index.files.perspective, 'perspective.json');
-  assert.deepEqual(['bea_nipa', 'fred_CPIAUCNS', 'census_population', 'bls_cpi'].map((id) => index.sources[id].role), ['context', 'context', 'context', 'validation']);
+  assert.deepEqual(['bea_nipa', 'census_population', 'bls_cpi'].map((id) => index.sources[id].role), ['context', 'context', 'context']);
+  assert.deepEqual(Object.keys(index.sources).filter((id) => /^fred_/.test(id)), []);
   const p = await exportOf(root, 'perspective.json');
   // The two years the project has: 2029 (its debt only) and 2030 (a statement).
   assert.deepEqual(p.years.map((y) => [y.fiscal_year, y.gdp, y.cpi, y.population]), [[2029, null, null, null], [2030, 40_000_002_000_000, 406, STATES.length * 1000]]);
   assert.deepEqual(p.years[1].cpi_never, ['2029-10']);
   assert.deepEqual(p.base, { fiscal_year: 2030, cpi: 406, months_used: 11, never_published: ['2029-10'] });
   assert.deepEqual([p.sources.gdp.release, p.sources.gdp.raw_path, p.sources.population.map((s) => s.file)], ['2030-11-25', 'data/raw/bea_nipa/2030-11-25.json', ['v2030']]);
+  // CPI-U from BLS itself, read across the two decades the year's months are in; republished by no one.
+  const { source, url, raw_path, raw_paths, publisher, republished_by } = p.sources.cpi;
+  assert.deepEqual({ source, url, raw_path, raw_paths, publisher, republished_by }, { source: 'bls_cpi', url: SOURCES.bls_cpi.url, raw_path: 'data/raw/bls_cpi/2030.json', raw_paths: ['data/raw/bls_cpi/2020.json', 'data/raw/bls_cpi/2030.json'], publisher: 'U.S. Bureau of Labor Statistics', republished_by: null });
   // Each state: the Census Bureau's estimate beside USAspending's 2020 count; Puerto Rico has one, Guam none.
   const states = await exportOf(root, 'states/2030.json');
   assert.deepEqual(states.population_estimates, { file: 'v2030', vintage: 2030, title: 'Vintage 2030', url: 'https://example.test/', raw_path: 'data/raw/census_population/v2030.json', date: '2030-07-01', substitute: false });
   assert.deepEqual(states.states.filter((s) => ['AK', 'PR', 'GU'].includes(s.code)).map((s) => [s.code, s.population, s.population_estimate, s.per_person_estimate]), [['AK', 10, 1000, 1], ['PR', 10, 300, 3.51], ['GU', 10, null, null]]);
-  // The checks: one release of GDP, no BLS file, one vintage; the states add up.
-  assert.deepEqual(built.validations.filter((v) => /^(revision\.gdp|external\.bls_cpi|internal\.census_states_sum|revision\.population)\./.test(v.check_id)).map((v) => [v.check_id, v.status]), [['external.bls_cpi.2029', 'skipped'], ['external.bls_cpi.2030', 'skipped'], ['internal.census_states_sum.v2030.2030', 'pass'], ['revision.population.2030', 'skipped'], ['revision.gdp.2029', 'skipped'], ['revision.gdp.2030', 'skipped']]);
-  assert.equal(built.validations.find((v) => v.check_id === 'external.bls_cpi.2030').detail, `${SOURCES.bls_cpi.title} was not downloaded.`);
+  // The checks: one release of GDP, one vintage; the states add up. CPI-U, BLS's own, is checked against no copy of it.
+  assert.deepEqual(built.validations.filter((v) => /^(revision\.gdp|external\.bls_cpi|internal\.census_states_sum|revision\.population)\./.test(v.check_id)).map((v) => [v.check_id, v.status]), [['internal.census_states_sum.v2030.2030', 'pass'], ['revision.population.2030', 'skipped'], ['revision.gdp.2029', 'skipped'], ['revision.gdp.2030', 'skipped']]);
   const db = new DatabaseSync(join(root, DB_PATH), { readOnly: true });
   const context = db.prepare('SELECT * FROM fiscal_year_context ORDER BY fiscal_year').all().map((r) => ({ ...r }));
-  const series = db.prepare("SELECT source_id, file, series, period, value_text, unit, raw_path FROM series_values WHERE source_id IN ('bea_nipa', 'fred_CPIAUCNS', 'census_population') ORDER BY rowid").all().map((r) => ({ ...r }));
+  const series = db.prepare("SELECT source_id, file, series, period, value_text, unit, raw_path FROM series_values WHERE source_id IN ('bea_nipa', 'bls_cpi', 'census_population') ORDER BY rowid").all().map((r) => ({ ...r }));
   const award = { ...db.prepare("SELECT population, population_estimate, population_date, population_file FROM state_awards WHERE state_code = 'AK'").get() };
   db.close();
   assert.deepEqual(context[1], { fiscal_year: 2030, gdp_cents: 4_000_000_200_000_000, gdp_complete: 1, gdp_source: 'bea_nipa', gdp_release: '2030-11-25', cpi_text: '406', cpi_months: 11, cpi_complete: 1, population: STATES.length * 1000, population_date: '2030-07-01', population_file: 'v2030', population_substitute: 0 });
-  assert.deepEqual([series.length, series[0], series[4], series.at(-1)], [4 + 13 + STATES.length + 2, { source_id: 'bea_nipa', file: '2030-11-25', series: 'A191RC', period: '2029Q4', value_text: '40,000,000', unit: 'millions', raw_path: 'data/raw/bea_nipa/2030-11-25.json' }, { source_id: 'fred_CPIAUCNS', file: null, series: 'CPIAUCNS', period: '2029-10', value_text: null, unit: 'index', raw_path: 'data/raw/fred_CPIAUCNS.json' }, { source_id: 'census_population', file: 'v2030', series: 'PR', period: '2030', value_text: '300', unit: 'persons', raw_path: 'data/raw/census_population/v2030.json' }]);
+  assert.deepEqual([series.length, series[0], series[4], series.at(-1)], [4 + 13 + STATES.length + 2, { source_id: 'bea_nipa', file: '2030-11-25', series: 'A191RC', period: '2029Q4', value_text: '40,000,000', unit: 'millions', raw_path: 'data/raw/bea_nipa/2030-11-25.json' }, { source_id: 'bls_cpi', file: '2020', series: 'CUUR0000SA0', period: '2029-10', value_text: null, unit: 'index', raw_path: 'data/raw/bls_cpi/2020.json' }, { source_id: 'census_population', file: 'v2030', series: 'PR', period: '2030', value_text: '300', unit: 'persons', raw_path: 'data/raw/census_population/v2030.json' }]);
   assert.deepEqual(award, { population: 10, population_estimate: 1000, population_date: '2030-07-01', population_file: 'v2030' });
 
   // Without CPI-U there is no perspective.json, and none is named; the states keep their estimates.
-  const { [rawFile('fred_CPIAUCNS')]: cpi, ...rest } = CONTEXT;
+  const rest = Object.fromEntries(Object.entries(CONTEXT).filter(([path]) => !path.startsWith('data/raw/bls_cpi/')));
   const without = await project({ ...SAVED, ...rest });
   await build(without, quiet);
   assert.equal((await exportOf(without, 'index.json')).files.perspective, null);

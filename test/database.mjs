@@ -45,7 +45,7 @@ export const unsaved = (path) => !MANIFEST.files.some((f) => f.path === path) &&
 const fiscalYearOf = (date) => Number(date.slice(0, 4)) + (Number(date.slice(5, 7)) >= 10 ? 1 : 0);
 // The words a check uses for a source in its reason (see validate.mjs): its title, without "Monthly Treasury Statement, ".
 const NAMES = { debt_to_penny_fy_end: ['Debt to the Penny for the year-end days'] };
-const namesOf = (source) => NAMES[source] ?? (source.startsWith('fred_') ? ['FRED'] : [SOURCES[source].title, SOURCES[source].title.replace('Monthly Treasury Statement, ', '')]);
+const namesOf = (source) => NAMES[source] ?? [SOURCES[source].title, SOURCES[source].title.replace('Monthly Treasury Statement, ', '')];
 /** `excused`, for the problems a given download reported (as a manifest lists them under `problems`). */
 export const excusedBy = (problems) => (v) =>
   problems.some((p) => v.check_id === `freshness.${p.source}`) ||

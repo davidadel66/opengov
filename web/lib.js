@@ -48,6 +48,12 @@ export const loadRequest = (index) => loadFile(index, 'request');
 export const loadAccounts = (index, fy) => { const p = index?.fiscal_years?.find((y) => y.fiscal_year === fy)?.accounts_file; return p ? getJson(new URL(p, BASE).href) : Promise.resolve(null); };
 /** Total debt at the end of every fiscal year since 1789, each with its published row (data/export/debt.json). */
 export const loadDebt = () => getJson(new URL('debt.json', BASE).href);
+/** The Charts tab's catalog (charts/catalog.json, as index.json's `files.charts` names it), or null while there is none. Loaded only when the tab is first shown. */
+export const loadCatalog = (index) => loadFile(index, 'charts');
+/** One part of a series' file (charts/series/<id>.json, or charts/series/<id>/<decade>.json for a daily series), by the path the catalog gives. */
+export const loadSeriesPart = (path) => getJson(new URL(path, BASE).href);
+/** Forgets a part that could not be loaded, so that asking again ("Retry") asks the server again. */
+export const forgetSeriesPart = (path) => cache.delete(new URL(path, BASE).href);
 
 /**
  * Wraps a function that draws after waiting for data, so that only its newest call may draw.

@@ -7,13 +7,18 @@
 //   - rings, and the sentences of past projections, are for finished years only, each with Treasury's figure and its label;
 //   - the President's request: every requested amount says "proposal" and "not law", OMB's estimates say they are estimates,
 //     the deficit is calculated to the cent, and the purposes add up to total outlays or the note says by how much;
-//   - in real terms and per person no projection is drawn, and the sentence says why.
+//   - in real terms and per person no projection is drawn, and the sentence says why;
+//   - on the Outlook tab, in view: the two tiles headed "CBO projection · not money spent", the tags of the way amounts are
+//     shown, the legend's "not money spent", what each small chart does not draw, the grid of past projections (finished
+//     years only, CBO beside Treasury) under its projection tag, and the request under "A proposal, not law and not money
+//     spent"; behind the ⓘ, the words they replace ('A ring', 'proposal to Congress').
 // That index.html draws all this, and opens what it opens, is checked in test/site-page.test.mjs.
 // Nothing here expects a particular amount, year or count from the saved data, which is refreshed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { outlookView, outlookLead, trackRecord, requestView, gapTail, seriesTail, vintageOf, lastFinished, projectedWords, NOT_CONVERTED, PROJECTED_MODES, sheetsIn } from '../web/outlook-views.js';
+import { outlookView, outlookLead, outlookTiles, outlookModeTags, pastGrid, trackRecord, requestView, gapTail, seriesTail, vintageOf, lastFinished, projectedWords, NOT_CONVERTED, PROJECTED_MODES, SWITCH_NOTE, sheetsIn, tagsIn } from '../web/outlook-views.js';
+import { checkTag, bodyText } from '../web/info.js';
 import { historyModel } from '../web/history-views.js';
 import { debtChartModel } from '../web/debt-views.js';
 import { interestChartModel } from '../web/interest-views.js';
@@ -272,7 +277,8 @@ test('in real terms and per person no projection is drawn on the charts of the g
       if (!m.caption.includes(NOT_CONVERTED)) problems.push(`${name}, ${mode}: the caption does not say why: ${m.caption}`);
     }
     const o = outlookView(index, Pr, R, H, year, mode, P);
-    if (!o.note?.startsWith(NOT_CONVERTED)) problems.push(`the outlook, ${mode}: ${o.note}`);
+    const kept = o.tags.find((t) => t.rule === 'kept');
+    if (!kept || kept.words !== 'In dollars' || !bodyText(kept.body).startsWith(NOT_CONVERTED) || o.tags.length !== 1) problems.push(`the outlook, ${mode}: its tags are ${JSON.stringify(o.tags)}`);
     // The outlook's charts are as in dollars, projection and all.
     const d = outlookView(index, Pr, R, H, year, 'dollars', null);
     if (JSON.stringify(o.charts.map((c) => [c.mode, c.points])) !== JSON.stringify(d.charts.map((c) => [c.mode, c.points]))) problems.push(`the outlook, ${mode}: its charts are not in dollars`);
@@ -369,4 +375,124 @@ test('the lead of the saved data: the deficit of CBO\'s last projected year, and
   assert.equal(amounts[1].text, share ? `${gdpShare(share.value / 100)} of GDP` : money(debt.value));
   assert.ok(textOf(lead).includes(`in ${bal.fiscal_year}`) && textOf(lead).endsWith(`(${v.label}). These are projections, not money spent.`), textOf(lead));
   assert.equal(cents(amounts[1].sheet.value), cents(debt.value));
+});
+
+// ---- The Outlook tab, in view -----------------------------------------------------------------------------------------
+
+test('the two tiles: each headed as CBO\'s projection, not money spent, giving the deficit and debt held by the public in CBO\'s last projected year, each a pop-up of CBO\'s published amount; the lead, behind the ⓘ of the line under them, gives the same amounts', { skip: SKIP }, () => {
+  const v = vintageOf(Pr), m = outlookView(index, Pr, R, H, year, 'dollars', null), bal = v.series.balance.values.at(-1), debt = v.series.debt_public.values.at(-1);
+  const share = v.series.debt_public_share.values.find((x) => x.fiscal_year === debt.fiscal_year);
+  assert.deepEqual(m.tiles.map((t) => [t.key, t.head, textOf(t.words)]), [
+    ['deficit', 'CBO projection · not money spent', `${bal.value < 0 ? 'Deficit' : 'Surplus'} in ${bal.fiscal_year}: ${money(Math.abs(bal.value))}`],
+    ['debt', 'CBO projection · not money spent', `Debt held by the public, ${debt.fiscal_year}: ${share ? `${gdpShare(share.value / 100)} of GDP` : money(debt.value)}`],
+  ]);
+  for (const t of m.tiles) { const [a] = t.words.filter((p) => typeof p !== 'string'); assert.match(a.sheet.banner, BEGINS); }
+  assert.equal(m.vintage, `${v.label}, if today's laws do not change`);
+  assert.equal(m.lead, textOf(outlookLead(index, Pr)));
+  for (const t of m.tiles) assert.ok(m.lead.includes(t.words.find((p) => typeof p !== 'string').text), `the lead does not give ${textOf(t.words)}`);
+  // The same tiles in every way of showing amounts: they give CBO's own figures.
+  for (const mode of MODES) assert.deepEqual(outlookView(index, Pr, R, H, year, mode, shown(mode)).tiles.map((t) => textOf(t.words)), m.tiles.map((t) => textOf(t.words)), mode);
+});
+
+test('the tags of the way amounts are shown: as a share of GDP, CBO\'s GDP beside BEA\'s; in real terms and per person, "In dollars" and why; none in dollars. The switch\'s ⓘ says why two ways cannot be pressed', () => {
+  assert.deepEqual(outlookModeTags('dollars'), []);
+  const [s1] = outlookModeTags('share');
+  assert.deepEqual([s1.rule, s1.words, s1.names, checkTag(s1)], ['measure', "CBO's GDP · BEA's GDP", ["CBO's GDP", "BEA's GDP"], '']);
+  assert.match(bodyText(s1.body), /shares of its own projection of GDP, and Treasury's figures divided by BEA's GDP/);
+  for (const mode of ['real', 'per_person']) { const [k] = outlookModeTags(mode); assert.deepEqual([k.rule, k.words, checkTag(k)], ['kept', 'In dollars', '']); assert.ok(bodyText(k.body).startsWith(NOT_CONVERTED)); }
+  assert.ok(SWITCH_NOTE.startsWith(NOT_CONVERTED));
+  assert.deepEqual(PROJECTED_MODES, ['dollars', 'share']);
+});
+
+test('the legend of the three charts: Treasury\'s line, CBO\'s dashed projection "not money spent" where one is drawn, the ring where there is one; behind its ⓘ the words it replaces, \'A ring\' among them', { skip: SKIP }, () => {
+  for (const mode of MODES) {
+    const m = outlookView(index, Pr, R, H, year, mode, shown(mode)), dashed = m.charts.some((c) => c.tail), rings = m.charts.some((c) => c.rings.length);
+    assert.deepEqual(m.legend.items.map((x) => [x.kind, x.label]), [['solid', 'Treasury'], ...(dashed ? [['dashed', 'CBO projection (not money spent)']] : []), ...(rings ? [['ring', 'earlier CBO projection']] : [])], mode);
+    assert.equal(m.legend.words.includes('A ring: what an earlier CBO projection gave'), rings, mode);
+    assert.equal(m.legend.words.includes('not money spent'), dashed, mode);
+  }
+});
+
+test('the small charts: behind each ⓘ where its amounts come from (true of the Outlook tab), and nothing it does not draw only there: years not drawn and no projection are tags in view, with their reasons behind them', { skip: SKIP }, () => {
+  const problems = [];
+  for (const mode of MODES) for (const c of outlookView(index, Pr, R, H, year, mode, shown(mode)).charts) {
+    const where = `${c.title} ${mode}`;
+    if (/top of the page/.test(c.background)) problems.push(`${where}: “${c.background}”`);
+    if (/not drawn|only for|no share of GDP|stops where/.test(c.background)) problems.push(`${where}: a caveat only behind the ⓘ: ${c.background}`);
+    for (const t of c.tags) if (checkTag(t)) problems.push(`${where}: ${checkTag(t)}`);
+    const unshared = c.rows.filter((r, i) => c.projected(i) && c.points[i] === null).map((r) => r.fiscal_year);
+    const left = c.rows.filter((r, i) => !c.projected(i) && c.points[i] === null).map((r) => r.fiscal_year);
+    const covered = (fy) => c.tags.some((t) => t.rule === 'absent' && t.words.replace(/ not drawn$/, '').split(', ').some((w) => { const [a, b = a] = w.split('–').map(Number); return fy >= a && fy <= b; }));
+    for (const fy of [...unshared, ...left]) if (!covered(fy)) problems.push(`${where}: ${fy} is not drawn and no tag says so: ${JSON.stringify(c.tags.map((t) => t.words))}`);
+  }
+  none(problems, 'the small charts');
+  // Made up: CBO gives the deficit as a share for its first year only, and nothing converts Treasury's years.
+  const Q = madeUp({ first: 2025, n: 5, shares: { balance: [2026] } });
+  const H2 = { years: [2023, 2024, 2025].map((fy) => ({ fiscal_year: fy, drawn_from: 'treasury', debt_public_budget: 29e12 + fy, net_interest: 9e11 })) };
+  const d = outlookView(madeIndex, Q, null, H2, madeYear, 'share', null).charts.find((c) => c.key === 'balance');
+  assert.deepEqual(d.tags.map((t) => [t.rule, t.words]), [['absent', '2023–2025 not drawn'], ['absent', '2027–2030 not drawn']]);
+  assert.match(bodyText(d.tags[1].body), /give the deficit as a share of GDP only for 2026, so the line stops where they do\./);
+  assert.match(bodyText(d.tags[0].body), /^2023 is not drawn: /);
+});
+
+test('the grid of past projections: a column per vintage\'s first year, finished years only, a row per series; each cell CBO\'s projection and Treasury\'s figure, each opening its own pop-up; both in full where they would print alike; behind its tag, that a projection is not money spent', { skip: SKIP }, () => {
+  const g = pastGrid(index, Pr), problems = [];
+  assert.ok(g, 'no past projection is compared');
+  const done = Pr.track_record.filter((t) => t.fiscal_year <= last && ['balance', 'debt_public', 'net_interest'].includes(t.series));
+  assert.deepEqual(g.columns.map((c) => [c.vintage, c.fiscal_year]), [...new Map(done.map((t) => [t.vintage, [t.vintage, t.fiscal_year]])).values()].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])));
+  assert.deepEqual(g.rows.map((r) => r.label), ['Deficit', 'Debt held by the public', 'Interest on the debt'].filter((l, k) => done.some((t) => t.series === ['balance', 'debt_public', 'net_interest'][k])));
+  for (const r of g.rows) r.cells.forEach((c, k) => {
+    const col = g.columns[k], t = done.find((x) => x.series === r.key && x.vintage === col.vintage), where = `${r.label} ${col.head}`;
+    if (!t) { if (c) problems.push(`${where}: a cell without a projection`); return; }
+    const sign = r.key === 'balance' ? -1 : 1, p = sign * t.projected, a = sign * t.actual, show = money(p) === money(a) && cents(p) !== cents(a) ? exact : money;
+    if (c.cbo.text !== show(p) || c.treasury.text !== show(a)) problems.push(`${where}: CBO ${c.cbo.text}, Treasury ${c.treasury.text}`);
+    const file = yearFile(t.fiscal_year), cs = c.cbo.sheet(file), ts = c.treasury.sheet(file), f = file.figures[t.actual_from.figure_id];
+    if (!BEGINS.test(cs.banner ?? '') || !textOf(cs.src).includes("Treasury's figure: Exactly")) problems.push(`${where}: CBO's pop-up begins “${cs.banner}”`);
+    if (cents(ts.value) !== cents(f.value) || !hrefsOf(ts.src).includes(f.verify_url) || ts.banner) problems.push(`${where}: Treasury's pop-up is not its figure with its row`);
+    if (!(t.fiscal_year <= last)) problems.push(`${where}: a year not finished`);
+  });
+  none(problems, 'the grid of past projections');
+  assert.deepEqual([g.tag.rule, g.tag.words, checkTag(g.tag)], ['projection', 'CBO projection · not money spent', '']);
+  assert.ok(g.background.startsWith('Each column is the first year a CBO baseline projected, now finished'));
+  // Made up: a year in progress is not a column; two amounts that would print alike are both in full; a vintage without a series leaves its cell empty.
+  const track = [
+    { vintage: '2031-02', label: 'February 2031', fiscal_year: 2025, series: 'debt_public', projected: 30172402105000, projected_text: '30172.402105', actual: 30172402105220.94, actual_from: { figure_id: 'debt.public_budget', file: 'fiscal-years/2025.json', label: "Debt held by the public, as the budget measures it, Treasury's statement of 2025-09-30" } },
+    { vintage: '2030-06', label: 'June 2030', fiscal_year: 2024, series: 'balance', projected: -1.9e12, projected_text: '-1900', actual: -2e12, actual_from: { figure_id: 'balance_latest', file: 'fiscal-years/2024.json', label: "Surplus or deficit, as last revised, Treasury's statement of 2025-09-30" } },
+    { vintage: '2032-01', label: 'January 2032', fiscal_year: 2026, series: 'balance', projected: -1.9e12, projected_text: '-1900', actual: -2e12, actual_from: { figure_id: 'balance', file: 'fiscal-years/2026.json', label: "Surplus or deficit, Treasury's statement of 2026-09-30" } },
+  ];
+  const made = pastGrid(madeIndex, madeUp({ first: 2024, n: 6, track }));
+  assert.deepEqual(made.columns.map((c) => c.head), ['2024 (Jun 2030)', '2025 (Feb 2031)']);
+  assert.deepEqual(made.rows.map((r) => [r.label, r.cells.map((c) => (c ? [c.cbo.text, c.treasury.text] : null))]), [['Deficit', [['$1.90T', '$2.00T'], null]], ['Debt held by the public', [null, ['$30,172,402,105,000.00', '$30,172,402,105,220.94']]]]);
+  assert.equal(pastGrid(madeIndex, madeUp({ first: 2024, n: 6, track: [] })), null);
+});
+
+test('the request in view: under its heading the tag "A proposal, not law and not money spent", the President\'s request a proposal to Congress behind it; columns headed by symbol, whose figure and year, and one shorter row of them on a phone; purposes that miss the total are a tag in dollars', { skip: !R && 'no request.json is saved' }, () => {
+  const q = requestView(R), est = R.estimate_year, req = R.request_year;
+  assert.deepEqual([q.tags[0].rule, q.tags[0].words, checkTag(q.tags[0])], ['request', 'A proposal, not law and not money spent', '']);
+  assert.match(bodyText(q.tags[0].body), /proposal to Congress, not law and not money spent/);
+  assert.deepEqual(q.heads, ['Purpose', `○ OMB's estimate, ${est}`, `● Spent, ${est} (Treasury)`, `◌ Requested, ${req}`]);
+  assert.deepEqual(q.totalHeads, ['The whole budget', `○ OMB's estimate, ${est}`, `● Treasury, ${est}`, `◌ Proposed, ${req}`]);
+  assert.deepEqual([q.phone, q.totalPhone], [[`○ OMB est. ${est}`, `● Spent ${est} (Treasury)`, `◌ Req. ${req}`], [`○ OMB est. ${est}`, `● Treasury ${est}`, `◌ Prop. ${req}`]]);
+  assert.match(q.background, /calculated by OpenGov from its total receipts and total outlays/);
+  for (const t of q.tags) assert.equal(checkTag(t), '', t.words);
+  // Made up: a purpose a million dollars short of the total is a tag in view, its sentence behind it.
+  const m = JSON.parse(JSON.stringify(R));
+  m.functions[0].estimate.value -= 1e6;
+  const made = requestView(m), gap = made.tags.find((t) => t.rule === 'gap');
+  assert.deepEqual([gap.words, checkTag(gap)], [`Purposes ≠ total outlays by $1.00M (OMB's estimate, ${est})`, '']);
+  assert.match(bodyText(gap.body), new RegExp(`^The purposes add up to \\S+ in OMB's estimates for ${est}, \\$1\\.00M less than total outlays`));
+  assert.ok(!/The purposes add up/.test(made.background), 'the gap only behind the ⓘ');
+});
+
+test('every tag the Outlook tab draws, in every way of showing amounts, keeps its rule and has a note; "not money spent" or "not law and not money spent" is in view wherever a projection or the request is', { skip: SKIP }, () => {
+  const problems = [];
+  for (const mode of MODES) {
+    const m = outlookView(index, Pr, R, H, year, mode, shown(mode));
+    for (const [id, t] of tagsIn(m)) { const bad = checkTag(t); if (bad) problems.push(`${mode} ${id}: ${bad}`); if (!bodyText(t.body).trim()) problems.push(`${mode} ${id}: no note`); }
+    if (m.tiles?.some((t) => !t.head.includes('not money spent'))) problems.push(`${mode}: a tile without "not money spent"`);
+    if (m.charts.some((c) => c.tail) && !m.legend.items.some((x) => x.label.includes('not money spent'))) problems.push(`${mode}: projections drawn and the legend does not say "not money spent"`);
+    if (m.past && !m.past.tag.words.includes('not money spent')) problems.push(`${mode}: the grid's tag`);
+    if (m.request && !m.request.tags.some((t) => t.words.includes('not law and not money spent'))) problems.push(`${mode}: the request's tag`);
+  }
+  none(problems, 'the tags of the Outlook tab');
 });

@@ -49,7 +49,8 @@ CREATE TABLE raw_files (
   checked_at  TEXT NOT NULL
 );
 
--- Every row of every saved file, as saved. `data` is the full row as JSON.
+-- Every row of every saved file, as saved. `data` is the full row as JSON. `record_date` is the row's own date, or else its file's key;
+-- for a file saved whole whose rows have no date (census_income, fhfa_hpi), the period the row is about (a year, a month).
 -- `line` is Treasury's own line number where a row has one, and otherwise the row's position in the saved file.
 CREATE TABLE raw_rows (
   source_id   TEXT NOT NULL REFERENCES sources(id),
@@ -300,12 +301,48 @@ CREATE TABLE fiscal_year_context (
 --                       unit: billions (of dollars, to one decimal).
 --   bea_nipa            series: A191RC (GDP, current dollars, seasonally adjusted at annual rates); period: the quarter
 --                       (2025Q3); unit: millions (of dollars, with the commas BEA prints). One set per saved release.
---   fred_CPIAUCNS       series: CPIAUCNS (CPI-U, not seasonally adjusted); period: the month (2025-09); unit: index
---                       (1982-84=100). NULL for a month FRED leaves empty (October 2025, which BLS never published).
---   bls_cpi             series: CUUR0000SA0, the same index from BLS; period: the month, or YYYY-M13 for BLS's annual
---                       average; unit: index. NULL where BLS prints "-". One set per saved decade.
+--   bea_series          series: BEA's code of a chart series read from the same file (src/sources.mjs
+--                       bea_series.series_units); period: the quarter (2025Q3); unit: millions (A191RX, real GDP, of
+--                       chained dollars of BEA's reference year, at annual rates, with the commas BEA prints), percent
+--                       (A191RL, its change from the quarter before at an annual rate) or index (A191RD, the implicit price
+--                       deflator for GDP, 100 in the reference year). One set per saved release.
+--   bls_cpi             series: CUUR0000SA0 (CPI-U, not seasonally adjusted: what amounts are converted to the dollars of
+--                       one year with); period: the month (2025-09), or YYYY-M13 for BLS's annual average; unit: index
+--                       (1982-84=100). NULL where BLS prints "-" (October 2025, which BLS never published). One set per
+--                       saved decade.
+--   bls_series          series: BLS's id of a chart series (src/sources.mjs bls_series.series_units); period: the month
+--                       (2026-11); unit: index (1982-84=100), percent, thousands (of jobs or job openings) or dollars (an
+--                       hour), as series_units gives it. NULL where BLS prints "-". One set per saved decade.
 --   census_population   series: US, or the two-letter code of a state, DC or Puerto Rico; period: the year of the 1 July;
 --                       unit: persons (with any commas the file prints). One set per saved vintage or pinned file.
+--   ust_yields          series: the maturity, as Treasury heads its column on the par yield curve (3 Mo, 2 Yr, 10 Yr);
+--                       period: the business day (2026-12-11); unit: percent (a year). NULL for a day Treasury printed
+--                       with no value for the maturity. One set per saved calendar year.
+--   ust_real_yields     the same for the par real yield curve (10 YR, the yield above inflation on TIPS).
+--   bea_series_monthly  series: BEA's code of a monthly chart series (src/sources.mjs bea_series_monthly.series_units); period:
+--                       the month as BEA writes it (2026M10); unit: index (DPCERG, DPCCRG: the price indexes of personal
+--                       consumption expenditures, 100 in BEA's reference year), percent (A072RC, the saving rate) or dollars
+--                       (A229RX, real disposable income a person, chained dollars of the reference year at an annual rate,
+--                       with the commas BEA prints). One set per saved release.
+--   fed_ddp             series: the Federal Reserve Board's series name (src/sources.mjs FED_DDP); period: the day the Board
+--                       dates it (a business day, a Wednesday, or the last day of a month or quarter); unit: percent, index,
+--                       millions or billions (of dollars), from the series' unit and multiplier. NULL where the Board marks
+--                       the day ND, NA or NC. file: the saved file's key: the release (H15, H41, H6, G17, G19, Z1, DSR), or for
+--                       a daily series the release and the calendar year (H15/2026, H10/2026; src/fed-ddp.mjs fedFiles).
+--   dts_cash            series: the name Table I of the Daily Treasury Statement gives the Treasury General Account's line
+--                       on the day (src/dts.mjs DTS_CLOSING); period: the business day; unit: millions (of dollars). The
+--                       account's closing balance only, one row a day; the file's other lines are in raw_rows. One set per
+--                       saved calendar year.
+--   census_indicators   series: the Census Bureau's category, data type, place and SA or NSA, as its data set codes them
+--                       (src/sources.mjs CENSUS_INDICATORS; 44X72/SM/US/SA); period: as the data set names it (Oct-2026,
+--                       Q3-2026); unit: millions (of dollars), thousands (of housing units) or percent, from the data type's unit
+--                       code. NULL where the Bureau marks the period NA. file: the release (MARTS, RESCONST, HV, FTD).
+--   census_income       series: median_current_dollars, or median_<year>_dollars (in dollars of the year Table H-5 gives its
+--                       second column in); period: the year as the table writes it, with its footnote marks (2013 (39)), so a year
+--                       the table gives twice is two rows; unit: dollars. The All Races block only.
+--   fhfa_hpi            series: index_sa or index_nsa (FHFA's purchase-only index of the United States, monthly, seasonally
+--                       adjusted or not); period: the month (2026-09); unit: index (January 1991 = 100). NULL where FHFA printed
+--                       none.
 -- value_text is exactly as published, and NULL where the row is published with no value (the newest OFS-2 quarter
 -- has its private owners blank until the next issue of the Treasury Bulletin). A row the source does not publish
 -- (a type of security in a month before it existed) is not here.

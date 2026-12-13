@@ -5,7 +5,7 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promise
 import { existsSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { join, sep } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { API, SOURCES, rawFile, verifyUrl, downloadedAt, checkedAt, numberToCents, unitsToCents, toDollars, withCents, OMB_EDITION, CBO_VINTAGES, CBO_COMMIT } from './sources.mjs';
 import { buildYear, debtFigure, debtFiscalYear, fiscalYearSpan, priorRowsOf, PRIOR_FIELD } from './transform.mjs';
 import { validate, summarize, skippedReasons, latestRestatement } from './validate.mjs';
@@ -16,6 +16,23 @@ import { readTables, historyOf, editionOf, rowCell, TABLE_IDS } from './history.
 import { DATABASE_FILES } from './omb.mjs';
 import { accountsOf, requestOf } from './accounts.mjs';
 import { projectionsOf, SERIES } from './projections.mjs';
+import { chartsOf } from './charts.mjs';
+import { YIELD_SOURCES } from './yields.mjs';
+import { NO_VALUE, FED_RELEASES, releaseOfKey } from './fed-ddp.mjs';
+import { dtsClosing } from './dts.mjs';
+import { NOT_AVAILABLE } from './census-indicators.mjs';
+
+/**
+ * The date a saved row is stored under in raw_rows, for a source saved whole in one file whose rows carry no date of their own: the
+ * period the row is about (Table H-5's year, a month of FHFA's index). Every other source's rows, or file, have one.
+ */
+const ROW_PERIOD = { census_income: (r) => r.year, fhfa_hpi: (r) => `${r.yr}-${String(r.period).padStart(2, '0')}` };
+
+/** The unit of a Census Bureau data set's values, as series_values names units, from its data type's unit code. */
+const CENSUS_UNITS = { MLN$: 'millions', BLN$: 'billions', K: 'thousands', PCT: 'percent' };
+
+/** The unit of a Federal Reserve Board series' values, as series_values names units, from its header (unit and multiplier). */
+const fedUnit = (c) => (c.unit === 'Currency' ? { 1000000: 'millions', '1e+09': 'billions' }[c.multiplier] : /^Percent/.test(c.unit) ? 'percent' : 'index');
 
 export const DB_PATH = 'data/opengov.sqlite';
 
@@ -174,13 +191,30 @@ export async function compute(root) {
   const withStatement = new Set(years.map((y) => y.fiscal_year));
   const debtOnly = [...debtByFy.keys()].filter((fy) => !withStatement.has(fy)).sort((a, b) => a - b).map((fy) => ({ fiscal_year: fy, ...fiscalYearSpan(fy), figure: debtFigure(debtByFy.get(fy), debtByFy.get(fy - 1)) }));
 
-  // What amounts are converted with (see perspective.mjs): BEA's GDP, one saved file per release, oldest first; FRED's
-  // CPI-U; the Census Bureau's population, one file per vintage or pinned file, earliest vintage first; and BLS's CPI-U,
-  // one file per decade, which is only a check of FRED's.
+  // What amounts are converted with (see perspective.mjs): BEA's GDP, one saved file per release, oldest first; BLS's CPI-U,
+  // one file per decade, oldest first; and the Census Bureau's population, one file per vintage or pinned file, earliest
+  // vintage first.
   const bea = listed('bea_nipa').map((key) => ({ key, file: saved('bea_nipa', key) }));
-  const cpi = saved('fred_CPIAUCNS');
   const census = listed('census_population').map((key) => ({ key, file: saved('census_population', key) })).sort((a, b) => vintageOrder(a.key) - vintageOrder(b.key));
   const bls = listed('bls_cpi').map((key) => ({ key, file: saved('bls_cpi', key) }));
+  // BLS's monthly series for the Charts tab, one file per decade, oldest first (see fetch.mjs).
+  const blsSeries = listed('bls_series').map((key) => ({ key, file: saved('bls_series', key) }));
+  // BEA's quarterly series for the Charts tab, read from the same file as GDP and saved one file per release, oldest first.
+  const beaSeries = listed('bea_series').map((key) => ({ key, file: saved('bea_series', key) }));
+  // Treasury's daily par yield curves for the Charts tab, one file per curve and calendar year, oldest first.
+  const yields = Object.fromEntries(YIELD_SOURCES.map((src) => [src, listed(src).map((key) => ({ key, file: saved(src, key) }))]));
+  // BEA's monthly series for the Charts tab, one file per release, oldest first; the Federal Reserve Board's, by release (H15, H41,
+  // ...), each release's own file and its daily series' files by year (fed-ddp.mjs fedFiles), as { parts: [{ key, file }], rows }
+  // (every part's rows); and Treasury's daily cash (the Daily Treasury Statement), one file per calendar year, oldest first.
+  const beaMonthly = listed('bea_series_monthly').map((key) => ({ key, file: saved('bea_series_monthly', key) }));
+  const fedSaved = listed('fed_ddp').map((key) => ({ key, file: saved('fed_ddp', key) }));
+  const fed = Object.fromEntries(FED_RELEASES.map((release) => [release, fedSaved.filter((f) => releaseOfKey(f.key) === release).sort((a, b) => (a.key < b.key ? -1 : 1))]).filter(([, parts]) => parts.length).map(([release, parts]) => [release, { parts, rows: parts.flatMap((p) => p.file.rows) }]));
+  const dts = listed('dts_cash').map((key) => ({ key, file: saved('dts_cash', key) }));
+  // The Census Bureau's economic indicators, one file per release (MARTS, RESCONST, HV, FTD); its Table H-5 of household income; and
+  // FHFA's house price index: each saved whole, null while not saved.
+  const indicators = Object.fromEntries(listed('census_indicators').map((key) => [key, saved('census_indicators', key)]));
+  const income = saved('census_income');
+  const fhfa = saved('fhfa_hpi');
 
   // Federal award money by state (a different measure from the budget totals; see sources.mjs). USAspending divides by
   // the 2020 census count in every year; beside it, each state's population on 1 July of the fiscal year, as the Census
@@ -223,11 +257,6 @@ export async function compute(root) {
   // Each state government's own budget, from the Census Bureau.
   const budgets = listed('census_state_finances').map((year) => buildBudgets(Number(year), saved('census_state_finances', year)));
 
-  const fred = {};
-  for (const [id, s] of Object.entries(SOURCES).filter(([, s]) => s.series)) {
-    const file = saved(id);
-    if (file) fred[s.series] = file.rows;
-  }
   // Who holds the debt (Table OFS-2 of the Treasury Bulletin) and the average interest rate on it, each saved
   // whole in one file. A file that was not downloaded leaves its export file out (see debt.mjs).
   const ofs2 = saved('ofs2_ownership')?.rows ?? null;
@@ -242,7 +271,7 @@ export async function compute(root) {
   // fiscal year 1948, which BEA's quarters do not reach, is OMB's (Table 10.1).
   const t101 = ombTables['10.1'];
   const gdpEarly = t101 ? { cells: new Map(Array.from({ length: 1948 - FIRST_YEAR }, (_, i) => [FIRST_YEAR + i, rowCell(t101, FIRST_YEAR + i, 'gdp')])), source: { source: 'omb_historical_tables', table: '10.1', edition: E, url: t101.url, raw_path: rawFile('omb_historical_tables', `${E}-10.1`) } } : null;
-  const perspective = perspectiveOf({ years, debtOnly, bea, cpi, census, gdpEarly });
+  const perspective = perspectiveOf({ years, debtOnly, bea, cpi: bls, census, gdpEarly });
   // The gap year by year since 1940: OMB's before 2015, Treasury's after (history.json). The year-end debt of every year.
   const debtOf = new Map([...debtOnly.map((d) => [d.fiscal_year, d.figure]), ...years.filter((y) => y.complete && y.figures['debt.total']).map((y) => [y.fiscal_year, y.figures['debt.total']])]);
   const history = historyOf({ tables: ombTables, years, debt: debtOf, edition: editionOf(E), span: fiscalYearSpan });
@@ -263,39 +292,45 @@ export async function compute(root) {
   };
   const projections = projectionsOf({ vintages: cbo.vintages, commit: CBO_COMMIT, years });
   const contextYears = [...debtOnly.filter((d) => d.fiscal_year >= FIRST_YEAR), ...years].map((y) => ({ fiscal_year: y.fiscal_year, months: y.months })).sort((a, b) => a.fiscal_year - b.fiscal_year);
+  const holders = ofs2 ? debtHolders(ofs2, pennyFyEnd) : null;
   const validations = validate({
     years,
     table1,
     debt: [...debtByFy].map(([fy, r]) => ({ fiscal_year: fy, record_date: r.record_date, amount: r.debt_outstanding_amt })),
     pennyFyEnd,
     pennyNewest: penny.rows,
-    fred,
     known: (await readIf('validation/known-discrepancies.json')) ?? [],
     awards: { states, detail, stateDetail },
     statements,
     ofs2,
     omb: { edition: E, tables: ombTables, database: ombDatabase, entities: explanations?.entities ?? [], gdp: new Map((perspective?.years ?? []).filter((p) => p.gdp_source === 'bea_nipa').map((p) => [p.fiscal_year, p.gdp_cents])) },
     cbo,
+    fed: { files: fed, yields: yields.ust_yields ?? [], holdings: holders?.fed ?? null },
     context: {
       years: contextYears,
-      cpi: cpi?.rows ?? null,
-      bls: bls.map(({ key, file }) => ({ key, rows: file.rows })),
       census: census.map(({ key, file }) => ({ key, rows: file.rows, title: file.request?.title ?? null })),
       bea: bea.map(({ key, file }) => ({ key, rows: file.rows })),
     },
   });
   restate(years, validations);
-  const holders = ofs2 ? debtHolders(ofs2, pennyFyEnd) : null;
   const interest = rates ? interestRates(rates) : null;
   // The published values behind both, as stored in the database's series_values.
-  // And those of GDP, CPI-U (FRED's and BLS's) and the population, each from the saved file it was read from.
+  // And those of GDP, CPI-U (BLS's) and the population, each from the saved file it was read from.
   const series = [
     ...(rates ? rateValues(rates).map((v) => ({ ...v, source: 'avg_interest_rates', unit: 'percent' })) : []),
     ...(ofs2 ? ownershipValues(ofs2).map((v) => ({ ...v, source: 'ofs2_ownership', unit: 'billions' })) : []),
     ...bea.flatMap(({ key, file }) => file.rows.map((r) => ({ source: 'bea_nipa', file: key, series: r.series, period: r.period, text: r.value, unit: 'millions' }))),
-    ...(cpi ? cpi.rows.map((r) => ({ source: 'fred_CPIAUCNS', series: SOURCES.fred_CPIAUCNS.series, period: r.observation_date.slice(0, 7), text: r.value === '' || r.value === '.' ? null : r.value, unit: 'index' })) : []),
+    ...beaSeries.flatMap(({ key, file }) => file.rows.map((r) => ({ source: 'bea_series', file: key, series: r.series, period: r.period, text: r.value, unit: SOURCES.bea_series.series_units[r.series] }))),
     ...bls.flatMap(({ key, file }) => file.rows.map((r) => ({ source: 'bls_cpi', file: key, series: 'CUUR0000SA0', period: `${r.year}-${r.period === 'M13' ? 'M13' : r.period.slice(1)}`, text: r.value === '-' || r.value === '' ? null : r.value, unit: 'index' }))),
+    ...blsSeries.flatMap(({ key, file }) => file.rows.map((r) => ({ source: 'bls_series', file: key, series: r.series, period: `${r.year}-${r.period.slice(1)}`, text: r.value === '-' || r.value === '' ? null : r.value, unit: SOURCES.bls_series.series_units[r.series] }))),
     ...census.flatMap(({ key, file }) => file.rows.map((r) => ({ source: 'census_population', file: key, series: r.place, period: r.year, text: r.population, unit: 'persons' }))),
+    ...YIELD_SOURCES.flatMap((src) => yields[src].flatMap(({ key, file }) => file.rows.map((r) => ({ source: src, file: key, series: r.tenor, period: r.date, text: r.text === '' ? null : r.text, unit: 'percent' })))),
+    ...beaMonthly.flatMap(({ key, file }) => file.rows.map((r) => ({ source: 'bea_series_monthly', file: key, series: r.series, period: r.period, text: r.value, unit: SOURCES.bea_series_monthly.series_units[r.series] }))),
+    ...fedSaved.flatMap(({ key, file }) => file.rows.map((r) => ({ source: 'fed_ddp', file: key, series: r.series, period: r.date, text: NO_VALUE.includes(r.text) ? null : r.text, unit: fedUnit(file.request.series.find((c) => c.series === r.series)) }))),
+    ...dts.flatMap(({ key, file }) => dtsClosing(file.rows, key).map((c) => ({ source: 'dts_cash', file: key, series: c.account_type, period: c.date, text: c.text, unit: 'millions' }))),
+    ...Object.entries(indicators).flatMap(([key, file]) => file.rows.map((r) => ({ source: 'census_indicators', file: key, series: r.series, period: r.period, text: r.text === NOT_AVAILABLE ? null : r.text, unit: CENSUS_UNITS[file.request.series.find((c) => c.series === r.series).unit] }))),
+    ...(income ? income.rows.flatMap((r) => [['median_current_dollars', r.median], [`median_${income.request.base_year}_dollars`, r.median_real]].map(([series, text]) => ({ source: 'census_income', file: null, series, period: r.label, text, unit: 'dollars' }))) : []),
+    ...(fhfa ? fhfa.rows.flatMap((r) => ['index_sa', 'index_nsa'].map((series) => ({ source: 'fhfa_hpi', file: null, series, period: `${r.yr}-${r.period.padStart(2, '0')}`, text: r[series] === '' ? null : r[series], unit: 'index' }))) : []),
   ];
 
   // What each trust fund took in, paid out and holds, year by year: the figures of Table 8 (see debt.mjs).
@@ -308,7 +343,12 @@ export async function compute(root) {
       }
     : null;
 
-  return { manifest, raw, unlisted, years, debtOnly, validations, states, detail, stateDetail, budgets, trustFunds, holders, interest, series, perspective, history, accounts, request, projections };
+  // The Charts tab (see charts.mjs): OpenGov's own series, from the objects above and the saved Table 1 statements; GDP and
+  // the population from the saved BEA release and Census files; BEA's chart series from their newest saved release;
+  // BLS's series from its saved decades; and Treasury's daily yields from their saved years. Null while no series has a point.
+  const charts = chartsOf({ years, debtOnly, history, perspective, projections, holders, ofs2, interest, trustFunds, table1, bea, beaSeries, census, bls, blsSeries, yields, beaMonthly, fed, dts, indicators, income, fhfa, downloaded: (path) => (entries.has(path) ? downloadedAt(manifest, entries.get(path)) : null), dataChangedAt: dataChangedAt(manifest) });
+
+  return { manifest, raw, unlisted, years, debtOnly, validations, states, detail, stateDetail, budgets, trustFunds, holders, interest, series, perspective, history, accounts, request, projections, charts };
 }
 
 /**
@@ -334,7 +374,10 @@ function restate(years, validations) {
  * The export files beyond the fiscal years, the debt and the state data, each named once it is written,
  * and null until then. The site draws a section only when its file is named here.
  */
-const FILE_KEYS = ['trust_funds', 'debt_holders', 'interest_rates', 'perspective', 'history', 'request', 'projections'];
+const FILE_KEYS = ['trust_funds', 'debt_holders', 'interest_rates', 'perspective', 'history', 'request', 'projections', 'charts'];
+
+/** When the saved government data last changed (not when it was last checked): the newest `changed_at` in the manifest. */
+const dataChangedAt = (manifest) => manifest.files.map((f) => f.changed_at).sort().at(-1);
 
 // The Census table is in thousands of dollars. "X" is its mark for a cell with no figure.
 const thousands = (v) => (v === null || v === undefined || v === 'X' ? null : Number(v) * 1000);
@@ -601,7 +644,7 @@ export async function writeDatabase(root, { manifest, raw, years, debtOnly, vali
     // The rows come from the copy compute() read and checked against this checksum, not from a second read of the disk.
     if (!raw?.has(f.path)) throw new Error(`${f.path} was not read and checked against its checksum, so its rows cannot be stored`);
     raw.get(f.path).rows.forEach((r, i) => {
-      rawRow.run(f.source, r.record_date ?? r.observation_date ?? f.record_date, Number(r.src_line_nbr ?? i + 1), typeof r.name === 'string' ? r.name : (r.classification_desc ?? r.display_name ?? r.security_desc ?? r.securities_owner ?? r.expense_type_desc ?? r.cells?.A ?? null), JSON.stringify(r));
+      rawRow.run(f.source, r.record_date ?? r.observation_date ?? f.record_date ?? ROW_PERIOD[f.source]?.(r), Number(r.src_line_nbr ?? i + 1), typeof r.name === 'string' ? r.name : (r.classification_desc ?? r.display_name ?? r.security_desc ?? r.securities_owner ?? r.expense_type_desc ?? r.cells?.A ?? null), JSON.stringify(r));
     });
   }
 
@@ -718,7 +761,7 @@ export async function writeDatabase(root, { manifest, raw, years, debtOnly, vali
 }
 
 /** Plain JSON copies of the same data, for a static site that cannot open a database. */
-export async function writeExport(root, { manifest, years, debtOnly, validations, states, detail, stateDetail, budgets, trustFunds = null, holders = null, interest = null, perspective = null, history = null, accounts = null, request = null, projections = null }) {
+export async function writeExport(root, { manifest, years, debtOnly, validations, states, detail, stateDetail, budgets, trustFunds = null, holders = null, interest = null, perspective = null, history = null, accounts = null, request = null, projections = null, charts = null }) {
   const dir = join(root, 'data/export');
   await mkdir(join(dir, 'fiscal-years'), { recursive: true });
   const written = new Set();
@@ -811,10 +854,21 @@ export async function writeExport(root, { manifest, years, debtOnly, validations
     await write('projections.json', projections);
     files.projections = 'projections.json';
   }
+  // The Charts tab: the catalog of every series, and one file per series, or for a daily series one per decade in a folder
+  // of its own (see charts.mjs).
+  if (charts) {
+    await mkdir(join(dir, 'charts/series'), { recursive: true });
+    for (const f of charts.files) {
+      await mkdir(dirname(join(dir, f.path)), { recursive: true });
+      await write(f.path, f.data);
+    }
+    await write('charts/catalog.json', charts.catalog);
+    files.charts = 'charts/catalog.json';
+  }
   await write('validations.json', validations);
   await write('index.json', {
     // When the saved government data last changed (not when it was last checked), so this file only changes when data does.
-    data_changed_at: manifest.files.map((f) => f.changed_at).sort().at(-1),
+    data_changed_at: dataChangedAt(manifest),
     default_fiscal_year: years.filter((y) => y.complete).at(-1)?.fiscal_year ?? years.at(-1).fiscal_year,
     fiscal_years: years.map((y) => ({
       fiscal_year: y.fiscal_year,

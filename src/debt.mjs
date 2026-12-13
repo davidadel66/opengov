@@ -328,7 +328,8 @@ export const holding = (quarter, key) => {
   return text === null ? null : unitsToCents(text, 9);
 };
 
-const ownershipRequest = (q, owner = null) =>
+/** A request for a quarter of Table OFS-2 as filed under its issue: every owner, or only `owner` (the name as published that quarter). */
+export const ownershipRequest = (q, owner = null) =>
   apiRequest('ofs2_ownership', q.end_of_month, { filters: [`record_date:eq:${q.issue}`, ...(owner ? [`securities_owner:eq:${owner}`] : [])], fields: ['record_date', 'securities_owner', 'securities_bil_amt'], size: owner ? 1 : Object.keys(q.rows).length });
 
 /**

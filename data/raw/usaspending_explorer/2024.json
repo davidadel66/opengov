@@ -18,7 +18,7 @@
    "classes_per_account": 3,
    "class_min_share": 0.01,
    "recipients_kept": 15,
-   "concurrency": 4
+   "concurrency": 2
   },
   "end_date": "2024-09-30T00:00:00Z"
  },
@@ -28,7 +28,8 @@
   "amount": "Obligations, fiscal year 2024 through 2024-09-30",
   "budget_function": "Parent budget function code",
   "federal_account": "Parent federal account id",
-  "object_class": "Parent object class code"
+  "object_class": "Parent object class code",
+  "downloaded_at": "On a recipient_summary row: when that one list was downloaded, where that was not with the rest of the file"
  },
  "rows": [
   {
@@ -10410,7 +10411,7 @@
    "id": "5261",
    "code": "4236",
    "account_number": "070-4236",
-   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security.",
+   "name": "National Flood Insurance Fund, Federal Emergency Management Agency, Homeland Security",
    "amount": 4362008829.11
   },
   {
@@ -20222,7 +20223,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1559479242.49,
-   "recipient_count": 1025,
+   "recipient_count": 1026,
    "recipients_kept": 15
   },
   {
@@ -20686,7 +20687,7 @@
    "federal_account": "4175",
    "object_class": "30",
    "id": "89033073-f2f3-f746-f14f-f9b2ec6a1900",
-   "name": "POWER PRO PLUS INC.",
+   "name": "POWER PRO PLUS INC",
    "amount": 11542645.73
   },
   {
@@ -20869,7 +20870,8 @@
    "name": "All recipients",
    "amount": 2181909495.18,
    "recipient_count": 3839,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -21558,7 +21560,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1171053799.28,
-   "recipient_count": 1832,
+   "recipient_count": 1831,
    "recipients_kept": 15
   },
   {
@@ -23822,7 +23824,7 @@
    "object_class": "40",
    "id": "07c08a07-af34-2853-20eb-9d2594ed7b35",
    "name": "THE UNIVERISTY OF TEXAS M.D. ANDERSON CANCER CENTER",
-   "amount": 139383082.4
+   "amount": 139768937.4
   },
   {
    "level": "recipient",
@@ -23840,7 +23842,7 @@
    "object_class": "40",
    "id": "be067fa7-a493-7bea-f9cc-e29bd2ccc74a",
    "name": "DANA-FARBER CANCER INSTITUTE, INC.",
-   "amount": 122603620.12
+   "amount": 122226471.12
   },
   {
    "level": "recipient",
@@ -23858,7 +23860,7 @@
    "object_class": "40",
    "id": "569197a4-81d0-b264-5640-e9db4cf71fd0",
    "name": "FRED HUTCHINSON CANCER CENTER",
-   "amount": 104244394.11
+   "amount": 103545741.11
   },
   {
    "level": "recipient",
@@ -23874,6 +23876,15 @@
    "budget_function": "550",
    "federal_account": "5478",
    "object_class": "40",
+   "id": "75401b4c-967a-1918-9977-217d3ef9ce68",
+   "name": "TRUSTEES OF THE UNIVERSITY OF PENNSYLVANIA, THE",
+   "amount": 85899256.78
+  },
+  {
+   "level": "recipient",
+   "budget_function": "550",
+   "federal_account": "5478",
+   "object_class": "40",
    "id": "e0af38c9-92a8-f2cb-a5b8-4b4f14f99689",
    "name": "WASHINGTON UNIVERSITY, THE",
    "amount": 85607031.39
@@ -23883,18 +23894,9 @@
    "budget_function": "550",
    "federal_account": "5478",
    "object_class": "40",
-   "id": "75401b4c-967a-1918-9977-217d3ef9ce68",
-   "name": "TRUSTEES OF THE UNIVERSITY OF PENNSYLVANIA, THE",
-   "amount": 85247922.78
-  },
-  {
-   "level": "recipient",
-   "budget_function": "550",
-   "federal_account": "5478",
-   "object_class": "40",
    "id": "0c13d643-4334-38ed-1952-0db7e2ac5e56",
    "name": "THE LELAND STANFORD JUNIOR UNIVERSITY",
-   "amount": 79515966.91
+   "amount": 80006319.91
   },
   {
    "level": "recipient",
@@ -23912,7 +23914,7 @@
    "object_class": "40",
    "id": "bace221f-a1f9-fa20-66e4-55984406cf48",
    "name": "ICAHN SCHOOL OF MEDICINE AT MOUNT SINAI",
-   "amount": 75076263.26
+   "amount": 74424929.26
   },
   {
    "level": "recipient",
@@ -25622,11 +25624,150 @@
    "recipients_kept": 0
   },
   {
-   "level": "recipient_unavailable",
+   "level": "recipient",
    "budget_function": "800",
    "federal_account": "4730",
    "object_class": "20",
-   "name": "USAspending.gov did not return this list"
+   "id": "ffca72e5-fba2-798a-6969-2a6c45e9f985",
+   "name": "BOOZ ALLEN HAMILTON INC",
+   "amount": 3167238825.36
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 1860544826.11
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "20af0683-f17d-1f8f-38ee-2f11bd124559",
+   "name": "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+   "amount": 1082280784.43
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "455555be-773d-eab1-1e6b-7b94400b757e",
+   "name": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+   "amount": 1058822790.34
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "28eee911-76af-7147-f760-4ec5f90bec2d",
+   "name": "CACI, INC. - FEDERAL",
+   "amount": 965174483.45
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "af71a671-8628-cf92-9d09-39fda820ddac",
+   "name": "HII MISSION TECHNOLOGIES CORP",
+   "amount": 866220919.61
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "129fccb1-783c-9fd1-7b6d-6ddea65ace79",
+   "name": "PERATON INC.",
+   "amount": 700785244.36
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "ceac1920-9ceb-17a6-9bf7-026817a02917",
+   "name": "MANTECH ADVANCED SYSTEMS INTERNATIONAL, INC.",
+   "amount": 566020631.4
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "cb0d434a-9ad7-93b5-09dc-6067d8c45d71",
+   "name": "PARSONS GOVERNMENT SERVICES INC.",
+   "amount": 530878981.84
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "e77c753b-6638-3d5b-442e-c1225ca669d6",
+   "name": "LEIDOS, INC.",
+   "amount": 481782022.84
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "92663aec-4451-0476-502b-d8c6919e98e0",
+   "name": "DELOITTE CONSULTING LLP",
+   "amount": 457426012.46
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "19ab04e2-74ac-5802-1022-90f48f550ee7",
+   "name": "SMARTRONIX, LLC",
+   "amount": 406675921.65
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "333909ba-42cf-a1ce-3959-1ede2882d7f6",
+   "name": "PERATON ENTERPRISE SOLUTIONS LLC",
+   "amount": 321575640.45
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "02d96557-827b-7983-b39e-007f84487932",
+   "name": "W.W. GRAINGER, INC.",
+   "amount": 298936674.35
+  },
+  {
+   "level": "recipient",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "id": "b5d927cd-b446-286a-877d-dbdc6e0d20d5",
+   "name": "CACI NSS, LLC",
+   "amount": 284445217.11
+  },
+  {
+   "level": "recipient_summary",
+   "budget_function": "800",
+   "federal_account": "4730",
+   "object_class": "20",
+   "name": "All recipients",
+   "amount": 21336633949.84,
+   "recipient_count": 2092,
+   "recipients_kept": 15,
+   "downloaded_at": "2026-12-12T21:02:09.339Z"
   },
   {
    "level": "recipient",
@@ -28703,7 +28844,8 @@
    "name": "All recipients",
    "amount": 35419059926.23,
    "recipient_count": 5182,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -29448,7 +29590,8 @@
    "name": "All recipients",
    "amount": 5710235807.89,
    "recipient_count": 4209,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -32202,7 +32345,8 @@
    "name": "All recipients",
    "amount": 10712184309.25,
    "recipient_count": 9103,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient_summary",
@@ -34843,7 +34987,8 @@
    "name": "All recipients",
    "amount": 4033848928.86,
    "recipient_count": 29937,
-   "recipients_kept": 15
+   "recipients_kept": 15,
+   "downloaded_at": "2026-11-28T21:23:40.662Z"
   },
   {
    "level": "recipient",
@@ -36497,7 +36642,7 @@
    "object_class": "40",
    "id": "8e554ad4-15a3-9810-1c5c-b6d69adea428",
    "name": "TEXAS DIVISION OF EMERGENCY MANAGEMENT",
-   "amount": 1029817337.02
+   "amount": 1018399979.32
   },
   {
    "level": "recipient",
@@ -36906,7 +37051,7 @@
    "object_class": "40",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 765693583
+   "amount": 758443583
   },
   {
    "level": "recipient",
@@ -37023,7 +37168,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 10562448649.19,
-   "recipient_count": 2523,
+   "recipient_count": 2529,
    "recipients_kept": 15
   },
   {
@@ -39988,7 +40133,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 977728442.71,
-   "recipient_count": 300,
+   "recipient_count": 301,
    "recipients_kept": 15
   },
   {

@@ -7,7 +7,7 @@
 // A source that cannot be refreshed in one run does not fail it: the saved copy stands in and the last
 // line says so. An answer that is refused in two runs running does (see REFUSED AGAIN below).
 
-import { SOURCES, isShown } from './sources.mjs';
+import { SOURCES, FED_DDP, CENSUS_INDICATORS, isShown } from './sources.mjs';
 import { skippedReasons } from './validate.mjs';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -38,9 +38,32 @@ export function updateSummary(fetched, built, fresh) {
   for (const [source, list] of bySource(notDue)) {
     lines.push(`  Not asked for again: ${plural(list.length, 'file')} of ${SOURCES[source].title}. A year takes hundreds of requests, so the two newest years are downloaded again weekly and the older ones are compared with USAspending one per run; last checked ${span(list.map((x) => x.checked_at?.slice(0, 10)))}.`);
   }
-  for (const u of unpublished) lines.push(`  Not published yet: ${SOURCES[u.source].title}, fiscal year ${u.record_date}.`);
-  // Files saved one per release, vintage or decade, and pinned files: only the newest is asked for (see fetch.mjs). Informational.
-  for (const [source, list] of bySource(kept)) lines.push(`  Kept as saved: ${plural(list.length, 'file')} of ${SOURCES[source].title} (earlier releases or a pinned edition; they are not asked for again).`);
+  // A year USAspending has not published; a decade of which BLS has no month of a source's series; a chart series BEA's file
+  // has no line of, and has never had here; a calendar year of which Treasury publishes no day of a yield curve yet (see
+  // fetch.mjs).
+  // (The Federal Reserve Board's are keyed by release, BEA's by the day of the file.)
+  // (The Census Bureau's data sets are keyed by release; its Table H-5 and FHFA's master file are one file each, read on every run, and
+  // what they lack is named in words of its own.)
+  const fileOf = (u) => (u.source === 'fed_ddp' ? [`the Board's file`, `The Board's ${FED_DDP[u.record_date]?.title ?? u.record_date} data file`, 'the file changes']
+    : u.source === 'census_indicators' ? ["the Census Bureau's data set", `The Census Bureau's ${CENSUS_INDICATORS[u.record_date]?.title ?? u.record_date} data set`, 'it is downloaded, on every run']
+      : u.source === 'bea_series_monthly' ? ["BEA's monthly file", `BEA's monthly file of ${u.record_date}`, "BEA's monthly file is read in full"] : ["BEA's file", `BEA's file of ${u.record_date}`, "BEA's file is read in full"]);
+  for (const u of unpublished) {
+    const one = u.series?.length === 1;
+    const versioned = SOURCES[u.source].versioned;
+    const [short, file, again] = fileOf(u);
+    lines.push(u.series && ['census_income', 'fhfa_hpi'].includes(u.source)
+      ? `  Not in ${SOURCES[u.source].title}: ${u.series.join(', ')}. Nothing of it is saved, and the Charts tab leaves its line out; it is looked for again on every run.`
+      : u.series
+      ? `  Not in ${short}: ${u.series.join(', ')}, of ${SOURCES[u.source].title}. ${file} has no line of ${one ? 'it' : 'them'}, so nothing of ${one ? 'it' : 'them'} is saved and the Charts tab leaves ${one ? 'its line' : 'their lines'} out; ${one ? 'it is' : 'they are'} looked for again whenever ${again}.`
+      : versioned === 'decade'
+        ? `  Not published: ${SOURCES[u.source].title}, ${u.record_date} to ${Number(u.record_date) + 9}. BLS answered with no month of it for those years, so nothing is saved for that decade; it is asked for again in a later run.`
+        : versioned === 'year'
+          ? `  Not published yet: ${SOURCES[u.source].title}, ${u.record_date}. Treasury has no day of it for that year, so nothing is saved for the year; it is asked for again in the next run.`
+          : `  Not published yet: ${SOURCES[u.source].title}, fiscal year ${u.record_date}.`);
+  }
+  // Files saved one per release, vintage, decade or year, and pinned files: only the newest is asked for (see fetch.mjs). Informational.
+  const earlier = { decade: 'earlier decades', year: 'earlier years' };
+  for (const [source, list] of bySource(kept)) lines.push(`  Kept as saved: ${plural(list.length, 'file')} of ${SOURCES[source].title} (${earlier[SOURCES[source].versioned] ?? 'earlier releases or a pinned edition'}; they are not asked for again).`);
   for (const n of newer) lines.push(`  Newer edition published: ${n.message}`);
   // A new BEA release: which fiscal years' GDP it changed, from the checks the build made of it (revision.gdp.<fy>).
   for (const c of changed.filter((c) => c.source === 'bea_nipa')) {
@@ -51,7 +74,9 @@ export function updateSummary(fetched, built, fresh) {
     const compared = built.validations.some((v) => v.check_id.startsWith('revision.gdp.') && v.status !== 'skipped');
     lines.push(moved.length ? `  GDP revised: BEA's release of ${c.record_date} changed fiscal year${moved.length === 1 ? '' : 's'} ${years} (largest change ${share(most) >= 0 ? '+' : ''}${(share(most) * 100).toFixed(2)}%, ${most.fiscal_year}).` : compared ? `  GDP: BEA's release of ${c.record_date} is saved. It changed no fiscal year whose four quarters the release before had.` : `  GDP: BEA's release of ${c.record_date} is saved, the first here, so there is no earlier release to compare it with.`);
   }
-  if (cpiChanged.length) lines.push(`  CPI-U months changed in FRED: ${cpiChanged.slice(0, 6).map((c) => `${c.month} (${c.was === '' ? 'empty' : c.was} when saved, ${c.now === '' ? 'empty' : c.now} now)`).join('; ')}${cpiChanged.length > 6 ? `; and ${cpiChanged.length - 6} more` : ''}. CPI-U is not revised as a rule, so look at FRED's series.`);
+  // A month of CPI-U that BLS now gives differently from the copy saved (see fetch.mjs): BLS does not revise CPI-U once
+  // published, and amounts in the dollars of one year are converted with it.
+  if (cpiChanged.length) lines.push(`  CPI-U months changed at BLS: ${cpiChanged.slice(0, 6).map((c) => `${c.month} (${c.was} when saved, ${c.now} now)`).join('; ')}${cpiChanged.length > 6 ? `; and ${cpiChanged.length - 6} more` : ''}. BLS does not revise CPI-U as a rule, and amounts in the dollars of one year are converted with it, so look at BLS's series.`);
 
   // Recipient lists USAspending fails to return: what a download in this run kept or left open, and what was asked for again.
   for (const f of retried.failed ?? []) {
@@ -80,8 +105,7 @@ export function updateSummary(fetched, built, fresh) {
     const years = span(list.map((p) => p.record_date));
     // A problem with no path is a source whose list of files could not be read: none of its files was refreshed.
     const howMany = list.every((p) => p.path) ? plural(list.length, 'file') : 'every file';
-    // Table 1 is a cross-check, and also where a finished year's totals "as last revised" come from.
-    const use = shown ? 'shown on the site' : source === 'mts_table_1' ? 'used to cross-check, and for the totals "as last revised"' : 'used only to cross-check';
+    const use = shown ? 'shown on the site' : 'used only to cross-check';
     lines.push(`  Could not be refreshed: ${SOURCES[source].title}${years ? `, ${years}` : ''} (${use}; ${howMany}). ${list[0].message}.`.replace(/\.\.$/, '.'));
     if (kept.length) lines.push(`    ${kept.length === list.length ? 'The' : `For ${kept.length}, the`} copy saved earlier is still used, so ${shown ? 'the site shows what it showed before' : 'its checks compare against the earlier copy'}.`);
     const which = span(lost.map((p) => p.record_date));
@@ -93,7 +117,7 @@ export function updateSummary(fetched, built, fresh) {
     const optional = Boolean(SOURCES[source].optional);
     // A source saved one file per release or vintage (see sources.mjs): each revises the one before and covers what it
     // covered, so a release or vintage newer than every saved one, and not saved, has the newest saved one standing in
-    // for it. (A decade of BLS months does not cover the next decade, and BLS is used only to cross-check.)
+    // for it. (A decade of BLS months does not cover the next decade.)
     const standIn = (p) => {
       if (!shown || !['release', 'vintage'].includes(SOURCES[source].versioned) || !p.record_date) return undefined;
       const keys = manifest.files.filter((f) => f.source === source).map((f) => f.record_date).sort();

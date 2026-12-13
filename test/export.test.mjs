@@ -58,6 +58,8 @@ test('the export holds exactly the files the index names, and each year the data
     // The further files index.json names, and the one the database has the data for.
     ...Object.values(index.files).filter(Boolean),
     ...years('budget_accounts').map((y) => `accounts/${y}.json`),
+    // Each part of each series the Charts catalog lists.
+    ...(index.files.charts ? read(index.files.charts).series.flatMap((s) => s.parts.map((p) => p.file)) : []),
   ].sort();
   assert.equal(index.files.trust_funds, exact("SELECT COUNT(*) AS n FROM figures WHERE kind = 'trust_fund'")[0].n > 0n ? 'trust-funds.json' : null);
   const series = (source) => exact('SELECT COUNT(*) AS n FROM series_values WHERE source_id = ?', source)[0].n > 0n;
@@ -201,7 +203,7 @@ test('a figure carries `restated` exactly when its check against the next Septem
 });
 
 test('index.json names each further file by its key, or null until it is written', { skip }, () => {
-  assert.deepEqual(Object.keys(index.files), ['trust_funds', 'debt_holders', 'interest_rates', 'perspective', 'history', 'request', 'projections']);
+  assert.deepEqual(Object.keys(index.files), ['trust_funds', 'debt_holders', 'interest_rates', 'perspective', 'history', 'request', 'projections', 'charts']);
   for (const [key, path] of Object.entries(index.files)) if (path !== null) assert.ok(readdirSync(DIR, { recursive: true }).map((p) => p.split('\\').join('/')).includes(path), `${key}: ${path} is not in data/export`);
 });
 
@@ -595,6 +597,293 @@ test('projections.json: every projected year of every pinned vintage is the data
     eq(`${where} projected`, t.projected_text, stored.find((r) => r.vintage === t.vintage && int(r.fiscal_year) === t.fiscal_year && r.variable === variable)?.value_text);
     eq(`${where} actual`, t.actual, dollars(exact('SELECT value_cents FROM figures WHERE fiscal_year = ? AND id = ?', t.fiscal_year, t.actual_from.figure_id)[0]?.value_cents));
   }
+  done(off);
+});
+
+// --- The Charts tab: charts/catalog.json and charts/series/ ---
+
+// Every build with a statement has series to chart (money in and out, from Treasury's statements), so the catalog is there.
+const catalog = !skip && index.files.charts ? read(index.files.charts) : null;
+// A series' file: its one part, or a daily series' parts read as one, each point's source index moved past the sources of
+// the parts before it (each part has its own), and its marks, restated figures and inputs to the point's place in the whole.
+const joined = new Map();
+const seriesFile = (s) => {
+  if (s.parts.length === 1) return read(s.parts[0].file);
+  if (joined.has(s.id)) return joined.get(s.id);
+  const out = { ...read(s.parts[0].file), periods: [], values: [], texts: [], refs: [], marks: {}, restated: {}, inputs: {}, sources: [], seams: [] };
+  for (const p of s.parts) {
+    const f = read(p.file), at = out.periods.length, base = out.sources.length;
+    out.periods.push(...f.periods);
+    out.values.push(...f.values);
+    out.texts.push(...f.texts);
+    out.refs.push(...f.refs.map((r) => r + base));
+    for (const [i, m] of Object.entries(f.marks)) out.marks[at + Number(i)] = m;
+    for (const [i, r] of Object.entries(f.restated)) out.restated[at + Number(i)] = { ...r, ref: r.ref + base };
+    for (const [i, x] of Object.entries(f.inputs)) out.inputs[at + Number(i)] = x;
+    out.sources.push(...f.sources);
+    out.seams.push(...f.seams);
+  }
+  return joined.set(s.id, out).get(s.id);
+};
+const fyOf = (date) => Number(date.slice(0, 4)) + (Number(date.slice(5, 7)) >= 10 ? 1 : 0);
+// A text as published, in its unit (`scale` dollars, or of persons; 1 for percent and an index), times `sign`, as the number
+// the export should carry: worked on the digits, to the cent for money.
+const asPublished = (text, scale, sign, money) => {
+  const plain = text.replace(/,/g, '');
+  const [, neg, whole, frac = ''] = /^(-?)(\d+)(?:\.(\d+))?$/.exec(plain);
+  const zeros = Math.round(Math.log10(scale));
+  if (!money) return sign * Number(`${neg}${whole}${frac.padEnd(zeros, '0').slice(0, zeros)}.${frac.slice(zeros) || '0'}`);
+  const digits = frac.padEnd(zeros + 2, '0');
+  const c = BigInt(whole + digits.slice(0, zeros + 2)) * (neg ? -1n : 1n) * BigInt(sign);
+  return dollars(c);
+};
+
+test('charts: the catalog names the files there are, each series keeps the schema\'s rules, and no address or code it may not', { skip }, () => {
+  assert.equal(index.files.charts, 'charts/catalog.json');
+  const { off, eq } = differences();
+  eq('data_changed_at', catalog.data_changed_at, index.data_changed_at);
+  eq('schema', catalog.schema, 1);
+  const ids = catalog.series.map((s) => s.id);
+  eq('ids unique', new Set(ids).size, ids.length);
+  const AXIS = /^((usd|usd_chained_2017|housing_units):(flow:(fiscal_year|year|quarter|month|week|day)(:saar|:sa)?|stock(:sa)?)|usd:average|percent:[a-z0-9_]+|percentage_points:[a-z0-9_]+|index:\d{4}(-\d{4}|-\d{2})?=100(:sa)?|persons(:sa)?|usd_per_hour)$/;
+  const FORM = { fy: /^FY\d{4}$/, year: /^\d{4}$/, quarter: /^\d{4}-Q[1-4]$/, month: /^\d{4}-(0[1-9]|1[0-2])$/, date: /^\d{4}-\d\d-\d\d$/ };
+  for (const s of catalog.series) {
+    const f = seriesFile(s), at = `charts ${s.id}`;
+    eq(`${at} file id`, f.id, s.id);
+    const c = catalog.categories.find((x) => x.key === s.category);
+    eq(`${at} category and group resolve`, Boolean(c && (s.group === null || c.groups.some((g) => g.key === s.group))), true);
+    eq(`${at} axis form`, AXIS.test(s.axis), true);
+    eq(`${at} converts only OpenGov's fiscal-year dollars`, s.converts.length === 0 || (s.origin === 'opengov' && s.unit.key === 'usd' && s.frequency === 'fiscal_year'), true);
+    eq(`${at} publisher, measure and what`, Boolean(s.publisher && s.measure && s.info.what), true);
+    eq(`${at} a source with a request`, f.sources.some((x) => x.request?.url), true);
+    // first, last, count and latest are the file's.
+    const last = f.periods.length - 1;
+    eq(`${at} first, last, count`, [s.first, s.last, s.count], [f.periods[0], f.periods[last], f.periods.length]);
+    eq(`${at} latest`, s.latest, { period: f.periods[last], text: f.texts[last], value: f.values[last], mark: f.marks[last] ?? null });
+    eq(`${at} periods of the format, strictly increasing`, f.periods.every((p, i) => FORM[f.period_format].test(p) && (i === 0 || p > f.periods[i - 1])), true);
+    eq(`${at} crosses_zero`, s.crosses_zero, f.values.some((v) => v !== null && v <= 0));
+    // The unit the texts are published in: the one every source of the series gives, or none where they differ (OMB's
+    // millions beside Treasury's dollars), so that "text × scale" is never claimed of a text it is not true of.
+    const units = [...new Set(s.parts.flatMap((p) => read(p.file).sources).map((x) => JSON.stringify([x.published_as, x.scale])))];
+    eq(`${at} unit as published`, [s.unit.published_as, s.unit.scale], units.length === 1 ? JSON.parse(units[0]) : [null, null]);
+    // Every source index is valid: each point's, each restated figure's, and the year in progress's.
+    const valid = (r) => Number.isInteger(r) && r >= 0 && r < f.sources.length;
+    eq(`${at} refs`, [f.refs.length, f.refs.every(valid), Object.values(f.restated).every((r) => valid(r.ref)), s.in_progress === null || valid(s.in_progress.ref)], [f.periods.length, true, true, true]);
+    eq(`${at} fiscal_years`, s.converts.length ? f.fiscal_years?.length : f.fiscal_years, s.converts.length ? f.periods.length : undefined);
+    // A point with no value is a gap the publisher left, inside the series, and says so.
+    f.values.forEach((v, i) => { if (v === null) eq(`${at} ${f.periods[i]} gap`, [f.marks[i], i > 0 && i < last], ['never_published', true]); });
+    // One file, charts/series/<id>.json; a daily series one per decade, charts/series/<id>/<decade>.json, each holding the days
+    // of its decade only, from and to as its file has them, and every index into its own sources.
+    const decades = s.parts.map((p) => /^charts\/series\/[^/]+\/(\d{3}0)\.json$/.exec(p.file)?.[1] ?? null);
+    eq(`${at} parts`, s.frequency === 'day' ? decades.every(Boolean) && decades.every((d, k) => k === 0 || d > decades[k - 1]) : s.parts.map((p) => p.file), s.frequency === 'day' ? true : [`charts/series/${s.id}.json`]);
+    s.parts.forEach((p, k) => {
+      const part = read(p.file);
+      eq(`${at} part ${p.file}`, [part.id, p.from, p.to, part.refs.every((r) => Number.isInteger(r) && r >= 0 && r < part.sources.length), decades[k] === null || part.periods.every((x) => x.slice(0, 3) === decades[k].slice(0, 3))], [s.id, part.periods[0], part.periods.at(-1), true, true]);
+    });
+  }
+  // Every preset's series are listed, and no more than four.
+  for (const p of catalog.presets) eq(`preset ${p.id}`, p.series.every((id) => ids.includes(id)) && p.series.length >= 1 && p.series.length <= 4, true);
+  // Every BLS series with a month saved is listed, as BLS's, under its own code; with them, the presets that need them.
+  const blsCodes = exact("SELECT DISTINCT series FROM series_values WHERE source_id IN ('bls_cpi', 'bls_series') AND value_text IS NOT NULL").map((r) => r.series).sort();
+  eq('BLS series listed', catalog.series.filter((s) => s.publisher_short === 'BLS').map((s) => s.code).sort(), blsCodes);
+  for (const [preset, need] of [['inflation', ['CUSR0000SA0', 'CUSR0000SA0L1E']], ['jobs-deficit', ['LNS14000000']]]) eq(`preset ${preset}`, catalog.presets.some((p) => p.id === preset), need.every((c) => blsCodes.includes(c)));
+  // Every BEA chart series the newest saved release of bea_series has is listed, as BEA's, under its own code, read from it.
+  const beaFile = exact("SELECT MAX(file) AS f FROM series_values WHERE source_id = 'bea_series'")[0]?.f ?? null;
+  const beaCodes = exact("SELECT DISTINCT series FROM series_values WHERE source_id = 'bea_series' AND file = ?", beaFile).map((r) => r.series).sort();
+  const fromBea = catalog.series.filter((s) => seriesFile(s).sources.some((x) => x.source === 'bea_series'));
+  eq('BEA chart series listed', fromBea.map((s) => s.code).sort(), beaCodes);
+  eq('BEA chart series read from the newest release', [...new Set(fromBea.flatMap((s) => seriesFile(s).sources.map((x) => x.raw_path)))], beaFile ? [`data/raw/bea_series/${beaFile}.json`] : []);
+  eq('BEA chart series are BEA\'s', fromBea.every((s) => s.publisher_short === 'BEA' && s.origin === 'publisher'), true);
+  // Every maturity of Treasury's yield curves with a day saved is listed, as Treasury's, under its column; and with the
+  // 10-year yield, each spread whose two yields are listed, and the preset that needs it. Every saved row is in series_values.
+  const tenors = exact("SELECT DISTINCT source_id, series FROM series_values WHERE source_id IN ('ust_yields', 'ust_real_yields') AND value_text IS NOT NULL").map((r) => `${r.source_id} ${r.series}`).sort();
+  const yields = catalog.series.filter((s) => s.category === 'market' && s.origin === 'publisher');
+  eq('yields listed', yields.map((s) => `${seriesFile(s).sources[0].source} ${s.code}`).sort(), tenors);
+  eq('yields are Treasury\'s, daily, in decade parts', yields.every((s) => s.publisher_short === 'Treasury' && s.frequency === 'day' && s.parts.every((p) => p.file.startsWith(`charts/series/${s.id}/`))), true);
+  for (const [spread, need] of [['spread_10y_2y', ['ust_yields 10 Yr', 'ust_yields 2 Yr']], ['breakeven_10y', ['ust_yields 10 Yr', 'ust_real_yields 10 YR']]]) eq(`${spread} listed`, ids.includes(spread), need.every((t) => tenors.includes(t)));
+  eq('preset borrowing-cost', catalog.presets.some((p) => p.id === 'borrowing-cost'), ids.includes('rates.marketable') && ids.includes('yield_10y'));
+  for (const source of ['ust_yields', 'ust_real_yields']) eq(`${source} rows stored`, exact('SELECT COUNT(*) AS n FROM series_values WHERE source_id = ?', source)[0].n, exact('SELECT COUNT(*) AS n FROM raw_rows WHERE source_id = ?', source)[0].n);
+  // Every monthly series of BEA's newest saved release is listed, as BEA's, read from it.
+  const monthlyFile = exact("SELECT MAX(file) AS f FROM series_values WHERE source_id = 'bea_series_monthly'")[0]?.f ?? null;
+  const monthlyCodes = exact("SELECT DISTINCT series FROM series_values WHERE source_id = 'bea_series_monthly' AND file = ?", monthlyFile).map((r) => r.series).sort();
+  const fromMonthly = catalog.series.filter((s) => seriesFile(s).sources.some((x) => x.source === 'bea_series_monthly'));
+  eq('BEA monthly series listed', [fromMonthly.map((s) => s.code).sort(), fromMonthly.every((s) => s.publisher_short === 'BEA' && s.frequency === 'month')], [monthlyCodes, true]);
+  // Every series of the Board with a value saved is listed, as the Board's, under its name and release, except H.15's Treasury
+  // yields, which are kept only to cross-check Treasury's yield curve.
+  const H15_CHECK_ONLY = ['RIFLGFCM03_N.B', 'RIFLGFCY02_N.B', 'RIFLGFCY10_N.B'];
+  // (A saved file of the Board is its release's, "H15", or for a daily series the release's of one year, "H15/2026".)
+  const fedCodes = [...new Set(exact("SELECT DISTINCT file, series FROM series_values WHERE source_id = 'fed_ddp' AND value_text IS NOT NULL").map((r) => `${r.file.split('/')[0]} ${r.series}`))].filter((c) => !H15_CHECK_ONLY.some((x) => c === `H15 ${x}`)).sort();
+  const fromFed = catalog.series.filter((s) => s.publisher_short === 'Fed Board');
+  eq('Board series listed', fromFed.map((s) => `${seriesFile(s).sources[0].table} ${s.code}`).sort(), fedCodes);
+  eq('Board series are the Board\'s, from its release pages', fromFed.every((s) => s.origin === 'publisher' && seriesFile(s).sources.every((x) => x.source === 'fed_ddp' && new URL(x.request.url).host === 'www.federalreserve.gov')), true);
+  // Treasury's cash is listed when a day of it is saved, daily, in decade parts.
+  const cash = catalog.series.find((s) => s.id === 'treasury_cash');
+  eq('Treasury cash listed', [Boolean(cash), cash ? cash.frequency === 'day' && cash.parts.every((p) => p.file.startsWith('charts/series/treasury_cash/')) : true], [exact("SELECT COUNT(*) AS n FROM series_values WHERE source_id = 'dts_cash'")[0].n > 0, true]);
+  // Every series of the Census Bureau's data sets with a value saved is listed, as the Census Bureau's, under its release and series,
+  // each read from its release's data set; median household income when Table H-5 is saved; FHFA's index when its master file is.
+  const censusCodes = exact("SELECT DISTINCT file, series FROM series_values WHERE source_id = 'census_indicators' AND value_text IS NOT NULL").map((r) => `${r.file}/${r.series}`).sort();
+  const fromCensus = catalog.series.filter((s) => seriesFile(s).sources.some((x) => x.source === 'census_indicators'));
+  eq('Census series listed', fromCensus.map((s) => s.code).sort(), censusCodes);
+  eq('Census series are the Census Bureau\'s, from its data sets', fromCensus.every((s) => s.origin === 'publisher' && s.publisher_short === 'Census' && seriesFile(s).sources.every((x) => x.source === 'census_indicators' && new URL(x.request.url).host === 'www.census.gov' && x.raw_path === `data/raw/census_indicators/${x.table}.json` && s.code.startsWith(`${x.table}/`))), true);
+  eq('median income listed', [ids.includes('median_income'), catalog.series.find((s) => s.id === 'median_income')?.publisher_short ?? 'Census'], [exact("SELECT COUNT(*) AS n FROM series_values WHERE source_id = 'census_income'")[0].n > 0, 'Census']);
+  eq('house prices listed', [ids.includes('house_prices'), catalog.series.find((s) => s.id === 'house_prices')?.publisher_short ?? 'FHFA'], [exact("SELECT COUNT(*) AS n FROM series_values WHERE source_id = 'fhfa_hpi' AND value_text IS NOT NULL")[0].n > 0, 'FHFA']);
+  eq('presets[0]', catalog.presets[0]?.id, 'debt-gdp');
+  // No FRED address, and none of the codes never used, anywhere under charts/.
+  const all = JSON.stringify([catalog, ...catalog.series.map(seriesFile)]);
+  const BLOCKED = ['A091RC', 'W006RC', 'FYFSGDA188S', 'GFDEGDQ188S', 'FDHBFRBN', 'GDPPOT', 'USREC', 'T10Y2Y'];
+  eq('no BLOCKED code or FRED address', [all.includes('fred.stlouisfed.org'), BLOCKED.filter((b) => new RegExp(`\\b${b}\\b`).test(all))], [false, []]);
+  done(off);
+});
+
+test('charts: every point is the value the rest of the export or the saved Table 1 gives, and each text as published gives its value', { skip }, () => {
+  assert.ok(catalog, 'index.json names no Charts catalog');
+  const { off, eq } = differences();
+  const files = new Map();
+  const load = (p) => files.get(p) ?? files.set(p, read(p)).get(p);
+  const history = index.files.history ? read(index.files.history) : null;
+  const holders = index.files.debt_holders ? read(index.files.debt_holders) : null;
+  const rates = index.files.interest_rates ? read(index.files.interest_rates) : null;
+  const trust = index.files.trust_funds ? read(index.files.trust_funds) : null;
+  const perspective = index.files.perspective ? read(index.files.perspective) : null;
+  const debt = read('debt.json');
+  const table1 = new Map(exact("SELECT record_date, line, data FROM raw_rows WHERE source_id = 'mts_table_1'").map((r) => [`${r.record_date}|${r.line}`, JSON.parse(r.data)]));
+  const values = (source) => new Map(exact('SELECT file, series, period, value_text FROM series_values WHERE source_id = ?', source).map((r) => [`${r.file}|${r.series}|${r.period}`, r.value_text]));
+  const bea = values('bea_nipa'), beaSeries = values('bea_series'), census = values('census_population'), blsCpi = values('bls_cpi'), blsSeries = values('bls_series');
+  const beaMonthly = values('bea_series_monthly'), fed = values('fed_ddp'), dts = values('dts_cash');
+  const indicators = values('census_indicators'), income = values('census_income'), hpi = values('fhfa_hpi');
+  // Table H-5's rows as saved, by worksheet row. A period key as the Census Bureau's data sets name the period. Written out here.
+  const incomeRows = new Map(exact("SELECT data FROM raw_rows WHERE source_id = 'census_income'").map((r) => JSON.parse(r.data)).map((row) => [row.row, row]));
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const censusName = (p) => (/-Q\d$/.test(p) ? `Q${p.slice(-1)}-${p.slice(0, 4)}` : `${MON[Number(p.slice(5, 7)) - 1]}-${p.slice(0, 4)}`);
+  // Treasury's yields as saved, by curve: the year's file, the column and the day. Each yield series by id: its curve and column.
+  const ust = { ust_yields: values('ust_yields'), ust_real_yields: values('ust_real_yields') };
+  const yieldOf = new Map(catalog.series.filter((s) => s.category === 'market' && s.origin === 'publisher').map((s) => [s.id, { source: seriesFile(s).sources[0].source, code: s.code }]));
+  const published = (id, day) => ust[yieldOf.get(id)?.source]?.get(`${day.slice(0, 4)}|${yieldOf.get(id).code}|${day}`);
+  // One published number minus another, worked on the digits. Written out here, not imported from the code under test.
+  const minus = (a, b) => {
+    const places = Math.max(...[a, b].map((t) => (t.split('.')[1] ?? '').length));
+    const n = (t) => { const [w, f = ''] = t.split('.'); return BigInt(w + f.padEnd(places, '0')); };
+    return Number(n(a) - n(b)) / 10 ** places;
+  };
+  // BLS's saved months, by saved file, series and month: CPI-U's rows carry no series of their own.
+  const blsRows = new Map(exact("SELECT source_id, record_date, data FROM raw_rows WHERE source_id IN ('bls_cpi', 'bls_series')").map((r) => {
+    const row = JSON.parse(r.data);
+    return [`data/raw/${r.source_id}/${r.record_date}.json|${row.series ?? 'CUUR0000SA0'}|${row.year}-${row.period.slice(1)}`, row];
+  }));
+  // The order of the Census files, newest last: the three pinned files, then each vintage. Written out here.
+  const vintage = (key) => (key === '1900-1999' ? 1900 : key === '2000-2010' ? 2010.5 : Number(key.slice(1)));
+  const cellAt = (fy, key) => key.split('/').reduce((o, k) => o?.[k], history?.years.find((y) => y.fiscal_year === fy)?.omb);
+  const inProgress = index.fiscal_years.find((y) => !y.complete) ?? null;
+  let points = 0, restated = 0;
+  for (const s of catalog.series) {
+    const f = seriesFile(s), at = (i) => `charts ${s.id} ${f.periods[i]}`;
+    const owner = s.id.split('.').slice(1).join('.');
+    f.periods.forEach((period, i) => {
+      const v = f.values[i], text = f.texts[i], src = f.sources[f.refs[i]];
+      if (v === null) return;
+      points++;
+      // The text as published gives the value, in the source's unit and with the series' sign.
+      if (text !== null) eq(`${at(i)} text gives value`, asPublished(text, src.scale, s.sign, s.unit.key === 'usd'), v);
+      // A fiscal-year flow has no point for a year that is not over.
+      if (s.kind === 'flow' && s.frequency === 'fiscal_year') eq(`${at(i)} finished`, index.fiscal_years.find((y) => y.fiscal_year === Number(period.slice(2)))?.complete ?? true, true);
+      if (s.converts.length && f.period_format === 'fy') eq(`${at(i)} fiscal year`, f.fiscal_years[i], Number(period.slice(2)));
+      if (src.figure) {
+        const fig = load(src.figure.file).figures[src.figure.id];
+        eq(`${at(i)} figure`, [v, text, src.date], [fig.value, fig.rows.length === 1 ? fig.rows[0][2] : null, fig.date]);
+        if (f.period_format === 'date') eq(`${at(i)} dated`, period, fig.date);
+      } else if (src.cell) {
+        const c = cellAt(src.cell.fiscal_year, src.cell.key);
+        eq(`${at(i)} OMB cell`, [v, text, src.row], [c?.value, c?.text, c?.row]);
+      } else if (src.source === 'debt_outstanding') {
+        const d = debt.find((x) => x.date === period);
+        eq(`${at(i)} debt.json`, [v, text, f.fiscal_years?.[i]], [d?.value, d?.rows[0][2], d?.fiscal_year]);
+      } else if (src.source === 'mts_table_1') {
+        eq(`${at(i)} saved Table 1 text`, text, table1.get(`${src.date}|${src.line}`)?.[src.column]);
+      } else if (src.source === 'ofs2_ownership' && s.id === 'fed_holdings') {
+        const fed = holders.fed.find((x) => x.end_of_month === period);
+        eq(`${at(i)} debt-holders.json fed`, [v, f.inputs[i].map((x) => x[2])], [fed?.value, fed?.made_of.map((m) => m.text)]);
+      } else if (src.source === 'ofs2_ownership') {
+        eq(`${at(i)} debt-holders.json`, text, holders.quarters.find((q) => q.end_of_month === period)?.text[owner]);
+      } else if (src.source === 'avg_interest_rates') {
+        eq(`${at(i)} interest-rates.json`, text, rates.months.find((m) => m.record_date === period)?.text[owner]);
+      } else if (src.source === 'bea_nipa' && s.id === 'gdp') {
+        const y = perspective.years.find((x) => x.fiscal_year === Number(period.slice(2)));
+        eq(`${at(i)} perspective.json gdp`, [v, f.inputs[i].map(([id, q, t]) => [id, q.replace('-', ''), t])], [y?.gdp, (y?.gdp_quarters ?? []).map(([q, t]) => ['gdp.quarterly', q, t])]);
+      } else if (src.source === 'bea_nipa') {
+        eq(`${at(i)} saved BEA release`, text, bea.get(`${src.date}|A191RC|${period.replace('-', '')}`));
+      } else if (src.source === 'bea_series') {
+        // The quarter as the release of the chart series it names has it, under the series' own code.
+        eq(`${at(i)} saved BEA chart series`, [text, src.code], [beaSeries.get(`${src.date}|${s.code}|${period.replace('-', '')}`), s.code]);
+      } else if (src.source === 'omb_historical_tables') {
+        const y = perspective.years.find((x) => x.fiscal_year === Number(period.slice(2)));
+        eq(`${at(i)} perspective.json gdp_cell`, [v, text], [y?.gdp_cell?.value, y?.gdp_cell?.text]);
+      } else if (src.source === 'bls_cpi' || src.source === 'bls_series') {
+        // The month as the saved decade has it: its text, a preliminary one marked, and a request for only its series and year.
+        const row = blsRows.get(`${src.raw_path}|${src.code}|${period}`);
+        eq(`${at(i)} saved BLS month`, [text, f.marks[i] ?? null, src.request.body], [row?.value, row?.footnotes.some((x) => x.code === 'P') ? 'preliminary' : null, { seriesid: [s.code], startyear: period.slice(0, 4), endyear: period.slice(0, 4) }]);
+        eq(`${at(i)} series_values`, text, (src.source === 'bls_cpi' ? blsCpi : blsSeries).get(`${src.raw_path.split('/').at(-1).slice(0, -5)}|${src.code}|${period}`));
+      } else if (src.source === 'census_population') {
+        // The newest file that has the year, as the database stores it.
+        const newest = [...census.keys()].filter((k) => k.endsWith(`|US|${period}`)).map((k) => k.split('|')[0]).sort((a, b) => vintage(b) - vintage(a))[0];
+        eq(`${at(i)} saved Census file`, [src.code, text], [newest, census.get(`${newest}|US|${period}`)]);
+      } else if ((src.source === 'ust_yields' || src.source === 'ust_real_yields') && s.origin === 'calculated') {
+        // A spread: on a day both its yields are published, the first's text minus the second's, each input that day's text
+        // as saved, and each yield's own source among the series' sources.
+        const [[a, pa, ta], [b, pb, tb]] = f.inputs[i];
+        eq(`${at(i)} spread inputs`, [[a, b], pa, pb, ta, tb, v], [s.calc.from, period, period, published(a, period), published(b, period), minus(ta, tb)]);
+        eq(`${at(i)} spread sources`, [a, b].map((id) => f.sources.some((x) => x.source === yieldOf.get(id).source && x.column === yieldOf.get(id).code && x.raw_path === `data/raw/${x.source}/${period.slice(0, 4)}.json`)), [true, true]);
+      } else if (src.source === 'ust_yields' || src.source === 'ust_real_yields') {
+        // A yield: the day as its curve's file for the year has it, under its column, with a request for that file.
+        eq(`${at(i)} saved yield`, [text, src.column, src.raw_path, new URL(src.request.url).searchParams.get('field_tdr_date_value')], [ust[src.source].get(`${period.slice(0, 4)}|${s.code}|${period}`), s.code, `data/raw/${src.source}/${period.slice(0, 4)}.json`, period.slice(0, 4)]);
+      } else if (src.source === 'bea_series_monthly') {
+        // The month as the release of the monthly series it names has it, under the series' own code.
+        eq(`${at(i)} saved BEA monthly series`, [text, src.code, src.raw_path], [beaMonthly.get(`${src.date}|${s.code}|${period.replace('-', 'M')}`), s.code, `data/raw/bea_series_monthly/${src.date}.json`]);
+      } else if (src.source === 'fed_ddp') {
+        // The value as the saved file of its release has it, under the series' name, on the day the Board dates it (the last day
+        // of the month or quarter, for a series keyed by one), with a request for the release's own zip. The file is the release's
+        // own, or for a daily series the release's file of the day's year.
+        const day = f.period_format === 'month' ? new Date(Date.UTC(Number(period.slice(0, 4)), Number(period.slice(5, 7)), 0)).toISOString().slice(0, 10)
+          : f.period_format === 'quarter' ? new Date(Date.UTC(Number(period.slice(0, 4)), Number(period.slice(-1)) * 3, 0)).toISOString().slice(0, 10) : period;
+        const key = s.frequency === 'day' ? `${src.table}/${day.slice(0, 4)}` : src.table;
+        eq(`${at(i)} saved Board release`, [text, src.raw_path, src.code.split('/').at(-1), new URL(src.request.url).host], [fed.get(`${key}|${s.code}|${day}`), `data/raw/fed_ddp/${key}.json`, s.code, 'www.federalreserve.gov']);
+      } else if (src.source === 'dts_cash') {
+        // The day's closing balance as the saved year has it, under the name Table I gave the account that day; a request for that
+        // name's closing balances in the year.
+        eq(`${at(i)} saved Daily Treasury Statement`, [text, src.raw_path, src.request.url.includes(`record_date:gte:${period.slice(0, 4)}-01-01`)], [dts.get(`${period.slice(0, 4)}|${src.code}|${period}`), `data/raw/dts_cash/${period.slice(0, 4)}.json`, true]);
+      } else if (src.source === 'census_indicators') {
+        // The period as the saved data set of its release has it, under the series' category, data type, place and adjustment.
+        eq(`${at(i)} saved Census data set`, [text, src.raw_path, src.code], [indicators.get(`${src.table}|${s.code.slice(src.table.length + 1)}|${censusName(period)}`), `data/raw/census_indicators/${src.table}.json`, s.code]);
+      } else if (src.source === 'census_income') {
+        // The year's first row in Table H-5, the worksheet row the point names, its median income in current dollars.
+        const row = incomeRows.get(src.row);
+        eq(`${at(i)} saved Table H-5`, [text, period, row?.estimate, income.get(`null|median_current_dollars|${row?.label}`)], [row?.median, row?.year, 1, text]);
+      } else if (src.source === 'fhfa_hpi') {
+        eq(`${at(i)} saved FHFA index`, [text, src.column], [hpi.get(`null|index_sa|${period}`), 'index_sa']);
+      } else eq(`${at(i)} has an origin the test knows`, src.source, null);
+    });
+    // A restated month: the later statement's own row, different from the month's text, with the series' sign.
+    for (const [i, r] of Object.entries(f.restated)) {
+      restated++;
+      const later = f.sources[r.ref];
+      eq(`${at(i)} restated`, [r.text, r.text !== f.texts[i], later.date > f.sources[f.refs[i]].date, r.value], [table1.get(`${later.date}|${later.line}`)?.[later.column], true, true, asPublished(r.text, 1, s.sign, true)]);
+    }
+    // The year in progress is never a point; its amount is the figure the year's file gives.
+    if (s.in_progress) {
+      const src = f.sources[s.in_progress.ref], fig = load(src.figure.file).figures[src.figure.id];
+      eq(`charts ${s.id} in_progress`, [s.in_progress.fiscal_year, s.in_progress.value, s.in_progress.months, f.periods.includes(`FY${s.in_progress.fiscal_year}`)], [inProgress?.fiscal_year, fig.value, inProgress?.months, false]);
+    } else if (s.kind === 'flow' && s.frequency === 'fiscal_year' && s.origin === 'opengov' && inProgress) {
+      eq(`charts ${s.id} in_progress`, load(inProgress.file).figures[s.id === 'receipts' ? 'receipts.total' : s.id === 'outlays' ? 'outlays.total' : s.id === 'net_interest' ? 'function.net_interest' : s.id], undefined);
+    }
+  }
+  // Each spread has a point on every day both its yields are published, and on no other.
+  for (const s of catalog.series.filter((x) => x.category === 'market' && x.origin === 'calculated')) {
+    const [a, b] = s.calc.from, { source, code } = yieldOf.get(a);
+    const days = [...ust[source]].filter(([k, t]) => k.split('|')[1] === code && t !== null).map(([k]) => k.split('|')[2]).filter((d) => published(b, d) != null).sort();
+    eq(`charts ${s.id} days`, seriesFile(s).periods, days);
+  }
+  assert.ok(points > 5000, `only ${points} points were compared`);
+  // Treasury restates a few months every year; the saved statements print some months differently.
+  assert.ok(catalog.series.every((s) => s.group !== 'monthly') || restated > 0, 'no month is restated');
   done(off);
 });
 

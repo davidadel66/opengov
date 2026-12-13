@@ -20249,11 +20249,150 @@
    "recipients_kept": 0
   },
   {
-   "level": "recipient_unavailable",
+   "level": "recipient",
    "budget_function": "050",
    "federal_account": "6018",
    "object_class": "20",
-   "name": "USAspending.gov did not return this list"
+   "id": "9c708c7c-f339-5fc8-0455-a5aaea1d2da5",
+   "name": "ATLANTIC DIVING SUPPLY, INC.",
+   "amount": 1099056787.78
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "edc402f7-abac-eafe-2aae-3fdcd8d1bb8a",
+   "name": "AMERISOURCEBERGEN DRUG CORP",
+   "amount": 352167179.19
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "411abe8c-ec15-5434-5e42-8e684d5992fc",
+   "name": "ATLAS AIR, INC.",
+   "amount": 262973313.79
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "f8e288fa-e6a8-42b4-e73a-e272d5468c22",
+   "name": "AIR TRANSPORT INTERNATIONAL INC",
+   "amount": 253239854.1
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "b60fab9a-d60a-1c33-1470-2729b041737f",
+   "name": "W S DARLEY & CO",
+   "amount": 200944116.54
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "f1addd3f-8f09-bd87-cec8-f143401629ba",
+   "name": "NOBLE SUPPLY & LOGISTICS, LLC",
+   "amount": 199744535.19
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "038feb1d-f65f-cb60-0833-9e70db12d7b7",
+   "name": "SUPPLYCORE LLC",
+   "amount": 142881916.22
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "9bca02d6-dc64-52ba-4d3e-bc5b38b1f6a5",
+   "name": "CATERPILLAR INC",
+   "amount": 118799454.77
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "13d35825-45c8-f53d-38a9-3f0817b916d2",
+   "name": "OMNI AIR INTERNATIONAL, LLC",
+   "amount": 107067864.46
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "241d908a-e5e9-f275-b625-6b1f76859002",
+   "name": "THE BOEING COMPANY",
+   "amount": 95895352.83
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "bf9cd280-b7a0-642a-5795-f5156204f71a",
+   "name": "ASRC FEDERAL FACILITIES LOGISTICS, LLC",
+   "amount": 95339282.97
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "132f5878-a9b2-eeda-115a-041797eaf981",
+   "name": "IRON BOW TECHNOLOGIES, LLC",
+   "amount": 94217724.75
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "45735626-9598-1536-348c-b28c97aafd5b",
+   "name": "INTERNATIONAL AUTO LOGISTICS, LLC",
+   "amount": 80680968
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "76785673-9dde-a9ab-fc8b-4d2abb5c8a49",
+   "name": "WESTERN GLOBAL AIRLINES INC",
+   "amount": 75867361.26
+  },
+  {
+   "level": "recipient",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "id": "a76066ea-2b38-7251-6fd8-dab62b297127",
+   "name": "INMARSAT GOVERNMENT, INC.",
+   "amount": 65389264.63
+  },
+  {
+   "level": "recipient_summary",
+   "budget_function": "050",
+   "federal_account": "6018",
+   "object_class": "20",
+   "name": "All recipients",
+   "amount": 6479467768.76,
+   "recipient_count": 6798,
+   "recipients_kept": 15,
+   "downloaded_at": "2026-12-12T21:02:09.339Z"
   },
   {
    "level": "recipient_summary",

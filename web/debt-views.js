@@ -5,11 +5,13 @@
 //
 // Every amount the section prints opens a pop-up: `sheet` is what openSheet is handed. An amount in a sentence is
 // { text, sheet }, and a sentence is a list of words and amounts. A block is headed by the published amount its parts
-// break down (`head`); where the parts do not add up to it, the block's note says by how much, in dollars. Each block
-// names the day or the months it is for (`when`).
+// break down (`head`), and names the day or the months it is for (`when`). What a block says beside its numbers is its
+// `note`: its `background` (behind the ⓘ at its heading), then the note of each of its `tags` (web/info.js), each
+// sentence once. Where the parts do not add up to the heading, or two days or two measures meet, a tag says so in view,
+// in dollars; its note gives the amounts exactly.
 
 import { money, exact, versus, day, month } from './lib.js';
-import { C, link, saved, calcSrc, sourceOf, BRIDGE, BRIDGE_END, hasBridge } from './views.js';
+import { C, link, saved, calcSrc, sourceOf, BRIDGE, BRIDGE_END, hasBridge, tagOf } from './views.js';
 import { steps } from './chart-draw.js';
 import { sinceModel } from './history-views.js';
 
@@ -25,6 +27,16 @@ function against(a, b) {
 }
 const say = (sheet, text = money(sheet.value)) => ({ text, sheet });
 const rose = (v) => (v < 0 ? 'fell' : 'rose');
+/** An amount with its sign, as a change: "+$2.15T", "−$40.0B". */
+const signed = (v, show = money) => `${v < 0 ? '−' : '+'}${show(Math.abs(v))}`;
+/** A difference in a tag's words: short from a million up; below that as its note gives it (`full`: to the cent where the note is). */
+const brief = (d, full) => (Math.abs(d) >= 1e6 ? money(Math.abs(d)) : full);
+/** A day in a tag's words: "Sep 30". */
+const monD = (iso) => day(iso, true).replace(/, \d{4}$/, '');
+/** A block's note: its background, then each tag's note. */
+const noteOf = (background, tags) => [background, ...tags.map((t) => t.body.join(''))].filter(Boolean).join(' ') || null;
+/** What the steps of a year are for: "FY2026", or in a year in progress how far its statement runs. */
+const fyWhen = (year) => (year.complete ? `FY${year.fiscal_year}` : `FY${year.fiscal_year} so far, through ${month(year.record_date, true)}`);
 /** A published Treasury figure's pop-up, compared with `prior` where the figure has one. */
 const figureSheet = (year, f, { label = f.label, color = C.gray, period = null } = {}) => ({ label, color, value: f.value, ch: period ? versus(f.value, f.prior, period) : null, desc: f.desc, src: sourceOf(year, f) });
 const yearEnd = (year) => `the end of fiscal year ${year.fiscal_year - 1}`;
@@ -32,29 +44,25 @@ const yearEnd = (year) => `the end of fiscal year ${year.fiscal_year - 1}`;
 /** Whether the year has what the section needs at the least: total debt and its two parts. */
 export const hasDebt = (year) => ['debt.total', 'debt.public', 'debt.intragov'].every((id) => year.figures?.[id]);
 
-// ---- The lead and who is owed ------------------------------------------------------------------------
+// ---- Who is owed ---------------------------------------------------------------------------------------------
 
-/** The sentence at the top of the section: total debt, and the two parts, each a published figure. */
-export function debtLead(year) {
-  if (!hasDebt(year)) return null;
-  const F = year.figures, total = F['debt.total'], pub = F['debt.public'], intra = F['debt.intragov'];
-  const when = year.complete ? `At the end of fiscal year ${year.fiscal_year}` : `On ${day(total.date)}`;
-  return [`${when} the government owed `, say(figureSheet(year, total, { label: 'Total debt', period: yearEnd(year) })), ': ', say(figureSheet(year, pub, { color: C.blue, period: yearEnd(year) })), ' to lenders outside the government and ', say(figureSheet(year, intra, { color: C.teal, period: yearEnd(year) })), ' to its own accounts.'];
-}
-
-/** Total debt split in two: owed outside the government, and owed to its own accounts. */
+/**
+ * Total debt split in two, the section's lead: owed outside the government, and owed to its own accounts, under total
+ * debt. A tag gives the gap where the two parts miss total debt, and both days where Debt to the Penny's parts are for a
+ * day before total debt's (a year-end on a weekend).
+ */
 export function owedView(year) {
   if (!hasDebt(year)) return null;
   const F = year.figures, total = F['debt.total'], pub = F['debt.public'], intra = F['debt.intragov'];
   const parts = [[pub, 'Outside the government', C.blue], [intra, 'Its own accounts', C.teal]].map(([f, label, color]) => ({ label, value: f.value, color, text: money(f.value), width: Math.max(0, f.value) / total.value, sheet: figureSheet(year, f, { color, period: yearEnd(year) }) }));
-  const notes = [];
+  const tags = [];
   const sum = add(parts.map((p) => p.value));
   if (cents(sum) !== cents(total.value)) {
     const x = against(sum, total.value);
-    notes.push(`The two parts add up to ${x.a}, ${x.d} ${x.way} than the ${x.b} of total debt.`);
+    tags.push(tagOf('gap', `≠ ${brief(minus(sum, total.value), x.d)}`, `The two parts add up to ${x.a}, ${x.d} ${x.way} than the ${x.b} of total debt.`));
   }
-  if (pub.date !== total.date) notes.push(`Total debt is the figure for ${day(total.date)}. The two parts are Debt to the Penny's for ${day(pub.date)}, the last day before it that Debt to the Penny gives.`);
-  return { kind: 'split', id: 'owed', title: 'Owed to whom', when: `face value, ${day(pub.date)}`, head: say(figureSheet(year, total, { label: 'Total debt', period: yearEnd(year) })), parts, note: notes.join(' ') || null };
+  if (pub.date !== total.date) tags.push(tagOf('date', `Parts on ${monD(pub.date)} · total on ${monD(total.date)}`, `Total debt is the figure for ${day(total.date)}. The two parts are Debt to the Penny's for ${day(pub.date)}, the last day before it that Debt to the Penny gives.`, [monD(pub.date), monD(total.date)]));
+  return { kind: 'split', id: 'owed', title: 'Owed to whom', when: `face value, ${day(pub.date)}`, head: say(figureSheet(year, total, { label: 'Total debt', period: yearEnd(year) })), parts, background: null, tags, note: noteOf(null, tags) };
 }
 
 // ---- Who holds the part owed outside: Treasury Bulletin, Table OFS-2 -----------------------------------
@@ -81,14 +89,14 @@ function fedItem(H, fed, total) {
   return { key: 'fed', label: 'Federal Reserve (calculated)', value: fed.value, color: C.violet, text: money(fed.value), width: Math.max(0, fed.value) / total, calc: true, sheet };
 }
 
-/** The largest five items and one line for the rest, which says how many there are and what they add up to. */
+/** The largest five items and one line for the rest, "+N more", with what they add up to. */
 function listed(items, noun, basis) {
   const sorted = [...items].sort((a, b) => b.value - a.value);
   const shown = sorted.length > 6 ? sorted.slice(0, 5) : sorted, rest = sorted.slice(shown.length);
   if (!rest.length) return { items: shown, more: null };
   const value = add(rest.map((x) => x.value));
   const sheet = { label: `${rest.length} more ${noun}`, color: C.gray, value, desc: `The ${noun} not listed above, added together.`, list: rest.map((x) => ({ label: x.label, value: x.value })), src: calcSrc(value, `the ${rest.length} ${noun} not listed above, added together`, basis) };
-  return { items: shown, more: { label: `… and ${rest.length} more, which add up to`, text: money(value), value, sheet } };
+  return { items: shown, more: { label: `+${rest.length} more`, text: money(value), value, sheet } };
 }
 
 /** The fiscal year-end a year's holders are for: its own, or in a year in progress the last one on or before its debt figure's day. */
@@ -102,14 +110,19 @@ const byEnd = (a, b) => a.end_of_month.localeCompare(b.end_of_month);
 /** The newest quarter of OFS-2 broken down by holder, or null. */
 const newestDetail = (H, before) => [...H.quarters].filter((p) => p.detail && p.end_of_month < before).sort(byEnd).at(-1) ?? null;
 
-/** The newest quarter broken down by holder, under its own published total held privately, with `note` before what the list adds up to. */
-function privateView(H, q2, { id, title, note = null }) {
+/**
+ * The newest quarter broken down by holder, under its own published total held privately. `background` is what the ⓘ
+ * at its heading says. Where the holders miss that total a tag gives the difference, "(rounding)" while it is no more
+ * than half of OFS-2's last digit ($0.05 billion) for each amount added and for the total.
+ */
+function privateView(H, q2, { id, title, background = null }) {
   const top = owner(H, q2, 'privately_held', C.blue, 1);
   const parts = PRIVATE.filter((k) => q2.text[k] !== null && q2.text[k] !== undefined).map((k) => owner(H, q2, k, C.blue, top.value));
-  const y = against(add(parts.map((p) => p.value)), top.value);
+  const sum = add(parts.map((p) => p.value)), y = against(sum, top.value), d = minus(sum, top.value);
   const basis = [`U.S. Treasury, Treasury Bulletin, Table OFS-2, end of ${month(q2.end_of_month)} · `, link(q2.verify_url, 'see the published rows ↗'), ' · ', saved(H.raw_path)];
-  const sum = y.same ? 'These add up to the total held privately.' : `Each is given to the nearest $0.1 billion: together they come to ${y.a}, ${y.d} ${y.way} than the ${y.b} published as the total held privately.`;
-  return { kind: 'list', id, title, when: day(q2.end_of_month), head: say(top.sheet), ...listed(parts, 'holders', basis), note: [note, sum].filter(Boolean).join(' '), then: null };
+  const rounding = Math.abs(d) <= (parts.length + 1) * 0.05e9;
+  const tags = y.same ? [] : [tagOf('gap', `≠ ${brief(d, y.d)}${rounding ? ' (rounding)' : ''}`, `Each is given to the nearest $0.1 billion: together they come to ${y.a}, ${y.d} ${y.way} than the ${y.b} published as the total held privately.`)];
+  return { kind: 'list', id, title, when: day(q2.end_of_month), head: say(top.sheet), ...listed(parts, 'holders', basis), background, tags, note: noteOf(background, tags), then: null };
 }
 
 /**
@@ -117,7 +130,9 @@ function privateView(H, q2, { id, title, note = null }) {
  * It is headed by Debt to the Penny's figure for the same day, from `prev` (the year before) when that is the day. Where
  * the quarter has no breakdown of private holders yet, the block gives their total, and a second list gives the newest
  * quarter that has one, named. Where Treasury's Bulletin has not reached that year-end yet, the list is the newest quarter
- * it breaks down, under its own total held privately, and says so.
+ * it breaks down, under its own total held privately, and says so. Behind the ⓘ: that OFS-2 is Treasury's estimate, to
+ * $0.1 billion, which year-end and which quarters these are, and that the Federal Reserve's part is calculated. Where the
+ * rows miss the heading, a tag gives the difference, with why behind it.
  */
 export function holdersView(year, H, prev = null) {
   if (!H?.quarters?.length || !year.figures?.['debt.public']) return null;
@@ -126,7 +141,7 @@ export function holdersView(year, H, prev = null) {
   if (!q) {
     // Only a year-end after every quarter the file has is still to come; one missing among them is not.
     const q2 = [...H.quarters].sort(byEnd).at(-1).end_of_month < end ? newestDetail(H, end) : null;
-    return q2 ? privateView(H, q2, { id: 'holders', title: 'Who holds the part held privately', note: `Treasury's Bulletin had not published who held the debt at the end of September ${end.slice(0, 4)} when OpenGov last downloaded it. This is the newest quarter it breaks down, ${month(q2.end_of_month)}: the part held privately, without the Federal Reserve.` }) : null;
+    return q2 ? privateView(H, q2, { id: 'holders', title: 'Who holds the private part', background: `Treasury's Bulletin had not published who held the debt at the end of September ${end.slice(0, 4)} when OpenGov last downloaded it. This is the newest quarter it breaks down, ${month(q2.end_of_month)}: the part held privately, without the Federal Reserve.` }) : null;
   }
   const fed = H.fed?.find((x) => x.end_of_month === q.end_of_month) ?? null;
   const day0 = fed?.made_of.find((m) => /^debt_to_penny/.test(m.source))?.date ?? q.end_of_month;
@@ -140,21 +155,23 @@ export function holdersView(year, H, prev = null) {
   else if (q.text.privately_held !== null && q.text.privately_held !== undefined) items.push({ ...owner(H, q, 'privately_held', C.blue, head.value), label: 'Privately held (not yet broken down)' });
   else missing.push(H.owners.find((o) => o.key === 'privately_held').label);
   const all = add(items.map((x) => x.value));
-  const notes = [];
-  if (fed) notes.push("The Federal Reserve's part is calculated by OpenGov: the Bulletin gives it only together with the government's own accounts.");
-  else notes.push("The Federal Reserve's part is not listed: OpenGov works it out only at the end of a fiscal year, from Debt to the Penny on the same day.");
-  notes.push('Table OFS-2 is Treasury\'s estimate, to the nearest $0.1 billion.');
-  if (missing.length) notes.push(`It gives no amount for ${missing.join(', ')}.`);
-  const x = against(all, head.value);
-  notes.push(x.same ? `Together these come to the ${x.b} owed outside the government on ${day(head.date)}.` : `Together these come to ${x.a}, ${x.d} ${x.way} than the ${x.b} owed outside the government on ${day(head.date)}.`);
+  const background = ["Table OFS-2 is Treasury's estimate, to the nearest $0.1 billion."];
+  if (!year.complete) background.push(`Fiscal year ${year.fiscal_year} is not over: ${day(q.end_of_month)} is the end of fiscal year ${headYear.fiscal_year}, the newest year-end OpenGov has from Treasury's Bulletin.`);
   let then = null;
   if (!q.detail) {
     const q2 = newestDetail(H, q.end_of_month);
-    notes.push(`For the end of ${month(q.end_of_month)} the Bulletin gives only the total held privately, not yet who holds it.${q2 ? ` The newest quarter it breaks down, ${month(q2.end_of_month)}, is below.` : ''}`);
-    if (q2) then = privateView(H, q2, { id: 'holders-private', title: 'The newest breakdown of the private part' });
+    background.push(`For the end of ${month(q.end_of_month)} the Bulletin gives only the total held privately, not yet who holds it.${q2 ? ` The newest quarter it breaks down, ${month(q2.end_of_month)}, is below.` : ''}`);
+    if (q2) then = privateView(H, q2, { id: 'holders-private', title: 'Breakdown as of' });
   }
-  const when = `${day(q.end_of_month)}${year.complete ? '' : `, the end of fiscal year ${headYear.fiscal_year}: the newest year-end OpenGov has from Treasury's Bulletin`}`;
-  return { kind: 'list', id: 'holders', title: 'Who holds the part owed outside', when, head: say(figureSheet(headYear, head, { color: C.blue, period: `the end of fiscal year ${headYear.fiscal_year - 1}` })), ...listed(items, 'holders', basis), note: notes.join(' '), then };
+  if (fed) background.push("The Federal Reserve's part is calculated by OpenGov: the Bulletin gives it only together with the government's own accounts.");
+  // Why the rows can miss the heading go with the tag that says by how much; where they do not miss it, they are background.
+  const why = [fed ? null : "The Federal Reserve's part is not listed: OpenGov works it out only at the end of a fiscal year, from Debt to the Penny on the same day.", missing.length ? `It gives no amount for ${missing.join(', ')}.` : null].filter(Boolean);
+  const x = against(all, head.value), tags = [];
+  // A quarter that ends on a weekend: the heading is Debt to the Penny's last day before it, and both days are named in view.
+  if (head.date !== q.end_of_month) tags.push(tagOf('date', `Holders on ${monD(q.end_of_month)} · heading on ${monD(head.date)}`, `The holders are the Bulletin's, for the end of ${month(q.end_of_month)}. The heading is Debt to the Penny's figure for ${day(head.date)}, its last day before ${day(q.end_of_month)}.`, [monD(q.end_of_month), monD(head.date)]));
+  if (x.same) background.push(...why, `Together these come to the ${x.b} owed outside the government on ${day(head.date)}.`);
+  else tags.push(tagOf('gap', `Rows ≠ heading by ${brief(minus(all, head.value), x.d)}`, [...why, `Together these come to ${x.a}, ${x.d} ${x.way} than the ${x.b} owed outside the government on ${day(head.date)}.`].join(' ')));
+  return { kind: 'list', id: 'holders', title: 'Who holds it', when: day(q.end_of_month), head: say(figureSheet(headYear, head, { color: C.blue, period: `the end of fiscal year ${headYear.fiscal_year - 1}` })), ...listed(items, 'holders', basis), background: background.join(' '), tags, note: noteOf(background.join(' '), tags), then };
 }
 
 // ---- Which of its own accounts hold the rest: Monthly Treasury Statement, Table 6, Schedule D --------------
@@ -198,17 +215,20 @@ export function accountsView(year) {
     const sheet = { label, color: C.teal, value: r.close, ch: r.begin === null ? null : versus(r.close, r.begin, `the start of fiscal year ${year.fiscal_year}`), desc: `Federal securities this account held at the close of ${at}. Published as “${clean(r.name)}”${r.parent_name ? ` under “${clean(r.parent_name)}”` : ''}, in the ${section(r)} part of Schedule D.`, src: [`Exactly ${exact(r.close)} · U.S. Treasury, Monthly Treasury Statement, Table 6, Schedule D, line ${r.line}, balance at the close of ${at} · statement dated ${ga.record_date} · `, link(r.verify_url, 'see the published row ↗')] };
     return { label, value: r.close, color: C.teal, text: money(r.close), width: Math.max(0, r.close) / head.sheet.value, sheet };
   });
-  const notes = [];
+  const tags = [];
   const sum = add(leaves.map((r) => r.close));
   if (cents(sum) !== cents(ga.total.value)) {
     const x = against(sum, ga.total.value);
-    notes.push(`The accounts listed add up to ${x.a}, ${x.d} ${x.way} than the ${x.b} Schedule D gives as its grand total.`);
+    tags.push(tagOf('gap', `Rows ≠ Schedule D by ${brief(minus(sum, ga.total.value), x.d)}`, `The accounts listed add up to ${x.a}, ${x.d} ${x.way} than the ${x.b} Schedule D gives as its grand total.`));
   }
   if (sameEnd) {
-    const x = against(ga.total.value, intra.value);
-    if (!x.same) notes.push(`Schedule D lists ${x.a}, ${x.d} ${x.way} than the ${x.b} owed to the government's own accounts${intra.date !== ga.record_date ? ` on ${day(intra.date)}, Debt to the Penny's last day of the fiscal year` : ''}. Schedule D does not say what the difference is.`);
-  } else if (intra) notes.push(`On ${day(intra.date)} the government owed its own accounts ${money(intra.value)} (Debt to the Penny). Schedule D gives what each account held at the close of ${at}, the month this year's statement runs through, so the list is headed by its own total for that day.`);
-  return { kind: 'list', id: 'accounts', title: 'Which accounts hold the rest', when: `statement of ${day(ga.record_date)}`, head, ...listed(items, 'accounts', [statement, link(ga.verify_url, 'see every row of Schedule D ↗')]), note: notes.join(' ') || null, then: null };
+    const x = against(ga.total.value, intra.value), d = minus(ga.total.value, intra.value);
+    if (!x.same) tags.push(tagOf('gap', `Schedule D ${money(ga.total.value)}, off by ${d < 0 ? '−' : '+'}${brief(d, x.d)}`, `Schedule D lists ${x.a}, ${x.d} ${x.way} than the ${x.b} owed to the government's own accounts${intra.date !== ga.record_date ? ` on ${day(intra.date)}, Debt to the Penny's last day of the fiscal year` : ''}. Schedule D does not say what the difference is.`));
+  } else if (intra) {
+    // Two days in one block: the statement's month-end, and Debt to the Penny's newest day, each named in view.
+    tags.push(tagOf('date', `${monD(ga.record_date)} statement · Debt to the Penny ${monD(intra.date)}: ${money(intra.value)}`, `On ${day(intra.date)} the government owed its own accounts ${money(intra.value)} (Debt to the Penny). Schedule D gives what each account held at the close of ${at}, the month this year's statement runs through, so the list is headed by its own total for that day.`, [monD(ga.record_date), monD(intra.date)]));
+  }
+  return { kind: 'list', id: 'accounts', title: 'Which accounts hold the rest', when: `statement of ${day(ga.record_date)}`, head, ...listed(items, 'accounts', [statement, link(ga.verify_url, 'see every row of Schedule D ↗')]), background: null, tags, note: noteOf(null, tags), then: null };
 }
 
 // ---- Why debt held by the public moved by a different amount from the deficit: Table 6 ---------------------
@@ -242,36 +262,43 @@ export function bridgeView(year) {
     const label = first ? (f.value >= 0 ? 'The deficit' : 'The surplus') : turned?.[0] ?? f.label;
     const color = first ? 'var(--borrow)' : effect >= 0 ? C.amber : C.gray;
     const how = first ? '' : effect >= 0 ? ' Table 6 adds it to what had to be borrowed.' : ' Table 6 takes it away from what had to be borrowed.';
-    const desc = first ? `What Table 6 of the statement gives as the deficit to be financed (its line 49), positive for a deficit.${cents(f.value) === -cents(F.balance.value) ? ' It is the same amount as the deficit at the top of the page.' : ` The deficit at the top of the page, from Table 5 of the same statement, is ${exact(Math.abs(F.balance.value))}; see the note under the steps.`}` : `${f.desc}${how}`;
+    const desc = first ? `What Table 6 of the statement gives as the deficit to be financed (its line 49), positive for a deficit.${cents(f.value) === -cents(F.balance.value) ? ' It is the same amount as the deficit Table 5 of the same statement gives (Borrowed, on Overview).' : ` The deficit Table 5 of the same statement gives (Borrowed, on Overview) is ${exact(Math.abs(F.balance.value))}; the tag under the steps gives the difference.`}` : `${f.desc}${how}`;
     return { sign: first ? (effect < 0 ? '−' : '') : effect >= 0 ? '+' : '−', label, value: effect, text: money(Math.abs(effect)), color, ...place(s.from, s.to), sheet: { label: turned?.[1] ?? label, color, value: f.value, ch: versus(f.value, f.prior, vs), desc, src: sourceOf(year, f) } };
   });
   const last = { sign: '=', label: end.label, value: end.value, text: money(end.value), color: C.blue, ...place(0, end.value), sheet: figureSheet(year, end, { color: C.blue, period: vs }) };
-  const notes = [];
+  const tags = [];
   const deficit = F['financing.deficit'];
   if (cents(deficit.value) !== -cents(F.balance.value)) {
     const x = against(deficit.value, -F.balance.value);
-    notes.push(`Table 6 starts from ${x.a} (its line 49), ${x.d} ${x.way} than the ${x.b} at the top of the page, which Table 5 of the same statement gives. The two tables are published separately, and OpenGov has not found why they differ.`);
+    tags.push(tagOf('gap', `Table 6 starts ≠ Table 5 by ${brief(minus(deficit.value, -F.balance.value), x.d)}`, `Table 6 starts from ${x.a} (its line 49), ${x.d} ${x.way} than the ${x.b} deficit that Table 5 of the same statement gives (Borrowed, on Overview). The two tables are published separately, and OpenGov has not found why they differ.`));
   }
   if (cents(run.end) !== cents(end.value)) {
     const x = against(run.end, end.value);
-    notes.push(`The six amounts add up to ${x.a}, ${x.d} ${x.way} than line 16, ${x.b}.`);
     const off = (year.validations ?? []).filter((v) => /^internal\.mts6\./.test(v.check_id) && !['pass', 'skipped'].includes(v.status) && typeof v.diff === 'number');
-    for (const v of off) notes.push(`Table 6 itself does not add up in this statement: OpenGov's check “${v.name}” finds it ${exact(Math.abs(v.diff))} out.`);
+    tags.push(tagOf('gap', `Table 6 off by ${brief(minus(run.end, end.value), x.d)}`, [`The six amounts add up to ${x.a}, ${x.d} ${x.way} than line 16, ${x.b}.`, ...off.map((v) => `Table 6 itself does not add up in this statement: OpenGov's check “${v.name}” finds it ${exact(Math.abs(v.diff))} out.`)].join(' ')));
   }
-  // What the same table says about the debt: at face value, owed to the government's own accounts, and in total.
+  const background = [`Table 6 of the Monthly Treasury Statement gives the deficit (its line 49) and five other amounts that together make what was borrowed from the public, as the budget measures it (line 16). Each amount's pop-up names its line.`];
+  // After the steps, what the same table says about the debt: at face value (line 4), owed to the government's own
+  // accounts (line 5), and in total (line 6). Where face value and the budget's measure differ, a tag names both; where
+  // Historical Debt Outstanding's two year-ends give total debt a different change, a tag gives the difference.
   const face = F['financing.held_by_public'], own = F['financing.intragov'], all = F['financing.total_securities'];
-  const sentences = [];
+  const after = [];
   if (face) {
-    const x = against(face.value, end.value);
-    sentences.push([`At face value, debt held by the public ${rose(face.value)} by `, say(figureSheet(year, face, { color: C.blue, period: vs }), pairing(face.value, end.value)(Math.abs(face.value))), x.same ? ` (line 4), the same as the budget counts it.` : ` (line 4), ${x.d} ${x.way} than the ${x.b} the budget counts. The budget's measure counts Treasury securities net of their premium and discount, adds securities other agencies issue, and takes away what government accounts hold, net of its discount.`]);
+    const x = against(face.value, end.value), show = pairing(face.value, end.value);
+    const measured = x.same ? [] : [tagOf('measure', `Face value ${signed(face.value, show)} · budget measure ${signed(end.value, show)}`, `At face value, debt held by the public ${rose(face.value)} by ${show(Math.abs(face.value))} (line 4), ${x.d} ${x.way} than the ${x.b} the budget counts. The budget's measure counts Treasury securities net of their premium and discount, adds securities other agencies issue, and takes away what government accounts hold, net of its discount.`, ['Face value', 'budget measure'])];
+    if (x.same) background.push(`At face value, debt held by the public ${rose(face.value)} by the same amount (line 4).`);
+    after.push({ id: 'face', label: 'At face value', value: face.value, text: signed(face.value, show), sheet: figureSheet(year, face, { color: C.blue, period: vs }), tags: measured });
   }
-  if (own && all) sentences.push(["Debt owed to the government's own accounts ", rose(own.value), ' by ', say(figureSheet(year, own, { color: C.teal, period: vs }), money(Math.abs(own.value))), ' (line 5), and total debt ', rose(all.value), ' by ', say(figureSheet(year, all, { period: vs }), money(Math.abs(all.value))), ' (line 6).']);
-  const total = F['debt.total'];
-  if (all && year.complete && total && typeof total.prior === 'number') {
-    const moved = minus(total.value, total.prior), x = against(moved, all.value);
-    if (!x.same) sentences.push([`Historical Debt Outstanding's two year-end figures, ${exact(total.value)} on ${total.date} less ${exact(total.prior)} a year earlier, give a change of ${x.a} (calculated by OpenGov), ${x.d} ${x.way} than Table 6's ${x.b}. The two are published separately.`]);
+  if (own && all) {
+    after.push({ id: 'own', label: 'Owed to its own accounts', value: own.value, text: signed(own.value), sheet: figureSheet(year, own, { color: C.teal, period: vs }), tags: [] });
+    const total = F['debt.total'], hdo = [];
+    if (year.complete && total && typeof total.prior === 'number') {
+      const moved = minus(total.value, total.prior), x = against(moved, all.value);
+      if (!x.same) hdo.push(tagOf('gap', `≠ ${brief(minus(moved, all.value), x.d)}`, `Historical Debt Outstanding's two year-end figures, ${exact(total.value)} on ${total.date} less ${exact(total.prior)} a year earlier, give a change of ${x.a} (calculated by OpenGov), ${x.d} ${x.way} than Table 6's ${x.b}. The two are published separately.`));
+    }
+    after.push({ id: 'total', label: 'Total debt', value: all.value, text: signed(all.value), sheet: figureSheet(year, all, { period: vs }), tags: hdo });
   }
-  return { kind: 'bridge', id: 'bridge', title: bridgeTitle(deficit.value, end.value), when: year.period, steps: rows, end: last, note: notes.join(' ') || null, sentences };
+  return { kind: 'bridge', id: 'bridge', title: bridgeTitle(deficit.value, end.value), when: fyWhen(year), steps: rows, end: last, background: background.join(' '), tags, note: noteOf(background.join(' '), tags), after };
 }
 
 // ---- Debt owed outside the government since 1940 --------------------------------------------------------------
@@ -285,7 +312,7 @@ export function bridgeView(year) {
  */
 export function debtChartModel(H, year, mode, P, cbo = null) {
   return sinceModel(H, year, mode, P, {
-    id: 'debt-since', title: 'Debt owed outside the government, as the budget measures it', label: 'Debt owed outside the government', color: C.blue, stock: true,
+    id: 'debt-since', title: 'Held by the public (budget measure)', label: 'Debt owed outside the government', color: C.blue, stock: true,
     value: (y) => y.debt_public_budget, from: (y) => (y.debt_public_budget_src === 'omb_historical_tables' ? 'omb' : 'treasury'),
     cell: (y) => y.omb?.debt?.public, figure: 'debt.public_budget',
     omb: 'Table 7.1, held by the public, at the end of each fiscal year', treasury: 'Table 6, line 16, at the close of September',
@@ -293,18 +320,26 @@ export function debtChartModel(H, year, mode, P, cbo = null) {
   }, cbo && { ...cbo, key: 'debt_public' });
 }
 
-/** The whole section for one year, or null when the year has no debt split. `holders` is debt-holders.json; `prev` is the year before, for a year in progress. */
+/**
+ * The whole section for one year, or null when the year has no debt split: the split of total debt (the lead), who holds
+ * the part owed outside, which accounts hold the rest, and Table 6's steps. `holders` is debt-holders.json; `prev` is the
+ * year before, for a year in progress.
+ */
 export function debtView(year, holders = null, prev = null) {
-  const lead = debtLead(year);
-  if (!lead) return null;
-  return { lead, blocks: [owedView(year), holdersView(year, holders, prev), accountsView(year), bridgeView(year)].filter(Boolean) };
+  if (!hasDebt(year)) return null;
+  return { blocks: [owedView(year), holdersView(year, holders, prev), accountsView(year), bridgeView(year)].filter(Boolean) };
 }
 
 /** Every pop-up the section opens, in the order the page draws the amounts that open them. */
 export function sheetsIn(model) {
-  const words = (parts) => parts.filter((p) => typeof p !== 'string').map((p) => p.sheet);
   const block = (b) => (b.kind === 'split' ? [b.head?.sheet, ...b.parts.map((p) => p.sheet)]
     : b.kind === 'list' ? [b.head?.sheet, ...b.items.map((x) => x.sheet), b.more?.sheet, ...(b.then ? block(b.then) : [])]
-    : [...b.steps.map((s) => s.sheet), b.end.sheet, ...b.sentences.flatMap(words)]).filter(Boolean);
-  return [...words(model.lead), ...model.blocks.flatMap(block)];
+    : [...b.steps.map((s) => s.sheet), b.end.sheet, ...b.after.map((a) => a.sheet)]).filter(Boolean);
+  return model.blocks.flatMap(block);
+}
+
+/** Every tag the section gives, with where it is: [block id, tag], in the order drawn. */
+export function tagsIn(model) {
+  const block = (b) => [...(b.tags ?? []).map((t) => [b.id, t]), ...(b.then ? block(b.then) : []), ...(b.after ?? []).flatMap((a) => a.tags.map((t) => [`${b.id}.${a.id}`, t]))];
+  return model.blocks.flatMap(block);
 }
