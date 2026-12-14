@@ -28,6 +28,9 @@ export const RULES = {
   scope: ['what a total covers', (w, names) => names.length >= 1 && names.every((n) => w.includes(n))],
   absent: ['a break in a line; an empty projection band', (w) => w.includes('not drawn') || w.includes('No CBO projection')],
   calc: ['calculated by OpenGov', (w) => w.includes('calculated')],
+  timing: ['when a period begins or a payment falls', (w) => /began under|calendar shifts/.test(w)],
+  scale: ['a log scale', (w) => /log scale/i.test(w)],
+  office: ['who held office, drawn beside a chart', (w) => /not who caused|not a president's doing/.test(w)],
 };
 
 /** What is wrong with a tag, or '' when nothing is: an unknown rule, no words, words that fail the rule, or no note behind it. */

@@ -1,0 +1,15 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1972",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "c3d7780c7ac439f7cd32a418587665698ca17aefa828ca96ee6191c3fcfa30ed",
+ "http_last_modified": "Sun, 13 Dec 2026 23:55:41 GMT",
+ "rows": [
+{"cells":["President","Richard M. Nixon [R]"],"text":"President | Richard M. Nixon [R]","footnotes":[]},
+{"cells":["Main Opponent","George S. McGovern [D]"],"text":"Main Opponent | George S. McGovern [D]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 520","Main Opponent: 17","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 520 | Main Opponent: 17 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Votes for Others","John Hospers (1)"],"text":"Votes for Others | John Hospers (1)","footnotes":[]},
+{"cells":["Vice President","Spiro T. Agnew (520)"],"text":"Vice President | Spiro T. Agnew (520)","footnotes":[]},
+{"cells":["V.P. Opponents","R. Sargent Shriver (17), Theodora Nathan (1)"],"text":"V.P. Opponents | R. Sargent Shriver (17), Theodora Nathan (1)","footnotes":[]},
+{"cells":["Notes","Spiro T. Agnew resigned as Vice President October 10, 1973. He was succeeded by Gerald R. Ford. Richard M. Nixon resigned as President August 9, 1974. He was succeeded by Gerald R. Ford. V.P. Ford was succeeded by Nelson A. Rockefeller."],"text":"Notes | Spiro T. Agnew resigned as Vice President October 10, 1973. He was succeeded by Gerald R. Ford. Richard M. Nixon resigned as President August 9, 1974. He was succeeded by Gerald R. Ford. V.P. Ford was succeeded by Nelson A. Rockefeller.","footnotes":[]}
+ ]
+}

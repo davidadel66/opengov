@@ -122,7 +122,7 @@ export function gapTail(index, Pr, mode) {
   if (mode === 'share' && points.every((p) => p.receipts === null && p.outlays === null)) { const off = `CBO's projections of ${v.label} give no share of GDP for money in or money out after ${after}.`; return { off, tag: noProjectionTag(off) }; }
   const name = cboName(Pr, v);
   const caption = [
-    `After ${after}, the dashed lines on the shaded band are CBO's projection of ${v.label}, to ${fys.at(-1)}: what the government would collect and spend if the laws in place then did not change. A projection, not money spent.`,
+    `After ${after}, the dashed lines on the shaded band are CBO's projection of ${v.label}, to ${fys.at(-1)}. They are what the government would collect and spend if the laws in place then did not change. A projection, not money spent.`,
     mode === 'share' ? `As a share of GDP they are CBO's own figures, shares of its own projection of GDP.` : null,
     mode === 'share' ? missingShares(v, fys, [['money in', s.receipts], ['money out', s.outlays]]) : null,
   ].filter(Boolean).join(' ');
@@ -169,7 +169,8 @@ export function seriesTail(Pr, key, mode, after, { sign = 1, label = WHAT[key], 
   const name = cboName(Pr, v);
   const shown = (k) => (points[k] === null ? null : mode === 'share' ? `${gdpShare(points[k])} of GDP` : money(points[k]));
   const caption = [
-    `After ${after}, the dashed line on the shaded band is CBO's projection of ${v.label}, to ${fys.at(-1)}, assuming the laws in place then do not change: not money spent${mode === 'share' ? '; as a share of GDP it is CBO\'s own figure, a share of its own projection of GDP' : ''}.`,
+    // (Sentences of 25 words or fewer: the Charts tab's tag gives this as its note.)
+    `After ${after}, the dashed line on the shaded band is CBO's projection of ${v.label}, to ${fys.at(-1)}. It assumes the laws in place then do not change: not money spent.${mode === 'share' ? ' As a share of GDP it is CBO\'s own figure, a share of its own projection of GDP.' : ''}`,
     mode === 'share' ? missingShares(v, fys, [[WHAT[key], s]]) : null,
   ].filter(Boolean).join(' ');
   const tip = (k) => {

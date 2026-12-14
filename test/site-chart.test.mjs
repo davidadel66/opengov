@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { gapLayout, frame, path, area, segments, ticks, nearest, steps, spread, textWidth, seamPlaces, SEAM_ROW, niceStep, yTicks, spark, placeLabels, lines } from '../web/chart-draw.js';
+import { gapLayout, frame, logFrame, logRange, logTicks, timeFrame, path, area, segments, ticks, nearest, steps, spread, textWidth, seamPlaces, SEAM_ROW, niceStep, yTicks, spark, placeLabels, lines } from '../web/chart-draw.js';
 import { historyModel, gapAxisWords, hasHistory } from '../web/history-views.js';
 import { sparkOf, modesOn, convert } from '../web/perspective.js';
 
@@ -302,4 +302,24 @@ test('the real lines under the headline numbers: one point for each finished yea
       assert.equal(p.value, c.reason ? null : c.value, `${key} ${mode} ${y.fiscal_year}`);
     });
   }
+});
+
+test('made-up log frame (Charts\' log scale, spec §4.3 of the navigation spec): the ends of its range are the plot\'s edges, each power of ten the same height, equal ratios equal steps; its range runs out to the 1, 2 or 5 times a power of ten around the values; its amounts are those marks, no two closer than 18 pixels, the 1s kept first; frame and a linear stack unchanged', () => {
+  const m = { l: 40, r: 10, t: 10, b: 20 }, f = logFrame({ width: 500, height: 330, margin: m, x: [0, 10], y: [10, 1e5] });
+  assert.deepEqual([f.log, f.y(10), f.y(1e5), f.left, f.right, f.x(5)], [true, 310, 10, 40, 490, 265]);
+  for (const k of [1, 2, 3]) assert.ok(Math.abs((f.y(10 ** k) - f.y(10 ** (k + 1))) - 75) < 1e-9, `the decade from 10^${k}`);
+  assert.ok(Math.abs((f.y(20) - f.y(40)) - (f.y(400) - f.y(800))) < 1e-9);
+  assert.deepEqual([logRange([3.1e12, 4.8e12]), logRange([45e9, 52e12]), logRange([1e3, 1e3]), logRange([0.03, 0.07]), logRange([99, 101])], [[2e12, 5e12], [2e10, 1e14], [500, 2000], [0.02, 0.1], [50, 200]]);
+  // Tall: every mark; short, the 1s first, then the 2s and the 5s where they fit.
+  assert.deepEqual(logTicks(f, 10, 1e5).map((t) => t.value), [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 1e4, 2e4, 5e4, 1e5]);
+  const short = logFrame({ width: 500, height: 120, margin: { l: 40, r: 10, t: 0, b: 0 }, x: [0, 10], y: [1, 1e8] });
+  const sv = logTicks(short, 1, 1e8);
+  assert.ok(sv.every((t) => [1, 2, 5].includes(Math.round(t.value / 10 ** Math.floor(Math.log10(t.value) + 1e-9)))));
+  sv.slice(1).forEach((t, i) => assert.ok(Math.abs(t.y - sv[i].y) >= 18, `${sv[i].value} and ${t.value}`));
+  assert.ok(sv.filter((t) => Number.isInteger(Math.log10(t.value))).length >= 4 && sv.every((t) => Number.isInteger(Math.log10(t.value))), `${sv.map((t) => t.value)}: a 2 or 5 kept before the 1s fit`);
+  // frame is as it was; a stack with no log panel is the same as before.
+  const lin = timeFrame({ width: 500, margin: { l: 40, r: 60 }, tops: [40, 24], height: 120, gap: 18, x: [0, 100], ys: [[0, 10], [-5, 5]] });
+  assert.deepEqual(lin.map((x, i) => [x.top, x.bottom, x.y(i ? 0 : 5), x.log ?? false]), [[40, 160, 100, false], [202, 322, 262, false]]);
+  const mixed = timeFrame({ width: 500, margin: { l: 40, r: 60 }, tops: [40, 24], height: 120, gap: 18, x: [0, 100], ys: [[1, 100], [-5, 5]], logs: [true, false] });
+  assert.deepEqual(mixed.map((x) => [x.top, x.bottom, x.y(x.log ? 10 : 0), x.log ?? false]), [[40, 160, 100, true], [202, 322, 262, false]]);
 });

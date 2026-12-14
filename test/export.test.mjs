@@ -10,6 +10,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, skip, requireDatabase, exact, cents } from './database.mjs';
+// The Charts tab's allow-list of views and its default chart: data written by hand, which the catalog must follow.
+import { VIEWS, DEFAULT } from '../src/charts-catalog.mjs';
+import { FROM, WEEKLY, NARA, inaugurationOf, congressStart } from '../src/terms.mjs';
 
 requireDatabase();
 
@@ -203,7 +206,7 @@ test('a figure carries `restated` exactly when its check against the next Septem
 });
 
 test('index.json names each further file by its key, or null until it is written', { skip }, () => {
-  assert.deepEqual(Object.keys(index.files), ['trust_funds', 'debt_holders', 'interest_rates', 'perspective', 'history', 'request', 'projections', 'charts']);
+  assert.deepEqual(Object.keys(index.files), ['trust_funds', 'debt_holders', 'interest_rates', 'perspective', 'history', 'request', 'projections', 'charts', 'terms', 'bills']);
   for (const [key, path] of Object.entries(index.files)) if (path !== null) assert.ok(readdirSync(DIR, { recursive: true }).map((p) => p.split('\\').join('/')).includes(path), `${key}: ${path} is not in data/export`);
 });
 
@@ -642,7 +645,8 @@ test('charts: the catalog names the files there are, each series keeps the schem
   assert.equal(index.files.charts, 'charts/catalog.json');
   const { off, eq } = differences();
   eq('data_changed_at', catalog.data_changed_at, index.data_changed_at);
-  eq('schema', catalog.schema, 1);
+  // The catalog's schema is its own: 2 (the navigation spec, §5.3); each series file keeps 1 (below). Written out here.
+  eq('schema', catalog.schema, 2);
   const ids = catalog.series.map((s) => s.id);
   eq('ids unique', new Set(ids).size, ids.length);
   const AXIS = /^((usd|usd_chained_2017|housing_units):(flow:(fiscal_year|year|quarter|month|week|day)(:saar|:sa)?|stock(:sa)?)|usd:average|percent:[a-z0-9_]+|percentage_points:[a-z0-9_]+|index:\d{4}(-\d{4}|-\d{2})?=100(:sa)?|persons(:sa)?|usd_per_hour)$/;
@@ -672,21 +676,20 @@ test('charts: the catalog names the files there are, each series keeps the schem
     eq(`${at} fiscal_years`, s.converts.length ? f.fiscal_years?.length : f.fiscal_years, s.converts.length ? f.periods.length : undefined);
     // A point with no value is a gap the publisher left, inside the series, and says so.
     f.values.forEach((v, i) => { if (v === null) eq(`${at} ${f.periods[i]} gap`, [f.marks[i], i > 0 && i < last], ['never_published', true]); });
-    // One file, charts/series/<id>.json; a daily series one per decade, charts/series/<id>/<decade>.json, each holding the days
-    // of its decade only, from and to as its file has them, and every index into its own sources.
+    // One file, charts/series/<id>.json; a daily series one per decade, charts/series/<id>/<decade>.json, each of schema 1,
+    // holding the days of its decade only, from and to as its file has them, and every index into its own sources.
     const decades = s.parts.map((p) => /^charts\/series\/[^/]+\/(\d{3}0)\.json$/.exec(p.file)?.[1] ?? null);
     eq(`${at} parts`, s.frequency === 'day' ? decades.every(Boolean) && decades.every((d, k) => k === 0 || d > decades[k - 1]) : s.parts.map((p) => p.file), s.frequency === 'day' ? true : [`charts/series/${s.id}.json`]);
     s.parts.forEach((p, k) => {
       const part = read(p.file);
-      eq(`${at} part ${p.file}`, [part.id, p.from, p.to, part.refs.every((r) => Number.isInteger(r) && r >= 0 && r < part.sources.length), decades[k] === null || part.periods.every((x) => x.slice(0, 3) === decades[k].slice(0, 3))], [s.id, part.periods[0], part.periods.at(-1), true, true]);
+      eq(`${at} part ${p.file}`, [part.id, part.schema, p.from, p.to, part.refs.every((r) => Number.isInteger(r) && r >= 0 && r < part.sources.length), decades[k] === null || part.periods.every((x) => x.slice(0, 3) === decades[k].slice(0, 3))], [s.id, 1, part.periods[0], part.periods.at(-1), true, true]);
     });
   }
-  // Every preset's series are listed, and no more than four.
-  for (const p of catalog.presets) eq(`preset ${p.id}`, p.series.every((id) => ids.includes(id)) && p.series.length >= 1 && p.series.length <= 4, true);
-  // Every BLS series with a month saved is listed, as BLS's, under its own code; with them, the presets that need them.
+  // The default chart is listed, of 1 to 4 series, each of them in the catalog.
+  eq('default listed, 1 to 4 series, each listed', [Array.isArray(catalog.default?.series) && catalog.default.series.length >= 1 && catalog.default.series.length <= 4, (catalog.default?.series ?? []).filter((id) => !ids.includes(id))], [true, []]);
+  // Every BLS series with a month saved is listed, as BLS's, under its own code.
   const blsCodes = exact("SELECT DISTINCT series FROM series_values WHERE source_id IN ('bls_cpi', 'bls_series') AND value_text IS NOT NULL").map((r) => r.series).sort();
   eq('BLS series listed', catalog.series.filter((s) => s.publisher_short === 'BLS').map((s) => s.code).sort(), blsCodes);
-  for (const [preset, need] of [['inflation', ['CUSR0000SA0', 'CUSR0000SA0L1E']], ['jobs-deficit', ['LNS14000000']]]) eq(`preset ${preset}`, catalog.presets.some((p) => p.id === preset), need.every((c) => blsCodes.includes(c)));
   // Every BEA chart series the newest saved release of bea_series has is listed, as BEA's, under its own code, read from it.
   const beaFile = exact("SELECT MAX(file) AS f FROM series_values WHERE source_id = 'bea_series'")[0]?.f ?? null;
   const beaCodes = exact("SELECT DISTINCT series FROM series_values WHERE source_id = 'bea_series' AND file = ?", beaFile).map((r) => r.series).sort();
@@ -695,13 +698,12 @@ test('charts: the catalog names the files there are, each series keeps the schem
   eq('BEA chart series read from the newest release', [...new Set(fromBea.flatMap((s) => seriesFile(s).sources.map((x) => x.raw_path)))], beaFile ? [`data/raw/bea_series/${beaFile}.json`] : []);
   eq('BEA chart series are BEA\'s', fromBea.every((s) => s.publisher_short === 'BEA' && s.origin === 'publisher'), true);
   // Every maturity of Treasury's yield curves with a day saved is listed, as Treasury's, under its column; and with the
-  // 10-year yield, each spread whose two yields are listed, and the preset that needs it. Every saved row is in series_values.
+  // 10-year yield, each spread whose two yields are listed. Every saved row is in series_values.
   const tenors = exact("SELECT DISTINCT source_id, series FROM series_values WHERE source_id IN ('ust_yields', 'ust_real_yields') AND value_text IS NOT NULL").map((r) => `${r.source_id} ${r.series}`).sort();
   const yields = catalog.series.filter((s) => s.category === 'market' && s.origin === 'publisher');
   eq('yields listed', yields.map((s) => `${seriesFile(s).sources[0].source} ${s.code}`).sort(), tenors);
   eq('yields are Treasury\'s, daily, in decade parts', yields.every((s) => s.publisher_short === 'Treasury' && s.frequency === 'day' && s.parts.every((p) => p.file.startsWith(`charts/series/${s.id}/`))), true);
   for (const [spread, need] of [['spread_10y_2y', ['ust_yields 10 Yr', 'ust_yields 2 Yr']], ['breakeven_10y', ['ust_yields 10 Yr', 'ust_real_yields 10 YR']]]) eq(`${spread} listed`, ids.includes(spread), need.every((t) => tenors.includes(t)));
-  eq('preset borrowing-cost', catalog.presets.some((p) => p.id === 'borrowing-cost'), ids.includes('rates.marketable') && ids.includes('yield_10y'));
   for (const source of ['ust_yields', 'ust_real_yields']) eq(`${source} rows stored`, exact('SELECT COUNT(*) AS n FROM series_values WHERE source_id = ?', source)[0].n, exact('SELECT COUNT(*) AS n FROM raw_rows WHERE source_id = ?', source)[0].n);
   // Every monthly series of BEA's newest saved release is listed, as BEA's, read from it.
   const monthlyFile = exact("SELECT MAX(file) AS f FROM series_values WHERE source_id = 'bea_series_monthly'")[0]?.f ?? null;
@@ -727,11 +729,46 @@ test('charts: the catalog names the files there are, each series keeps the schem
   eq('Census series are the Census Bureau\'s, from its data sets', fromCensus.every((s) => s.origin === 'publisher' && s.publisher_short === 'Census' && seriesFile(s).sources.every((x) => x.source === 'census_indicators' && new URL(x.request.url).host === 'www.census.gov' && x.raw_path === `data/raw/census_indicators/${x.table}.json` && s.code.startsWith(`${x.table}/`))), true);
   eq('median income listed', [ids.includes('median_income'), catalog.series.find((s) => s.id === 'median_income')?.publisher_short ?? 'Census'], [exact("SELECT COUNT(*) AS n FROM series_values WHERE source_id = 'census_income'")[0].n > 0, 'Census']);
   eq('house prices listed', [ids.includes('house_prices'), catalog.series.find((s) => s.id === 'house_prices')?.publisher_short ?? 'FHFA'], [exact("SELECT COUNT(*) AS n FROM series_values WHERE source_id = 'fhfa_hpi' AND value_text IS NOT NULL")[0].n > 0, 'FHFA']);
-  eq('presets[0]', catalog.presets[0]?.id, 'debt-gdp');
   // No FRED address, and none of the codes never used, anywhere under charts/.
   const all = JSON.stringify([catalog, ...catalog.series.map(seriesFile)]);
   const BLOCKED = ['A091RC', 'W006RC', 'FYFSGDA188S', 'GFDEGDQ188S', 'FDHBFRBN', 'GDPPOT', 'USREC', 'T10Y2Y'];
   eq('no BLOCKED code or FRED address', [all.includes('fred.stlouisfed.org'), BLOCKED.filter((b) => new RegExp(`\\b${b}\\b`).test(all))], [false, []]);
+  done(off);
+});
+
+test('charts: the default chart and nothing else beside the series, and each series\' views as the allow-list gives them, each allowed by the series\' own data and unit', { skip }, () => {
+  const { off, eq } = differences();
+  const ids = catalog.series.map((s) => s.id);
+  // The catalog's fields, and no others (schema 2): the default chart, which is DEFAULT while every series of it is listed, opens the tab.
+  eq('catalog fields', Object.keys(catalog), ['schema', 'data_changed_at', 'categories', 'series', 'default']);
+  eq('default', catalog.default, DEFAULT.series.every((id) => ids.includes(id)) ? { series: DEFAULT.series, cbo: DEFAULT.cbo } : null);
+  // Every id the allow-list and the default name is a series of the export.
+  const named = [...Object.values(VIEWS.years).flatMap((byMeasure) => Object.values(byMeasure).flat()), ...Object.values(VIEWS.president).flat(), ...VIEWS.sum12, ...DEFAULT.series];
+  eq('ids of VIEWS and DEFAULT listed', named.filter((id) => !ids.includes(id)), []);
+  // Which list of the allow-list names an id. Written out here, not imported from the code under test.
+  const listedIn = (byKey, id) => Object.entries(byKey).find(([, list]) => list.includes(id))?.[0] ?? null;
+  const percentage = (s) => ['percent', 'percentage_points'].includes(s.unit.key);
+  for (const s of catalog.series) {
+    const v = s.views, at = `charts ${s.id} views`;
+    eq(`${at} fields`, Object.keys(v ?? {}), ['years', 'president', 'sum12', 'log', 'why']);
+    if (!v) continue;
+    const axis = Object.keys(VIEWS.years).find((a) => listedIn(VIEWS.years[a], s.id)) ?? null;
+    eq(`${at} years`, v.years, axis ? { axis, measure: listedIn(VIEWS.years[axis], s.id) } : null);
+    eq(`${at} president`, v.president, listedIn(VIEWS.president, s.id) ? { measure: listedIn(VIEWS.president, s.id) } : null);
+    eq(`${at} sum12`, [v.sum12, v.sum12 === s.id.startsWith('mts.')], [VIEWS.sum12.includes(s.id), true]);
+    eq(`${at} fiscal exactly for Treasury's months`, v.years?.axis === 'fiscal', s.id.startsWith('mts.'));
+    // A log scale only where the series never reaches zero and is no percentage.
+    eq(`${at} log`, v.log, !s.crosses_zero && !percentage(s));
+    // Words for exactly the views it lacks.
+    eq(`${at} why`, Object.entries(v.why).filter(([, w]) => typeof w === 'string' && w.length > 0).map(([k]) => k).sort(), ['president', 'years'].filter((k) => v[k] === null));
+    // What each view needs of the series itself.
+    const measures = [v.years?.measure, v.president?.measure];
+    if (v.years?.axis === 'fiscal') eq(`${at} running total`, [v.years.measure, s.frequency, s.kind, s.unit.key, s.revision.rule], ['running_total', 'month', 'flow', 'usd', 'as_of_year_end_statement']);
+    if (v.years?.axis === 'calendar') eq(`${at} calendar`, ['month', 'week', 'day'].includes(s.frequency), true);
+    if (measures.includes('pct')) eq(`${at} pct`, s.transforms.includes('index'), true);
+    if (measures.includes('points')) eq(`${at} points`, percentage(s), true);
+    if (v.president) eq(`${at} president frequency`, ['month', 'quarter'].includes(s.frequency), true);
+  }
   done(off);
 });
 
@@ -884,6 +921,108 @@ test('charts: every point is the value the rest of the export or the saved Table
   assert.ok(points > 5000, `only ${points} points were compared`);
   // Treasury restates a few months every year; the saved statements print some months differently.
   assert.ok(catalog.series.every((s) => s.group !== 'monthly') || restated > 0, 'no month is restated');
+  done(off);
+});
+
+test('charts/terms.json: who held office runs from 4 March 1933 without a gap, and every row it quotes is in a saved page the manifest lists', { skip }, () => {
+  if (!index.files.terms) return;
+  const { off, eq } = differences();
+  const t = read(index.files.terms);
+  const manifest = JSON.parse(readFileSync(join(ROOT, 'data/raw/manifest.json'), 'utf8'));
+  const entry = new Map(manifest.files.map((f) => [f.path, f]));
+  const pages = new Map();
+  const page = (path) => pages.get(path) ?? pages.set(path, JSON.parse(readFileSync(join(ROOT, path), 'utf8'))).get(path);
+  eq('schema and start', [t.schema, t.from], [1, FROM]);
+  // Each list from the first day, each entry ending where the next begins; the term and Senate period in progress have no end.
+  for (const key of ['terms', 'senate', 'house']) {
+    const list = t[key];
+    eq(`${key} first day`, list[0]?.start, FROM);
+    list.slice(1).forEach((b, i) => eq(`${key} ${i + 1} ends where ${i + 2} begins`, list[i].end, b.start));
+  }
+  eq('the newest term and Senate period are running', [t.terms.at(-1).end, t.senate.at(-1).end], [null, null]);
+  const presidents = new Map(t.presidents.map((p) => [p.id, p]));
+  eq('presidents and terms ids are each one', [presidents.size, new Set(t.terms.map((x) => x.id)).size], [t.presidents.length, t.terms.length]);
+  for (const x of t.terms) {
+    const p = presidents.get(x.president);
+    eq(`${x.id} is within its presidency`, [Boolean(p), x.start >= p?.start, p?.end === null || (x.end !== null && x.end <= p.end)], [true, true, true]);
+    // Begun at an inauguration after a NARA election, with that page's party; or by succession, with the Senate's vice president's.
+    if (x.by === 'election') eq(`${x.id} election`, [x.start, x.party_from?.source, x.party_from?.row.endsWith(`[${x.party}]`)], [inaugurationOf(x.election), NARA, true]);
+    else eq(`${x.id} succession`, [x.election, x.split, x.party_from?.source, x.party_from?.row.split(' | ')[1]], [null, null, 'senate_vice_presidents', x.party_name]);
+  }
+  for (const h of t.house) eq(`House ${h.congress}`, [h.start, h.end, h.party], [congressStart(h.congress), congressStart(h.congress + 1), h.seats.D * 2 > h.seats.total ? 'D' : h.seats.R * 2 > h.seats.total ? 'R' : null]);
+  // Every row quoted is a row of the saved page named, whose SHA-256 is the one given; every page is one the manifest lists.
+  const quoted = [
+    ...t.presidents.flatMap((p) => [[p.dates, [p.dates.row, ...p.dates.rows]], [p.party_from, [p.party_from?.row]]]),
+    ...t.terms.map((x) => [x.party_from, [x.party_from?.row]]),
+    ...t.senate.map((s) => [s, s.rows]),
+    ...t.house.map((h) => [h, [h.row]]),
+  ].filter(([at]) => at);
+  for (const [at, rows] of quoted) {
+    eq(`${at.raw_path} is listed`, entry.has(at.raw_path), true);
+    if (!entry.has(at.raw_path)) continue;
+    const file = page(at.raw_path), texts = new Set(file.rows.flatMap((r) => [r.text, ...r.cells, ...r.text.split(' | ')]));
+    eq(`${at.raw_path} sha256`, at.sha256, file.sha256);
+    for (const row of rows) eq(`${at.raw_path}: ${row}`, texts.has(row), true);
+  }
+  // When its rows last changed, and the day the pages' saved rows were read: both from the manifest, so neither moves by itself.
+  const used = manifest.files.filter((f) => [...WEEKLY, NARA].includes(f.source));
+  eq('data_changed_at', t.data_changed_at, used.map((f) => f.changed_at).sort().at(-1));
+  eq('through', t.through, used.filter((f) => WEEKLY.includes(f.source)).map((f) => (f.downloaded_at ?? f.changed_at).slice(0, 10)).sort().at(-1));
+  // Its four checks ran, and none failed.
+  const checks = read('validations.json').filter((v) => ['internal.terms.cover', 'internal.terms.party', 'internal.house.majority', 'cross_dataset.cdir.terms'].includes(v.check_id));
+  eq('its checks', [checks.length, checks.filter((v) => v.status === 'fail').length], [4, 0]);
+  done(off);
+});
+
+test('bills/federal-<congress>.json: every selected bill of the saved Bill Status listings, as saved, with its GovInfo XML as the request, its stage read by the written rule, and no CBO amount', { skip }, () => {
+  const kinds = ['hr', 's', 'hjres', 'sjres', 'hconres', 'sconres', 'hres', 'sres'];
+  const files = exact("SELECT path, record_date, changed_at FROM raw_files WHERE source_id = 'govinfo_billstatus' ORDER BY path");
+  if (!index.files.bills) return assert.ok(files.length < kinds.length, 'every kind is saved, but no bills file is named');
+  const { off, eq } = differences();
+  const b = read(index.files.bills);
+  const congress = Number(/^bills\/federal-(\d+)\.json$/.exec(index.files.bills)[1]);
+  eq('schema and Congress', [b.schema, b.congress], [1, congress]);
+  eq('source', [b.source.key, b.source.terms, b.source.listing_urls], ['govinfo_billstatus', 'public domain (17 U.S.C. 105)', kinds.map((t) => `https://www.govinfo.gov/bulkdata/json/BILLSTATUS/${congress}/${t}`)]);
+  eq('the saved kinds', files.map((f) => f.record_date).sort(), kinds.map((t) => `${congress}-${t}`).sort());
+  eq('data_changed_at', b.data_changed_at, files.map((f) => f.changed_at).sort().at(-1));
+  // Every row of the saved listings, from the database: one a file listed, by its name.
+  const rows = exact("SELECT record_date, description, data FROM raw_rows WHERE source_id = 'govinfo_billstatus'").map((r) => ({ key: r.record_date, name: r.description, ...JSON.parse(r.data) }));
+  const picked = rows.filter((r) => r.selected);
+  eq('counts, calculated from the saved listings', b.counts, { listed: rows.length, read: rows.filter((r) => /^[0-9a-f]{64}$/.test(r.sha256)).length, selected: picked.length });
+  eq('every file listed was read', b.counts.read, b.counts.listed);
+  assert.ok(picked.length > 0, 'no bill is selected');
+  // A bill or joint resolution only; each one once.
+  eq('kinds selected', [...new Set(picked.map((r) => r.key.split('-')[1]))].filter((t) => !['hr', 's', 'hjres', 'sjres'].includes(t)), []);
+  const byId = new Map(b.bills.map((x) => [x.id, x]));
+  eq('bills, each once', [byId.size, b.bills.length], [picked.length, picked.length]);
+  // The stage rule, written out: the Library of Congress's coded actions, the first that applies (a listed law alone never moves it).
+  const stage = (r) => {
+    const day = (pred) => r.actions.filter(pred).map((a) => a.date).sort()[0];
+    const law = day((a) => a.type === 'BecameLaw' && (a.code === '36000' || a.code === '41000'));
+    const veto = day((a) => a.type === 'Veto' || (a.type === 'President' && a.code === '31000'));
+    const h = day((a) => a.type === 'Floor' && a.code === '8000'), s = day((a) => a.type === 'Floor' && a.code === '17000'), p = day((a) => a.type === 'President' && a.code === '28000');
+    const rep = day((a) => a.type === 'Committee' && ['5000', '1010', '14000'].includes(a.code));
+    return law ? ['law', law] : veto ? ['vetoed', veto] : h && s ? ['passed_both', h > s ? h : s] : p ? ['passed_both', p] : h || s ? ['passed_one', h ?? s] : rep ? ['reported', rep] : ['introduced', r.introduced];
+  };
+  for (const r of picked) {
+    const [, type] = r.key.split('-'), number = Number(/^BILLSTATUS-\d+[a-z]+(\d+)\.xml$/.exec(r.name)[1]), x = byId.get(`${congress}-${type}-${number}`);
+    const at = `${type} ${number}`;
+    if (!x) { eq(`${at} is exported`, false, true); continue; }
+    eq(`${at} the request and saved file`, [x.verify_url, x.raw_path, x.sha256, x.last_modified], [`https://www.govinfo.gov/bulkdata/BILLSTATUS/${congress}/${type}/${r.name}`, `data/raw/govinfo_billstatus/${r.key}.json`, r.sha256, r.last_modified]);
+    const rec = r.record;
+    eq(`${at} as read`, [x.type, x.number, x.title, x.introduced, x.origin_chamber, x.sponsor, x.cosponsors, x.policy_area, x.latest_action, x.actions, x.text_url], [type, number, rec.title, rec.introduced, rec.origin_chamber, rec.sponsor, rec.cosponsors, rec.policy_area, rec.latest_action, rec.actions, rec.text_url]);
+    eq(`${at} committees`, x.committees, rec.committees.map((c) => c.code));
+    for (const c of rec.committees) eq(`${at} committee ${c.code}`, Boolean(b.committees[c.code]), true);
+    eq(`${at} laws`, x.laws, rec.laws.map((l) => ({ type: { 'Public Law': 'public', 'Private Law': 'private' }[l.type], number: l.number })));
+    eq(`${at} stage`, [x.stage, x.stage_date], stage(rec));
+    // CBO's estimates as links: the day, title, version and page, never an amount.
+    eq(`${at} CBO estimates`, x.cbo, rec.cbo);
+    for (const c of x.cbo) eq(`${at} a CBO link`, [Object.keys(c), /^https:\/\/www\.cbo\.gov\//.test(c.url), /\$\s?\d/.test(`${c.title} ${c.version}`)], [['date', 'title', 'version', 'url'], true, false]);
+  }
+  // No amount of any kind is in the file: no field is named for one.
+  eq('no amount', /"(amount|cost|outlays|budget_authority|value)"\s*:/.test(readFileSync(join(DIR, index.files.bills), 'utf8')), false);
+  // Its check ran and passed.
+  eq('internal.billstatus.read', read('validations.json').find((v) => v.check_id === 'internal.billstatus.read')?.status, 'pass');
   done(off);
 });
 

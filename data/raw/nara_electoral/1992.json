@@ -1,0 +1,14 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1992",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "c6742bcf35dbfc1b0862c414602934a2cd76dc96c3fc06df1542f5b045b759f5",
+ "http_last_modified": "Mon, 14 Dec 2026 00:08:53 GMT",
+ "rows": [
+{"cells":["President","William J. Clinton [D]"],"text":"President | William J. Clinton [D]","footnotes":[]},
+{"cells":["Main Opponent","George Bush [R]"],"text":"Main Opponent | George Bush [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 370","Main Opponent: 168","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 370 | Main Opponent: 168 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","Albert Gore, Jr. (370)"],"text":"Vice President | Albert Gore, Jr. (370)","footnotes":[]},
+{"cells":["V.P. Opponent","James Danforth Quayle (168)"],"text":"V.P. Opponent | James Danforth Quayle (168)","footnotes":[]},
+{"cells":["Notes","Independent candidate H. Ross Perot received 19,741,065 popular votes for President, but no electoral votes."],"text":"Notes | Independent candidate H. Ross Perot received 19,741,065 popular votes for President, but no electoral votes.","footnotes":[]}
+ ]
+}

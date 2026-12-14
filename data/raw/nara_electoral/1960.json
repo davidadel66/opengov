@@ -1,0 +1,15 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1960",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "745a6fd9731bd1c67dd6b17f02d7b13983ea53f8d65a59ba2715282d231a80fe",
+ "http_last_modified": "Mon, 14 Dec 2026 00:50:34 GMT",
+ "rows": [
+{"cells":["President","John F. Kennedy [D]"],"text":"President | John F. Kennedy [D]","footnotes":[]},
+{"cells":["Main Opponent","Richard M. Nixon [R]"],"text":"Main Opponent | Richard M. Nixon [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 303","Main Opponent: 219","Total/Majority: 537/269"],"text":"Electoral Vote | Winner: 303 | Main Opponent: 219 | Total/Majority: 537/269","footnotes":[]},
+{"cells":["Votes for Others","Harry F. Byrd (15)"],"text":"Votes for Others | Harry F. Byrd (15)","footnotes":[]},
+{"cells":["Vice President","Lyndon B. Johnson (303)"],"text":"Vice President | Lyndon B. Johnson (303)","footnotes":[]},
+{"cells":["V.P. Opponents","Henry Cabot Lodge (219), J. Strom Thurmond (14), Barry Goldwater (1)"],"text":"V.P. Opponents | Henry Cabot Lodge (219), J. Strom Thurmond (14), Barry Goldwater (1)","footnotes":[]},
+{"cells":["Notes","Byrd received electoral votes for President from Alabama (6), Mississippi (8) and Oklahoma (1). Thurmond received electoral votes for Vice President from Alabama (6) and Mississippi (8). Goldwater received 1 electoral vote for Vice President from Oklahoma. John F. Kennedy, the thirty-fifth President of the United States, was assassinated on November 22, 1963. He was succeeded by Vice President Lyndon B. Johnson, who took the oath of office in Dallas, Texas that day."],"text":"Notes | Byrd received electoral votes for President from Alabama (6), Mississippi (8) and Oklahoma (1). Thurmond received electoral votes for Vice President from Alabama (6) and Mississippi (8). Goldwater received 1 electoral vote for Vice President from Oklahoma. John F. Kennedy, the thirty-fifth President of the United States, was assassinated on November 22, 1963. He was succeeded by Vice President Lyndon B. Johnson, who took the oath of office in Dallas, Texas that day.","footnotes":[]}
+ ]
+}

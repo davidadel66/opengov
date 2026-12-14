@@ -22,6 +22,9 @@ import { FED_DDP, CENSUS_INDICATORS, censusSeries, INCOME_TABLE, FHFA_HPI } from
 import { NO_VALUE, releaseOfKey } from '../src/fed-ddp.mjs';
 import { dtsYears } from '../src/dts.mjs';
 import { summarize } from '../src/validate.mjs';
+import { WEEKLY as REF_WEEKLY, NARA, CDIR, REFERENCE_SOURCES } from '../src/terms.mjs';
+import { pageOf } from './terms-fixture.mjs';
+import { TYPES as BILL_KINDS, keyOf as billKey, zipName, fileUrl, minuteOf } from '../src/billstatus.mjs';
 
 export const SAVED = fileURLToPath(new URL('../data/raw', import.meta.url));
 // Each saved file is read once. Nothing below changes what it returns; a test that alters an answer copies the rows.
@@ -42,7 +45,9 @@ export const MANIFEST = {
   // look like the second in a row, so the tests would fail on any day the real run refused an answer.)
   ...asSaved,
   problems: [],
-  files: AS_SAVED.files.map((f) => (['usaspending_explorer', 'usaspending_state_detail'].includes(f.source) ? { ...f, checked_at: AS_SAVED.fetched_at } : f)),
+  // (So are the weekly pages of who held office: a run from here does not ask for them until a week on, when it downloads the newest
+  // years of USAspending detail again and so leaves them for the next run.)
+  files: AS_SAVED.files.map((f) => (['usaspending_explorer', 'usaspending_state_detail', ...REF_WEEKLY].includes(f.source) ? { ...f, checked_at: AS_SAVED.fetched_at } : f)),
 };
 // A manifest entry as a run hands it on when it has not touched the file: with both of its times written out.
 export const asListed = (f) => ({ ...f, downloaded_at: downloadedAt(MANIFEST, f), checked_at: checkedAt(MANIFEST, f) });
@@ -84,8 +89,17 @@ const ASKED = [...new Set([...SEPTEMBERS, NEWEST])];
 export const UNSAVED = ASKED.flatMap((date) => STATEMENT_TABLES.filter((table) => !has(`${table}/${date}.json`)).map((table) => ({ source: table, record_date: date })));
 // Last month's file of a table whose newer month is not saved: kept, listed, and not asked for (see fetch.mjs).
 export const HELD = MANIFEST.files.filter((f) => STATEMENT_TABLES.includes(f.source) && !ASKED.includes(f.record_date));
-/** What every run on the canned network reports, when nothing else goes wrong: the Census Bureau's state finances (HTTP 503) and UNSAVED. */
-export const ROUTINE = [...UNSAVED.map((u) => [u.source, u.record_date, false]), ['census_state_finances', null, true]];
+// The pages of who held office (src/terms.mjs) saved here, and those not saved: the stand-in network answers a page not saved with HTTP 404,
+// as if its publisher had moved it, so a run at NOW reports each weekly page and GPO's directory not saved (NARA's elections not saved are
+// not published). On most days every one is saved.
+export const REF_SAVED = MANIFEST.files.filter((f) => REFERENCE_SOURCES.includes(f.source));
+export const REF_UNSAVED = [...REF_WEEKLY, CDIR].filter((src) => !REF_SAVED.some((f) => f.source === src));
+// The kinds of GovInfo's Bill Status (src/billstatus.mjs) saved here, and those not saved: the stand-in network answers the listing of a kind
+// not saved with HTTP 404, so a run at NOW reports each of them. On most days every one is saved.
+export const BILLS_SAVED = MANIFEST.files.filter((f) => f.source === 'govinfo_billstatus');
+export const BILLS_UNSAVED = BILL_KINDS.filter((t) => !BILLS_SAVED.some((f) => f.record_date === billKey(t)));
+/** What every run on the canned network reports, when nothing else goes wrong: the Census Bureau's state finances (HTTP 503), UNSAVED, REF_UNSAVED and BILLS_UNSAVED. */
+export const ROUTINE = [...UNSAVED.map((u) => [u.source, u.record_date, false]), ['census_state_finances', null, true], ...REF_UNSAVED.map((src) => [src, null, false]), ...BILLS_UNSAVED.map((t) => ['govinfo_billstatus', billKey(t), false])];
 export const routine = (p) => ROUTINE.some(([source, date]) => p.source === source && p.record_date === date);
 export const problemsOf = (r) => r.problems.map((p) => [p.source, p.record_date, p.kept_previous]);
 
@@ -209,6 +223,19 @@ export function detailAnswer(file, u, body, net) {
  *   fhfa:   { down, gone, html, rows: (rows) => rows, text: (csv) => csv }: FHFA's master file (fhfaCsv): the saved rows of the index
  *           kept, or none while it is not saved, among rows of other indexes. `rows` changes them ({ yr, period, index_nsa, index_sa },
  *           such as madeUpHpi()), `text` the CSV.
+ *   reference: { down: (host) => bool, hang: (host) => bool, rows: (source, key, saved) => rows | null, text: (source, key, html) => html }:
+ *           the pages of who held office (src/terms.mjs), each written as its publisher lays it out (pageOf in terms-fixture.mjs) from
+ *           its saved rows, and HTTP 404 for a page not saved. `rows` gives the rows a page has now in place of the saved ones (null:
+ *           HTTP 404), `text` changes the page as written. `down`: HTTP 503 from a host; `hang`: no answer until the request's time
+ *           limit ends it.
+ *   bills:  { kinds: { <type>: [{ name, last_modified, xml }] }, down: (what) => bool, hang: (what) => bool, zipModified: (type) => text,
+ *           listing: (type, json) => json, xml: (type, name, xml) => xml, zip: (type, buffer) => buffer }: GovInfo's Bill Status
+ *           (src/billstatus.mjs). A kind in `kinds` is GovInfo's as given: its listing names each file with the size of its XML, and its
+ *           zip holds them all, dated by `zipModified` (by default a minute after the newest file). Any other kind is answered from its
+ *           saved file: its listing names the saved files as saved, and a file or the zip of it is HTTP 404 (no XML is kept); a kind not
+ *           saved, HTTP 404. `down(what)`: HTTP 503 for a request ({ kind: 'listing' | 'file' | 'zip', type, name }) it is true of;
+ *           `gone(what)`: HTTP 404, as GovInfo answers for what it does not have;
+ *           `hang(what)`: no answer until the request's time limit ends it. `listing`, `xml` and `zip` change what is served.
  *   asked:  filled in with what was requested, for the tests to read
  */
 // Treasury's API endpoints the canned network answers, by the last part of their path, and the source each is.
@@ -217,7 +244,7 @@ const ENDPOINTS = Object.fromEntries(Object.entries(SOURCES).filter(([, s]) => s
 export const WHOLE = ['avg_interest_rates', 'ofs2_ownership'];
 
 export function network(net) {
-  net.asked = { pennyDays: null, hosts: {}, explorer: [], detail: [], totals: [], whole: [], bea: [], bls: [], census: [], omb: [], cbo: [], yields: [], beaMonthly: [], fed: [], dts: [], indicators: [], income: 0, fhfa: 0 };
+  net.asked = { pennyDays: null, hosts: {}, explorer: [], detail: [], totals: [], whole: [], bea: [], bls: [], census: [], omb: [], cbo: [], yields: [], beaMonthly: [], fed: [], dts: [], indicators: [], income: 0, fhfa: 0, reference: [], bills: [] };
   const page = (rows, labels = {}) => json({ data: rows, meta: { labels, 'total-pages': 1 } });
   const months = net.months ? net.months(MONTHS) : net.month ? [...MONTHS, net.month] : MONTHS;
   const some = (how, rows) => (typeof how === 'function' ? how(rows) : how ? rows.slice(0, how) : rows);
@@ -281,12 +308,89 @@ export function network(net) {
     if (u.host === 'www.census.gov' && u.pathname === '/econ_getzippedfile/') return indicatorsAnswer(net, u);
     if (u.host === 'www.fhfa.gov') return fhfaAnswer(net, u);
     if (u.host === 'www2.census.gov') return down(503);
+    if (u.host === 'www.govinfo.gov' && u.pathname.startsWith('/bulkdata/')) return billsAnswer(net, u, init);
+    if (REF_HOSTS.includes(u.host) && referenceOf(u)) return referenceAnswer(net, u, init);
     if (u.host === 'www.govinfo.gov' || u.host === 'www.whitehouse.gov') return ombAnswer(net, String(url));
     if (u.host === 'raw.githubusercontent.com') return cboAnswer(net, String(url));
     if (u.host === 'home.treasury.gov') return yieldsAnswer(net, u);
     throw new Error(`the test network has no answer for ${u.host}`);
   };
   return net;
+}
+
+// ---- Who held office (src/terms.mjs): each page written from its saved rows, as its publisher lays it out (see `reference` above) ----
+const REF_URLS = new Map([...REF_WEEKLY, CDIR].map((src) => [SOURCES[src].url, [src, null]]));
+const REF_HOSTS = [...new Set([...REF_WEEKLY, CDIR, NARA].map((src) => new URL(SOURCES[src].url).host))];
+/** The page a request asks for: [source, key], or null when it is none of them. */
+const referenceOf = (u) => {
+  const url = `${u.origin}${u.pathname}`;
+  if (REF_URLS.has(url)) return REF_URLS.get(url);
+  const year = /^\/electoral-college\/(\d{4})$/.exec(u.pathname)?.[1];
+  return u.host === 'www.archives.gov' && year ? [NARA, year] : null;
+};
+/** The saved rows of a page of who held office, or null while it is not saved. */
+export const refSaved = (src, key = null) => (has(key ? `${src}/${key}.json` : `${src}.json`) ? saved(key ? `${src}/${key}.json` : `${src}.json`).rows : null);
+function referenceAnswer(net, u, init) {
+  const o = net.reference ?? {}, [src, key] = referenceOf(u);
+  net.asked.reference.push({ source: src, key, host: u.host, limited: init.signal instanceof AbortSignal });
+  if (o.down?.(u.host)) return down(503);
+  if (o.hang?.(u.host)) return Promise.reject(init.signal ? new DOMException('The operation was aborted due to timeout', 'TimeoutError') : new Error('a request with no time limit, which would wait for ever'));
+  const rows = o.rows ? o.rows(src, key, refSaved(src, key)) : refSaved(src, key);
+  if (!rows) return new Response('<html><body>Page Not Found</body></html>', { status: 404, headers: { 'content-type': 'text/html' } });
+  const html = pageOf(src, structuredClone(rows), key);
+  return new Response(o.text ? o.text(src, key, html) : html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
+// ---- GovInfo's Bill Status (src/billstatus.mjs): each kind's listing, files and zip (see `bills` above) ----
+/** A kind's saved file, or null while it is not saved. */
+export const billsSaved = (type) => (has(`govinfo_billstatus/${billKey(type)}.json`) ? saved(`govinfo_billstatus/${billKey(type)}.json`) : null);
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** A minute (minuteOf) written as GovInfo's listing writes it: "12-Dec-2026 20:21". */
+export const minuteText = (minute) => {
+  const d = new Date(minute * 60_000), p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getUTCDate())}-${MONTH_NAMES[d.getUTCMonth()]}-${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+};
+// (Its zips are written by zipOf, below, as the Board's and the Census Bureau's are.)
+/** GovInfo's listing of a kind: an entry for each file { name, last_modified, size }, and one for the kind's zip. */
+export function listingOf(type, files, zipModified) {
+  const entry = (name, time, size, ext) => ({ displayLabel: name, fileExtension: ext, folder: false, formattedLastModifiedTime: time, formattedSize: `${(size / 1024).toFixed(1)} KB`, justFileName: name, link: fileUrl(type, name), mimeType: ext === 'zip' ? 'application/zip' : 'application/xml', name, size });
+  return { files: [...files.map((f) => entry(f.name, f.last_modified, f.size, 'xml')), entry(zipName(type), zipModified, 1000 + files.length, 'zip')] };
+}
+const savedListing = new Map();
+function billsAnswer(net, u, init) {
+  const o = net.bills ?? {};
+  const listing = /^\/bulkdata\/json\/BILLSTATUS\/\d+\/(\w+)$/.exec(u.pathname), file = /^\/bulkdata\/BILLSTATUS\/\d+\/(\w+)\/([^/]+)$/.exec(u.pathname);
+  const type = (listing ?? file)?.[1], name = file?.[2] ?? null;
+  const what = { kind: listing ? 'listing' : name === zipName(type) ? 'zip' : 'file', type, name };
+  net.asked.bills.push({ ...what, limited: init.signal instanceof AbortSignal });
+  const gone = () => new Response('<html><body>Not Found</body></html>', { status: 404, headers: { 'content-type': 'text/html' } });
+  if (!type || !BILL_KINDS.includes(type)) return gone();
+  if (o.gone?.(what)) return gone();
+  if (o.down?.(what)) return down(503);
+  if (o.hang?.(what)) return Promise.reject(init.signal ? new DOMException('The operation was aborted due to timeout', 'TimeoutError') : new Error('a request with no time limit, which would wait for ever'));
+  // A listing not asked for as JSON is answered, as GovInfo answers it, with its web page.
+  if (what.kind === 'listing' && new Headers(init.headers).get('accept') !== 'application/json') return new Response('<!DOCTYPE html>\n<html lang="en">\n<head>\n\t<title>\n\t\tBulk Data - JSON | GovInfo\n\t</title>', { status: 200, headers: { 'content-type': 'text/html;charset=UTF-8' } });
+  const given = o.kinds?.[type];
+  if (!given) {
+    // A kind answered from its saved file: the listing only.
+    const kept = billsSaved(type);
+    if (!kept || what.kind !== 'listing') return gone();
+    if (!savedListing.has(type)) savedListing.set(type, JSON.stringify(listingOf(type, kept.files, minuteText(Math.max(...kept.files.map((f) => minuteOf(f.last_modified))) + 1))));
+    const body = o.listing ? JSON.stringify(o.listing(type, JSON.parse(savedListing.get(type)))) : savedListing.get(type);
+    return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  const files = given.map((f) => ({ ...f, bytes: Buffer.from(o.xml ? o.xml(type, f.name, f.xml) : f.xml) }));
+  const zipped = o.zipModified?.(type) ?? minuteText(Math.max(...files.map((f) => minuteOf(f.last_modified))) + 1);
+  if (what.kind === 'listing') {
+    const json = listingOf(type, files.map((f) => ({ name: f.name, last_modified: f.last_modified, size: Buffer.from(f.xml).length })), zipped);
+    return new Response(JSON.stringify(o.listing ? o.listing(type, json) : json), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (what.kind === 'zip') {
+    const zip = zipOf(Object.fromEntries(files.map((f) => [f.name, f.bytes])));
+    return new Response(o.zip ? o.zip(type, zip) : zip, { status: 200, headers: { 'content-type': 'application/zip' } });
+  }
+  const one = files.find((f) => f.name === name);
+  return one ? new Response(one.bytes, { status: 200, headers: { 'content-type': 'text/xml' } }) : gone();
 }
 
 // ---- The context sources (see src/context-fetch.mjs), each answered from its saved files, in the publisher's own format ----
@@ -825,6 +929,8 @@ export const keptAt = (at) => [
   ...yieldsKeptAt(at),
   ...BEA_MONTHLY_RELEASES.slice(0, -1),
   ...dtsKeptAt(at),
+  // (The weekly pages of who held office are not due before a week on, when the run downloads USAspending detail and they wait.)
+  ...REF_SAVED,
 ];
 /** (What a run at another time does not ask for: a run the day after NOW may be in another month, when the year before is no longer asked for.) */
 export const KEPT = keptAt(NOW);

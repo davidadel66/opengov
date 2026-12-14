@@ -1,0 +1,15 @@
+{
+ "url": "https://www.archives.gov/electoral-college/2008",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "cf6dc59be5522228c741c85be39f45086b8184aa53ace00d3d22327f521767dd",
+ "http_last_modified": "Sun, 13 Dec 2026 23:58:15 GMT",
+ "rows": [
+{"cells":["President","Barack Obama [D]"],"text":"President | Barack Obama [D]","footnotes":[]},
+{"cells":["Main Opponent","John McCain [R]"],"text":"Main Opponent | John McCain [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 365","Main Opponent: 173","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 365 | Main Opponent: 173 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","Joe Biden (365)"],"text":"Vice President | Joe Biden (365)","footnotes":[]},
+{"cells":["V.P. Opponent:","Sarah Palin (173)"],"text":"V.P. Opponent: | Sarah Palin (173)","footnotes":[]},
+{"cells":["Notes","Nebraska distributes its electoral votes proportionally, with two at-large electors representing the statewide winning presidential and vice presidential candidates and one elector each representing the winners from its three Congressional districts. For the first time since adopting this system, Nebraska's five electoral votes were split between the two major party tickets. The McCain-Palin ticket won Nebraska overall and received the two at-large electors, as well as the electors from the First and Third Congressional Districts, where McCain-Palin also won. However, the Obama-Biden ticket won the Second Congressional District and, thus, received its one elector."],"text":"Notes | Nebraska distributes its electoral votes proportionally, with two at-large electors representing the statewide winning presidential and vice presidential candidates and one elector each representing the winners from its three Congressional districts. For the first time since adopting this system, Nebraska's five electoral votes were split between the two major party tickets. The McCain-Palin ticket won Nebraska overall and received the two at-large electors, as well as the electors from the First and Third Congressional Districts, where McCain-Palin also won. However, the Obama-Biden ticket won the Second Congressional District and, thus, received its one elector.","footnotes":[]},
+{"cells":["Notes:","Nebraska distributes its electoral votes proportionally, with two at-large electors representing the statewide winning presidential and vice presidential candidates and one elector each representing the winners from its three Congressional districts. For the first time since adopting this system, Nebraska's five electoral votes were split between the two major party tickets."],"text":"Notes: | Nebraska distributes its electoral votes proportionally, with two at-large electors representing the statewide winning presidential and vice presidential candidates and one elector each representing the winners from its three Congressional districts. For the first time since adopting this system, Nebraska's five electoral votes were split between the two major party tickets.","footnotes":[]}
+ ]
+}

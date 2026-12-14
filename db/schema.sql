@@ -10,7 +10,8 @@ CREATE TABLE meta (
 -- Where data comes from. role: 'primary' (figures are built from it), 'supplementary' (shown beside the
 -- figures, measured differently), 'validation' (cross-checks only), 'context' (a denominator or price index that
 -- amounts are converted with on request, never added to a total: GDP, CPI-U, the population; see fiscal_year_context),
--- or 'projection' (a forecast, kept apart from every published amount).
+-- 'projection' (a forecast, kept apart from every published amount), 'series' (a line of its own on the Charts tab), or
+-- 'reference' (who held office and when, drawn beside a chart; never added, converted or checked against a figure: see src/terms.mjs).
 CREATE TABLE sources (
   id           TEXT PRIMARY KEY,
   role         TEXT NOT NULL,
@@ -50,8 +51,11 @@ CREATE TABLE raw_files (
 );
 
 -- Every row of every saved file, as saved. `data` is the full row as JSON. `record_date` is the row's own date, or else its file's key;
--- for a file saved whole whose rows have no date (census_income, fhfa_hpi), the period the row is about (a year, a month).
--- `line` is Treasury's own line number where a row has one, and otherwise the row's position in the saved file.
+-- for a file saved whole whose rows have no date (census_income, fhfa_hpi), the period the row is about (a year, a month); for a page
+-- of who held office saved whole (house_presidents and the other pages of src/terms.mjs), the day the page was read, and its
+-- `description` is the row as printed; for a kind of GovInfo's Bill Status (govinfo_billstatus, src/billstatus.mjs), the file's key
+-- (119-hr), one row for each file its listing names, and its `description` is the file's name. `line` is Treasury's own line number
+-- where a row has one, and otherwise the row's position in the saved file.
 CREATE TABLE raw_rows (
   source_id   TEXT NOT NULL REFERENCES sources(id),
   record_date TEXT NOT NULL,

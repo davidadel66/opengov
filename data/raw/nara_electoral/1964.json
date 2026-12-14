@@ -1,0 +1,13 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1964",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "7cb1a0838c9f65776cb1523ddca387c9ea9b35634a562f50b2c0cb20ac53a600",
+ "http_last_modified": "Mon, 14 Dec 2026 00:50:25 GMT",
+ "rows": [
+{"cells":["President","Lyndon B. Johnson [D]"],"text":"President | Lyndon B. Johnson [D]","footnotes":[]},
+{"cells":["Main Opponent","Barry M. Goldwater [R]"],"text":"Main Opponent | Barry M. Goldwater [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 486","Main Opponent: 52","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 486 | Main Opponent: 52 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","Hubert H. Humphrey (486)"],"text":"Vice President | Hubert H. Humphrey (486)","footnotes":[]},
+{"cells":["V.P. Opponent","William E. Miller (52)"],"text":"V.P. Opponent | William E. Miller (52)","footnotes":[]}
+ ]
+}

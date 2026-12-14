@@ -1,0 +1,14 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1980",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "f0f2f86b62aae419a109bfc9ab1393493dfbfe7755c9f84141deadeaf8ea91db",
+ "http_last_modified": "Mon, 14 Dec 2026 00:07:01 GMT",
+ "rows": [
+{"cells":["President","Ronald Reagan [R]"],"text":"President | Ronald Reagan [R]","footnotes":[]},
+{"cells":["Main Opponent","Jimmy Carter [D]"],"text":"Main Opponent | Jimmy Carter [D]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 489","Main Opponent: 49","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 489 | Main Opponent: 49 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","George Bush (489)"],"text":"Vice President | George Bush (489)","footnotes":[]},
+{"cells":["V.P. Opponent","Walter F. Mondale (49)"],"text":"V.P. Opponent | Walter F. Mondale (49)","footnotes":[]},
+{"cells":["Notes","Independent candidate John B. Anderson received 5,719,437 popular votes for President, but no electoral votes."],"text":"Notes | Independent candidate John B. Anderson received 5,719,437 popular votes for President, but no electoral votes.","footnotes":[]}
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1956",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "1168b337be515bdc3941e45a5ddd5a975cb38e1297e377e99eeec5d8ac2c4ac3",
+ "http_last_modified": "Mon, 14 Dec 2026 00:10:51 GMT",
+ "rows": [
+{"cells":["President","Dwight D. Eisenhower [R]"],"text":"President | Dwight D. Eisenhower [R]","footnotes":[]},
+{"cells":["Main Opponent","Adlai Stevenson [D]"],"text":"Main Opponent | Adlai Stevenson [D]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 457","Main Opponent: 73","Total/Majority: 531/266"],"text":"Electoral Vote | Winner: 457 | Main Opponent: 73 | Total/Majority: 531/266","footnotes":[]},
+{"cells":["Votes for Others","Walter B. Jones (1)"],"text":"Votes for Others | Walter B. Jones (1)","footnotes":[]},
+{"cells":["Vice President","Richard M. Nixon (457)"],"text":"Vice President | Richard M. Nixon (457)","footnotes":[]},
+{"cells":["V.P. Opponents","Estes Kefauver (73), Herman Talmadge (1)"],"text":"V.P. Opponents | Estes Kefauver (73), Herman Talmadge (1)","footnotes":[]},
+{"cells":["Notes","An Alabama elector voted for Jones and Talmadge."],"text":"Notes | An Alabama elector voted for Jones and Talmadge.","footnotes":[]}
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "url": "https://www.govinfo.gov/content/pkg/CDIR-2000-02-01/html/CDIR-2000-02-01-STATISTICALINFORMATION-14.htm",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "04b759ec4bb14bc69aa4c57a7eb06d7e18dd5567935d3d5f6a22c7d624402b8c",
+ "http_last_modified": "Tue, 14 Jul 2026 18:41:13 GMT",
+ "rows": [
+{"cells":["Franklin D. Roosevelt","John N. Garner","Mar. 4, 1933-Jan. 20, 1941","73, 74, 75, 76, 77."],"text":"Franklin D. Roosevelt.............  John N. Garner........  Mar.  4, 1933-Jan. 20, 1941    73, 74, 75, 76, 77.","footnotes":[]},
+{"cells":["Do","Henry A. Wallace","Jan. 20, 1941-Jan. 20, 1945","77, 78, 79."],"text":"    Do............................  Henry A. Wallace......  Jan. 20, 1941-Jan.  20, 1945   77, 78, 79.","footnotes":[]},
+{"cells":["Do.\\5\\","Harry S. Truman","Jan. 20, 1945-Apr. 12, 1945","79."],"text":"    Do.\\5\\........................  Harry S. Truman.......  Jan. 20, 1945-Apr. 12, 1945    79.","footnotes":[{"mark":"5","cell":0,"text":"Died in office."}]},
+{"cells":["Harry S. Truman","","Apr. 12, 1945-Jan. 20, 1949","79, 80, 81."],"text":"Harry S. Truman...................  ......................  Apr. 12, 1945-Jan. 20, 1949    79, 80, 81.","footnotes":[]},
+{"cells":["Do","Alben W. Barkley","Jan. 20, 1949-Jan. 20, 1953","81, 82, 83."],"text":"    Do............................  Alben W. Barkley......  Jan. 20, 1949-Jan. 20, 1953    81, 82, 83.","footnotes":[]},
+{"cells":["Dwight D. Eisenhower","Richard M. Nixon","Jan. 20, 1953-Jan. 20, 1961","83, 84, 85, 86, 87."],"text":"Dwight D. Eisenhower..............  Richard M. Nixon......  Jan. 20, 1953-Jan. 20, 1961    83, 84, 85, 86, 87.","footnotes":[]},
+{"cells":["John F. Kennedy \\5\\","Lyndon B. Johnson","Jan. 20, 1961-Nov. 22, 1963","87, 88, 89."],"text":"John F. Kennedy \\5\\...............  Lyndon B. Johnson.....  Jan. 20, 1961-Nov. 22, 1963    87, 88, 89.","footnotes":[{"mark":"5","cell":0,"text":"Died in office."}]},
+{"cells":["Lyndon B. Johnson","","Nov. 22, 1963-Jan. 20, 1965","88, 89."],"text":"Lyndon B. Johnson.................  ......................  Nov. 22, 1963-Jan. 20, 1965    88, 89.","footnotes":[]},
+{"cells":["Do","Hubert H. Humphrey","Jan. 20, 1965-Jan. 20, 1969","89, 90, 91."],"text":"    Do............................  Hubert H. Humphrey....  Jan. 20, 1965-Jan. 20, 1969    89, 90, 91.","footnotes":[]},
+{"cells":["Richard M. Nixon","Spiro T. Agnew \\11\\","Jan. 20, 1969-Dec. 6, 1973","91, 92, 93."],"text":"Richard M. Nixon..................  Spiro T. Agnew \\11\\...  Jan. 20, 1969-Dec. 6, 1973     91, 92, 93.","footnotes":[{"mark":"11","cell":1,"text":"Resigned Oct. 10, 1973."}]},
+{"cells":["Do. \\13\\","Gerald R. Ford \\12\\","Dec. 6, 1973-Aug. 9, 1974","93."],"text":"    Do. \\13\\......................  Gerald R. Ford \\12\\...  Dec.  6, 1973-Aug.  9, 1974    93.","footnotes":[{"mark":"13","cell":0,"text":"Resigned from office."},{"mark":"12","cell":1,"text":"First Vice President nominated by the President and confirmed by the Congress pursuant to the 25th amendment to the Constitution; took the oath of office on Dec. 6, 1973 in the Hall of the House of Representatives."}]},
+{"cells":["Gerald R. Ford","","Aug. 9, 1974-Dec. 19, 1974","93."],"text":"Gerald R. Ford....................  ......................  Aug.  9, 1974-Dec. 19, 1974    93.","footnotes":[]},
+{"cells":["Do","Nelson A. Rockefeller \\14\\.","Dec. 19, 1974-Jan. 20, 1977","93, 94, 95."],"text":"    Do............................  Nelson A. Rockefeller   Dec. 19, 1974-Jan. 20, 1977    93, 94, 95. \\14\\.","footnotes":[{"mark":"14","cell":1,"text":"Nominated to be Vice President by President Gerald R. Ford on Aug. 20, 1974; confirmed by the Senate on Dec. 10, 1974; confirmed by the House and took the oath of office on Dec. 19, 1974 in the Senate Chamber."}]},
+{"cells":["James Earl (Jimmy) Carter","Walter F. Mondale","Jan. 20, 1977-Jan. 20, 1981","95, 96, 97."],"text":"James Earl (Jimmy) Carter.........  Walter F. Mondale.....  Jan. 20, 1977-Jan. 20, 1981    95, 96, 97.","footnotes":[]},
+{"cells":["Ronald Reagan","George Bush","Jan. 20, 1981-Jan. 20, 1989","97, 98, 99, 100, 101."],"text":"Ronald Reagan.....................  George Bush...........  Jan. 20, 1981-Jan. 20, 1989    97, 98, 99, 100, 101.","footnotes":[]},
+{"cells":["George Bush","Dan Quayle","Jan. 20, 1989-Jan. 20, 1993","101, 102, 103."],"text":"George Bush.......................  Dan Quayle............  Jan. 20, 1989-Jan. 20, 1993    101, 102, 103.","footnotes":[]},
+{"cells":["William J. Clinton","Albert Gore","Jan. 20, 1993-","103, 104, 105, 106."],"text":"William J. Clinton................  Albert Gore...........   Jan. 20, 1993-                103, 104, 105, 106.","footnotes":[]}
+ ]
+}

@@ -12,8 +12,14 @@ import { convert } from './perspective.js';
 import { ombSrc } from './history-views.js';
 import { seriesTail, lastFinished, vintageOf, projectedWords, NOT_CONVERTED, projectionTag, noProjectionTag } from './outlook-views.js';
 import { axisMoney } from './trust-views.js';
-import { MAX_SERIES } from './route.js';
-import { textWidth, niceStep, timeFrame, dateTicks, stepPath, path as linePath, segments, spread } from './chart-draw.js';
+import { MAX_SERIES, periodBounds, zoomKey } from './route.js';
+import { textWidth, niceStep, timeFrame, dateTicks, stepPath, path as linePath, segments, spread, logRange, logTicks } from './chart-draw.js';
+// 12-month totals are worked out beside Year by year's running totals (web/charts-by.js imports this module back: neither
+// uses the other's bindings until a function is called, so the two load in either order).
+import { twelveMonth, twelveSheet, monthsAfter } from './charts-by.js';
+// Who held office (spec §4.4): the ribbons over the first panel, their words and tags (pure). Its By president view
+// (spec §4.5) imports this module back: neither uses the other's bindings until a function is called.
+import { govOf, officeTags, segWords, ribbonBlock, RIBBON, ROWS } from './charts-terms.js';
 
 export { MAX_SERIES };
 /** Up to how many panels the chosen series are drawn in: one an axis, and at most one a series. */
@@ -28,32 +34,8 @@ export const TOGETHER = 'Lines that move together do not show that one causes th
 // ---- Periods ---------------------------------------------------------------------------------------------------------
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const pad = (n) => String(n).padStart(2, '0');
-const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
-const lastDay = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
-
-/**
- * The first and last day of a period (`start`, `end`, both inclusive, 'YYYY-MM-DD'), or null for a key that is not a
- * period: "FY<y>" (October to September from fiscal year 1977, July to June from 1844 to 1976, January to June in 1843,
- * the calendar year before), "YYYY", "YYYY-Qn", "YYYY-MM" or "YYYY-MM-DD". July to September 1976, the transition
- * quarter, belongs to no fiscal year, so no key gives it.
- */
-export function periodBounds(key) {
-  const k = String(key ?? '');
-  let m;
-  if ((m = /^FY(\d{4})$/.exec(k))) {
-    const y = Number(m[1]);
-    if (y >= 1977) return { start: iso(y - 1, 10, 1), end: iso(y, 9, 30) };
-    if (y >= 1844) return { start: iso(y - 1, 7, 1), end: iso(y, 6, 30) };
-    if (y === 1843) return { start: iso(1843, 1, 1), end: iso(1843, 6, 30) };
-    return { start: iso(y, 1, 1), end: iso(y, 12, 31) };
-  }
-  if ((m = /^(\d{4})$/.exec(k))) return { start: iso(Number(m[1]), 1, 1), end: iso(Number(m[1]), 12, 31) };
-  if ((m = /^(\d{4})-Q([1-4])$/.exec(k))) { const y = Number(m[1]), q = Number(m[2]); return { start: iso(y, 3 * q - 2, 1), end: iso(y, 3 * q, lastDay(y, 3 * q)) }; }
-  if ((m = /^(\d{4})-(\d{2})$/.exec(k))) { const y = Number(m[1]), mo = Number(m[2]); return mo >= 1 && mo <= 12 ? { start: iso(y, mo, 1), end: iso(y, mo, lastDay(y, mo)) } : null; }
-  if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k))) { const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]); return mo >= 1 && mo <= 12 && d >= 1 && d <= lastDay(y, mo) ? { start: k, end: k } : null; }
-  return null;
-}
+// `periodBounds(key)`, a period's first and last day, is web/route.js's: the address checks a zoom's period with it.
+export { periodBounds };
 /** A day as a number: days since 1 January 1970, so that one day is one unit across a chart. */
 export const dayOf = (date) => { const [y, m, d] = date.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
 /** A day number back as 'YYYY-MM-DD'. */
@@ -105,21 +87,19 @@ const placeOfYear = (def, fy) => (def.kind === 'flow' ? placeOf(def, `FY${fy}`) 
 
 /** The catalog's series by id. */
 export const defsOf = (catalog) => new Map((catalog?.series ?? []).map((s) => [s.id, s]));
-/** The presets whose series are all in the catalog, in its order: presets[0] opens when the address names no series. */
-export function presetsOf(catalog) {
+/**
+ * The chart the tab opens on when the address names no series (spec §3.5): the catalog's `default`, else (an export
+ * written before it had one) its first preset whose series are all listed, else null. Returns { s, cbo }: its series in
+ * slot order, and CBO's projection as the address writes it, null where it is what the series give by default (drawn
+ * where one of them has a projection). Nothing else: the way amounts are shown and the years stay the reader's.
+ */
+export function defaultChart(catalog) {
   const defs = defsOf(catalog);
-  return (catalog?.presets ?? []).filter((p) => p.series?.length && p.series.length <= MAX_SERIES && p.series.every((id) => defs.has(id)));
-}
-/** What choosing a preset puts in the address: its series in slot order, its transform, its way of showing amounts, its years, and CBO's projection (left out where it is the default). */
-export function presetPatch(p, catalog) {
-  const defs = defsOf(catalog), projected = p.series.some((id) => defs.get(id)?.projection);
-  return { s: [...p.series], t: p.transform ?? 'published', show: p.show ?? 'dollars', from: p.from ?? null, to: p.to ?? null, cbo: Boolean(p.cbo) === projected ? null : (p.cbo ? '1' : '0') };
-}
-
-/** Whether the chart on show is a preset's: the same series in the same slots, drawn the same way, over the same years. */
-export function presetOn(p, state, catalog) {
-  const a = selectionOf(presetPatch(p, catalog), catalog), b = selectionOf(state, catalog);
-  return JSON.stringify([a.slots, a.t, a.show, a.from, a.to, a.cbo]) === JSON.stringify([b.slots, b.t, b.show, b.from, b.to, b.cbo]);
+  const ok = (d) => Array.isArray(d?.series) && d.series.length > 0 && d.series.length <= MAX_SERIES && d.series.every((id) => defs.has(id));
+  const d = [catalog?.default, ...(catalog?.presets ?? [])].find(ok);
+  if (!d) return null;
+  const projected = d.series.some((id) => defs.get(id).projection);
+  return { s: [...d.series], cbo: Boolean(d.cbo) === projected ? null : (d.cbo ? '1' : '0') };
 }
 
 // ---- The list of every series (the side panel, or the sheet on a phone) -------------------------------------------
@@ -159,7 +139,7 @@ export function lateOf(def, catalog) {
   if (!b || !/^\d{4}-\d{2}-\d{2}$/.test(at)) return null;
   return dayOf(at) - dayOf(b.end) > (LATE_AFTER[def.frequency] ?? LATE_AFTER.fiscal_year) ? month(b.end, true) : null;
 }
-/** The muted line of a series' row (spec §8.1): its newest value with its unit, the period of it, and, for a series that stops early, where it stops. */
+/** A series' newest value with its unit, the period of it, its publisher, and, for a series that stops early, where it stops: the first line of its ⓘ (`seriesNote`). */
 export function rowLine(def, catalog) {
   const l = def.latest;
   return { value: l && l.value !== null && l.value !== undefined ? valueText(unitOf(def, 'published', 'dollars'), l.value, l.text) : null, period: l?.period ? periodWords(l.period) : null, publisher: def.publisher_short, late: lateOf(def, catalog) };
@@ -168,20 +148,26 @@ export function rowLine(def, catalog) {
 const FREQUENCY = { fiscal_year: 'each fiscal year', year: 'each year', quarter: 'quarterly', month: 'monthly', week: 'weekly', day: 'each business day' };
 const CALENDAR = { year: 'calendar years', quarter: 'calendar quarters', month: 'calendar months', week: 'weeks', day: 'days' };
 /**
- * The words behind a series' ⓘ (spec §8.8), a line each: what it is; who publishes it (program and code), how often, its
- * adjustment, calendar or fiscal periods, and how it is revised; its FRED id, as a link only, and whose numbers OpenGov
- * takes; its facts; what it is not the same as; and why a reader might want it.
+ * The words behind a series' ⓘ (spec §8.8, and §3.3 of the navigation spec), a line each: its newest value, period and
+ * publisher, and where it stops when it stops early (`rowLine`: the row itself gives only the title); what it is; who
+ * publishes it (program and code), how often, its adjustment, calendar or fiscal periods, and how it is revised; its FRED
+ * id, as a link only, and whose numbers OpenGov takes; its facts; what it is not the same as; and why a reader might want it.
  */
-export function seriesNote(def) {
-  const i = def.info ?? {};
+export function seriesNote(def, catalog = null) {
+  const i = def.info ?? {}, l = rowLine(def, catalog), newest = [l.value, l.period].filter(Boolean);
   // A fiscal year's frequency and its periods are one: over the year for an amount, at its end for a balance.
   const often = def.frequency === 'fiscal_year' ? (def.kind === 'flow' ? 'each fiscal year (October to September from 1977)' : 'at the end of each fiscal year') : FREQUENCY[def.frequency] ?? def.frequency;
   return [
+    newest.length ? [`Newest: ${[...newest, l.publisher].join(' · ')}${l.late ? ` · stops at ${l.late}` : ''}`] : null,
     i.what ? [i.what] : null,
-    [[[def.publisher, def.program, def.code].filter(Boolean).join(', '), often, def.unit?.adjustment ?? null, CALENDAR[def.frequency] ?? null, def.revision?.words ?? null].filter(Boolean).join(' · ')],
+    [[[def.publisher, def.program, def.code].filter(Boolean).join(', '), often, def.unit?.adjustment ?? null, CALENDAR[def.frequency] ?? null].filter(Boolean).join(' · ')],
+    // How it is revised, a sentence of the catalog's, on a line of its own (S9: joined to the line above with " · ", it ran
+    // on as one sentence of 30 words or more).
+    def.revision?.words ? [def.revision.words] : null,
     def.fred_id ? [link(`https://fred.stlouisfed.org/series/${encodeURIComponent(def.fred_id)}`, `Also on FRED as ${def.fred_id} ↗`), `. OpenGov takes the numbers from ${unique((def.compilers?.length ? def.compilers : [def]).map((c) => c.publisher_short)).join(' and ')}.`] : null,
     ...(i.facts ?? []).map((x) => [x]),
-    ...(i.not_the_same_as ?? []).map((n) => [`Not the same as ${n.title}: ${n.words}`]),
+    // (The other series named in a sentence of its own, so the catalog's words about it are not lengthened by it.)
+    ...(i.not_the_same_as ?? []).map((n) => [`Not the same as ${n.title}. ${n.words}`]),
     i.why ? [`Why: ${i.why}`] : null,
   ].filter(Boolean);
 }
@@ -230,9 +216,12 @@ export function offerOf(chosen, t) {
 
 /**
  * The Charts part of the page's state, read against the catalog: the slots (series the catalog does not have are
- * dropped, and named in `dropped`), each chosen series with its colour, the transform drawn (as published where the
- * one asked for cannot be: `t`), the way of showing amounts, whether CBO's projection is drawn (by default when a
- * chosen series has one), the years asked for and whether the table is shown.
+ * dropped, and named in `dropped`), each chosen series with its colour, the transform drawn (`t`: as published, the
+ * page's only one, where the state names none or one that cannot be), the way of showing amounts, whether CBO's
+ * projection is drawn (by default when a chosen series has one), the period the chart is zoomed to (`from`, `to`: a
+ * year, month or day each, as the address writes them, or null; a period that ends before it starts is none), and Over
+ * time's options asked for: 12-month totals (`sum12`, the address's sum=12), a log scale (`log`, log=1) and who held
+ * office (`gov`, gov=1).
  */
 export function selectionOf(state, catalog) {
   const defs = defsOf(catalog), asked = slotsOf(state.s);
@@ -242,15 +231,27 @@ export function selectionOf(state, catalog) {
   const offers = { published: offerOf(chosen, 'published'), index: offerOf(chosen, 'index'), yoy: offerOf(chosen, 'yoy') };
   const t = state.t && state.t !== 'published' && offers[state.t]?.on ? state.t : 'published';
   const projected = chosen.some((c) => c.def.projection);
-  const year = (v) => (/^\d{4}$/.test(String(v ?? '')) ? Number(v) : null);
-  return { slots, chosen, dropped, t, offers, show: state.show ?? 'dollars', projected, cbo: projected && state.cbo !== '0', from: year(state.from), to: year(state.to), tbl: state.tbl === '1' };
+  let from = zoomKey(state.from) ? state.from : null, to = zoomKey(state.to) ? state.to : null;
+  if (from && to && periodBounds(to).end < periodBounds(from).start) from = to = null;
+  return { slots, chosen, dropped, t, offers, show: state.show ?? 'dollars', projected, cbo: projected && state.cbo !== '0', from, to, sum12: state.sum === '12', log: state.log === '1', gov: state.gov === '1' };
 }
+/** Whether a chosen series is drawn as 12-month totals (spec §4.2): asked for, the catalog's `views.sum12`, as published (not converted). */
+const isSum12 = (def, sel, t = sel.t, mode = t === 'published' ? sel.show : 'dollars') => sel.sum12 && t === 'published' && Boolean(def.views?.sum12) && !(mode !== 'dollars' && def.converts?.includes(mode));
+/**
+ * Where to load a chosen series' file from for the period asked for (`partsFor`'s `from`): the period's own start, or for
+ * 12-month totals the month 11 months before it, whose months the first totals in view add up.
+ */
+export const loadFrom = (def, sel) => (sel.from && isSum12(def, sel) ? monthsAfter(periodBounds(sel.from).start, -11) : sel.from);
 
-/** The parts of a series' file to load for the years asked for: every part that reaches into them (all of them when none are asked). */
+/**
+ * The parts of a series' file to load for the period asked for: every part that reaches into its years (all of them when
+ * none is asked). `from` and `to` are each a year, or a period key whose bounds give it (`from` its first year, `to` its last).
+ */
 export function partsFor(def, from = null, to = null) {
   const yearOf = (key) => yearOfDay(dayOf(periodBounds(key)?.start ?? '1000-01-01'));
   const endOf = (key) => yearOfDay(dayOf(periodBounds(key)?.end ?? '9999-12-31'));
-  return (def.parts ?? []).filter((p) => (from === null || endOf(p.to) >= from) && (to === null || yearOf(p.from) <= to));
+  const y0 = typeof from === 'string' ? yearOf(from) : from, y1 = typeof to === 'string' ? endOf(to) : to;
+  return (def.parts ?? []).filter((p) => (y0 === null || endOf(p.to) >= y0) && (y1 === null || yearOf(p.from) <= y1));
 }
 /** The parts of one series as one file: their points in order, each point's source, marks, later figures and inputs indexed afresh. */
 export function joinParts(files) {
@@ -289,8 +290,10 @@ function unitOf(def, t, mode, { base = null, baseYear = null } = {}) {
   }
   return { key: def.unit?.key ?? 'usd', axis: def.axis, label: def.unit?.label ?? '', zero: Boolean(def.zero), decimals: def.unit?.decimals ?? 2 };
 }
+/** The unit of 12-month totals (spec §4.2): dollars, on an axis of its own (`usd:flow:12m`), so a total never shares a panel with a month's amounts or a fiscal year's. */
+export const SUM12_UNIT = { key: 'usd', axis: 'usd:flow:12m', label: 'Dollars over the 12 months to each month', zero: true, decimals: 2 };
 const MINUS = '−';
-const fixed = (v, d) => `${v < 0 ? MINUS : ''}${Math.abs(v).toFixed(d)}`;
+const fixed = (v, d) =>`${v < 0 ? MINUS : ''}${Math.abs(v).toFixed(d)}`;
 /** A count in words: "341.8 million", "7,739". */
 const count = (v) => { const a = Math.abs(v), s = v < 0 ? MINUS : ''; return a >= 1e9 ? `${s}${(a / 1e9).toFixed(2)} billion` : a >= 1e6 ? `${s}${(a / 1e6).toFixed(1)} million` : `${s}${people(Math.round(a))}`; };
 /** The decimals a publisher printed a number with ("194.9" has 1, "4.15" has 2, "1,309" none), or null for text that is not a plain number. */
@@ -312,7 +315,8 @@ export function valueText(unit, v, text = null) {
     case 'share': return `${gdpShare(v)} of GDP`;
     case 'percent': return `${fixed(v, d ?? 2)}%`;
     case 'percentage_points': return `${fixed(v, d ?? 2)} points`;
-    case 'yoy': return `${v > 0 ? '+' : ''}${fixed(v, 1)}%`;
+    case 'yoy': case 'pct_change': return `${v > 0 ? '+' : ''}${fixed(v, 1)}%`;
+    case 'pp_change': return `${v > 0 ? '+' : ''}${fixed(v, d ?? 2)} points`;
     case 'index_calc': return fixed(v, 1);
     case 'index': return fixed(v, d ?? 3);
     case 'persons': return count(v);
@@ -332,14 +336,14 @@ export function axisText(unit, v) {
     case 'usd_per_person': return v === 0 ? '$0' : Math.abs(v) >= 1000 ? `${v < 0 ? MINUS : ''}$${trim(Math.abs(v) / 1000)}K` : `${v < 0 ? MINUS : ''}$${trim(Math.abs(v))}`;
     case 'usd_per_hour': return `$${trim(v)}`;
     case 'share': return `${v < 0 ? MINUS : ''}${trim(Math.abs(v) * 100)}%`;
-    case 'percent': case 'yoy': return `${v < 0 ? MINUS : ''}${trim(Math.abs(v))}%`;
+    case 'percent': case 'yoy': case 'pct_change': return `${v < 0 ? MINUS : ''}${trim(Math.abs(v))}%`;
     case 'persons': case 'housing_units': { const a = Math.abs(v), s = v < 0 ? MINUS : ''; return a >= 1e9 ? `${s}${trim(a / 1e9)}B` : a >= 1e6 ? `${s}${trim(a / 1e6)}M` : a >= 1e3 ? `${s}${trim(a / 1e3)}K` : `${s}${trim(a)}`; }
     default: return `${v < 0 ? MINUS : ''}${trim(Math.abs(v))}`;
   }
 }
 /** The same value as a number in a CSV cell, in the unit the column names: a share as a percentage, everything else as drawn. */
 const csvNumber = (unit, v) => (v === null || v === undefined ? '' : String(unit.key === 'share' ? trim(v * 100) : v));
-const CSV_UNIT = { share: 'percent of GDP', usd_per_person: 'dollars per person', index_calc: 'index', yoy: 'percent change from a year earlier', housing_units: 'housing units a year (seasonally adjusted annual rate)' };
+const CSV_UNIT = { share: 'percent of GDP', usd_per_person: 'dollars per person', index_calc: 'index', yoy: 'percent change from a year earlier', housing_units: 'housing units a year (seasonally adjusted annual rate)', pct_change: 'percent change since the end of the year before', pp_change: 'percentage points since the end of the year before' };
 
 // ---- The values drawn ----------------------------------------------------------------------------------------------
 
@@ -404,31 +408,42 @@ const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 /**
  * What the Charts tab draws for the series chosen (spec §8). `files` holds each chosen series' file, joined from its
  * parts (`{ data }`), or `{ loading: true }` or `{ error }`; `P` is perspective.json, `Pr` projections.json, `index`
- * index.json. Returns { sel, series, panels, domain, tags, legend, seams, band, empty }:
+ * index.json; `T` terms.json (who held office), or null while it is not loaded (`termsFailed`: it could not be).
+ * Returns { sel, series, panels, domain, span, zoom, zoomOutside, tags, legend, seams, band, gov, empty }:
  *   - each series: its slot and colour, its status, its points (each with where it sits, the value as published and as
- *     drawn, or why not drawn), CBO's projection where it is drawn, its unit as drawn;
+ *     drawn, or why not drawn), CBO's projection where it is drawn, its unit as drawn; with sum=12, a series the catalog
+ *     gives 12-month totals (`sum12`) has each month as the sum of the 12 to it (web/charts-by.js twelveMonth), on its own
+ *     axis (`usd:flow:12m`), from its 12th month;
  *   - panels: the series of each axis, at most MAX_PANELS, in slot order;
- *   - domain: the days the chart spans: the series' spans together, clipped by the years asked for, with CBO's years;
+ *   - span: the days the series reach together, with CBO's years; domain: the days drawn, the span clipped to the
+ *     period zoomed to (`from`, `to`: from the first day of the one to the last of the other);
+ *   - zoom: while zoomed, the period's two ends (`from`, `to`) and its first and last days in words (`a`, `b`), or null;
+ *     zoomOutside: the period asked for lies wholly outside the span, so the chart shows all of it (the page says so);
+ *   - gov: with gov=1 and the file, the ribbons of who held office (web/charts-terms.js govOf): from the file's first day
+ *     to the day the data last changed at most, never over CBO's band; else null;
  *   - tags: what changes a number's meaning, in view (web/info.js RULES).
  */
-export function chartsModel({ catalog, state, files = new Map(), index = null, P = null, Pr = null, H = null }) {
+export function chartsModel({ catalog, state, files = new Map(), index = null, P = null, Pr = null, H = null, T = null, termsFailed = false }) {
   const sel = selectionOf(state, catalog), t = sel.t, mode = t === 'published' ? sel.show : 'dollars';
   const after = lastFinished(index), v = vintageOf(Pr);
   const series = sel.chosen.map((c) => {
     const got = files.get(c.id) ?? null;
-    return { ...c, status: got?.data ? 'ready' : got?.error ? 'error' : got?.loading ? 'loading' : 'none', data: got?.data ?? null, error: got?.error ?? null };
+    return { ...c, status: got?.data ? 'ready' : got?.error ? 'error' : got?.loading ? 'loading' : 'none', data: got?.data ?? null, error: got?.error ?? null, sum12: isSum12(c.def, sel, t, mode) };
   });
   const ready = series.filter((s) => s.status === 'ready');
-  // The days the chart spans: each series' first and last points (the catalog's, until its file arrives), and CBO's years.
+  // The days the chart spans: each series' first and last points, the catalog's and its file's (zoomed, a series in
+  // decade parts has only the parts of the period loaded), and CBO's years. With them, the first day of the first
+  // period and the last day of the last, for the words of a zoom. A series of 12-month totals starts at its 12th month.
   const spanOf = (s) => {
-    const keys = s.data ? [s.data.periods[0], s.data.periods.at(-1)] : [s.def.first, s.def.last];
-    const a = placeOf(s.def, keys[0]), b = placeOf(s.def, keys[1]);
-    return a && b ? [a.x0, b.x1] : null;
+    const firsts = s.sum12 ? [monthsAfter(s.def.first, 11)] : [s.def.first, ...(s.data ? [s.data.periods[0]] : [])];
+    const pl = [...firsts, s.def.last, ...(s.data ? [s.data.periods.at(-1)] : [])].map((k) => placeOf(s.def, k)).filter(Boolean);
+    return pl.length ? [Math.min(...pl.map((p) => p.x0)), Math.max(...pl.map((p) => p.x1)), Math.min(...pl.map((p) => p.b0)), Math.max(...pl.map((p) => p.b1)) - 1] : null;
   };
   const spans = series.map(spanOf).filter(Boolean);
   let d0 = spans.length ? Math.min(...spans.map((x) => x[0])) : dayOf('2000-01-01');
-  // (d0 and d1 are clipped below by the years asked for; `span` keeps every year the series reach.)
+  // (d0 and d1 are clipped below to the period zoomed to; `span` keeps every day the series reach.)
   let d1 = spans.length ? Math.max(...spans.map((x) => x[1])) : dayOf('2001-01-01');
+  let first = spans.length ? Math.min(...spans.map((x) => x[2])) : d0, last = spans.length ? Math.max(...spans.map((x) => x[3])) : d1 - 1;
   // CBO's projection: drawn after the newest finished year, dashed on a band, in dollars or as a share of GDP only.
   const cboOn = sel.cbo && Boolean(v) && after !== null;
   const cboMode = t === 'published' && ['dollars', 'share'].includes(mode);
@@ -439,20 +454,29 @@ export function chartsModel({ catalog, state, files = new Map(), index = null, P
     const tail = seriesTail(Pr, key, mode, after, { label: s.def.short, color: s.color });
     if (tail) tails.set(s.id, tail);
   }
-  for (const [id, tail] of tails) if (tail.rows) { const s = series.find((x) => x.id === id); d1 = Math.max(d1, placeOfYear(s.def, tail.rows.at(-1).fiscal_year).x1); }
+  for (const [id, tail] of tails) if (tail.rows) { const s = series.find((x) => x.id === id), pl = placeOfYear(s.def, tail.rows.at(-1).fiscal_year); d1 = Math.max(d1, pl.x1); last = Math.max(last, pl.b1 - 1); }
   const span = [d0, d1];
-  // Clipped by the years asked for.
-  if (sel.from !== null) d0 = Math.max(d0, dayOf(`${sel.from}-01-01`));
-  if (sel.to !== null) d1 = Math.min(d1, dayOf(`${sel.to + 1}-01-01`));
+  // Clipped to the period the chart is zoomed to: from the first day of `from` to the last of `to`. A period wholly
+  // outside the series' days is not a zoom: the chart shows them all, and the page says so (`zoomOutside`).
+  const z0 = sel.from ? dayOf(periodBounds(sel.from).start) : null, z1 = sel.to ? dayOf(periodBounds(sel.to).end) + 1 : null;
+  const zoomOutside = spans.length > 0 && ((z1 !== null && z1 <= span[0]) || (z0 !== null && z0 >= span[1]));
+  if (!zoomOutside) { if (z0 !== null) d0 = Math.max(d0, z0); if (z1 !== null) d1 = Math.min(d1, z1); }
   if (!(d1 > d0)) d1 = d0 + 366;
-  const within = (pl) => pl && pl.x1 >= d0 && pl.x0 <= d1;
+  // A point is in range where it sits within the days drawn; a flow drawn as a step, where its period overlaps them (one
+  // that only meets an edge, as the year before a zoom that starts with a year does, is not on show).
+  const within = (pl) => pl && (pl.step ? pl.x1 > d0 && pl.x0 < d1 : pl.x1 >= d0 && pl.x0 <= d1);
   // Index = 100: the base year is the first year in range in which every series has a value.
   const base = t === 'index' && ready.length === series.length && ready.length ? indexBase(ready, yearOfDay(d0), yearOfDay(d1)) : null;
   const baseYear = P?.base?.fiscal_year ?? null;
   for (const s of series) {
-    s.unit = unitOf(s.def, t, mode, { base: base?.year ?? null, baseYear });
+    // 12-month totals have an axis of their own, never shared with a month's amounts or a fiscal year's (spec §4.2).
+    s.unit = s.sum12 ? { ...SUM12_UNIT } : unitOf(s.def, t, mode, { base: base?.year ?? null, baseYear });
     s.converted = t === 'published' && mode !== 'dollars' && Boolean(s.def.converts?.includes(mode));
     s.points = [];
+    // CBO's projection, after the newest finished year. It is projections.json's, so it is drawn too where the period
+    // zoomed to needs no part of the series' own file (zoomed into CBO's band); not while that file is on its way or failed.
+    const tail = tails.get(s.id);
+    s.projection = tail?.rows && (s.data || s.status === 'none') ? { tail, label: tail.v.label, points: tail.rows.map((r, j) => ({ j, fy: r.fiscal_year, period: `FY${r.fiscal_year}`, place: placeOfYear(s.def, r.fiscal_year), dollars: r.value, value: tail.points[j], inRange: within(placeOfYear(s.def, r.fiscal_year)) })) } : null;
     if (!s.data) continue;
     const d = s.data, before = t === 'yoy' ? yearBefore(s.def, d) : null, bk = base ? base.ks[series.indexOf(s)] : -1;
     d.periods.forEach((period, k) => {
@@ -470,9 +494,16 @@ export function chartsModel({ catalog, state, files = new Map(), index = null, P
       }
       s.points.push(p);
     });
-    // CBO's projection, after the newest finished year.
-    const tail = tails.get(s.id);
-    s.projection = tail?.rows ? { tail, label: tail.v.label, points: tail.rows.map((r, j) => ({ j, fy: r.fiscal_year, period: `FY${r.fiscal_year}`, place: placeOfYear(s.def, r.fiscal_year), dollars: r.value, value: tail.points[j], inRange: within(placeOfYear(s.def, r.fiscal_year)) })) } : null;
+    // 12-month totals (spec §4.2): each month the sum of the 12 to it, from the 12th month on; the month's own value stays
+    // its `raw`. A total with a month never published among its 12 is a break in the line; the first 11 months are none.
+    if (s.sum12) twelveMonth(s.points).forEach((r, i) => {
+      const p = s.points[i];
+      if (p.raw === null || p.raw === undefined) return;
+      if (r.value === null) { p.value = null; p.reason = r.reason === 'first' ? 'first 11 months' : 'gap in 12 months'; return; }
+      p.value = r.value;
+      p.calc = { kind: 'sum12', months: r.months };
+      p.calcText = `Sum of 12 months as published, ${periodWords(d.periods[r.months[0]])} to ${periodWords(p.period)}`;
+    });
   }
   // Panels: one an axis, in the order of the slots.
   const axes = unique(series.map((s) => s.unit.axis)).slice(0, MAX_PANELS);
@@ -480,6 +511,18 @@ export function chartsModel({ catalog, state, files = new Map(), index = null, P
     const of = series.filter((s) => s.unit.axis === axis);
     return { axis, ids: of.map((s) => s.id), label: unique(of.map((s) => s.unit.label)).join(' · '), unit: of[0].unit, zero: of.some((s) => s.unit.zero), hundred: of.some((s) => s.unit.hundred) };
   });
+  // A log scale (spec §4.3): a panel could be drawn on one (`logOK`) where every series in it has the catalog's
+  // `views.log`, it is not a share of GDP, and every value it draws in range is above zero; else `why` says which of the
+  // three it is not. With log=1 each such panel is (`log`), its unit ending " · log scale"; the others stay linear.
+  for (const pn of panels) {
+    const of = series.filter((s) => pn.ids.includes(s.id));
+    const values = of.flatMap((s) => [...s.points, ...(s.projection?.points ?? [])].filter((p) => p.inRange && p.value !== null).map((p) => p.value));
+    const rate = of.some((s) => !s.def.views?.log && PERCENT.has(s.def.unit?.key)) || t === 'yoy';
+    pn.why = pn.unit.key === 'share' ? 'a share' : rate ? 'a rate' : of.some((s) => !s.def.views?.log) || values.some((v) => !(v > 0)) ? 'values at or below zero' : null;
+    pn.logOK = !pn.why;
+    pn.log = sel.log && pn.logOK;
+    if (pn.log) pn.label = `${pn.label} · log scale`;
+  }
   // Changes of source inside a series, where both sides are drawn; and the band of CBO's projection.
   const seams = [];
   for (const s of ready) for (const sm of s.data.seams ?? []) {
@@ -508,20 +551,29 @@ export function chartsModel({ catalog, state, files = new Map(), index = null, P
   const band = drawnTails.length ? { x: dayOf(periodBounds(`FY${after + 1}`).start), right: `CBO projection, ${v.label}`, short: [null, 'CBO'], ids: drawnTails.map((s) => s.id) } : null;
   // Series of more than one category on one time axis invite reading one as the cause of the other: the chart says it is not so (spec §8.7).
   const together = unique(series.map((s) => s.def.category)).length > 1 ? TOGETHER : null;
-  const model = { defs: defsOf(catalog), sel, t, mode, series, panels, domain: [d0, d1], span, seams: seams.sort((a, b) => a.x - b.x), band, after, legend: legendOf(series), together, empty: !series.length };
-  model.tags = tagsOf({ model, sel, t, mode, series, tails, cboOn, cboMode, drawnTails, P, H });
+  // Zoomed: the period the chart is drawn for, in the words of the button that shows all years again.
+  const zoom = series.length && (sel.from || sel.to) && !zoomOutside ? { from: sel.from, to: sel.to, ...zoomWords(sel.from ?? sel.to, z0 === null ? first : Math.max(z0, first), z1 === null ? last : Math.min(z1 - 1, last)) } : null;
+  // Who held office (spec §4.4): ribbons from the file's first day to the day the data last changed at most, and never
+  // over CBO's band, so a projected year is never put under a president.
+  const changed = Date.parse(catalog?.data_changed_at ?? '') / 864e5;
+  const gov = sel.gov && series.length ? govOf(T, { d0, d1, end: Math.min(Number.isFinite(changed) ? changed : Infinity, band ? band.x : Infinity) }) : null;
+  const model = { defs: defsOf(catalog), sel, t, mode, series, panels, domain: [d0, d1], span, zoom, zoomOutside, seams: seams.sort((a, b) => a.x - b.x), band, after, legend: legendOf(series, new Set(drawnTails.map((x) => x.id))), together, gov, empty: !series.length, log: { on: sel.log, offered: panels.some((pn) => pn.logOK), drawn: panels.some((pn) => pn.log) } };
+  model.tags = tagsOf({ model, sel, t, mode, series, tails, cboOn, cboMode, drawnTails, P, H, termsFailed: sel.gov && series.length > 0 && !T && termsFailed, changed });
   return model;
 }
 
-/** The legend under the chart: each series' colour and title, whose figures it is (both compilers where two meet), and a dashed key while CBO's projection is drawn. */
-function legendOf(series) {
+/**
+ * The legend under the chart: each series' colour and title, whose figures it is (both compilers where two meet), and a
+ * dashed key while CBO's projection of it is drawn (`drawn`: a projected year in range; zoomed before CBO's years, none).
+ */
+function legendOf(series, drawn) {
   const end = (key) => (key ? yearOfDay(dayOf(periodBounds(key).end)) : null);
   return series.map((s) => {
     const cs = s.def.compilers ?? [];
     // Two compilers by their publishers, or by their names where one publisher compiles both (Treasury's two debt datasets).
     const name = (c) => (new Set(cs.map((x) => x.publisher_short)).size < cs.length ? c.name : c.publisher_short);
     const who = cs.length > 1 ? cs.map((c, i) => (i === 0 ? `${name(c)} to ${end(c.to)}` : `${name(c)} from ${yearOfDay(dayOf(periodBounds(c.from).end))}`)).join(', ') : s.def.publisher_short;
-    return { id: s.id, color: s.color, title: s.def.title, who, projection: s.projection ? `CBO projection, ${s.projection.label}` : null };
+    return { id: s.id, color: s.color, title: s.def.title, who, projection: s.projection && drawn.has(s.id) ? `CBO projection, ${s.projection.label}` : null };
   });
 }
 
@@ -531,8 +583,30 @@ function legendOf(series) {
  * year not over (never a point); the points a way of showing amounts cannot convert; a series it does not convert; and a
  * break in a line where the publisher gave no value.
  */
-function tagsOf({ model, sel, t, mode, series, tails, cboOn, cboMode, drawnTails, P, H }) {
+function tagsOf({ model, sel, t, mode, series, tails, cboOn, cboMode, drawnTails, P, H, termsFailed = false, changed = Infinity }) {
   const tags = [], many = series.length > 1, who = (s) => (many ? `${s.def.short}: ` : '');
+  // Who held office (spec §4.4, W9: first under the chart): not who caused the change; while a fiscal-year series is drawn,
+  // that each term's first fiscal year began under the one before; nothing before the file's first day.
+  const gov = model.gov, fiscal = series.some((s) => s.def.frequency === 'fiscal_year' && s.points.some((p) => p.inRange && p.value !== null));
+  tags.push(...officeTags(gov, { d0: model.domain[0], fiscal, cut: Boolean(gov?.drawn && model.band && gov.r1 === model.band.x && model.band.x < changed), failed: termsFailed }));
+  // 12-month totals (spec §4.2): calculated by OpenGov; while a total in view adds a month of the fiscal year in progress,
+  // which statements its months are as; and that the months are not adjusted for calendar shifts.
+  const summed = series.filter((s) => s.sum12);
+  if (summed.length) {
+    const firsts = unique(summed.map((s) => s.points.find((p) => p.calc?.kind === 'sum12')?.period).filter(Boolean).map(periodWords));
+    tags.push(tagOf('calc', '12-month totals · calculated by OpenGov', `Each point adds up the 12 months to it, as Table 1 of the Monthly Treasury Statement prints them.${firsts.length === 1 ? ` The first is the 12 months to ${firsts[0]}.` : ''} A point's pop-up lists the months and where each is from.`));
+    const going = new Map();
+    for (const s of summed.filter((x) => x.data?.periods.length)) {
+      const [y, m] = s.data.periods.at(-1).split('-').map(Number), fy = m >= 10 ? y + 1 : y;
+      if (m !== 9 && !going.has(fy) && s.points.some((p) => p.inRange && p.calc?.kind === 'sum12' && p.period >= `${fy - 1}-10`)) going.set(fy, s);
+    }
+    for (const [fy, s] of going) tags.push(tagOf('date', `Past years: September statements · FY${fy}: newest statement`, `${s.def.revision?.words ?? ''} Fiscal year ${fy}'s months are as the newest statement prints them.`.trim(), ['September statements', 'newest statement']));
+    tags.push(tagOf('timing', 'Not adjusted for calendar shifts', "When the first of a month falls on a weekend or holiday, some benefit payments are made the month before. A 12-month total can then move by billions with no change in policy. CBO's Monthly Budget Review adjusts for these shifts."));
+  }
+  // A log scale (spec §4.3), while a panel is drawn on one: what it does to a line, and each panel that stays linear, and why.
+  if (model.panels.some((pn) => pn.log)) {
+    tags.push(tagOf('scale', 'Log scale: equal steps are equal % changes', ['On a log scale a series that doubles climbs the same height each time, so recent growth can look flat.', ...model.panels.filter((pn) => !pn.log).map((pn) => `${pn.label} stays linear: ${pn.why}.`)].join(' ')));
+  }
   if (drawnTails.length) {
     // Each sentence of the series' captions once: two series' captions differ only where their shares stop.
     tags.push(projectionTag(unique(drawnTails.flatMap((s) => s.projection.tail.caption.split(/(?<=\.)\s+/))).join(' ')));
@@ -583,6 +657,9 @@ function tagsOf({ model, sel, t, mode, series, tails, cboOn, cboMode, drawnTails
       const gaps = left.filter((p) => firstDrawn >= 0 && p.k > s.points[firstDrawn].k);
       if (gaps.length) breaks.push({ ks: gaps.map((p) => p.k), why: (r) => `${r} is not drawn: ${t === 'yoy' ? 'there is no published value a year before to compare with' : 'the base year has no value'}.` });
     }
+    // A 12-month total with a month never published among its 12 (the first 11 months have no total, and are no break).
+    const short12 = s.sum12 ? left.filter((p) => p.reason === 'gap in 12 months') : [];
+    if (short12.length) breaks.push({ ks: short12.map((p) => p.k), why: (r) => `${r} is not drawn: a month of the 12 to it was never published.` });
     // A break in the line where the series' source printed no value: the series' own facts say what each source prints,
     // where they say more than that.
     const never = s.points.filter((p) => p.inRange && p.reason === 'never');
@@ -603,7 +680,7 @@ function tagsOf({ model, sel, t, mode, series, tails, cboOn, cboMode, drawnTails
   }
   // July to September 1976 belongs to no fiscal year: a line of fiscal years drawn as steps breaks there.
   const stepped = series.filter((s) => s.data?.period_format === 'fy' && s.def.kind === 'flow' && s.points.some((p) => p.period === 'FY1976' && p.value !== null && p.inRange) && s.points.some((p) => p.period === 'FY1977' && p.value !== null && p.inRange));
-  if (stepped.length) tags.push(tagOf('absent', 'Jul–Sep 1976 not drawn', `July to September 1976, the transition quarter, belongs to no fiscal year: fiscal year 1976 ran July 1975 to June 1976, and 1977 October 1976 to September 1977. The ${stepped.length > 1 ? 'lines break' : 'line breaks'} there. OMB counts the quarter apart, and so does the chart of the gap on Overview.`));
+  if (stepped.length) tags.push(tagOf('absent', 'Jul–Sep 1976 not drawn', `July to September 1976, the transition quarter, belongs to no fiscal year. Fiscal year 1976 ran July 1975 to June 1976, and 1977 October 1976 to September 1977. The ${stepped.length > 1 ? 'lines break' : 'line breaks'} there. OMB counts the quarter apart, and so does the chart of the gap on Overview.`));
   // The series the way of showing amounts does not convert: one tag naming each of them.
   const kept = t === 'published' && mode !== 'dollars' ? series.filter((x) => !x.converted) : [];
   if (kept.length) {
@@ -617,7 +694,7 @@ const groupsOf = (items, key) => [...items.reduce((m, x) => { const k = key(x); 
  * What a series' facts say about the values its source did not give (catalog `info.facts`): each such fact, as given, but
  * an older catalog's "No value is published for {periods}.", which only names the periods the tag already names.
  */
-const gapFacts = (def) => (def.info?.facts ?? []).filter((x) => /\bno (value|holdings)\b|never published|not published/i.test(x) && !/^No value is published for /.test(x));
+export const gapFacts = (def) => (def.info?.facts ?? []).filter((x) => /\bno (value|holdings)\b|never published|not published/i.test(x) && !/^No value is published for /.test(x));
 
 // ---- What is under the pointer -------------------------------------------------------------------------------------
 
@@ -627,7 +704,9 @@ const gapFacts = (def) => (def.info?.facts ?? []).filter((x) => /\bno (value|hol
  */
 export function pointAt(points, at) {
   if (!points.length) return -1;
-  if (!points[0].place.date) return points.findIndex((p) => p.place.b0 <= at && at < p.place.b1);
+  // A point drawn at its period's end (Year by year's running totals sit at the month's end, x === b1) owns (b0, b1]:
+  // the moment on it is its own month, not the next one. Every other point owns [b0, b1).
+  if (!points[0].place.date) return points.findIndex((p) => (p.place.x === p.place.b1 ? p.place.b0 < at && at <= p.place.b1 : p.place.b0 <= at && at < p.place.b1));
   const x = (k) => points[k].place.x, n = points.length;
   // Between two points the nearer is always within half their spacing; beyond either end, within half the spacing there.
   if (at < x(0)) return n > 1 && x(0) - at <= (x(1) - x(0)) / 2 ? 0 : n === 1 && x(0) - at <= 0.5 ? 0 : -1;
@@ -635,6 +714,21 @@ export function pointAt(points, at) {
   let lo = 0, hi = n - 1;
   while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (x(mid) <= at) lo = mid; else hi = mid; }
   return at - x(lo) <= x(hi) - at ? lo : hi;
+}
+/**
+ * The days the values at a moment (`at`, a day) are of, as the tooltip's title names them: the period of the first
+ * series' point there ([b0, b1): its first day and the day after its last), or the day of a value dated a day ([x, x]);
+ * where no series has a point there, the moment. Who held office is read over these days (web/charts-terms.js
+ * officeOver), so a value is never set beside the holders of another day.
+ */
+export function momentOf(model, at) {
+  for (const s of model.series) {
+    const k = pointAt(s.points ?? [], at);
+    if (k < 0) continue;
+    const pl = s.points[k].place;
+    return pl.date ? [pl.x, pl.x] : [pl.b0, pl.b1];
+  }
+  return [at, at];
 }
 /** CBO's projected point for a moment, by its fiscal year, or -1. */
 const projectedAt = (s, at) => (s.projection ? s.projection.points.findIndex((p) => p.place.b0 <= at && at < p.place.b1 && p.value !== null) : -1);
@@ -644,13 +738,15 @@ const projectedAt = (s, at) => (s.projection ? s.projection.points.findIndex((p)
  * there (the value with its unit, and its own period) or "—", and who published it. Also the period of the lead flow
  * there, which is shaded (`shade`: the days it spans).
  */
-export function tipAt(model, at) {
+export function tipAt(model, at, opts = {}) {
+  if (model.x) return viewTip(model, at, opts);
   const rows = model.series.map((s) => {
     const k = pointAt(s.points, at), j = k < 0 || s.points[k].value === null ? projectedAt(s, at) : -1;
     // CBO's projected point says so wherever its row is shown or read out: the tooltip, the values pinned, the slider's words.
     if (j >= 0) { const p = s.projection.points[j]; return { id: s.id, color: s.color, short: s.def.short, text: valueText(s.unit, p.value), period: `${periodWords(p.period)}, CBO projection`, when: periodWords(p.period), publisher: 'CBO', projection: true, k: j }; }
     const p = k >= 0 ? s.points[k] : null;
-    return { id: s.id, color: s.color, short: s.def.short, text: p && p.value !== null ? pointText(s, p) : '—', period: p ? periodWords(p.period) : null, publisher: s.def.publisher_short, projection: false, k: p && p.value !== null ? k : -1 };
+    // A 12-month total says whose months it adds: "12 months to Nov 2025" (the tooltip's title stays the month).
+    return { id: s.id, color: s.color, short: s.def.short, text: p && p.value !== null ? pointText(s, p) : '—', period: p ? `${s.sum12 ? '12 months to ' : ''}${periodWords(p.period)}` : null, when: p ? periodWords(p.period) : null, publisher: s.def.publisher_short, projection: false, k: p && p.value !== null ? k : -1 };
   });
   const lead = model.series.find((s) => s.status === 'ready' && s.def.kind === 'flow' && s.points[0]?.place.step);
   let shade = null;
@@ -663,13 +759,179 @@ export function tipAt(model, at) {
   return { title: first?.when ?? first?.period ?? month(isoOf(at)), rows, shade };
 }
 
+// ---- A view whose lines are years or terms (spec §4.0; web/charts-by.js and web/charts-terms.js make its model) ------
+
+const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** The calendar month (1 to 12) of month `m` of an axis: a fiscal axis starts in October. */
+const calMonth = (axis, m) => (axis.kind === 'fy_month' ? ((m + 8) % 12) + 1 : m);
+/** Days in calendar month `cm` of a year with 365 days: the words of a place across need no year. */
+const daysIn = (cm) => new Date(Date.UTC(2001, cm, 0)).getUTCDate();
+/**
+ * A place across a view's axis in words (`axis`, model.x): its month ("Dec"), or for a series of days its day ("Dec 5").
+ * Month m of the axis spans m − 0.5 to m + 0.5, a point sitting at the end of its month (or day). `edge` says which end of
+ * a period the place is: 'start' (the period that begins there) or 'end' (the one that ends there).
+ */
+export function xWords(axis, x, edge = 'start') {
+  // By president (spec §4.5): months since the month before each term, a quarter three of them for a quarterly series.
+  if (axis.kind === 'term_month') { const step = axis.step ?? 1, k = Math.max(0, Math.round((edge === 'end' ? x - step / 2 : x + step / 2) / step)); return step === 3 ? `Quarter ${k}` : `Month ${k}`; }
+  const m = Math.min(12, Math.max(1, edge === 'end' ? Math.ceil(x - 0.5 - 1e-9) : Math.floor(x - 0.5 + 1e-9) + 1)), cm = calMonth(axis, m);
+  if (!axis.daily) return MON[cm - 1];
+  const nd = daysIn(cm), frac = x - (m - 0.5);
+  const d = Math.min(nd, Math.max(1, edge === 'end' ? Math.ceil(frac * nd - 1e-6) : Math.floor(frac * nd + 1e-6) + 1));
+  return `${MON[cm - 1]} ${d}`;
+}
+/** The heading of a view's tooltip at `at`: "Through November" for running totals from October, else the month ("November") or the day ("Dec 5"). */
+const viewTitle = (axis, at) => {
+  if (axis.kind === 'term_month') { const step = axis.step ?? 1, k = Math.max(0, Math.round(at / step)), what = step === 3 ? 'quarter' : 'month'; return k === 0 ? `The ${what} before each term` : `${what === 'quarter' ? 'Quarter' : 'Month'} ${k} in office`; }
+  if (axis.daily) return xWords(axis, at, 'start');
+  const m = Math.min(12, Math.max(1, Math.floor(at - 0.5 + 1e-9) + 1)), name = MONTHS_FULL[calMonth(axis, m) - 1];
+  return axis.kind === 'fy_month' ? `Through ${name}` : name;
+};
+/** The series a view draws: those with lines. */
+const viewSeries = (model) => model.series.filter((s) => s.lines?.length);
+/**
+ * The tooltip of a view (spec §4.0, §4.1, §4.5): headed by the month, each line listed (`tip`, else the chips' lines: every
+ * fiscal year, the last ten calendar years; By president, the terms drawn in a style of their own; and the line nearest
+ * the pointer, `near`, which names a faint one), newest first, with its value there and its own period; only the panel
+ * under the pointer's (`only`, a series id) where it is over one. Its rows carry the line (`line`), so the values pinned
+ * open their own pop-ups.
+ */
+function viewTip(model, at, { near = null, only = null } = {}) {
+  const drawn = viewSeries(model).filter((s) => !only || s.id === only), many = drawn.length > 1, rows = [];
+  for (const s of drawn) for (const l of s.lines) {
+    const close = Boolean(near && near.id === s.id && near.line === l.key);
+    if (!(l.drawn && ((l.tip ?? l.listed) || close))) continue;
+    const k = pointAt(l.points, at), p = k >= 0 ? l.points[k] : null;
+    rows.push({ id: s.id, line: l.key, color: l.color, short: many ? `${s.def.short}, ${l.label}` : l.label, text: p && p.value !== null ? valueText(s.unit, p.value) : '—', period: p ? p.when ?? p.words : null, publisher: null, projection: false, k: p && p.value !== null ? k : -1, near: close });
+  }
+  return { title: viewTitle(model.x, at), rows, shade: null };
+}
+/** A view's table (spec §4.0): a row a month (or a day) in the axis's order, a column a line drawn, newest first. */
+function viewTable(model, max) {
+  const drawn = viewSeries(model), many = drawn.length > 1;
+  const cols = drawn.flatMap((s) => s.lines.filter((l) => l.drawn).map((l) => ({ s, l })));
+  const rows = new Map();
+  cols.forEach(({ s, l }, c) => {
+    for (const p of l.points) {
+      if (!p.inRange || p.value === null) continue;
+      if (!rows.has(p.slot)) rows.set(p.slot, { key: p.slot, period: p.slotWords, at: p.place.x, cells: cols.map(() => '—') });
+      rows.get(p.slot).cells[c] = valueText(s.unit, p.value);
+    }
+  });
+  const all = [...rows.values()].sort((a, b) => a.at - b.at);
+  const what = model.x.kind === 'fy_month' ? 'running totals from October, a column a fiscal year' : model.x.kind === 'term_month' ? `change since the ${model.x.step === 3 ? 'quarter' : 'month'} before each term, a column a term` : 'change since the end of the year before, a column a year';
+  return { head: [model.x.daily ? 'Day' : model.x.kind === 'term_month' ? 'In office' : 'Month', ...cols.map(({ s, l }) => (many ? `${s.def.short} ${l.label}` : l.label))], rows: all.slice(0, max), more: Math.max(0, all.length - max), caption: `${drawn.map((s) => s.def.short).join(', ')}: ${what}, newest first. The CSV has every row.` };
+}
+/** The period a drag across a view zooms to (zoomRange): snapped outward to the months (or days) of the lead series it touches, at least two of them; in the view's own units across (`x0`, `x1`), kept in the tab, never in the address. */
+function viewRange(model, lo, hi) {
+  const lead = viewSeries(model).find((s) => s.lines.some((l) => l.drawn && l.points.some((p) => p.inRange && p.value !== null)));
+  if (!lead) return null;
+  const seen = new Map();
+  for (const l of lead.lines) if (l.drawn) for (const p of l.points) if (p.value !== null) seen.set(p.place.b0.toFixed(6), p.place);
+  const touched = [...seen.values()].filter((pl) => pl.b0 < hi && pl.b1 > lo);
+  if (touched.length < 2) return null;
+  const x0 = Math.min(...touched.map((pl) => pl.b0)), x1 = Math.max(...touched.map((pl) => pl.b1));
+  // The whole span, or every period of the lead (By president's first point is a month after x = 0, the month before each term).
+  const ends = [...seen.values()], lo0 = Math.max(model.span[0], Math.min(...ends.map((pl) => pl.b0))), hi0 = Math.min(model.span[1], Math.max(...ends.map((pl) => pl.b1)));
+  const all = x0 <= lo0 + 1e-9 && x1 >= hi0 - 1e-9;
+  return { from: null, to: null, all, a: xWords(model.x, x0, 'start'), b: xWords(model.x, x1, 'end'), x0, x1 };
+}
+
+// ---- Zooming (spec §3.8) -----------------------------------------------------------------------------------------
+
+/** What the page says when the period an address asks for lies wholly outside the chart's data. */
+export const OUTSIDE = "The period asked for is outside this chart's data, so it shows all years.";
+/** What the tooltip says while a drag covers too few of the lead series' points to zoom to. */
+export const TOO_SHORT = 'Drag across a longer period to zoom';
+/** How precisely a period is given: a year, a month or a day. */
+const precisionOf = (key) => (/^\d{4}$/.test(key) ? 'year' : /^\d{4}-\d{2}$/.test(key) ? 'month' : 'day');
+/** A day (a day number) in words, to the precision of a period: "2008", "Mar 2008", "Mar 5, 2008". */
+const dayWords = (n, precision) => { const k = isoOf(n); return periodWords(precision === 'year' ? k.slice(0, 4) : precision === 'month' ? k.slice(0, 7) : k); };
+/** The first and last day a zoomed chart shows, in words (`a`, `b`), to the precision of the period asked for (`key`). */
+const zoomWords = (key, firstDay, lastDay) => ({ a: dayWords(firstDay, precisionOf(key)), b: dayWords(lastDay, precisionOf(key)) });
+/** The series whose periods a zoom snaps to: the first chosen series with a point drawn in range, CBO's projected years included (a chart zoomed into CBO's band has no other). */
+const drawnIn = (pts) => (pts ?? []).some((p) => p.inRange && p.value !== null);
+const leadOf = (model) => model.series.find((s) => drawnIn(s.points) || drawnIn(s.projection?.points)) ?? null;
+
+/** Which period of a frequency a value dated a day ends: the fiscal year (its own, where the file names it), quarter, month or year that holds the day. */
+const HELD = {
+  fiscal_year: (iso, p) => `FY${p.fy ?? (Number(iso.slice(5, 7)) >= 10 ? Number(iso.slice(0, 4)) + 1 : Number(iso.slice(0, 4)))}`,
+  quarter: (iso) => `${iso.slice(0, 4)}-Q${Math.ceil(Number(iso.slice(5, 7)) / 3)}`,
+  month: (iso) => iso.slice(0, 7),
+  year: (iso) => iso.slice(0, 4),
+};
+/**
+ * The first day and the day after the last of the period a point of the lead series stands for, which a drag snaps
+ * outward to (spec §3.8): its own (`place.b0`, `place.b1`), except that a value dated a day of a series that is not daily
+ * or weekly stands for the period of its frequency that holds the day (debt at the end of a fiscal year, a quarter's or a
+ * month's level), so a drag across part of that period takes all of it (W6: "Zoom to Oct 2007 – Sep 2012").
+ */
+function heldBy(lead, p) {
+  const pl = p.place, key = pl.date ? HELD[lead.def.frequency]?.(p.period, p) : null, b = key ? periodBounds(key) : null;
+  if (!b) return pl;
+  const b0 = dayOf(b.start), b1 = dayOf(b.end) + 1;
+  return b0 <= pl.b0 && pl.b0 < b1 ? { b0, b1 } : pl;
+}
+
+/**
+ * The period a drag across the chart from day `a` to day `b` zooms to (spec §3.8), or null where it holds fewer than two
+ * of the lead series' points (a shorter drag changes nothing). The period snaps outward to the first and last day of
+ * the lead series' periods the drag touches (heldBy: `place.b0` and `place.b1`, or for a value dated a day that ends a
+ * longer period, that period; CBO's projected years included: a fiscal year before 1977 snaps to July–June; an end
+ * beyond the lead's first or last period stays where it is), and is written as days (YYYY-MM-DD) for a daily or weekly
+ * series, else as months (YYYY-MM: `from` the start's month, `to` the end's). Returns { from, to, a, b, x0, x1 }: `a`
+ * and `b` its two ends in words, `x0` and `x1` the same ends across the chart (in days here; a view with another axis
+ * keeps its zoom so); `from` and `to` are null where it covers the whole span, which is all years.
+ */
+export function zoomRange(model, a, b) {
+  if (model.x) return viewRange(model, Math.min(a, b), Math.max(a, b));
+  const lo = Math.min(a, b), hi = Math.max(a, b), lead = leadOf(model);
+  if (!lead) return null;
+  const pts = [...lead.points, ...(lead.projection?.points ?? [])].filter((p) => p.value !== null).map((p) => heldBy(lead, p));
+  const touched = pts.filter((p) => p.b0 < hi && p.b1 > lo);
+  if (touched.length < 2) return null;
+  // Each end snaps outward to the period it falls in. An end before the lead's first period or after its last (another
+  // series chosen reaches further, or a part of its file is not loaded) has none to snap to, and stays where it is.
+  let b0 = Math.min(...touched.map((p) => p.b0)), b1 = Math.max(...touched.map((p) => p.b1));
+  if (lo < Math.min(...pts.map((p) => p.b0))) b0 = lo;
+  if (hi > Math.max(...pts.map((p) => p.b1))) b1 = hi;
+  const key = (n) => (['day', 'week'].includes(lead.def.frequency) ? isoOf(n) : isoOf(n).slice(0, 7));
+  const from = key(b0), to = key(Math.ceil(b1) - 1);
+  const all = dayOf(periodBounds(from).start) <= model.span[0] && dayOf(periodBounds(to).end) + 1 >= model.span[1];
+  return { from: all ? null : from, to: all ? null : to, a: periodWords(from), b: periodWords(to), x0: b0, x1: b1 };
+}
+
+/**
+ * The period a key on the chart zooms to from the keyboard's point `at` (spec §3.8): `factor` 0.5 (`+`) halves the
+ * period on show around it, kept inside it; 2 (`-`) doubles it, kept inside the series' days, up to all of them. Each is
+ * snapped as a drag is (zoomRange), and null where it would hold fewer than two of the lead series' points.
+ */
+export function zoomStep(model, at, factor) {
+  const [d0, d1] = model.domain, [lo, hi] = factor < 1 ? model.domain : model.span;
+  const w = Math.min(hi - lo, (d1 - d0) * factor);
+  let a = Math.min(hi, Math.max(lo, at)) - w / 2, b = a + w;
+  if (a < lo) { b += lo - a; a = lo; }
+  if (b > hi) { a -= b - hi; b = hi; }
+  return zoomRange(model, a, b);
+}
+
+/**
+ * The button that shows all years again, while the chart is zoomed (spec §3.8): its words, "Mar 2008 – Jun 2012 · Show
+ * all" (on a phone "Mar 2008–Jun 2012 ×"), and its name, "Show all years. The chart shows Mar 2008 to Jun 2012."; null
+ * while the chart shows all years.
+ */
+export function allWords(model, narrow = false) {
+  const z = model.zoom;
+  return z ? { text: narrow ? `${z.a}–${z.b} ×` : `${z.a} – ${z.b} · Show all`, label: `Show all ${model.x ? 'months' : 'years'}. The chart shows ${z.a} to ${z.b}.` } : null;
+}
+
 // ---- The pop-up of a point ----------------------------------------------------------------------------------------
 
 /** The request that returns a source's row, as a line: method, address and, for BLS, the body naming only that series. */
 export const requestText = (src) => (src?.request ? `${src.request.method} ${src.request.url}${src.request.body ? ` with the body ${JSON.stringify(src.request.body)}` : ''}` : null);
 const isMoney = (src) => /dollars/.test(src?.published_as ?? '');
 /** A published value in words, exactly, and its text as published: "Exactly $6,548,000,000.00 (published in millions of dollars: 6548)". */
-function publishedWords(src, raw, text, unit) {
+export function publishedWords(src, raw, text, unit) {
   // A figure made of several published rows (a sum of Table 9's lines) has no one text: the request returns its rows.
   if (text === null || text === undefined) return isMoney(src) ? `Exactly ${exact(raw)}, made of the published rows the request returns` : valueText(unit, raw);
   if (isMoney(src)) return `Exactly ${exact(raw)} (published ${src.published_as === 'dollars' ? 'as' : `in ${src.published_as}:`} ${text})`;
@@ -679,7 +941,7 @@ function publishedWords(src, raw, text, unit) {
  * A published input of a calculation, exactly, so that the sum shown works out: money to the cent (chained dollars too),
  * a count in whole units, anything else as its publisher printed it.
  */
-function inputWords(def, raw, text) {
+export function inputWords(def, raw, text) {
   if (isMoneyUnit(def)) return exact(raw);
   if (def.unit?.key === 'usd_chained_2017') return `${exact(raw)} in chained 2017 dollars`;
   if (def.unit?.key === 'persons') return `${raw < 0 ? MINUS : ''}${Math.abs(raw).toLocaleString('en-US', { maximumFractionDigits: 20 })}`;
@@ -692,18 +954,18 @@ function workedOut(unit, v) {
   switch (unit.key) {
     case 'usd': return exact(v);
     case 'share': return `${trim(v * 100)}% of GDP`;
-    case 'percent': case 'yoy': return `${trim(v)}%`;
-    case 'percentage_points': return `${trim(v)} points`;
+    case 'percent': case 'yoy': case 'pct_change': return `${trim(v)}%`;
+    case 'percentage_points': case 'pp_change': return `${trim(v)} points`;
     default: return String(trim(v));
   }
 }
 /** Where a published value comes from: who, which table, line, row, column or code, the publisher's page and the saved file. */
-function sourceWords(src) {
+export function sourceWords(src) {
   const where = [src.table && !String(src.title ?? '').includes(`Table ${src.table}`) ? `Table ${src.table}` : null, src.line ? `line ${src.line}` : null, src.row !== null && src.row !== undefined ? `row ${src.row}` : null, src.column && src.column !== src.code ? `column “${src.column}”` : null, src.code ? `code ${src.code}` : null].filter(Boolean).join(', ');
   return [`${src.publisher}, ${src.title}${where ? `, ${where}` : ''}${src.date ? `, of ${day(src.date)}` : ''} · `, ...(src.page ? [link(src.page, "the publisher's page ↗"), ' · '] : []), saved(src.raw_path, 'the saved file ↗')];
 }
 /** The source of each input of a calculated point: the point's own for the first; for the others the next source in the file where it is another row (another series or publisher), else the same. */
-function inputSource(d, k, j) {
+export function inputSource(d, k, j) {
   const first = d.sources[d.refs[k]];
   if (j === 0) return first;
   const next = d.sources[d.refs[k] + j];
@@ -722,6 +984,8 @@ export function pointSheet(model, id, k, { file = null, H = null, projection = f
   const s = model.series.find((x) => x.id === id);
   if (projection) return { ...s.projection.tail.sheet(k), color: s.color };
   const d = s.data, p = s.points[k], src = d.sources[d.refs[k]] ?? {}, def = s.def;
+  // A 12-month total: its 12 months, each with its request (web/charts-by.js).
+  if (p.calc?.kind === 'sum12') return twelveSheet(s, p);
   const label = `${def.title}, ${periodWords(p.period)}`;
   const calc = calcWords(model, s, p);
   // OpenGov's own points: the pop-up the rest of the site gives them.
@@ -748,11 +1012,14 @@ const h2line = (words, parts, req) => h('span', { class: 'line' }, words, ...par
 function chipsOf(def, p) {
   return [periodChip(p.period), def.unit?.adjustment ? def.unit.adjustment.charAt(0).toUpperCase() + def.unit.adjustment.slice(1) : null, p.mark === 'preliminary' ? 'Preliminary' : p.mark === 'estimate' ? 'Estimate' : null, p.restated ? 'Restated later' : null].filter(Boolean);
 }
-/** What a later statement prints for a point, beside the one drawn, with the request for its row. */
-function restatedWords(s, p) {
+/**
+ * What a later statement prints for a point (`p`: its `restated`, `raw` and `period`), beside the one drawn, with the
+ * request for its row; `keeps` says which figure the chart uses (Year by year's running totals add the year's own).
+ */
+export function restatedWords(s, p, keeps = "the chart keeps the figure of the year's own statement") {
   const r = p.restated, rs = s.data.sources[r.ref] ?? {}, diff = (Math.round(r.value * 100) - Math.round(p.raw * 100)) / 100;
   const show = money(r.value) === money(p.raw) ? exact : money;
-  return [` · ${rs.title ?? 'A later statement'} of ${rs.date ? month(rs.date) : 'a later month'} prints ${periodWords(p.period)} as ${show(r.value)} (published as ${r.text}), ${show(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'}; the chart keeps the figure of the year's own statement · `, ...(rs.request ? [link(rs.request.url, 'see that row ↗')] : [])];
+  return [` · ${rs.title ?? 'A later statement'} of ${rs.date ? month(rs.date) : 'a later month'} prints ${periodWords(p.period)} as ${show(r.value)} (published as ${r.text}), ${show(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'}; ${keeps} · `, ...(rs.request ? [link(rs.request.url, 'see that row ↗')] : [])];
 }
 /** How a calculated point was worked out, for the pop-up's last line: { made } (the amount at its top is already as drawn). */
 function calcWords(model, s, p) {
@@ -774,12 +1041,15 @@ function cellOf(H, cell) {
  * A point as an amount the page can draw as a button: { text, sheet(file) }, with `load` (the fiscal year whose own file
  * the pop-up needs) where the point is one of Treasury's figures; null for a point not drawn.
  */
-export function pointPart(model, id, k, { H = null, projection = false } = {}) {
+export function pointPart(model, id, k, { H = null, projection = false, line = null } = {}) {
+  // A view whose lines are years or terms: the line's point, whose pop-up its model makes (web/charts-by.js, web/charts-terms.js).
+  if (model.x) return model.partOf?.(id, line, k) ?? null;
   const s = model.series.find((x) => x.id === id);
   if (!s) return null;
   if (projection) { const p = s.projection?.points[k]; return p && p.value !== null ? { text: valueText(s.unit, p.value), sheet: () => pointSheet(model, id, k, { projection: true }) } : null; }
   const p = s.points[k];
   if (!p || p.value === null) return null;
+  if (p.calc?.kind === 'sum12') return { text: pointText(s, p), sheet: () => pointSheet(model, id, k) };
   const src = s.data.sources[s.data.refs[k]], fy = src?.figure ? Number(/(\d{4})\.json$/.exec(src.figure.file)?.[1]) : null;
   return { text: pointText(s, p), ...(fy ? { load: fy } : {}), sheet: (file = null) => pointSheet(model, id, k, { file, H }) };
 }
@@ -810,8 +1080,10 @@ function drawnRows(model) {
 /**
  * The table under the chart, the reader's way through it without the picture: a row per period, newest first, a column
  * per series (its value as drawn, or "—"), at most `max` rows; `more` says how many are left out (they are in the CSV).
+ * A column of 12-month totals is headed "{short} (12-month totals)".
  */
 export function tableOf(model, max = 500) {
+  if (model.x) return viewTable(model, max);
   const rows = new Map();
   for (const { s, p, projection } of drawnRows(model)) {
     const key = `${p.period}${projection ? ' (CBO)' : ''}`;
@@ -819,32 +1091,56 @@ export function tableOf(model, max = 500) {
     rows.get(key).cells[model.series.indexOf(s)] = projection ? valueText(s.unit, p.value) : pointText(s, p);
   }
   const all = [...rows.values()].sort((a, b) => b.at - a.at);
-  return { head: ['Period', ...model.series.map((s) => s.def.short)], rows: all.slice(0, max), more: Math.max(0, all.length - max) };
+  // A series drawn as 12-month totals says so in its column (and so in the caption, which names the columns): its cells
+  // are the totals to each month, not the month's own value.
+  return { head: ['Period', ...model.series.map((s) => (s.sum12 ? `${s.def.short} (12-month totals)` : s.def.short))], rows: all.slice(0, max), more: Math.max(0, all.length - max) };
 }
 
-const CSV_HEAD = ['series_id', 'series_title', 'publisher', 'publisher_code', 'measure', 'period', 'period_start', 'period_end', 'kind', 'value_published', 'text_published', 'unit_published', 'transform', 'show', 'value_shown', 'unit_shown', 'calculation', 'source_url', 'request', 'saved_file'];
+const CSV_HEAD = ['series_id', 'series_title', 'publisher', 'publisher_code', 'measure', 'period', 'period_start', 'period_end', 'kind', 'value_published', 'text_published', 'unit_published', 'transform', 'show', 'value_shown', 'unit_shown', 'calculation', 'source_url', 'request', 'saved_file', 'line'];
 const cell = (v) => { const x = v === null || v === undefined ? '' : String(v); return /[",\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
 const plain = (parts) => (parts ?? []).map((x) => (typeof x === 'string' ? x : x?.textContent ?? '')).join('').trim();
-/** The CSV of what is drawn (spec §8.6): one row per series and point drawn, in range, CBO's projected points marked `projection`. */
+/**
+ * The CSV of what is drawn (spec §8.6, and §4.0 of the navigation spec): one row per series and point drawn, in range,
+ * CBO's projected points marked `projection`; its last column, `line`, empty in Over time. A 12-month total is `calculated`,
+ * its `transform` sum12, `value_published` its month's own value and `calculation` the 12 months it adds (§4.2). In a view
+ * whose lines are years or terms, a row per point of each line drawn: `kind` calculated, `transform` year or president,
+ * `value_published` the period's own published value, `value_shown` the running total or the change, `calculation` its
+ * inputs, and `line` the year (FY2026, 2025) or the term (obama-2009).
+ */
 export function csvOf(model) {
   const out = [CSV_HEAD.join(',')];
+  if (model.x) {
+    for (const s of viewSeries(model)) for (const l of s.lines) {
+      if (!l.drawn) continue;
+      for (const p of l.points) {
+        if (!p.inRange || p.value === null) continue;
+        const b = periodBounds(p.period), src = p.src ?? {};
+        out.push([s.id, s.def.title, src.publisher ?? s.def.publisher, s.def.code ?? src.code ?? '', s.def.measure, p.period, b.start, b.end, 'calculated', p.raw, p.text ?? '', src.published_as ?? '', model.t, 'dollars', csvNumber(s.unit, p.value), s.unit.csv ?? CSV_UNIT[s.unit.key] ?? s.unit.label, p.calcText ?? '', src.page ?? src.request?.url ?? '', requestText(src) ?? '', src.raw_path ?? '', l.key].map(cell).join(','));
+      }
+    }
+    return `${out.join('\r\n')}\r\n`;
+  }
   for (const { s, p, projection } of drawnRows(model)) {
     const b = periodBounds(p.period);
     if (projection) {
       // CBO publishes billions of dollars, and its own shares of its projected GDP in percent.
       const v = s.projection.tail.v, key = s.def.projection.key, share = model.mode === 'share';
       const pub = v.series?.[share ? `${key}_share` : key], text = pub?.values?.find((x) => x.fiscal_year === p.fy)?.text ?? '';
-      out.push([s.id, s.def.title, 'Congressional Budget Office', pub?.variable ?? key, `CBO projection (${s.projection.label}), if the laws in place then do not change: not money spent`, p.period, b.start, b.end, 'projection', share ? trim(p.value * 100) : p.dollars, text, share ? 'percent of GDP' : 'billions of dollars', model.t, model.mode, csvNumber(s.unit, p.value), CSV_UNIT[s.unit.key] ?? s.unit.label, share ? "CBO's own share of its projection of GDP" : '', v.url ?? '', v.url ? `GET ${v.url}` : '', v.raw_path ?? ''].map(cell).join(','));
+      out.push([s.id, s.def.title, 'Congressional Budget Office', pub?.variable ?? key, `CBO projection (${s.projection.label}), if the laws in place then do not change: not money spent`, p.period, b.start, b.end, 'projection', share ? trim(p.value * 100) : p.dollars, text, share ? 'percent of GDP' : 'billions of dollars', model.t, model.mode, csvNumber(s.unit, p.value), CSV_UNIT[s.unit.key] ?? s.unit.label, share ? "CBO's own share of its projection of GDP" : '', v.url ?? '', v.url ? `GET ${v.url}` : '', v.raw_path ?? '', ''].map(cell).join(','));
       continue;
     }
-    const src = s.data.sources[s.data.refs[p.k]] ?? {}, calc = p.calc ? plain(calcWords(model, s, p)?.made ?? []) : s.data.inputs?.[p.k] ? `Calculated by OpenGov: ${s.def.calc?.how ?? ''}` : '';
+    // A 12-month total (spec §4.2): `transform` sum12, the month's own published value beside the total, and the 12 months it adds.
+    const sum12 = p.calc?.kind === 'sum12';
+    const src = s.data.sources[s.data.refs[p.k]] ?? {}, calc = sum12 ? p.calcText : p.calc ? plain(calcWords(model, s, p)?.made ?? []) : s.data.inputs?.[p.k] ? `Calculated by OpenGov: ${s.def.calc?.how ?? ''}` : '';
     const kind = p.calc || s.def.origin === 'calculated' ? 'calculated' : 'actual';
-    out.push([s.id, s.def.title, src.publisher ?? s.def.publisher, s.def.code ?? src.code ?? '', s.def.measure, p.period, b.start, b.end, kind, p.raw, p.text ?? '', src.published_as ?? '', model.t, s.converted ? model.mode : 'dollars', csvNumber(s.unit, p.value), CSV_UNIT[s.unit.key] ?? s.unit.label, calc, src.page ?? src.request?.url ?? '', requestText(src) ?? '', src.raw_path ?? ''].map(cell).join(','));
+    out.push([s.id, s.def.title, src.publisher ?? s.def.publisher, s.def.code ?? src.code ?? '', s.def.measure, p.period, b.start, b.end, kind, p.raw, p.text ?? '', src.published_as ?? '', sum12 ? 'sum12' : model.t, s.converted ? model.mode : 'dollars', csvNumber(s.unit, p.value), sum12 ? 'dollars over the 12 months to each month' : CSV_UNIT[s.unit.key] ?? s.unit.label, calc, src.page ?? src.request?.url ?? '', requestText(src) ?? '', src.raw_path ?? '', ''].map(cell).join(','));
   }
   return `${out.join('\r\n')}\r\n`;
 }
-/** The name of the CSV file: opengov-chart-{ids}-{from}-{to}.csv. */
-export const csvName = (model) => `opengov-chart-${model.series.map((s) => s.id).join('+') || 'none'}-${yearOfDay(model.domain[0])}-${yearOfDay(model.domain[1] - 1)}.csv`;
+/** The name of the CSV file: opengov-{chart|year|president}-{ids}-{from}-{to}.csv, a view's years (its first and last line's: a year, or the year a term began) where its lines are years or terms. */
+export const csvName = (model) => (model.x
+  ? `opengov-${model.view}-${viewSeries(model).map((s) => s.id).join('+') || 'none'}-${model.years?.[0] ?? 'none'}-${model.years?.[1] ?? 'none'}.csv`
+  : `opengov-chart-${model.series.map((s) => s.id).join('+') || 'none'}-${yearOfDay(model.domain[0])}-${yearOfDay(model.domain[1] - 1)}.csv`);
 
 // ---- Where everything goes ---------------------------------------------------------------------------------------
 
@@ -861,31 +1157,62 @@ const SWATCH = 16;
 function keysOf(model, pn, width) {
   if (width >= 760) return [];
   let row = 0, x = 2;
-  return model.series.filter((s) => pn.ids.includes(s.id)).map((s) => {
-    const words = fit(s.def.short, width - SWATCH - 6), w = SWATCH + textWidth(words, CH_TEXT);
+  // In a view whose lines are years or terms, the lines labelled (the newest, the one before and those marked), in their styles.
+  const named = model.x
+    ? model.series.filter((s) => pn.ids.includes(s.id)).flatMap((s) => s.lines.filter((l) => l.drawn && l.labelled).map((l) => ({ id: s.id, line: l.key, color: l.color, opacity: l.opacity, words: l.label })))
+    : model.series.filter((s) => pn.ids.includes(s.id)).map((s) => ({ id: s.id, color: s.color, words: s.def.short }));
+  return named.map((n) => {
+    const words = fit(n.words, width - SWATCH - 6), w = SWATCH + textWidth(words, CH_TEXT);
     if (x > 2 && x + w > width - 2) { row++; x = 2; }
-    const k = { id: s.id, color: s.color, words, row, x };
+    const k = { ...n, words, row, x };
     x += w + 14;
     return k;
   });
 }
 /** A panel's unit in one row, or in two where it does not fit (split at its last " · "), each cut to fit. */
 const unitLines = (label, width) => { const room = width - 8; if (textWidth(label, CH_TEXT) <= room || !label.includes(' · ')) return [fit(label, room)]; const at = label.lastIndexOf(' · '); return [fit(label.slice(0, at), room), fit(label.slice(at + 3), room)]; };
+/**
+ * A view's unit (its series named in it) in as many rows as it needs: whole where it fits, else a row each part between
+ * " · ", a part too long for a row split in two after as many words as fit (one fewer where a word would be left alone),
+ * each row cut to fit.
+ */
+const viewLines = (label, width) => {
+  const room = width - 8;
+  if (textWidth(label, CH_TEXT) <= room) return [label];
+  return label.split(' · ').flatMap((part) => {
+    const words = part.split(' ');
+    if (textWidth(part, CH_TEXT) <= room || words.length < 2) return [fit(part, room)];
+    let n = 1;
+    while (n < words.length - 1 && textWidth(words.slice(0, n + 1).join(' '), CH_TEXT) <= room) n++;
+    if (n === words.length - 1 && n > 1) n--;
+    return [fit(words.slice(0, n).join(' '), room), fit(words.slice(n).join(' '), room)];
+  });
+};
+/** The rows of a panel's unit: Over time's (unitLines), or a view's (viewLines). */
+const labelLines = (model, label, width) => (model.x ? viewLines(label, width) : unitLines(label, width));
 /** The rows of words over each panel: its unit; on a phone, the names of its series; one for each change of source and for CBO's band. */
-const topsOf = (model, width) => (model.panels.length ? model.panels : [{ ids: [], label: '' }]).map((pn) => { const keys = keysOf(model, pn, width); return ROW * (unitLines(pn.label, width).length + (keys.length ? keys.at(-1).row + 1 : 0) + marksOf(model, pn).length) + 8; });
+/** The rows of who held office over the first panel (spec §4.4), in pixels: none while they are not drawn. */
+const ribbonsOver = (model, width) => (model.gov?.drawn ? ribbonBlock(width < 760) : 0);
+const topsOf = (model, width) => (model.panels.length ? model.panels : [{ ids: [], label: '' }]).map((pn, i) => { const keys = keysOf(model, pn, width); return ROW * (labelLines(model, pn.label, width).length + (keys.length ? keys.at(-1).row + 1 : 0) + marksOf(model, pn).length) + 8 + (i === 0 ? ribbonsOver(model, width) : 0); });
 
 /**
- * How big the chart of `model` is for a page `pageWidth` wide in a window `windowHeight` high (spec §8.1): as wide as the
- * main column (minus the side panel, `side`, from 1100 pixels); clamp(360, window − 300, 720) high from 1100 pixels, else
- * 60% of the window and at least 300; and never less than 120 pixels a panel, with the rows of words over each.
+ * How big the chart of `model` is for a page `pageWidth` wide in a window `windowHeight` high (spec §8.1 and §3.2 of the
+ * navigation spec): as wide as the main column, less from 1100 pixels what the list beside it takes (`side`: the open
+ * list's, or the rail's while it is collapsed); clamp(360, window − 200, 760) high from 1100 pixels, else 60% of the
+ * window and at least 300; and never less than 120 pixels a panel, with the rows of words over each (in a view, tall
+ * enough for the labels of its lines 14 pixels apart, and a row for By president's words under its months).
  */
 export function chartSize(pageWidth, windowHeight, model, { side = 0 } = {}) {
   const page = Math.max(340, pageWidth), gutter = Math.min(44, Math.max(16, page * 0.03));
   const wide = page >= 1100;
   const width = Math.round(Math.min(1440, page) - 2 * gutter - (wide ? side : 0));
-  const height = Math.round(wide ? Math.min(720, Math.max(360, windowHeight - 300)) : Math.max(300, windowHeight * 0.6));
+  const height = Math.round(wide ? Math.min(760, Math.max(360, windowHeight - 200)) : Math.max(300, windowHeight * 0.6));
   const tops = topsOf(model, width), n = tops.length;
-  return { width, height: Math.max(height, Math.ceil(tops.reduce((a, b) => a + b, 0) + n * 120 + GAP * (n - 1) + BOTTOM)) };
+  // A view's labels sit beside its lines, 14 pixels apart: a panel is tall enough for all of them (By president marks a
+  // party's many terms). On a phone they are named over the panel instead.
+  const named = (pn) => model.series.filter((sr) => pn.ids.includes(sr.id)).flatMap((sr) => (sr.lines ?? []).filter((l) => l.drawn && l.labelled && l.points.some((p) => p.inRange && p.value !== null))).length;
+  const per = model.x && width >= 760 ? Math.max(120, ...model.panels.map((pn) => 14 * named(pn) + 4)) : 120;
+  return { width, height: Math.max(height, Math.ceil(tops.reduce((a, b) => a + b, 0) + n * per + GAP * (n - 1) + BOTTOM + (model.x?.title ? ROW : 0))) };
 }
 
 /**
@@ -950,6 +1277,7 @@ const fit = (words, px) => { if (textWidth(words, CH_TEXT) <= px) return words; 
  * `texts` are the words drawn, each { text, x, y, anchor }, for the tests to measure.
  */
 export function chartGeometry(model, width, height) {
+  if (model.x) return viewGeometry(model, width, height);
   const [d0, d1] = model.domain, n = Math.max(1, model.panels.length), narrow = width < 760;
   // Each panel's changes of source, and CBO's band, have a row of words of their own over it.
   const marks = model.panels.map((pn) => marksOf(model, pn)), tops = topsOf(model, width), keys = model.panels.map((pn) => keysOf(model, pn, width));
@@ -960,26 +1288,39 @@ export function chartGeometry(model, width, height) {
   const tickCount = Math.max(4, Math.min(8, Math.floor(ph / 60)));
   // The values each panel draws, in range: its points, and CBO's.
   const panelValues = model.panels.map((pn) => model.series.filter((s) => pn.ids.includes(s.id)).flatMap((s) => [...s.points.filter((p) => p.inRange && p.value !== null).map((p) => p.value), ...(s.projection?.points ?? []).filter((p) => p.inRange && p.value !== null).map((p) => p.value)]));
-  const ranges = model.panels.map((pn, i) => rangeOf(panelValues[i], pn, tickCount));
+  // A log panel (spec §4.3) runs out to the 1, 2 or 5 times a power of ten around what it draws, with its amounts at those
+  // marks; a linear one to its round steps. Both are fitted to the points in range, so a zoom gives them afresh.
+  const ranges = model.panels.map((pn, i) => (pn.log ? (panelValues[i].length ? logRange(panelValues[i]) : [1, 10]) : rangeOf(panelValues[i], pn, tickCount)));
+  const ticksIn = (pn, f, [lo, hi, step]) => (pn.log ? logTicks(f, lo, hi) : ticksOf(f, lo, hi, step));
   // The left margin holds the widest amount up the side; the right, on a wide screen, the labels at the ends of the lines.
-  const tickTexts = model.panels.map((pn, i) => { if (!panelValues[i].length) return []; const [lo, hi, step] = ranges[i]; const fake = { y: (v) => ph * (1 - (v - lo) / (hi - lo || 1)) }; return ticksOf(fake, lo, hi, step).map((t) => axisText(pn.unit, t.value)); });
-  const left = Math.max(30, ...tickTexts.flat().map((w) => textWidth(w, CH_TEXT) + 10));
+  const tickTexts = model.panels.map((pn, i) => {
+    if (!panelValues[i].length) return [];
+    const [lo, hi] = ranges[i], fake = pn.log ? { y: (v) => ph * (1 - (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) } : { y: (v) => ph * (1 - (v - lo) / (hi - lo || 1)) };
+    return ticksIn(pn, fake, ranges[i]).map((t) => axisText(pn.unit, t.value));
+  });
+  // Who held office (spec §4.4): the rows' names sit in the left margin too, in the ribbons' own size.
+  const rb = ribbonsOver(model, width), ribSize = narrow ? RIBBON.phoneSize : RIBBON.size;
+  const left = Math.max(30, ...tickTexts.flat().map((w) => textWidth(w, CH_TEXT) + 10), ...(rb ? ROWS.map((r) => textWidth(narrow ? r.short : r.name, ribSize) + 10) : []));
   const labelled = model.series.filter((s) => s.points.some((p) => p.inRange && p.value !== null) || s.projection?.points.some((p) => p.inRange && p.value !== null));
   const right = narrow || !labelled.length ? 10 : Math.min(textWidth('x'.repeat(24), CH_TEXT) + 12, Math.max(...labelled.map((s) => textWidth(s.def.short, CH_TEXT))) + 12);
-  const frames = timeFrame({ width, margin: { l: left, r: right }, tops, height: ph, gap: GAP, x: [d0, d1], ys: ranges.length ? ranges.map(([lo, hi]) => [lo, hi]) : [[0, 1]] });
+  const frames = timeFrame({ width, margin: { l: left, r: right }, tops, height: ph, gap: GAP, x: [d0, d1], ys: ranges.length ? ranges.map(([lo, hi]) => [lo, hi]) : [[0, 1]], logs: model.panels.map((pn) => Boolean(pn.log)) });
   const texts = [];
+  // Over the first panel the rows of who held office come first, then its unit (`above`: where a panel's rows of words start).
+  const above = (i) => frames[i].top - tops[i] + (i === 0 ? rb : 0);
+  const gov = rb ? ribbonGeometry(model.gov, frames[0], frames[0].top - tops[0], narrow, texts) : null;
   const panels = model.panels.map((pn, i) => {
     const f = frames[i];
     // A panel with nothing drawn yet (its files still on their way) has no amounts up its side: they would be made up.
-    const ticks = panelValues[i].length ? ticksOf(f, ...ranges[i]).map((t) => ({ value: t.value, y: t.y, text: axisText(pn.unit, t.value) })) : [];
+    const ticks = panelValues[i].length ? ticksIn(pn, f, ranges[i]).map((t) => ({ value: t.value, y: t.y, text: axisText(pn.unit, t.value) })) : [];
     for (const t of ticks) texts.push({ text: t.text, x: f.left - 6, y: t.y + 4, anchor: 'end', panel: i });
-    const label = { x: 2, lines: units[i].map((text, r) => ({ text, y: f.top - tops[i] + 12 + ROW * r })) };
+    const label = { x: 2, lines: units[i].map((text, r) => ({ text, y: above(i) + 12 + ROW * r })) };
     for (const ln of label.lines) texts.push({ text: ln.text, x: label.x, y: ln.y, anchor: 'start', panel: i });
     const under = ROW * (units[i].length - 1); // the rows below the first row of the unit
     const lines = [], ends = [], pts = [];
     for (const s of model.series.filter((x) => pn.ids.includes(x.id))) {
       const px = s.points.map((p, k) => ({ i: k, x: f.x(Math.min(d1, Math.max(d0, p.place.x))), x0: f.x(Math.max(d0, p.place.x0)), x1: f.x(Math.min(d1, p.place.x1)), y: p.inRange && p.value !== null ? f.y(p.value) : null, step: p.place.step }));
-      const isStep = s.points[0]?.place.step && px.filter((p) => p.y !== null).length <= f.right - f.left;
+      // A flow is steps, read from its own points or, zoomed into CBO's band with none of its file loaded, from CBO's years.
+      const isStep = (s.points[0] ?? s.projection?.points[0])?.place.step && px.filter((p) => p.y !== null).length <= f.right - f.left;
       let last = null;
       if (isStep) {
         lines.push({ id: s.id, color: s.color, dashed: false, d: stepPath(px.map((p) => ({ x0: p.x0, x1: p.x1, y: p.y }))) });
@@ -1011,7 +1352,7 @@ export function chartGeometry(model, width, height) {
     let labels;
     if (narrow) {
       // On a phone the plot keeps its width: the names of the panel's series are in their colours in the rows over it, each after a swatch of its line.
-      labels = keys[i].map((k) => ({ id: k.id, color: k.color, words: k.words, x: k.x + SWATCH, y: f.top - tops[i] + 12 + under + ROW * (k.row + 1), swatch: { x1: k.x, x2: k.x + SWATCH - 4 } }));
+      labels = keys[i].map((k) => ({ id: k.id, color: k.color, words: k.words, x: k.x + SWATCH, y: above(i) + 12 + under + ROW * (k.row + 1), swatch: { x1: k.x, x2: k.x + SWATCH - 4 } }));
     } else {
       // In the right margin, spread so that none touch, inside the panel.
       const order = ends.map((e, k) => ({ ...e, k })).sort((a, b) => a.y - b.y);
@@ -1020,18 +1361,20 @@ export function chartGeometry(model, width, height) {
     }
     for (const l of labels) texts.push({ text: l.words, x: l.x, y: l.y, anchor: 'start', panel: i });
     // The changes of source of this panel's series: a hairline through it, and the words on a row of their own over it.
+    // (CBO's band where the chart is zoomed into it starts before the plot does: its words at the plot's left, with no hairline.)
     const seams = (marks[i] ?? []).map((m, r) => {
-      const x = f.x(m.x), y = f.top - tops[i] + 12 + under + ROW * (keyRows[i] + r + 1);
+      const cut = m.band && m.x < d0, x = f.x(cut ? d0 : m.x), y = above(i) + 12 + under + ROW * (keyRows[i] + r + 1);
       const room = (w, side) => !w || (side < 0 ? x - 5 - textWidth(w, CH_TEXT) >= 0 : x + 5 + textWidth(w, CH_TEXT) <= width);
       const [l, rr] = room(m.left, -1) && room(m.right, 1) ? [m.left, m.right] : (m.short ?? [null, null]).map((w, k) => (w && room(w, k ? 1 : -1) ? w : null));
       if (l) texts.push({ text: l, x: x - 5, y, anchor: 'end', panel: i });
       if (rr) texts.push({ text: rr, x: x + 5, y, anchor: 'start', panel: i });
-      return { x, y, left: l ?? null, right: rr ?? null, band: m.band, top: y - 10, bottom: f.bottom };
+      return { x, y, left: l ?? null, right: rr ?? null, band: m.band, line: !cut, top: y - 10, bottom: f.bottom };
     });
-    const band = model.band && marks[i]?.some((m) => m.band) ? { x: f.x(model.band.x), right: f.right } : null;
-    const zero = panelValues[i].length && ranges[i][0] < 0 && ranges[i][1] > 0 ? f.y(0) : null;
+    const band = model.band && marks[i]?.some((m) => m.band) ? { x: f.x(Math.max(d0, model.band.x)), right: f.right } : null;
+    // No zero line on a log panel: zero is not on it.
+    const zero = !pn.log && panelValues[i].length && ranges[i][0] < 0 && ranges[i][1] > 0 ? f.y(0) : null;
     const hundred = panelValues[i].length && pn.hundred && ranges[i][0] <= 100 && ranges[i][1] >= 100 ? f.y(100) : null;
-    return { axis: pn.axis, frame: f, top: f.top - tops[i], ticks, label, lines, labels, points: pts, seams, band, zero, hundred };
+    return { axis: pn.axis, log: Boolean(pn.log), frame: f, top: f.top - tops[i], ticks, label, lines, labels, points: pts, seams, band, zero, hundred };
   });
   // The years along the bottom of the last panel.
   const lastFrame = frames[n - 1], f0 = frames[0];
@@ -1039,20 +1382,140 @@ export function chartGeometry(model, width, height) {
   const inside = xticks.filter((t) => t.x - textWidth(t.text, CH_TEXT) / 2 >= 0 && t.x + textWidth(t.text, CH_TEXT) / 2 <= width);
   for (const t of inside) texts.push({ text: t.text, x: t.x, y: lastFrame.bottom + 18, anchor: 'middle', panel: n - 1 });
   const at = (px) => d0 + ((px - f0.left) / (f0.right - f0.left)) * (d1 - d0);
-  return { width, height, left: f0.left, right: f0.right, top: f0.top, bottom: lastFrame.bottom, panels, xticks: inside, texts, at, x: (d) => f0.x(d) };
+  return { width, height, left: f0.left, right: f0.right, top: f0.top, bottom: lastFrame.bottom, panels, xticks: inside, texts, at, x: (d) => f0.x(d), gov };
 }
 
-/** Labels at `ys` (each wanting to be there) moved apart until every two are `gap` apart, kept between `lo` and `hi`; each stays as near its own place as that allows. In the order given (sorted, top first). */
-export function spreadAll(ys, gap, lo, hi) {
-  const out = ys.map((y) => Math.min(hi, Math.max(lo, y)));
-  for (let pass = 0; pass < 50; pass++) {
-    let moved = false;
-    for (let k = 1; k < out.length; k++) if (out[k] - out[k - 1] < gap - 1e-9) { const [a, b] = spread(out[k - 1], out[k], gap); out[k - 1] = a; out[k] = b; moved = true; }
-    for (let k = 0; k < out.length; k++) out[k] = Math.min(hi, Math.max(lo, out[k]));
-    // Pushed against an end, the rest move away from it.
-    for (let k = 1; k < out.length; k++) if (out[k] - out[k - 1] < gap - 1e-9 && out[k - 1] === lo) out[k] = out[k - 1] + gap;
-    for (let k = out.length - 2; k >= 0; k--) if (out[k + 1] - out[k] < gap - 1e-9 && out[k + 1] === hi) out[k] = out[k + 1] - gap;
-    if (!moved) break;
+/**
+ * Where the rows of who held office go (spec §4.4, W9): over the first panel (`f`, its frame; `top`, where its rows of
+ * words start), each row 12 pixels high (10 on a phone) and 2 apart, its name in the left margin; each segment across
+ * the plot from its first day to its last, 1 pixel apart from the next, its words by its width (segWords). The words are
+ * added to `texts`, in their own size. Returns { size, rows: [{ key, name, y, height, ty, segs: [{ …segment, px0, px1,
+ * x, width, words, tx }] }] }; nothing runs through the panels.
+ */
+function ribbonGeometry(gov, f, top, narrow, texts) {
+  const height = narrow ? RIBBON.phone : RIBBON.height, size = narrow ? RIBBON.phoneSize : RIBBON.size;
+  const rows = gov.rows.map((r, k) => {
+    const y = top + 2 + k * (height + RIBBON.gap), ty = y + height / 2 + size * 0.36, name = narrow ? r.short : r.name;
+    texts.push({ text: name, x: f.left - 6, y: ty, anchor: 'end', size, panel: 0 });
+    const segs = r.segs.map((sg) => {
+      const px0 = f.x(sg.x0), px1 = f.x(sg.x1), width = Math.max(0, px1 - px0 - 1), words = segWords(sg, width, size), tx = (px0 + px1) / 2;
+      if (words) texts.push({ text: words, x: tx, y: ty, anchor: 'middle', size, panel: 0 });
+      return { ...sg, px0, px1, x: px0 + 0.5, width, words, tx };
+    });
+    return { key: r.key, name, y, height, ty, segs };
+  });
+  return { size, rows };
+}
+
+/** The order a view's lines are drawn in: the faint first, the year in progress on top. */
+const RANK = { faint: 0, marked: 1, previous: 2, current: 3 };
+/**
+ * Where everything goes in a view whose lines are years or terms (spec §4.0, §4.1, §4.5): a panel a series (its unit at its
+ * top left, amounts up its side on one round step, fitted to the points in range, zero in view), the months along the
+ * bottom (every other one on a phone, or as each mark says) and By president's words for them on a row under them, each
+ * line drawn in its style with the faint ones first, from zero at its start (a running total's 1 October, a term's month
+ * before), and a label at the end of each line labelled: in the right margin where the line reaches the plot's right edge
+ * (the margin wider, up to 36 characters, where a label cannot follow its line on a chart 1000 pixels wide or more), else
+ * just after its last point; on a phone, the lines labelled are named in their colours on the rows over the panel.
+ */
+function viewGeometry(model, width, height) {
+  const [d0, d1] = model.domain, n = Math.max(1, model.panels.length), narrow = width < 760;
+  const tops = topsOf(model, width), keys = model.panels.map((pn) => keysOf(model, pn, width)), units = model.panels.map((pn) => viewLines(pn.label, width));
+  // By president's axis has its words ("months since taking office") on a row of their own under the marks.
+  const title = model.x.title ?? null, bottom = BOTTOM + (title ? ROW : 0);
+  const plotTotal = height - tops.reduce((a, b) => a + b, 0) - bottom - GAP * (n - 1);
+  const ph = Math.max(60, plotTotal / n), tickCount = Math.max(4, Math.min(8, Math.floor(ph / 60)));
+  const of = (pn) => model.series.filter((s) => pn.ids.includes(s.id));
+  const startIn = (l) => Boolean(l.start) && l.start.x >= d0 - 1e-9 && l.start.x <= d1 + 1e-9;
+  const drawnPts = (l) => l.points.filter((p) => p.inRange && p.value !== null);
+  const panelValues = model.panels.map((pn) => of(pn).flatMap((s) => s.lines.filter((l) => l.drawn).flatMap((l) => [...(startIn(l) && drawnPts(l).length ? [l.start.value] : []), ...drawnPts(l).map((p) => p.value)])));
+  const ranges = model.panels.map((pn, i) => rangeOf(panelValues[i], pn, tickCount));
+  const tickTexts = model.panels.map((pn, i) => { if (!panelValues[i].length) return []; const [lo, hi, step] = ranges[i]; const fake = { y: (v) => ph * (1 - (v - lo) / (hi - lo || 1)) }; return ticksOf(fake, lo, hi, step).map((t) => axisText(pn.unit, t.value)); });
+  const left = Math.max(30, ...tickTexts.flat().map((w) => textWidth(w, CH_TEXT) + 10));
+  const labelled = model.series.flatMap((s) => (s.lines ?? []).filter((l) => l.drawn && l.labelled && drawnPts(l).length));
+  // (By president's last mark sits on the plot's right edge: the margin holds at least half of it.)
+  const edge = model.x.ticks.filter((t) => Math.abs(t.x - d1) < 1e-9).map((t) => textWidth(t.text, CH_TEXT) / 2 + 2);
+  let right = Math.max(...edge, narrow || !labelled.length ? 10 : Math.min(textWidth('x'.repeat(24), CH_TEXT) + 12, Math.max(...labelled.map((l) => textWidth(l.label, CH_TEXT))) + 12));
+  // A label whose line ends too near the plot's right edge to follow it goes in the margin: on a chart 1000 pixels wide or
+  // more, the margin holds all of its words, up to 36 characters ("Trump 2025 · R, so far, 23 months", zoomed).
+  if (!narrow && width >= 1000 && labelled.length) {
+    const at = (x) => left + ((Math.min(d1, Math.max(d0, x)) - d0) / (d1 - d0)) * (width - left - right);
+    const need = labelled.map((l) => { const x = at(drawnPts(l).at(-1).place.x), w = textWidth(l.label, CH_TEXT); return x < width - right - 2 && x + 6 + w <= width - 2 ? 0 : w + 12; });
+    const more = need.filter((w) => w > right);
+    if (more.length) right = Math.min(textWidth('x'.repeat(36), CH_TEXT) + 12, Math.max(...more));
   }
+  const frames = timeFrame({ width, margin: { l: left, r: right }, tops, height: ph, gap: GAP, x: [d0, d1], ys: ranges.length ? ranges.map(([lo, hi]) => [lo, hi]) : [[0, 1]] });
+  const texts = [];
+  const panels = model.panels.map((pn, i) => {
+    const f = frames[i];
+    const ticks = panelValues[i].length ? ticksOf(f, ...ranges[i]).map((t) => ({ value: t.value, y: t.y, text: axisText(pn.unit, t.value) })) : [];
+    for (const t of ticks) texts.push({ text: t.text, x: f.left - 6, y: t.y + 4, anchor: 'end', panel: i });
+    const label = { x: 2, lines: units[i].map((text, r) => ({ text, y: f.top - tops[i] + 12 + ROW * r })) };
+    for (const ln of label.lines) texts.push({ text: ln.text, x: label.x, y: ln.y, anchor: 'start', panel: i });
+    const under = ROW * (units[i].length - 1);
+    const lines = [], pts = [], ends = [];
+    for (const s of of(pn)) for (const l of s.lines.filter((x) => x.drawn).sort((a, b) => RANK[a.style] - RANK[b.style])) {
+      const shown = drawnPts(l).length > 0;
+      const px = [...(startIn(l) && shown ? [{ i: -1, x: f.x(l.start.x), y: f.y(l.start.value) }] : []), ...l.points.map((p, k) => ({ i: k, x: f.x(Math.min(d1, Math.max(d0, p.place.x))), y: p.inRange && p.value !== null ? f.y(p.value) : null }))];
+      const env = envelope(px, f.left, f.right), runs = segments(env);
+      const base = { id: s.id, line: l.key, style: l.style, color: l.color, width: l.width, opacity: l.opacity, dashed: false };
+      for (const run of runs) lines.push({ ...base, d: linePath(run.points) });
+      for (const p of runs.filter((r) => r.points.length === 1).map((r) => r.points[0])) lines.push({ ...base, dot: { x: p.x, y: p.y } });
+      const kept = env.filter((p) => p.y !== null && p.i >= 0);
+      pts.push(...kept.map((p) => ({ id: s.id, line: l.key, k: p.i, x: p.x, y: p.y })));
+      if (l.labelled && kept.length) ends.push({ id: s.id, line: l.key, color: l.color, opacity: l.opacity, words: l.label, x: kept.at(-1).x, y: kept.at(-1).y });
+    }
+    let labels;
+    if (narrow) {
+      labels = keys[i].map((k) => ({ id: k.id, line: k.line, color: k.color, opacity: k.opacity, words: k.words, x: k.x + SWATCH, y: f.top - tops[i] + 12 + under + ROW * (k.row + 1), swatch: { x1: k.x, x2: k.x + SWATCH - 4 } }));
+    } else {
+      // A line that reaches the plot's right edge is named in the margin; one that ends before it (the year in progress),
+      // just after its last point, running into the margin where it must. All are spread apart up and down, so none touch.
+      const order = ends.map((e) => {
+        const w = textWidth(e.words, CH_TEXT), after = e.x < f.right - 2 && e.x + 6 + w <= width - 2;
+        return { ...e, x: after ? e.x + 6 : f.right + 6, words: after ? e.words : fit(e.words, right - 10) };
+      }).sort((a, b) => a.y - b.y);
+      const ys = spreadAll(order.map((e) => e.y + 4), 14, f.top + 9, f.bottom + 3);
+      labels = order.map((e, k) => ({ id: e.id, line: e.line, color: e.color, opacity: e.opacity, words: e.words, x: e.x, y: ys[k] }));
+    }
+    for (const l of labels) texts.push({ text: l.words, x: l.x, y: l.y, anchor: 'start', panel: i });
+    const zero = panelValues[i].length && ranges[i][0] < 0 && ranges[i][1] > 0 ? f.y(0) : null;
+    return { axis: pn.axis, frame: f, top: f.top - tops[i], ticks, label, lines, labels, points: pts, seams: [], band: null, zero, hundred: null };
+  });
+  // The months along the bottom of the last panel, each under the middle of its month; on a phone every other one (a mark
+  // that says whether it is kept on a phone, `narrow`, is kept as it says).
+  const lastFrame = frames[n - 1], f0 = frames[0];
+  const xticks = model.x.ticks.filter((t) => t.x >= d0 - 1e-9 && t.x <= d1 + 1e-9 && (!narrow || (t.narrow ?? t.m % 2 === 1))).map((t) => ({ day: t.x, text: t.text, x: lastFrame.x(t.x) }));
+  const inside = xticks.filter((t) => t.x - textWidth(t.text, CH_TEXT) / 2 >= 0 && t.x + textWidth(t.text, CH_TEXT) / 2 <= width);
+  for (const t of inside) texts.push({ text: t.text, x: t.x, y: lastFrame.bottom + 18, anchor: 'middle', panel: n - 1 });
+  // What the axis counts, under its marks at the plot's right (the margin beside them holds the lines' labels).
+  const xtitle = title ? { text: fit(title, lastFrame.right - 2), x: lastFrame.right, y: lastFrame.bottom + 18 + ROW } : null;
+  if (xtitle) texts.push({ text: xtitle.text, x: xtitle.x, y: xtitle.y, anchor: 'end', panel: n - 1 });
+  const at = (px) => d0 + ((px - f0.left) / (f0.right - f0.left)) * (d1 - d0);
+  return { width, height, left: f0.left, right: f0.right, top: f0.top, bottom: lastFrame.bottom, panels, xticks: inside, xtitle, texts, at, x: (d) => f0.x(d) };
+}
+
+/**
+ * Labels at `ys` (each wanting to be there) moved apart until every two are `gap` apart, kept between `lo` and `hi`; each
+ * stays as near its own place as that allows. In the order given (sorted, top first). Labels that would touch are put in
+ * one run, `gap` apart, centred where they want to be on average (two labels too close each move half the way), and
+ * runs that then touch are joined, so any number of labels close together come apart (By president marks a party's many
+ * terms); a run pushed against an end moves the rest away from it.
+ */
+export function spreadAll(ys, gap, lo, hi) {
+  const runs = [];
+  for (const y of ys) {
+    runs.push({ ys: [y], top: y });
+    while (runs.length > 1) {
+      const b = runs.at(-1), a = runs.at(-2);
+      if (b.top - (a.top + (a.ys.length - 1) * gap) >= gap - 1e-9) break;
+      const all = [...a.ys, ...b.ys];
+      runs.splice(-2, 2, { ys: all, top: all.reduce((t, v, i) => t + v - i * gap, 0) / all.length });
+    }
+  }
+  const out = runs.flatMap((r) => r.ys.map((_, i) => r.top + i * gap));
+  // Within the bounds: down from the top, then up from the bottom, each keeping the gap.
+  for (let k = 0; k < out.length; k++) out[k] = Math.max(out[k], k ? out[k - 1] + gap : lo);
+  for (let k = out.length - 1; k >= 0; k--) out[k] = Math.min(out[k], k < out.length - 1 ? out[k + 1] - gap : hi);
   return out;
 }

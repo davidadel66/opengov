@@ -1,0 +1,14 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1948",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "c38728e6c5612e8e5e029dfb7d5e342c58827ae7aa429637367dc1b56ebfa243",
+ "http_last_modified": "Mon, 14 Dec 2026 00:50:24 GMT",
+ "rows": [
+{"cells":["President","Harry S. Truman [D]"],"text":"President | Harry S. Truman [D]","footnotes":[]},
+{"cells":["Main Opponent","Thomas E. Dewey [R]"],"text":"Main Opponent | Thomas E. Dewey [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 303","Main Opponent: 189","Total/Majority: 531/266"],"text":"Electoral Vote | Winner: 303 | Main Opponent: 189 | Total/Majority: 531/266","footnotes":[]},
+{"cells":["Votes for Others","J. Strom Thurmond (39)"],"text":"Votes for Others | J. Strom Thurmond (39)","footnotes":[]},
+{"cells":["Vice President","Alben W. Barkely (303)"],"text":"Vice President | Alben W. Barkely (303)","footnotes":[]},
+{"cells":["V.P. Opponents","Earl Warren (189), Fielding L. Wright (39)"],"text":"V.P. Opponents | Earl Warren (189), Fielding L. Wright (39)","footnotes":[]}
+ ]
+}

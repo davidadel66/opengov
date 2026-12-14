@@ -1,0 +1,13 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1936",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "0a2c98b87a28826fb71a28ed04aced6b3221312e2f678ea126813b3a995b2b14",
+ "http_last_modified": "Mon, 14 Dec 2026 00:50:34 GMT",
+ "rows": [
+{"cells":["President","Franklin D. Roosevelt [D]"],"text":"President | Franklin D. Roosevelt [D]","footnotes":[]},
+{"cells":["Main Opponent","Alfred M. Landon [R]"],"text":"Main Opponent | Alfred M. Landon [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 523","Main Opponent: 8","Total/Majority: 531/266"],"text":"Electoral Vote | Winner: 523 | Main Opponent: 8 | Total/Majority: 531/266","footnotes":[]},
+{"cells":["Vice President","John N. Garner (523)"],"text":"Vice President | John N. Garner (523)","footnotes":[]},
+{"cells":["V.P. Opponent","Frank Knox (8)"],"text":"V.P. Opponent | Frank Knox (8)","footnotes":[]}
+ ]
+}

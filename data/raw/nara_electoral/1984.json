@@ -1,0 +1,13 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1984",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "d23f639cdb81637a82982bcc94a9375088a40e881ad4e71aa99994def5a3b360",
+ "http_last_modified": "Mon, 14 Dec 2026 00:11:23 GMT",
+ "rows": [
+{"cells":["President","Ronald Reagan [R]"],"text":"President | Ronald Reagan [R]","footnotes":[]},
+{"cells":["Main Opponent","Walter F. Mondale [D]"],"text":"Main Opponent | Walter F. Mondale [D]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 525","Main Opponent: 13","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 525 | Main Opponent: 13 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","George Bush (525)"],"text":"Vice President | George Bush (525)","footnotes":[]},
+{"cells":["V.P. Opponent","Geraldine A. Ferraro (13)"],"text":"V.P. Opponent | Geraldine A. Ferraro (13)","footnotes":[]}
+ ]
+}

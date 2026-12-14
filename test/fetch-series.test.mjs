@@ -38,6 +38,12 @@ const blsProblems = (r) => r.problems.filter((p) => FILES.includes(p.source));
 const blsChanged = (r) => r.changed.filter((c) => FILES.includes(c.source)).map((c) => [c.path, c.kind]).sort();
 const isSaved = (src, d) => listed(src).some((f) => f.record_date === d);
 const plus9 = (d) => String(Number(d) + 9);
+/** The Charts catalog's default chart is listed, draws 1 to 4 series (written out here), and names only series of the catalog. */
+const defaultListed = (catalog) => {
+  const d = catalog.default, ids = new Set(catalog.series.map((s) => s.id));
+  assert.ok(d && Array.isArray(d.series) && d.series.length >= 1 && d.series.length <= 4, JSON.stringify(d));
+  assert.deepEqual(d.series.filter((id) => !ids.has(id)), []);
+};
 /** The earlier decades a temporary project lacks either file of, newest first, by its manifest. */
 const missingIn = (manifest) => blsBackfill(DECADE, (d) => FILES.every((src) => manifest.files.some((f) => f.source === src && f.record_date === d)));
 /** What a run of a temporary project asks for whole: the current decade, the one before while a month of it saved there is marked preliminary, the next while the newest month saved is the current decade's last December. */
@@ -193,7 +199,7 @@ test('the earlier decades: from none saved, each run asks for the current decade
   assert.deepEqual(data.validations.filter((v) => /^external\.(bls_cpi|fred)/.test(v.check_id)), []);
   // The catalog lists every BLS series, each from its saved decades: from the first month a decade gives a value for to the
   // last, every month between a point (whichever month BLS's series begins in), first, last and count as its file has them;
-  // each point is the saved month, a preliminary one marked; the presets that need them are offered.
+  // each point is the saved month, a preliminary one marked; the default chart is listed beside them.
   for (const def of SERIES.filter((d) => d.bls)) {
     const s = data.charts.catalog.series.find((x) => x.id === def.id), f = data.charts.files.find((x) => x.data.id === def.id)?.data;
     assert.ok(s && f, def.id);
@@ -209,7 +215,7 @@ test('the earlier decades: from none saved, each run asks for the current decade
       assert.deepEqual(f.sources[f.refs[i]].request, { method: 'POST', url: SOURCES.bls_series.url, body: { seriesid: [def.code], startyear: p.slice(0, 4), endyear: p.slice(0, 4) } });
     });
   }
-  for (const id of ['inflation', 'jobs-deficit']) assert.ok(data.charts.catalog.presets.some((p) => p.id === id), id);
+  defaultListed(data.charts.catalog);
 });
 
 test('BLS’s daily limit is no answer: asked once, and for no other decade; reported, the saved decades untouched, and no run fails for it, however many in a row', async () => {
@@ -722,7 +728,7 @@ test('Treasury’s yield curves: a first run asks for every year once, from 1990
       assert.equal(p.value, Number((Number(textOf(a, p.period)) - Number(textOf(b, p.period))).toFixed(2)), `${def.id} ${p.period}`);
     }
   }
-  assert.ok(data.charts.catalog.presets.some((p) => p.id === 'borrowing-cost'));
+  defaultListed(data.charts.catalog);
 });
 
 test('Treasury’s yield curves: an answer that has lost a day, lacks the column of a maturity kept, or gives a value that is not a number is refused and the saved year kept, the other curve taken; refused again in the next run, the run fails', async () => {

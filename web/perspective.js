@@ -41,9 +41,10 @@ export function methodWords(P) {
   if (!P) return out;
   const base = baseOf(P);
   out.push(
-    { mode: 'share', label: '% of GDP', words: "The amount divided by the fiscal year's gross domestic product: the mean of the Bureau of Economic Analysis's four quarters (before 1948, which BEA's quarters do not reach, OMB's figure in its Historical Tables, Table 10.1). A share is given only once BEA has published all four quarters of the year." },
-    { mode: 'real', label: base ? `${base} dollars` : 'Dollars of one year', words: `An amount of money over a year times the CPI-U of fiscal year ${base ?? 'of the base'} over the CPI-U of its own year; a balance on a day, such as the debt, over the CPI-U of its month. CPI-U is ${cpiWords(P)}. A year's CPI-U is the mean of its published months; the base year is the newest with a September statement and every month published.` },
-    { mode: 'per_person', label: 'Per person', words: "The amount divided by the Census Bureau's estimate of the population on the July 1 inside the fiscal year, from the newest file that has it. While that July 1 is not published, the newest one stands in, and the pop-up says so." },
+    // (Each sentence 25 words or fewer: the About tab shows these in view, S9.)
+    { mode: 'share', label: '% of GDP', words: "The amount divided by the fiscal year's gross domestic product: the mean of the Bureau of Economic Analysis's four quarters. Before 1948, which BEA's quarters do not reach, it is OMB's figure in its Historical Tables, Table 10.1. A share is given only once BEA has published all four quarters of the year." },
+    { mode: 'real', label: base ? `${base} dollars` : 'Dollars of one year', words: `An amount of money over a year times the CPI-U of fiscal year ${base ?? 'of the base'} over the CPI-U of its own year. A balance on a day, such as the debt, uses the CPI-U of its month in place of its year's. CPI-U is ${cpiWords(P)}. A year's CPI-U is the mean of its published months; the base year is the newest with a September statement and every month published.` },
+    { mode: 'per_person', label: 'Per person', words: "The amount divided by the Census Bureau's estimate of the population on the July 1 inside the fiscal year. It is taken from the newest file that has it. While that July 1 is not published, the newest one stands in, and the pop-up says so." },
   );
   return out;
 }

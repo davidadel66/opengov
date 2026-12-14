@@ -1,0 +1,13 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1940",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "fc4ee6a34a53fe106394ae54a81d002cbbb056d12d0379f2cf06b8151795b177",
+ "http_last_modified": "Mon, 14 Dec 2026 00:46:57 GMT",
+ "rows": [
+{"cells":["President","Franklin D. Roosevelt [D]"],"text":"President | Franklin D. Roosevelt [D]","footnotes":[]},
+{"cells":["Main Opponent","Wendell L. Willkie [R]"],"text":"Main Opponent | Wendell L. Willkie [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 449","Main Opponent: 82","Total/Majority: 531/266"],"text":"Electoral Vote | Winner: 449 | Main Opponent: 82 | Total/Majority: 531/266","footnotes":[]},
+{"cells":["Vice President","Henry A. Wallace (449)"],"text":"Vice President | Henry A. Wallace (449)","footnotes":[]},
+{"cells":["V.P. Opponent","Charles L. McNary (82)"],"text":"V.P. Opponent | Charles L. McNary (82)","footnotes":[]}
+ ]
+}

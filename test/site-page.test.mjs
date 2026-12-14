@@ -34,10 +34,14 @@ import { path as pathOf, textWidth, spark } from '../web/chart-draw.js';
 import { outlookView, lastFinished, sheetsIn as sheetsOfOutlook, tagsIn as outlookTagsIn, NOT_CONVERTED, PROJECTED_MODES, SWITCH_NOTE } from '../web/outlook-views.js';
 import { awardsView, budgetView, budgetItem, budgetTag, stateSheet, countySheet, landNote, landTags, landStat, rankedRows, mapTotal, lateTag, recordedBadge, populationNote, capNote, countyPlan, countyNote, outlinesToUse, placeKey, scaleTop } from '../web/state-views.js';
 import { drawMap } from '../web/map-draw.js';
-import { TABS, formatRoute } from '../web/route.js';
+import { TABS, TOP, topOf, formatRoute, BACKWARDS } from '../web/route.js';
 import { aboutView } from '../web/about-views.js';
 import { checkTag, bodyText } from '../web/info.js';
-import { chartsModel, chartGeometry, chartSize, selectionOf, partsFor, joinParts, tipAt, pointPart, csvOf, csvName, tableOf, presetsOf, presetPatch, presetOn, yearOfDay, listOf, rowLine, seriesNote, SLOTS, FIFTH, MAX_SERIES } from '../web/charts-views.js';
+import { chartsModel, chartGeometry, chartSize, selectionOf, partsFor, loadFrom, joinParts, tipAt, momentOf, pointPart, csvOf, csvName, tableOf, defaultChart, listOf, rowLine, seriesNote, zoomRange, zoomStep, allWords, dayOf, isoOf, periodBounds, periodWords, OUTSIDE, TOO_SHORT, SLOTS, FIFTH, MAX_SERIES } from '../web/charts-views.js';
+import { SIDE, RAIL, DRAG, chartsKey } from '../web/charts-page.js';
+import { yearsModel, YEARS_NEED, MARKS, MARKS_FULL } from '../web/charts-by.js';
+import { officeSheet, officeWords, officeTip, officeRows, presidentModel, PRESIDENT_NEED, PRESIDENT_SUGGEST } from '../web/charts-terms.js';
+import { billsModel, billView, billLabel, filtersOf, leadOf, asOf, countTag, stageTag, STATE_LATER, FEDERAL_LATER, FEDERAL_FAILED, PAGE as BILLS_PAGE } from '../web/bills-views.js';
 
 const root = new URL('../', import.meta.url);
 const EXPORT = new URL('data/export/', root).href;
@@ -136,7 +140,7 @@ function lay() {
     const attrs = Object.fromEntries([...rest.matchAll(/([a-z-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? '']));
     const el = new Node(tag, attrs);
     if (attrs.id) byId.set(attrs.id, el);
-    if (['data-group', 'data-mode', 'data-show', 'data-range', 'data-tab', 'data-view', 'data-ct', 'data-span'].some((k) => k in attrs)) switches.push(el);
+    if (['data-group', 'data-mode', 'data-show', 'data-range', 'data-tab', 'data-top', 'data-view'].some((k) => k in attrs)) switches.push(el);
   }
 }
 lay();
@@ -262,7 +266,7 @@ globalThis.fetch = async (address) => {
 // A second tab (inNewTab, below) is the same page under an address ending ?tab=<name>. It gets its own copy of
 // web/map.js, the one module of the site that keeps what it has downloaded, so the tab starts with no outlines.
 const PAGE = new URL('index.html', root).href, LOADER = new URL('web/map.js', root).href;
-const REACH = 'state, render, go, drawFlow, openSheet, closeSheet, tip, mainFlow, stateFlow, budgetFlow, mapState, stateView, SECTIONS, uses, flowUses, persp, hist, proj, site, chartsState';
+const REACH = 'state, render, go, drawFlow, openSheet, closeSheet, tip, mainFlow, stateFlow, budgetFlow, mapState, stateView, SECTIONS, uses, flowUses, persp, hist, proj, site, chartsState, billsState';
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (!/^https?:/.test(specifier)) {
@@ -507,7 +511,7 @@ test('the page as it loads: Overview of the default year at its own address; not
   assert.deepEqual(requested.filter((url) => !url.startsWith(root.href) || url.includes('/charts/')), [], 'something was asked of the CDN, or of the Charts tab, as the page loaded');
   assert.ok(unasked(`states/${defaultYear}.json`), 'the award file was loaded before the States tab was shown');
   assert.equal($('mapstage').find(withClass('state')).length, 0, 'the national map is drawn on a tab that is not shown');
-  switches.find((a) => a.dataset.tab === 'states').fire('click', { button: 0 });
+  switches.find((a) => a.dataset.top === 'state').fire('click', { button: 0 });
   for (let i = 0; i < 6; i++) await turn();
   assert.ok($('mapstage').find(withClass('state')).length >= ATLAS.length, 'the national map is not drawn once the States tab is shown');
   // The browser now draws the tab for the first time. The map is there in its colours: no area fades in from black.
@@ -517,9 +521,9 @@ test('the page as it loads: Overview of the default year at its own address; not
   let measured = 0;
   try {
     map.update = (...args) => { measured++; return update(...args); };
-    switches.find((a) => a.dataset.tab === 'overview').fire('click', { button: 0 });
+    switches.find((a) => a.dataset.top === 'federal').fire('click', { button: 0 });
     for (let i = 0; i < 4; i++) await turn();
-    switches.find((a) => a.dataset.tab === 'states').fire('click', { button: 0 });
+    switches.find((a) => a.dataset.top === 'state').fire('click', { button: 0 });
     for (let i = 0; i < 4; i++) await turn();
   } finally { map.update = update; }
   assert.deepEqual([measured, page.mapState.map, requested.filter((url) => url.endsWith('/states-albers-10m.json')).length], [1, map, outlines]);
@@ -1231,13 +1235,31 @@ test('thin branches: two neighbouring one-line labels never touch, on a phone or
 /** The heading a section has in the page's markup. */
 const headingOf = (id) => new RegExp(`<section[^>]* id="${id}"[^>]*>\\s*<h2[^>]*>([^<]*)</h2>`).exec(markup)?.[1] ?? null;
 const SECTION_IDS = ['debt', 'interest', 'trust-funds', 'outlook'];
-/** The tabs in the bar, and one of them by its key. A tab is offered when it is not hidden. */
+/** The two rows of tabs: the sections of the top row (`[data-top]`), and the views (`[data-tab]`: the row of views under a section, and About), and one of each by its key. */
+const topLinks = () => switches.filter((el) => 'top' in el.dataset);
+const topLink = (key) => topLinks().find((a) => a.dataset.top === key);
 const tabLinks = () => switches.filter((el) => 'tab' in el.dataset);
 const tabLink = (key) => tabLinks().find((a) => a.dataset.tab === key);
-const offered = (key) => !tabLink(key).hidden;
-/** A plain click on a tab, as the reader makes it, and the page given time to draw. */
+/**
+ * Whether the page offers a tab, as the bar shows it: About's link; a section's link, for a section of one view; the
+ * view's own link, in the section on show. A view of another section has no link shown, so the page's own list
+ * (`site.tabs`) answers; the tab-bar test checks that the links shown are exactly the tabs that list offers.
+ */
+const offered = (key) => {
+  const top = topOf(key), link = top ? topLink(top.key) : tabLink(key);
+  if (!top || link.hidden || top.tabs.length === 1) return !link.hidden;
+  return link.attrs['aria-current'] ? !tabLink(key).hidden : Boolean(page.site.tabs?.has(key));
+};
+/** Plain clicks, as the reader makes them, and the page given time to draw. */
 const idle = async (n = 4) => { for (let i = 0; i < n; i++) await turn(); };
-async function choose(key) { tabLink(key).fire('click', { button: 0 }); await idle(); }
+const press = async (a) => { a.fire('click', { button: 0 }); await idle(); };
+/** The way to a tab a reader takes: its own link where it is shown (a view of the section on show, or About), else its section's, and then, where that opens another of its views, the view's own. */
+async function choose(key) {
+  const own = tabLink(key);
+  if (own && !own.hidden) return press(own);
+  await press(topLink(topOf(key).key));
+  if (own && own.attrs['aria-current'] !== 'page') await press(own);
+}
 /** The sources line of a tab, after showing that tab: [name, full words] of each pill. */
 async function sourcesOn(tab) {
   await page.go({ tab });
@@ -1286,22 +1308,54 @@ const panelNodes = (key) => {
  */
 const visibleRuns = (el) => (!shown(el) ? [] : [el.children.filter((c) => c instanceof Text).map((c) => c.data).join(''), ...el.children.filter((c) => !(c instanceof Text) && !c.hidden).flatMap((c) => visibleRuns(c))].filter((w) => w.trim()));
 
-test('the tab bar: the eight tabs in order, each a link to the address of its view; the tab on show marked and its panel alone shown; a click focuses the tab\'s heading and names the window', async () => {
-  // The markup: the bar holds the name, the eight tabs and the year control; each panel is a region named by its heading.
-  // (The stand-in page keeps elements, not the words written between their tags in the markup: those are read from the markup.)
-  assert.deepEqual([...markup.matchAll(/<a class="tab[^"]*" data-tab="([^"]+)"[^>]*>([^<]*)<\/a>/g)].map((m) => m.slice(1)), TABS.map((t) => [t.key, t.label]));
-  assert.deepEqual(tabLinks().map((a) => a.dataset.tab), TABS.map((t) => t.key));
+/** The runs of words written in the markup of a tab's panel, between its tags (the stand-in page keeps elements, not those words). */
+const markupRuns = (key) => {
+  const at = (id) => markup.lastIndexOf('<', markup.indexOf(` id="${id}"`)), i = TABS.findIndex((t) => t.key === key);
+  const part = markup.slice(at(`panel-${key}`), i + 1 < TABS.length ? at(`panel-${TABS[i + 1].key}`) : at('footer'));
+  return part.split(/<[^>]*>/).map((w) => w.replace(/\s+/g, ' ').trim()).filter((w) => /[\p{L}\p{N}]/u.test(w));
+};
+/** The words a reader sees in an element as visibleRuns gives them, leaving out what Bill Status prints (`.printed`: a bill's title, an action, CBO's words), which are its words, not OpenGov's. */
+const ownRuns = (el) => (!shown(el) || withClass('printed')(el) ? [] : [el.children.filter((c) => c instanceof Text).map((c) => c.data).join(''), ...el.children.filter((c) => !(c instanceof Text) && !c.hidden && !withClass('printed')(c)).flatMap(ownRuns)].filter((w) => w.trim()));
+/** The words of a tab's panel that are OpenGov's own (ownRuns of each element of its markup), one string. */
+const ownText = (key) => panelNodes(key).filter((el) => !(el instanceof Text) && !el.parent).flatMap(ownRuns).join(' ');
+/** The sentences of a run of words that are longer than 25 words (a sentence ends at . ! or ?, or at a closing quote or bracket after one, as site-charts' does). */
+const overlong = (run) => run.split(/(?<=[.!?][”"’)]?)\s+/).filter((sentence) => sentence.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length > 25);
+
+test('the two rows of tabs: Federal, State, Bills and Charts in order, About at the right; under Federal its five views; each link the address of what it opens; the section and the view on show marked; a click focuses the tab\'s heading and names the window', async () => {
+  // The markup: the bar holds the name, the four sections, About (outside the sections) and the year control; the row of
+  // Federal's views follows the bar; each panel is a region named by its heading. (The stand-in page keeps elements, not
+  // the words written between their tags in the markup: those are read from the markup.)
+  const words = (inner) => inner.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  assert.deepEqual([...markup.matchAll(/<a class="tab" data-top="([^"]+)"[^>]*>(.*?)<\/a>/g)].map((m) => [m[1], words(m[2])]), TOP.map((t) => [t.key, t.label]));
+  assert.deepEqual(topLinks().map((a) => [a.dataset.top, a.attrs['aria-label'] ?? null]), TOP.map((t) => [t.key, null]), 'the accessible name of a section');
+  // Bills shows bills (B2): no "coming soon" beside it, at any width.
+  assert.match(markup, /<a class="tab" data-top="bills" href="#\/bills">Bills<\/a>/);
+  assert.doesNotMatch(html, /class="soon"|\.soon\b|coming soon/i);
+  const federalViews = TOP.find((t) => t.key === 'federal').tabs;
+  assert.deepEqual([...markup.matchAll(/<a class="subtab" data-tab="([^"]+)"[^>]*>([^<]*)<\/a>/g)].map((m) => m.slice(1)), federalViews.map((k) => [k, TABS.find((t) => t.key === k).label]));
+  assert.deepEqual(tabLinks().map((a) => a.dataset.tab), ['about', ...federalViews]);
+  // Every tab but About is in exactly one section, and the views of each section are the tabs that name it, in order.
+  for (const t of TABS) assert.equal(TOP.filter((x) => x.tabs.includes(t.key)).length, t.key === 'about' ? 0 : 1, t.key);
+  for (const x of TOP) assert.deepEqual(x.tabs, TABS.filter((t) => t.top === x.key).map((t) => t.key), x.key);
+  const at = (id) => markup.indexOf(` id="${id}"`);
+  assert.ok(at('tabs') < at('about-link') && markup.indexOf('</nav>', at('tabs')) < at('about-link') && at('about-link') < at('yearpick') && at('yearpick') < markup.indexOf('</header>'), 'About is not at the right of the top row, outside the sections');
+  assert.match(markup, /<a id="about-link" class="tab about" data-tab="about" href="#\/about">About<\/a>/);
+  assert.ok(markup.indexOf('</header>') < at('subtabs') && at('subtabs') < at('main'), 'the row of views is not under the bar');
+  assert.match(markup, /<nav id="subtabs" aria-label="Federal" hidden><a class="subtab"/);
+  assert.equal($('tabs').attrs['aria-label'], 'Sections');
   assert.equal($('mark').attrs.href, '#/overview');
   assert.deepEqual(['year-prev', 'year', 'year-next'].map((id) => $(id).attrs['aria-label']), ['Previous fiscal year', 'Fiscal year', 'Next fiscal year']);
   for (const t of TABS) {
     const panel = $(`panel-${t.key}`);
     assert.deepEqual([panel.attrs.role, panel.attrs['aria-labelledby'], $(t.heading)?.attrs.tabindex], ['region', t.heading, '-1'], `panel-${t.key}`);
   }
-  // Each section keeps its id and its heading, inside its tab's panel.
-  const at = (id) => markup.indexOf(` id="${id}"`);
-  const inside = { overview: ['title', 'kpis', 'show', 'diagram-bar', 'trail', 'stage', 'history'], debt: ['debt', 'empty-debt'], interest: ['interest', 'empty-interest'], 'trust-funds': ['trust-funds', 'empty-trust-funds'], outlook: ['outlook', 'empty-outlook'], states: ['states', 'national', 'mapstage', 'ranked', 'landnote', 'statepanel', 'empty-states'], charts: ['charts'], about: ['about', 'about-body'] };
+  // Each section keeps its id and its heading, inside its tab's panel; the panels are in the order of TABS.
+  assert.deepEqual(TABS.map((t) => at(`panel-${t.key}`)), TABS.map((t) => at(`panel-${t.key}`)).sort((a, b) => a - b));
+  const inside = { overview: ['title', 'kpis', 'show', 'diagram-bar', 'trail', 'stage', 'history'], debt: ['debt', 'empty-debt'], interest: ['interest', 'empty-interest'], 'trust-funds': ['trust-funds', 'empty-trust-funds'], outlook: ['outlook', 'empty-outlook'], states: ['states', 'national', 'mapstage', 'ranked', 'landnote', 'statepanel', 'empty-states'], bills: ['bills', 'bills-level', 'bills-state', 'bills-federal', 'bills-none', 'bills-index', 'bills-search', 'bills-filters', 'bills-list', 'bills-more', 'bill-page'], charts: ['charts'], about: ['about', 'about-body'] };
   TABS.forEach((t, i) => { const from = at(`panel-${t.key}`), to = i + 1 < TABS.length ? at(`panel-${TABS[i + 1].key}`) : at('footer'); for (const id of inside[t.key]) assert.ok(at(id) > from && at(id) < to, `#${id} is not in panel-${t.key}`); });
-  assert.deepEqual(['history', ...SECTION_IDS].map(headingOf), ['The gap, year by year', 'The debt', 'Interest on the debt', 'Social Security and Medicare trust funds', 'Where it is heading']);
+  assert.deepEqual(['history', ...SECTION_IDS, 'bills'].map(headingOf), ['The gap, year by year', 'The debt', 'Interest on the debt', 'Social Security and Medicare trust funds', 'Where it is heading', 'Bills']);
+  // Bills: the heading is the markup's only words; the rest is drawn (its own test is below).
+  assert.deepEqual(markupRuns('bills'), ['Bills']);
   assert.ok(switches.filter((el) => 'group' in el.dataset).every((b) => at('diagram-bar') < markup.indexOf(`data-group="${b.dataset.group}"`)), 'the grouping is not in the bar over the diagram');
   // What the old page had and this one does not.
   for (const id of ['years', 'jumps', 'trend-past']) assert.equal($(id), undefined, `#${id} is still on the page`);
@@ -1311,26 +1365,90 @@ test('the tab bar: the eight tabs in order, each a link to the address of its vi
   // The footer: the sources line, the way to About, and the independence line; the toast for a link the data does not hold.
   assert.match(markup, /<footer id="footer"><span id="footer-src"><\/span><a id="footer-about" href="#\/about">Sources &amp; method<\/a><span id="footer-own">OpenGov is independent and not affiliated with the U\.S\. government\.<\/span><\/footer>/);
   assert.deepEqual([$('toast').attrs.role, $('toast').attrs['aria-live'], $('toast').hidden], ['status', 'polite', true]);
-  // As drawn: a click on each tab offered shows it alone, marks it, gives every tab the address of its view, focuses its heading and names the window.
+  // As drawn, after a click on each tab offered: its panel alone; its section marked ("true" over a row of views, "page"
+  // where it has none) and the view marked "page"; the row of views shown, named by its section, exactly while the section
+  // offers two or more; every link shown exactly while what it opens is offered (a view of a section only while that
+  // section is on show), each the address of what a press opens with everything else as it is now; the heading focused;
+  // the window named; the year control exactly on the tabs that show a year; no sources line on Bills or About.
+  const on = (key) => page.site.tabs.has(key);
   try {
     await show({ fy: defaultYear });
-    for (const t of TABS.filter((x) => offered(x.key))) {
+    assert.ok(TABS.some((t) => t.key === 'bills') && on('bills') && on('overview') && on('about'), 'Overview, Bills and About are not always offered');
+    for (const t of TABS.filter((x) => on(x.key))) {
       globalThis.scrollY = 500;
+      $('subtabs').setAttribute('aria-label', ''); // the page names the row each time it shows it, whatever the markup said
       await choose(t.key);
-      const where = `the ${t.key} tab`;
+      const where = `the ${t.key} tab`, here = topOf(t.key), views = here ? here.tabs.filter(on) : [], row = views.length >= 2;
       assert.deepEqual(panelsShown(), [t.key], where);
-      assert.deepEqual(tabLinks().filter((a) => a.attrs['aria-current']).map((a) => [a.dataset.tab, a.attrs['aria-current']]), [[t.key, 'page']], where);
-      for (const a of tabLinks()) assert.equal(a.attrs.href, formatRoute({ ...page.state, tab: a.dataset.tab }, index), `${where}: the link of ${a.dataset.tab}`);
+      assert.deepEqual(topLinks().filter((a) => a.attrs['aria-current']).map((a) => [a.dataset.top, a.attrs['aria-current']]), here ? [[here.key, row ? 'true' : 'page']] : [], `${where}: the section marked`);
+      assert.deepEqual(tabLinks().filter((a) => a.attrs['aria-current']).map((a) => [a.dataset.tab, a.attrs['aria-current']]), tabLink(t.key) ? [[t.key, 'page']] : [], `${where}: the view marked`);
+      assert.deepEqual([$('subtabs').hidden, row ? $('subtabs').attrs['aria-label'] : null], [!row, row ? here.label : null], `${where}: the row of views`);
+      for (const a of topLinks()) {
+        const x = TOP.find((y) => y.key === a.dataset.top), to = [page.site.last[x.key], ...x.tabs].find(on) ?? null;
+        assert.equal(a.hidden, !to, `${where}: whether ${x.key} is shown`);
+        if (to) assert.equal(a.attrs.href, formatRoute({ ...page.state, tab: to }, index), `${where}: the link of ${x.key}`);
+      }
+      for (const a of tabLinks()) {
+        const key = a.dataset.tab, x = topOf(key);
+        assert.equal(a.hidden, !on(key) || (x !== null && x !== here), `${where}: whether ${key} is shown`);
+        assert.equal(a.attrs.href, formatRoute({ ...page.state, tab: key }, index), `${where}: the link of ${key}`);
+      }
       assert.equal(location.hash, formatRoute(page.state, index), where);
       assert.deepEqual([document.activeElement, document.activeElement?.focused?.preventScroll, globalThis.scrollY], [$(t.heading), true, 0], `${where}: the heading is not focused at the top of the page`);
       assert.equal(document.title, t.year ? `${t.label}, ${page.state.fy} · OpenGov` : `${t.label} · OpenGov`, where);
       assert.equal($('yearpick').hidden, !t.year, `${where}: the year control`);
+      if (t.key === 'about') assert.equal($('footer-src').hidden, true, `${where}: a line of sources`);
+      // Bills names GovInfo while it shows the federal bills, and nothing else.
+      if (t.key === 'bills') assert.deepEqual($('footer-src').hidden ? [] : $('footer-src').children.filter(withClass('pub')).map(text), fileOf(index, 'bills') ? ['GovInfo'] : [], `${where}: the line of sources`);
     }
+    await choose('bills');
+    assert.deepEqual([document.title, $('yearpick').hidden, $('footer-src').hidden], ['Bills · OpenGov', true, !fileOf(index, 'bills')]);
+    // The year control is on the five views of Federal and on States, and nowhere else.
+    assert.deepEqual(TABS.filter((t) => t.year).map((t) => t.key), [...federalViews, 'states']);
     // Charts is offered exactly while index.json names its catalog.
     assert.equal(offered('charts'), Boolean(fileOf(index, 'charts')));
+    // A section opens the last of its views shown during the visit: after Debt and then Charts, Federal is Debt's address,
+    // and a press on it opens Debt with its heading focused. Not kept in the browser: a new visit opens Overview.
+    const away = offered('charts') ? 'charts' : 'bills';
+    if (offered('debt')) {
+      await choose('debt');
+      await choose(away);
+      assert.equal(topLink('federal').attrs.href, formatRoute({ ...page.state, tab: 'debt' }, index));
+      const at0 = browser.at;
+      await press(topLink('federal'));
+      assert.deepEqual([page.state.tab, panelsShown(), document.activeElement, browser.at], ['debt', ['debt'], $('h-debt'), at0 + 1]);
+      await inNewTab('lastview', async () => { await idle(6); assert.equal(topLink('federal').attrs.href, `#/overview?fy=${defaultYear}`); await choose(away); assert.equal(topLink('federal').attrs.href, `#/overview?fy=${defaultYear}`); });
+      await choose('overview');
+    }
+    // A row that scrolls sideways brings the link on show to its middle, and never scrolls the page: on a phone the row of
+    // views is in the flow of the page, and a change of year with the page scrolled down must leave it where it is.
+    if (offered('outlook') && offered('debt')) {
+      await choose('outlook');
+      const row = $('subtabs'), link = tabLink('outlook'), other = years.find((fy) => fy !== page.state.fy);
+      try {
+        Object.assign(row, { rect: { left: 0, top: 84, width: 390, height: 40 }, scrollWidth: 520, clientWidth: 390, scrollLeft: 0 });
+        link.rect = { left: 400, top: 84, width: 60, height: 40 };
+        globalThis.scrollY = 700;
+        $('year').fire('change', { target: { value: String(other) } });
+        await idle();
+        assert.deepEqual([row.scrollLeft, globalThis.scrollY], [400 + 30 - 195, 700], 'the view on show is not brought to the middle of its row, or the page scrolled');
+        // A row that fits is not scrolled.
+        Object.assign(row, { scrollWidth: 390, scrollLeft: 0 });
+        $('year').fire('change', { target: { value: String(defaultYear) } });
+        await idle();
+        assert.equal(row.scrollLeft, 0);
+      } finally { for (const el of [row, link]) { delete el.rect; delete el.scrollWidth; delete el.clientWidth; delete el.scrollLeft; } globalThis.scrollY = 0; }
+    }
+    // The stylesheet: either mark of the section on show looks as the view on show does; from 760 pixels the row of views
+    // is sticky under the bar (56 high), and a heading scrolled to clears both rows; between a phone and 980 pixels the
+    // name loses its tagline, so the four sections fit beside About and the year control.
+    assert.match(css, /\n\s*\.tab\[aria-current\] \{ color: var\(--fg\); border-bottom-color: var\(--fg\); font-weight: 650; \}/);
+    assert.match(css, /@media \(min-width: 760px\) \{\n\s*#subtabs \{ position: sticky; top: 56px; z-index: 14; \}\n\s*section\.part, section\.time \{ scroll-margin-top: 104px; \}/);
+    assert.match(css, /\n\s*#subtabs \{ display: flex;[^}]*height: 40px;/);
+    assert.match(css, /@media \(min-width: 760px\) and \(max-width: 979px\) \{ #mark span \{ display: none; \} \}/);
     // A middle click, or one with a key held, is the browser's: it opens the tab's address elsewhere and this page stays as it is.
     const before = [page.state.tab, location.hash];
-    tabLink('debt').fire('click', { button: 1 }); tabLink('debt').fire('click', { button: 0, metaKey: true });
+    for (const a of [tabLink('debt') ?? tabLink('about'), topLink('bills')]) { a.fire('click', { button: 1 }); a.fire('click', { button: 0, metaKey: true }); }
     await idle();
     assert.deepEqual([page.state.tab, location.hash], before);
     // Back is not a click: the tab before is shown and the focus stays where it was.
@@ -1350,7 +1468,8 @@ test('no tab prints an instruction to click or tap: the words on the page are ab
       // Inside a purpose too, where the trail used to say it.
       if (view.tab === 'overview') { page.mainFlow.path = [resolve({ top: page.mainFlow.top, path: [] }).R.find((n) => n.kids).id]; page.drawFlow(page.mainFlow); }
       // The hint over the diagram on a first visit is the one line that says how to use it (its own test is below).
-      const words = `${panelText(page.state.tab, ['hint'])} ${text($('footer-src'))}`;
+      // On Bills, the words Bill Status prints (a bill's title, an action) are its own, not the page's.
+      const words = `${page.state.tab === 'bills' ? ownText('bills') : panelText(page.state.tab, ['hint'])} ${text($('footer-src'))}`;
       assert.ok(words.length > 50, `${JSON.stringify(view)}: the panel has no words`);
       if (/\b(click|tap)\b/i.test(words)) said.push(`${JSON.stringify(view)}: “${/[^.]*\b(click|tap)\b[^.]*/i.exec(words)[0].trim()}”`);
     }
@@ -1370,8 +1489,8 @@ test('a tab for each part of the site that has data, the same in every year; a y
   };
   await show({ fy: defaultYear });
   check('as the data stands');
-  const tabs = tabLinks().map((a) => a.hidden);
-  for (const fy of years) { await show({ fy }); check(`${fy}`); assert.deepEqual(tabLinks().map((a) => a.hidden), tabs, `${fy}: the tabs changed with the year`); }
+  const bar = () => [...topLinks(), ...tabLinks()].map((a) => a.hidden), tabs = bar();
+  for (const fy of years) { await show({ fy }); check(`${fy}`); assert.deepEqual(bar(), tabs, `${fy}: the tabs changed with the year`); }
   // Made up: the debt's data only in the default year. Its tab stays; another year shows the empty state, and its button the default year.
   const debtPart = page.SECTIONS.debt, kept = { ...debtPart }, other = years.find((fy) => fy !== defaultYear);
   try {
@@ -1403,6 +1522,12 @@ test('the address: every tab opens from its own, and a shared address draws the 
     [`#/overview?fy=${other}&group=agency&at=${encodeURIComponent(agency.id)}`, async () => { $('year').fire('change', { target: { value: String(other) } }); await idle(); switches.find((b) => b.dataset.group === 'agency').fire('click'); await idle(); $('flow').find(withClass('item')).find((g) => g.attrs['aria-label'].startsWith(`${agency.label}:`)).fire('click'); await idle(); }],
     ...(funds.length > 1 ? [[`#/trust-funds?fy=${other}&fund=${funds.at(-1)}`, async () => { $('year').fire('change', { target: { value: String(other) } }); await idle(); await choose('trust-funds'); $('trust-funds-body').find(withClass('funds'))[0].children.at(-1).fire('click'); await idle(); }]] : []),
     [`#/states?fy=${other}&map=per_person&st=${place.code}`, async () => { $('year').fire('change', { target: { value: String(other) } }); await idle(); await choose('states'); switches.find((b) => b.dataset.mode === 'per_person').fire('click'); await idle(); shapesOf($('mapstage')).get(place.name)[0].fire('click'); await idle(6); }],
+    // A view of Federal reached from outside the section (About, which every drawing draws; Bills and Charts are drawn only
+    // once shown): its section's link, then the view's in the row under it.
+    ...(offered('interest') ? [[`#/interest?fy=${other}`, async () => { $('year').fire('change', { target: { value: String(other) } }); await idle(); await choose('about'); await press(topLink('federal')); await press(tabLink('interest')); }]] : []),
+    ['#/bills', async () => { await choose('bills'); }],
+    // A bill's page: the newest of the list (the first row), opened from its row.
+    ...(fileOf(index, 'bills') ? [[`#/bills?bill=${billsModel(file(fileOf(index, 'bills'))).rows[0].id}`, async () => { await choose('bills'); await idle(6); $('bills-list').find(withClass('bill-row'))[0].fire('click', { button: 0 }); await idle(6); }]] : []),
     ['#/about', async () => { await choose('about'); }],
   ];
   for (const [i, [hash, clicks]] of views.entries()) {
@@ -1415,9 +1540,17 @@ test('the address: every tab opens from its own, and a shared address draws the 
     assert.equal(firstDifference(opened.page, clicked.page), null, `${hash} does not draw the page the clicks draw`);
   }
   // Every tab offered opens from an address with nothing but its name.
-  // Charts with no series named opens its first preset, and the address says which (but not its way of showing amounts, which is the site's).
-  const arrival = (key) => { if (key !== 'charts') return {}; const { show, ...rest } = presetPatch(presetsOf(CATALOG)[0], CATALOG); return rest; };
+  // Charts with no series named opens the catalog's default chart, and the address says which series (and nothing else: how amounts are shown is the site's, and the years are all of them).
+  const arrival = (key) => (key === 'charts' ? defaultChart(CATALOG) : {});
   for (const t of TABS.filter((x) => offered(x.key))) await inNewTab(`tab${t.key.replace(/\W/g, '')}`, async () => { await idle(8); assert.deepEqual([panelsShown(), location.hash], [[t.key], formatRoute({ tab: t.key, fy: defaultYear, ...arrival(t.key) }, index)]); }, `#/${t.key}`);
+  // A section's own address opens its first view, says nothing, and is replaced in the same entry by the view's own address.
+  for (const [alias, tab] of [['federal', 'overview'], ['state', 'states']].filter(([, k]) => offered(k))) {
+    await inNewTab(`alias${alias}`, async () => {
+      await idle(8);
+      assert.deepEqual([panelsShown(), location.hash, history.length, $('toast').hidden], [[tab], `#/${tab}?fy=${defaultYear}`, 1, true], `#/${alias}`);
+      assert.ok(['true', 'page'].includes(topLink(alias).attrs['aria-current']), `#/${alias}: its section is not marked`);
+    }, `#/${alias}`);
+  }
 });
 
 test('an address the data does not hold: the page draws what it can, replaces the address, and says once what it left out', async () => {
@@ -1790,6 +1923,24 @@ test('an address with notes=open draws every note on the Trust funds, Outlook an
   }
 });
 
+test('the year control from the keyboard (S9): ‹ or › pressed onto the first or last year is disabled under the focus, which goes to the year; onto any other year it keeps the focus', async () => {
+  try {
+    for (const [fy, id, to] of [[years.at(-2), 'year-next', years.at(-1)], [years[1], 'year-prev', years[0]]]) {
+      if (fy === undefined) continue;
+      await show({ fy, tab: 'overview' });
+      document.activeElement = $(id);
+      $(id).fire('click'); await idle(6);
+      assert.deepEqual([page.state.fy, $(id).disabled, document.activeElement === $('year')], [to, true, true], id);
+    }
+    if (years.length > 2) {
+      await show({ fy: years.at(-3), tab: 'overview' });
+      document.activeElement = $('year-next');
+      $('year-next').fire('click'); await idle(6);
+      assert.deepEqual([page.state.fy, document.activeElement === $('year-next')], [years.at(-2), true]);
+    }
+  } finally { document.activeElement = null; await show({ fy: defaultYear }); }
+});
+
 test('the copies of "Show amounts as" beside the charts since 1940: pressing one changes how amounts are shown everywhere, as Overview\'s switch does; the address keeps it; a way that converts nothing cannot be pressed', async (t) => {
   const run = async () => {
     const minis = (id) => $(`${id}-body`).find(withClass('show-mini'))[0]?.children ?? [];
@@ -1801,9 +1952,12 @@ test('the copies of "Show amounts as" beside the charts since 1940: pressing one
     for (const [tab, mode] of [['debt', 'share'], ['interest', 'per_person'], ['debt', 'dollars']].filter(([, m]) => page.persp.on[m])) {
       await show({ fy: defaultYear, tab });
       const b = minis(tab).find((x) => x.attrs['data-mini'] === mode);
+      // (Pressed from the keyboard: the copy is made again with its chart, and its button of that way has the focus, S9.)
+      document.activeElement = b;
       b.fire('click');
       await idle(6);
       const where = `pressing ${mode} on the ${tab} tab`;
+      same(problems, where, 'the button with the focus', document.activeElement === minis(tab).find((x) => x.attrs['data-mini'] === mode), true);
       // One choice: the state, the address, Overview's switch, the other copy, and the chart it is beside, drawn in it.
       same(problems, where, 'the way amounts are shown', [page.state.show, page.state.tab], [mode, tab]);
       if ((mode === 'dollars') === /[?&]show=/.test(location.hash)) problems.push(`${where}: the address is ${location.hash}`);
@@ -1983,7 +2137,7 @@ test('the chart of the gap with a year that cannot be converted, and with its tw
 });
 
 test('the sources line: on each tab, exactly the sources that tab drew on, each a pill with its full words; none on About; the way to About and "not affiliated" on every tab', async () => {
-  const NAMES = { Treasury: ['treasury', 'bulletin', 'rates'], OMB: ['omb'], CBO: ['cbo'], BEA: ['bea'], BLS: ['bls'], Census: ['census', 'census_population', 'census_series'], 'Fed Board': ['fed'], FHFA: ['fhfa'], 'USAspending.gov': ['usaspending'] };
+  const NAMES = { Treasury: ['treasury', 'bulletin', 'rates'], OMB: ['omb'], CBO: ['cbo'], BEA: ['bea'], BLS: ['bls'], Census: ['census', 'census_population', 'census_series'], 'Fed Board': ['fed'], FHFA: ['fhfa'], 'USAspending.gov': ['usaspending'], 'House Historian': ['house_historian'], Senate: ['senate'], NARA: ['nara'], GovInfo: ['govinfo'] };
   const drew = (tab) => new Set([...page.uses.get(tab), ...(tab === 'overview' ? page.flowUses : [])]);
   const check = async (tab, where) => {
     const pills = await sourcesOn(tab), on = drew(tab);
@@ -2364,7 +2518,8 @@ function checkSinceBar(body, m, series, where, problems) {
     offered ? MODES.map((x) => [x, modeLabel(x, page.persp.P)[1], String(page.state.show === x), !page.persp.on[x], modeLabel(x, page.persp.P)[2]]) : null);
   same(problems, where, 'the chart\'s ⓘ', infosDrawn(block), [['About: this chart', m.caption, page.state.notes !== 'open']]);
   const link = block.find((el) => el.tag === 'a' && withClass('charts-link')(el))[0];
-  same(problems, where, 'the way to Charts', link ? [text(link), link.hidden, link.attrs.href] : null, ['Open in Charts →', tabLink('charts').hidden, formatRoute({ tab: 'charts', s: [series], show: page.state.show, from: String(m.rows[0].fiscal_year), cbo: '1' }, index)]);
+  // The way to the same series on Charts names no years: Charts opens on all of them.
+  same(problems, where, 'the way to Charts', link ? [text(link), link.hidden, link.attrs.href] : null, ['Open in Charts →', topLink('charts').hidden, formatRoute({ tab: 'charts', s: [series], show: page.state.show, cbo: '1' }, index)]);
   same(problems, where, 'the legend', block.find(withClass('legend'))[0]?.children.filter((c) => c.tag === 'span').map(text), m.legend.map((l) => l.label));
 }
 
@@ -2644,12 +2799,32 @@ test('at 390 pixels wide nothing is wider than the screen: the diagram and the c
     // The switch's buttons share the row at that width with its ⓘ, and the headline numbers are three columns.
     assert.match(css, /@media \(max-width: 760px\) \{[^\n]*\.show \.seg \{ flex: 1 1 0; min-width: 0; \}/);
     assert.match(css, /@media \(max-width: 760px\) \{[^\n]*\.kpis \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
-    // The bar on a phone: the name's row scrolls away and the row of tabs stays (sticky 40 pixels above the top), 44 high;
-    // the tabs scroll sideways; the year control is the list alone, 72 wide.
+    // The bar on a phone, two rows: the name and About (row 1, 40 high) scroll away, and the sections and the year control
+    // (row 2, 44 high) stay (sticky 40 pixels above the top). The sections scroll sideways in a column that can shrink to
+    // nothing (minmax(0, 1fr)), so row 2 is never wider than the screen: beside them, the year control is the list alone,
+    // 72 wide.
     assert.match(css, /\n\s*#bar \{ position: sticky; top: 0;/);
-    assert.match(css, /@media \(max-width: 759px\) \{\n\s*#bar \{ top: -40px; height: 84px; display: grid; grid-template-columns: minmax\(0, 1fr\) auto; grid-template-rows: 40px 44px;/);
-    assert.match(css, /\n\s*#tabs \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x/);
-    assert.match(css, /@media \(max-width: 759px\) \{[^@]*#yearpick button \{ display: none; \}[^@]*#year \{ width: 72px;/);
+    const phone = /@media \(max-width: 759px\) \{\n([^@]*)\n {2}\}/.exec(css)[1];
+    assert.match(phone, /^\s*#bar \{ top: -40px; height: 84px; display: grid; grid-template-columns: minmax\(0, 1fr\) auto; grid-template-rows: 40px 44px;/);
+    assert.match(phone, /#mark \{ grid-row: 1; grid-column: 1;[^}]*\}[^@]*#mark span \{ display: none; \}/);
+    assert.match(phone, /\.tab\.about \{ grid-row: 1; grid-column: 2; justify-self: end;/);
+    assert.match(phone, /#tabs \{ grid-row: 2; grid-column: 1;[^}]*mask-image: linear-gradient\(90deg, #000 calc\(100% - 28px\), transparent\)/);
+    assert.match(phone, /#yearpick \{ grid-row: 2; grid-column: 2;[^}]*\}[^@]*#yearpick button \{ display: none; \}[^@]*#year \{ width: 72px;/);
+    assert.match(css, /\n\s*#tabs \{[^}]*min-width: 0;[^}]*overflow-x: auto;[^}]*scroll-snap-type: x/);
+    // Row 1: the name (17 pixels, bold) and About (14 pixels), each with 16 pixels each side, side by side.
+    const row1 = 'OpenGov'.length * 0.63 * 17 + 32 + 'About'.length * 0.63 * 14 + 32;
+    assert.ok(row1 <= 390, `the name and About need about ${row1.toFixed(0)} pixels`);
+    // Row 2: the year control's column, the list and its padding (4 and 12), leaves the sections most of the row.
+    const year = 72 + 4 + 12;
+    assert.ok(390 - year >= 0.7 * 390, `the year control takes ${year} of 390 pixels`);
+    // The row of Federal's views: in the flow of the page on a phone (sticky under the bar only from 760 pixels), 40 high,
+    // scrolling sideways with the same snap and right-hand fade, so it is never wider than the screen either.
+    assert.match(css, /\n\s*#subtabs \{[^}]*height: 40px;[^}]*overflow-x: auto;[^}]*scroll-snap-type: x/);
+    assert.match(css, /@media \(min-width: 760px\) \{\n\s*#subtabs \{ position: sticky; top: 56px; z-index: 14; \}/);
+    assert.doesNotMatch(phone, /#subtabs \{[^}]*sticky/);
+    assert.match(phone, /#subtabs \{[^}]*mask-image: linear-gradient\(90deg, #000 calc\(100% - 28px\), transparent\)/);
+    // (In Chrome, in a frame 390 pixels wide, December 2026: the page is 390 wide on every tab; row 2's four sections end
+    // at 288 beside the year control; the five views end at 356 and need no scrolling.)
   });
 });
 
@@ -3745,11 +3920,17 @@ const chartsPath = () => fileOf(index, 'charts');
 const CATALOG = chartsPath() ? file(chartsPath()) : null;
 /** What the Charts tab must draw for the page's state now: the model of web/charts-views.js, from the files on disk and the page's own perspective, projections and history, and where everything goes at the page's width. */
 function chartsNow(tab = page, catalog = CATALOG, read = (path) => file(path)) {
-  const sel = selectionOf(tab.state, catalog);
-  const files = new Map(sel.chosen.map((c) => { const parts = partsFor(c.def, sel.from, sel.to); return [c.id, { data: joinParts(parts.map((x) => read(x.file))) }]; }));
-  const m = chartsModel({ catalog, state: tab.state, files, index, P: tab.persp.P, Pr: tab.proj.Pr, H: tab.hist.H });
-  // From 1100 pixels the side panel takes 324 of the main column's width (web/charts-page.js SIDE).
-  const size = chartSize(screen.width, globalThis.innerHeight, m, { side: screen.width >= 1100 ? 324 : 0 });
+  const sel = selectionOf(tab.state, catalog), byYear = tab.state.by === 'year', byPresident = tab.state.by === 'president';
+  // Year by year (spec §4.1) and By president (§4.5) load every part of each file, and draw the lines the reader pressed,
+  // with their own zoom; 12-month totals load from 11 months before the period (loadFrom).
+  const files = new Map(sel.chosen.map((c) => { const parts = byYear || byPresident ? partsFor(c.def) : partsFor(c.def, loadFrom(c.def, sel), sel.to); return [c.id, { data: joinParts(parts.map((x) => read(x.file))) }]; }));
+  // Who held office (spec §4.4) and By president: the terms file the page loaded, when it has.
+  const T = tab.chartsState.terms?.data ?? null, termsFailed = Boolean(tab.chartsState.terms?.error);
+  const m = byYear ? yearsModel({ catalog, state: tab.state, files, marks: tab.chartsState.marks, all: tab.chartsState.allYears, zoom: tab.chartsState.zoom })
+    : byPresident ? presidentModel({ catalog, state: tab.state, files, T, termsFailed, marks: tab.chartsState.marks, zoom: tab.chartsState.zoom })
+      : chartsModel({ catalog, state: tab.state, files, index, P: tab.persp.P, Pr: tab.proj.Pr, H: tab.hist.H, T, termsFailed });
+  // From 1100 pixels the list beside the chart takes 324 of the main column's width, or its rail 56 while it is collapsed (web/charts-page.js SIDE and RAIL).
+  const size = chartSize(screen.width, globalThis.innerHeight, m, { side: screen.width >= 1100 ? (tab.chartsState.panel === 'closed' ? RAIL : SIDE) : 0 });
   return { m, g: chartGeometry(m, size.width, size.height) };
 }
 /** The Charts tab shown, at `hash` if one is given: as a reader following a link to it. */
@@ -3780,29 +3961,32 @@ test('the Charts tab is offered exactly while index.json names its catalog: with
   } finally { index.files = files; }
 });
 
-test('the Charts tab: the catalog is asked for only when it is shown; with no series in the address the first preset opens, and the address says so, but the way the site shows amounts stays as it was; the page draws the chips, lines, words, legend and tags web/charts-views.js gives, at 340, 390, 760, 1280 and 1440 pixels, every line inside the plot', async (t) => {
+test('the Charts tab: the catalog is asked for only when it is shown; with no series in the address the default chart opens, its series and projection in the address, while the way the site shows amounts and the years asked for stay as they were; the page draws the chips, lines, words, legend and tags web/charts-views.js gives, at 340, 390, 760, 1280 and 1440 pixels, every line inside the plot', async (t) => {
   if (!CATALOG) return t.skip('there is no charts export');
-  const first = presetsOf(CATALOG)[0];
+  const first = defaultChart(CATALOG);
   try {
     const before = requested.filter((u) => u.includes('/charts/')).length;
     await page.render();
     assert.ok(offered('charts'), 'the tab is not offered');
     assert.equal(requested.filter((u) => u.includes('/charts/')).length, before, 'the catalog was asked for before the tab was shown');
-    // In every way of showing amounts the site offers, arriving on Charts with no series named keeps it.
-    for (const show of MODES.filter((m) => page.persp.on[m])) {
-      Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, show });
+    // The way to Charts under the chart of the gap names no years: Charts opens on all of them.
+    assert.equal($('trend-open').attrs.href, formatRoute({ tab: 'charts', s: ['receipts', 'outlays'], show: page.state.show, cbo: '1' }, index));
+    assert.doesNotMatch($('trend-open').attrs.href, /[?&](from|to)=/);
+    // In every way of showing amounts the site offers, arriving on Charts with no series named opens the default chart and
+    // keeps how amounts are shown, and the years asked for (none: all of them).
+    assert.ok(first && first.s.length, 'the catalog gives no default chart');
+    for (const show of MODES.filter((m) => page.persp.on[m])) for (const from of [null, '2010']) {
+      Object.assign(page.state, { s: null, from, to: null, cbo: null, show });
       await choose('overview');
       await choose('charts');
       assert.ok(requested.some((u) => u.endsWith(chartsPath())), 'the catalog was not asked for');
-      // The first preset: its series, years, transform and projection, in the address; not its way of showing amounts.
-      const want = presetPatch(first, CATALOG);
-      for (const k of ['s', 't', 'from', 'to', 'cbo']) assert.deepEqual(page.state[k], want[k], `${show}: ${k}`);
-      assert.equal(page.state.show, show, `arriving on Charts changed how the site shows amounts from ${show}`);
+      assert.deepEqual(['s', 'cbo', 'show', 'from', 'to'].map((k) => page.state[k]), [first.s, first.cbo, show, from, null], `${show}, from ${from}`);
+      assert.equal(location.hash, formatRoute({ tab: 'charts', s: first.s, cbo: first.cbo, show, from }, index), `${show}, from ${from}`);
       await choose('overview');
       assert.deepEqual([page.state.show, switches.find((b) => b.dataset.show === show)?.attrs['aria-pressed'] ?? 'true'], [show, 'true'], `back on Overview from Charts, ${show}`);
       await choose('charts');
     }
-    Object.assign(page.state, { show: 'dollars' });
+    Object.assign(page.state, { show: 'dollars', from: null });
     await page.render();
     assert.equal(location.hash, formatRoute(page.state, index));
     assert.match(location.hash, /[?&]s=/);
@@ -3831,14 +4015,14 @@ test('the Charts tab: the catalog is asked for only when it is shown; with no se
     }
     // The sources line names the publishers of what is drawn.
     assert.ok((await sourcesOn('charts')).length > 0);
-  } finally { setScreen(1440); Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+  } finally { setScreen(1440); Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear }); }
 });
 
 test('the Charts tab: the pointer gives each series\' own point and period, a click pins them under the chart, each value opens its pop-up; the keyboard moves from point to point and a year at a time, and Enter pins', async (t) => {
   if (!CATALOG) return t.skip('there is no charts export');
   try {
     await openCharts();
-    Object.assign(page.state, { s: ['mts.balance', 'receipts', 'unemployment'], t: 'published', show: 'dollars', from: '2010', to: null, cbo: null });
+    Object.assign(page.state, { s: ['mts.balance', 'receipts', 'unemployment'], show: 'dollars', from: '2010', to: null, cbo: null });
     await page.render();
     const { m, g } = chartsNow(), svg = $('ch-plot');
     for (const px of [g.left + 3, (g.left + g.right) / 2, g.right - 3]) {
@@ -3900,91 +4084,161 @@ test('the Charts tab: the pointer gives each series\' own point and period, a cl
     svg.fire('keydown', { key: 'Enter' });
     assert.deepEqual([$('ch-readout').hidden, text($('ch-readout').children[0].find(tag('b'))[0])], [false, tipAt(m, lead.at(-1)).title]);
     assert.match(svg.attrs['aria-valuetext'], new RegExp(m.series[0].def.short.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  } finally { Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+  } finally { Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear }); }
 });
 
-test('the Charts tab: each control replaces the step it is in and is kept in the address; Index = 100 cannot be pressed for a series it does not suit, and says why; the table, the CSV and the link', async (t) => {
+test('the Charts tab as the owner asked: none of the removed controls; the chips and the download icon at the top right, the options under them, then the chart, the way to the table, the values pinned, the legend and the tags; the list\'s head holds its toggle and count, its body the search and the list; the heading is for a screen reader', () => {
+  // Gone from the markup: the presets, the measure control and its ⓘ, the years, the table button, the link, and the ⓘ of "Show amounts as".
+  for (const id of ['ch-presets', 'ch-from', 'ch-to', 'ch-table-toggle', 'ch-link', 'ch-linkbox', 'ch-ct-i', 'ch-ct-note', 'ch-show-i', 'ch-show-note']) assert.equal($(id), undefined, `#${id} is still on the page`);
+  for (const attr of ['data-ct', 'data-span', 'data-preset', 'data-chshow']) assert.doesNotMatch(markup, new RegExp(`\\b${attr}=`), attr);
+  const at = (id) => markup.indexOf(` id="${id}"`);
+  // No ⓘ anywhere above the plot.
+  assert.doesNotMatch(markup.slice(at('ch-main'), at('ch-plot')), /class="i"|class="info/);
+  // The order of §3.2, with what the tab says while nothing is drawn (#ch-empty) in the plot's place (W11): with no series
+  // chosen, or none the view suits, it is read and reached before the tags that say why.
+  const order = ['ch-top', 'ch-toolbar', 'ch-empty', 'ch-plot', 'ch-table-link', 'ch-readout', 'ch-lines', 'ch-legend', 'ch-tags', 'ch-table'];
+  assert.deepEqual(order.map(at), order.map(at).sort((a, b) => a - b), 'the parts of the chart are not in order');
+  for (const id of order) assert.equal(staticParent.get(id), 'ch-main', `#${id} is not in #ch-main`);
+  // The download: a button with an icon, the last thing in #ch-top, so at the chart's top right.
+  assert.deepEqual(['ch-add', 'ch-chips', 'ch-csv'].map((id) => staticParent.get(id)), ['ch-top', 'ch-top', 'ch-top']);
+  assert.match(markup, /<div class="ch-top" id="ch-top">.*<button class="icon" id="ch-csv" type="button" aria-label="Download CSV of this chart" title="Download CSV" disabled><svg [^>]*aria-hidden="true"[^>]*><path [^>]*\/><\/svg><\/button><\/div>\n/);
+  assert.match(markup, /<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"/);
+  assert.match(css, /\n\s*button\.icon \{[^}]*width: 32px; height: 32px;/);
+  assert.match(css, /@media \(pointer: coarse\) \{ button\.icon \{ width: 44px; height: 44px; \} \}/);
+  // The view first in the row of options (spec §3.4): a group named "View"; then the options, "Show amounts as" as a select,
+  // and CBO's projection, in #ch-opts. Year by year's lines under the plot: a group named "Years".
+  assert.deepEqual([staticParent.get('ch-views'), at('ch-views') < at('ch-opts'), $('ch-views').attrs.role, $('ch-views').attrs['aria-label'], $('ch-views').attrs.class], ['ch-toolbar', true, 'group', 'View', 'seg ch-views']);
+  assert.deepEqual([$('ch-lines').attrs.role, $('ch-lines').attrs['aria-label'], 'hidden' in $('ch-lines').attrs], ['group', 'Years', true]);
+  assert.deepEqual(['ch-show', 'ch-cbo-box', 'ch-sum-box', 'ch-log-box', 'ch-gov-box'].map((id) => staticParent.get(id)), ['ch-opts', 'ch-opts', 'ch-opts', 'ch-opts', 'ch-opts']);
+  assert.deepEqual(['ch-show', 'ch-cbo-box', 'ch-sum-box', 'ch-log-box', 'ch-gov-box'].map(at), ['ch-show', 'ch-cbo-box', 'ch-sum-box', 'ch-log-box', 'ch-gov-box'].map(at).sort((a, b) => a - b), 'the options are not in the order of §3.4');
+  assert.deepEqual([$('ch-show').tag, $('ch-show').attrs['aria-label'], staticParent.get('ch-opts')], ['select', 'Show amounts as', 'ch-toolbar']);
+  // While zoomed, "Show all" at the end of that row, at its right (spec §3.8): a button, hidden until the chart is zoomed.
+  assert.deepEqual([staticParent.get('ch-all'), $('ch-all').tag, $('ch-all').attrs.type, at('ch-all') > at('ch-opts'), at('ch-all') < at('ch-plot')], ['ch-toolbar', 'button', 'button', true, true]);
+  assert.match(markup, /<\/div>\n\s*<button class="pill ch-all" id="ch-all" type="button" hidden><\/button>\n\s*<\/div>\n\s*<div class="ch-empty" id="ch-empty" hidden><\/div>\n\s*<svg id="ch-plot"/);
+  assert.match(css, /\n\s*\.ch-all \{ margin-left: auto;/);
+  // The chart: a slider with the zoom's keys as its shortcuts; a touch may scroll the page up and down and pinch-zoom it, a
+  // drag across it zooms the chart and selects no words; a drag's box is the page's colour at a tenth, edged in the muted one.
+  assert.match(markup, /<svg id="ch-plot" role="slider" tabindex="0" aria-label="Chart" aria-keyshortcuts="\+ - 0"/);
+  assert.match(css, /\n\s*#ch-plot \{[^}]*touch-action: pan-y pinch-zoom; user-select: none;/);
+  assert.match(css, /\n\s*#ch-plot rect\.zoombox \{ fill: var\(--fg\); fill-opacity: 0\.1; stroke: var\(--muted\); stroke-width: 1; pointer-events: none; \}/);
+  // The list: its head (the toggle and the count) first, then its body (the search and the list); the sheet's head as before.
+  assert.match(markup, /<aside class="ch-panel" id="ch-panel" aria-label="Data" hidden><div class="ch-side-head" id="ch-side-head" hidden><button class="ch-panel-toggle" id="ch-panel-toggle" type="button" aria-controls="ch-panel-body" aria-expanded="true" aria-label="Hide the list of data">‹<\/button><span id="ch-side-k">/);
+  assert.deepEqual(['ch-search', 'ch-list'].map((id) => staticParent.get(id)), ['ch-panel-body', 'ch-panel-body']);
+  assert.deepEqual(['ch-side-head', 'ch-sheet-head', 'ch-panel-body'].map((id) => staticParent.get(id)), ['ch-panel', 'ch-panel', 'ch-panel']);
+  // Beside the chart the list scrolls up and down only (S9; Chrome, 14 December 2026: content a pixel wider than its 300
+  // drew a horizontal scrollbar under it).
+  assert.match(css, /\n\s*\.ch-panel \{ position: sticky;[^}]*overflow-y: auto; overflow-x: hidden;/);
+  // Collapsed, the list is a rail of 40 pixels, 16 from the chart.
+  assert.match(css, /\.ch-grid\.with-panel\.collapsed \{ grid-template-columns: 40px minmax\(0, 1fr\); column-gap: 16px; \}/);
+  // The chips wrap under one another at every width (none hidden in a row that scrolls), and the download keeps to the
+  // top of the row; with the heading for a screen reader only, the chart starts close under the bar (Chrome, 13 December
+  // 2026: the plot 108 pixels under it at 1440 × 900).
+  assert.match(css, /\n\s*\.ch-top \{ display: flex; align-items: flex-start;/);
+  assert.match(css, /\n\s*\.ch-chips \{ display: flex; flex-wrap: wrap;/);
+  assert.doesNotMatch(css, /\.ch-chips \{[^}]*nowrap/);
+  // W12 at 390 pixels (S9; Chrome, 14 December 2026: "Who held office" wrapped onto a row of its own, 10 pixels short):
+  // the options on one row; a chip its title and ×, its publisher (named in the legend and over the panel) kept for a
+  // screen reader only.
+  assert.match(css, /@media \(max-width: 759px\) \{[^@]*\n\s*\.ch-opts \{ column-gap: 6px; \}\n\s*\.ch-opts \.ch-cbo, \.ch-opts \.ch-opt \{ gap: 4px; \}\n\s*\.ch-toolbar select \{ padding: 4px 6px; \}\n\s*\.ch-chip \.pub \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\); white-space: nowrap; \}/);
+  assert.match(css, /\n\s*\.panel > section\.part\.charts:first-child \{ padding-top: 18px; \}/);
+  // The heading is for a screen reader, and is still what the tab focuses.
+  assert.match(markup, /<h2 id="h-charts" class="sr-only" tabindex="-1">Charts<\/h2>/);
+  // The table: visually hidden, reached by its button right after the chart; the button is hidden until it has the focus.
+  assert.match(markup, /<svg id="ch-plot"[^>]*><\/svg>\n\s*<button class="pill skip" id="ch-table-link" type="button" hidden>Data table for this chart<\/button>/);
+  assert.deepEqual([$('ch-table').attrs.class, $('ch-table').attrs.tabindex], ['ch-table sr-only', '-1']);
+  assert.match(css, /\n\s*\.skip:not\(:focus\) \{ position: absolute; width: 1px; height: 1px;/);
+});
+
+test('the Charts tab: "Show amounts as" and CBO\'s projection each shown only while they apply, each replacing the step it is in and kept in the address; the download icon saves the CSV of what is drawn; the table for a screen reader is what is drawn, and its button moves the focus to it; the address opened again in a new tab draws the same', async (t) => {
   if (!CATALOG) return t.skip('there is no charts export');
-  const made = [], copied = [];
-  const blob = globalThis.Blob, url = URL.createObjectURL, nav = Object.getOwnPropertyDescriptor(globalThis.navigator, 'clipboard');
+  const made = [];
+  const blob = globalThis.Blob, url = URL.createObjectURL;
+  const converts = CATALOG.series.find((d) => d.converts?.length && d.projection), plain = CATALOG.series.find((d) => !d.converts?.length && !d.projection && d.frequency === 'month');
   try {
     globalThis.Blob = class { constructor(parts, opts) { this.parts = parts; this.type = opts?.type; } };
     URL.createObjectURL = (b) => { made.push(b); return `blob:made-${made.length}`; };
-    await openCharts(page, '#/charts?s=debt.public_budget,unemployment');
-    assert.deepEqual(page.state.s, ['debt.public_budget', 'unemployment']);
-    const press = async (name, value) => { const n = history.length; switches.find((b) => b.dataset[name] === value).fire('click'); await idle(6); assert.equal(history.length, n, `${name}=${value} made a new step`); };
-    // Index = 100 does not suit a percentage: it cannot be pressed, and its ⓘ says why.
-    const ix = switches.find((b) => b.dataset.ct === 'index');
-    assert.equal(ix.disabled, true);
-    assert.match(text($('ch-ct-note')), /Index = 100 is not offered for .*\(a percentage\)/);
-    // A span: the last 25 years of the data, in the address.
-    await press('span', '25');
-    const last = Math.max(...chartsNow().m.series.map((x) => yearOfDay(x.points.filter((p) => p.value !== null).at(-1).place.x)));
-    assert.equal(page.state.from, String(last - 24));
-    assert.match(location.hash, new RegExp(`from=${last - 24}`));
-    // The years from the selects.
-    $('ch-to').fire('change', { target: { value: String(last - 5) } });
-    await idle(6);
-    assert.deepEqual([page.state.from, page.state.to], [String(last - 24), String(last - 5)]);
-    const { m } = chartsNow();
-    assert.ok(m.series.every((x) => x.points.filter((p) => p.inRange).every((p) => yearOfDay(p.place.x1 - 1) >= last - 24 - 1 && yearOfDay(p.place.x0) <= last - 5)), 'a point outside the years asked for');
+    // A series that converts nothing and has no projection: neither of these applies, so the row holds the view (none at all
+    // from a catalog without views, which offers Over time only) and the options of their own tests, 12-month totals and a
+    // log scale, where they apply.
+    await openCharts(page, `#/charts?s=${plain.id}`);
+    const offersViews = CATALOG.series.some((d) => d.views?.years);
+    assert.deepEqual([$('ch-show').hidden, $('ch-cbo-box').hidden, $('ch-views').hidden, $('ch-toolbar').hidden, 'hidden' in $('ch-toolbar').attrs], [true, true, !offersViews, !offersViews, !offersViews]);
+    // With one that converts and has CBO's projection: both, and nothing else; no ⓘ among the chips or the options.
+    await openCharts(page, `#/charts?s=${converts.id},${plain.id}`);
+    assert.deepEqual(page.state.s, [converts.id, plain.id]);
+    assert.deepEqual([$('ch-show').hidden, $('ch-cbo-box').hidden, $('ch-toolbar').hidden], [false, false, false]);
+    assert.deepEqual([...$('ch-chips').find(withClass('i')), ...$('ch-show').find(withClass('i'))], []);
+    // The select: each way of showing amounts in modeLabel's words; a way that converts nothing cannot be chosen; the site's choice selected.
+    const on = page.persp.on;
+    assert.deepEqual($('ch-show').children.map((o) => [o.attrs.value, text(o), 'disabled' in o.attrs]), MODES.map((m) => [m, modeLabel(m, page.persp.P)[0], m !== 'dollars' && !(on[m] && converts.converts.includes(m))]));
+    assert.equal($('ch-show').value, 'dollars');
+    const replaces = async (what, act) => { const n = history.length; act(); await idle(8); assert.equal(history.length, n, `${what} made a new step`); };
+    const other = MODES.find((m) => m !== 'dollars' && on[m]);
+    if (other) {
+      await replaces(`show=${other}`, () => $('ch-show').fire('change', { target: { value: other } }));
+      assert.deepEqual([page.state.show, $('ch-show').value], [other, other]);
+      assert.match(location.hash, new RegExp(`[?&]show=${other}(&|$)`));
+      await replaces('show=dollars', () => $('ch-show').fire('change', { target: { value: 'dollars' } }));
+      assert.equal(page.state.show, 'dollars');
+    }
     // CBO's projection off, then on: nothing dashed while off.
-    $('ch-to').fire('change', { target: { value: String(Math.max(...chartsNow().m.series.map((x) => yearOfDay(x.def.projection ? 99999 : 0)))) } });
-    page.state.to = null;
-    $('ch-cbo').fire('change', { target: { checked: false } });
-    await idle(6);
-    assert.equal(page.state.cbo, '0');
-    assert.equal($('ch-plot').find((el) => el.attrs['stroke-dasharray'] === '6 5').length, 0);
-    $('ch-cbo').fire('change', { target: { checked: true } });
-    await idle(6);
+    await replaces('cbo=0', () => $('ch-cbo').fire('change', { target: { checked: false } }));
+    assert.deepEqual([page.state.cbo, $('ch-plot').find((el) => el.attrs['stroke-dasharray'] === '6 5').length], ['0', 0]);
+    assert.match(location.hash, /[?&]cbo=0(&|$)/);
+    await replaces('cbo=1', () => $('ch-cbo').fire('change', { target: { checked: true } }));
     assert.equal(page.state.cbo, '1');
-    // The table: newest first, a column a series, as the model gives it.
-    $('ch-table-toggle').fire('click');
-    await idle(6);
-    assert.equal(page.state.tbl, '1');
-    const tb = tableOf(chartsNow().m), rows = $('ch-table').find(tag('tbody'))[0].children;
-    assert.deepEqual(rows.slice(0, 5).map((r) => r.children.map(text)), tb.rows.slice(0, 5).map((r) => [r.period, ...r.cells]));
-    assert.equal(rows.length, tb.rows.length);
-    // The CSV of what is drawn, made in the browser.
+    // The download: enabled once something is drawn; the CSV of what is drawn, made in the browser.
+    assert.equal($('ch-csv').disabled, false);
     $('ch-csv').fire('click');
     const now = chartsNow().m;
     assert.equal(made.length, 1);
     assert.deepEqual([made[0].parts.join(''), made[0].type], [csvOf(now), 'text/csv;charset=utf-8']);
     const a = document.body.children.findLast((el) => el.tag === 'a');
     assert.deepEqual([a.attrs.href, a.attrs.download], ['blob:made-1', csvName(now)]);
-    // The link: copied where the clipboard can be used, and said so; else the address in a box, selected.
-    Object.defineProperty(globalThis.navigator, 'clipboard', { value: { writeText: async (x) => { copied.push(x); } }, configurable: true });
-    $('ch-link').fire('click');
-    await idle(4);
-    assert.deepEqual([copied, text($('toast'))], [[location.href], 'Link copied']);
-    Object.defineProperty(globalThis.navigator, 'clipboard', { value: undefined, configurable: true });
-    $('ch-link').fire('click');
-    await idle(4);
-    const box = $('ch-linkbox').children[0];
-    assert.deepEqual([$('ch-linkbox').hidden, box.tag, box.attrs.value, 'readonly' in box.attrs, document.activeElement === box], [false, 'input', location.href, true, true]);
-    // The address copied, opened again in a new tab: the series, how they are drawn, the years, the way amounts are shown,
-    // CBO's projection and the table come back, and the tab is drawn the same (but for the box of the copied link).
+    // The table for a screen reader: built from what is drawn, newest first, a column a series; visually hidden, never `hidden`; nothing in it takes the focus.
+    const tb = tableOf(now), table = $('ch-table');
+    assert.deepEqual([table.hidden, table.attrs.class, table.attrs.tabindex], [false, 'ch-table sr-only', '-1']);
+    // (Its caption names the series by their short titles, as its columns do: with four full titles it would run past 25 words.)
+    assert.equal(text(table.find(tag('caption'))[0]), `${now.series.map((x) => x.def.short).join(', ')}, by period, newest first. The CSV has every row.`);
+    assert.deepEqual(table.find(tag('thead'))[0].find(tag('th')).map(text), tb.head);
+    const rows = table.find(tag('tbody'))[0].children;
+    assert.deepEqual(rows.map((r) => r.children.map(text)), tb.rows.map((r) => [r.period, ...r.cells]));
+    assert.deepEqual(table.find((el) => ['button', 'a', 'input', 'select'].includes(el.tag) || 'tabindex' in el.attrs), []);
+    assert.equal(text(table.find(tag('p'))[0]), tb.more ? `${tb.more.toLocaleString('en-US')} older rows are in the CSV.` : null);
+    // Its button, right after the chart, moves the focus to it.
+    assert.equal($('ch-table-link').hidden, false);
+    document.activeElement = $('ch-table-link');
+    $('ch-table-link').fire('click');
+    assert.equal(document.activeElement, table);
+    // The address opened again in a new tab: the series, the way amounts are shown, the years and CBO's projection come
+    // back, and the tab is drawn the same.
     page.state.show = page.persp.on.share ? 'share' : page.state.show;
     await page.render();
-    // Values pinned under the chart are the reader's moment, not in the address: unpinned first, with the readout's ×.
     $('ch-readout').find((el) => el.tag === 'button' && withClass('x')(el))[0]?.fire('click');
     // (Which categories of the list are open is the reader's and not in the address; the categories of the series chosen are open in both: the side panel's test.)
     // (Nor is where the keyboard last was on the chart: the slider's value and its words.)
-    const hash = location.hash, charts = () => snapshot().filter((line) => line.startsWith('#ch-') && !/^#ch-(linkbox|list) /.test(line)).map((line) => line.replace(/ aria-value(now|text)="[^"]*"/g, ''));
+    const hash = location.hash, charts = () => snapshot().filter((line) => line.startsWith('#ch-') && !/^#ch-list /.test(line)).map((line) => line.replace(/ aria-value(now|text)="[^"]*"/g, ''));
     const here = charts();
     let reopened;
-    await inNewTab('chartsagain', async (tab) => { await openCharts(tab, hash); reopened = { hash: location.hash, page: charts(), state: ['s', 't', 'show', 'from', 'to', 'cbo', 'tbl'].map((k) => tab.state[k]) }; });
+    await inNewTab('chartsagain', async (tab) => { await openCharts(tab, hash); reopened = { hash: location.hash, page: charts(), state: ['s', 'show', 'from', 'to', 'cbo'].map((k) => tab.state[k]) }; });
     assert.equal(reopened.hash, hash);
-    assert.deepEqual(reopened.state, ['s', 't', 'show', 'from', 'to', 'cbo', 'tbl'].map((k) => page.state[k]));
+    assert.deepEqual(reopened.state, ['s', 'show', 'from', 'to', 'cbo'].map((k) => page.state[k]));
     assert.equal(firstDifference(reopened.page, here), null, `${hash} opened again does not draw the same chart`);
+    // A series of more points than the table holds: at most 500 rows, and the table says how many more are in the CSV.
+    const long = CATALOG.series.find((d) => d.frequency === 'day' && d.count > 600);
+    if (long) {
+      await openCharts(page, `#/charts?s=${long.id}`);
+      const lt = tableOf(chartsNow().m);
+      assert.ok(lt.more > 0);
+      assert.deepEqual([$('ch-table').find(tag('tbody'))[0].children.length, text($('ch-table').find(tag('p'))[0])], [500, `${lt.more.toLocaleString('en-US')} older rows are in the CSV.`]);
+    }
   } finally {
     globalThis.Blob = blob; URL.createObjectURL = url;
-    if (nav) Object.defineProperty(globalThis.navigator, 'clipboard', nav); else delete globalThis.navigator.clipboard;
-    Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear });
+    Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear });
   }
 });
 
-test('a Charts address with more series than the chart draws keeps the first four and says the rest were left out, not that they are missing; a last year before the first becomes the first, and the toast says so', async (t) => {
+test('a Charts address with more series than the chart draws keeps the first four and says the rest were left out, not that they are missing; a period that ends before it starts opens on all years, and the toast says so', async (t) => {
   if (!CATALOG) return t.skip('there is no charts export');
   const ids = CATALOG.series.slice(0, MAX_SERIES + 1).map((d) => d.id);
   if (ids.length <= MAX_SERIES) return t.skip('the catalog has no more series than the chart draws');
@@ -3997,17 +4251,323 @@ test('a Charts address with more series than the chart draws keeps the first fou
   }, `#/charts?s=${ids.join(',')}`);
   await inNewTab('backwards', async (tab) => {
     await idle(8);
-    assert.deepEqual([tab.state.from, tab.state.to, location.hash], ['2020', '2020', formatRoute({ tab: 'charts', s: ids.slice(0, 1), from: '2020', to: '2020' }, index)]);
-    assert.equal(text($('toast')), 'The last year asked for, 2010, is before the first: the chart shows 2020.');
-  }, `#/charts?s=${ids[0]}&from=2020&to=2010`);
+    assert.deepEqual([tab.state.from, tab.state.to, location.hash, history.length], [null, null, formatRoute({ tab: 'charts', s: ids.slice(0, 1) }, index), 1]);
+    assert.deepEqual([text($('toast')), $('ch-all').hidden, chartsNow(tab).m.zoom], [BACKWARDS, true, null]);
+  }, `#/charts?s=${ids[0]}&from=2010-05&to=2009-01`);
 });
 
-test('the Charts tab after "Show amounts as" was changed on another tab: shown again, it is drawn in the new way, its own copy of the switch pressed, and so is an address that names it', async (t) => {
+// ---- Drag to zoom (spec §3.8) ----------------------------------------------------------------------------------------
+
+/** A pointer as a browser describes it: a mouse by default, the primary one, its main button. */
+const ptr = (type = 'mouse', id = 1) => ({ pointerId: id, pointerType: type, button: 0, isPrimary: true });
+/** Where a point of the chart is drawn, near enough: the stand-in places the chart at the page's top left, one pixel a pixel. */
+const near = (a, b) => Math.abs(a - b) < 0.01;
+/** Every line drawn on the chart inside the plot, across and down. */
+function linesInside(g, where) {
+  for (const el of $('ch-plot').find((x) => x.tag === 'path' && withClass('line')(x))) for (const [op, a, b] of pathNumbers(el.attrs.d)) {
+    const x = op === 'V' ? null : a, y = op === 'V' ? a : b; // H gives a place across, V one down
+    if ((x !== null && !(x >= g.left - 0.5 && x <= g.right + 0.5)) || (y !== null && !(y >= g.top - 0.5 && y <= g.bottom + 0.5))) assert.fail(`${where}: a line runs outside the plot at ${op}${a}${b === null ? '' : `,${b}`}`);
+    // No step drawn at the plot's edge for a period that only meets it.
+    if (op === 'M' && el.attrs.d.startsWith(`M${a.toFixed(1)},${b.toFixed(1)}H${a.toFixed(1)}V`)) assert.fail(`${where}: a step of no width at ${a}`);
+  }
+}
+
+test('the Charts tab, drag to zoom (spec §3.8): past 6 pixels sideways a box over every panel and the period it would zoom to, snapped to the lead series\' periods; let go, the chart is that period, in the address in place of the step it is in, every line inside the plot, "Show all" saying it, and the click after it pins nothing; a press that moves less pins; Escape, pointercancel, too short a drag and a finger moving up or down zoom nothing; a drag over the whole span leaves no keys; a double-click and "Show all" show all years again', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const svg = $('ch-plot'), boxes = () => svg.find(withClass('zoombox'));
+  const unpin = () => { $('ch-readout').find((el) => el.tag === 'button' && withClass('x')(el))[0]?.fire('click'); };
+  try {
+    setScreen(1440);
+    await openCharts(page, '#/charts?s=receipts,mts.balance');
+    let { m, g } = chartsNow();
+    const y = (g.panels[0].frame.top + g.panels[0].frame.bottom) / 2, steps = history.length, at = browser.at;
+    // Below DRAG pixels the tooltip follows the pointer, as it does without a press, and nothing is drawn over the chart.
+    assert.equal(DRAG, 6);
+    const x0 = g.left + (g.right - g.left) * 0.4, x1 = g.left + (g.right - g.left) * 0.75;
+    svg.fire('pointerdown', { ...ptr(), clientX: x0, clientY: y });
+    svg.fire('pointermove', { ...ptr(), clientX: x0 + DRAG - 1, clientY: y });
+    assert.deepEqual([boxes().length, readTip()?.[0]], [0, tipAt(m, g.at(x0 + DRAG - 1)).title]);
+    // Past them: a box in every panel's frame from the press to the pointer, the hairline gone, and the tooltip the period
+    // it would zoom to, snapped to the lead series' periods (here a fiscal year's), at its precision.
+    svg.fire('pointermove', { ...ptr(), clientX: x1, clientY: y + 40 });
+    const z = zoomRange(m, g.at(x0), g.at(x1));
+    assert.ok(z?.from && z.to, 'the drag would not zoom');
+    assert.ok(/^\d{4}-\d{2}$/.test(z.from) && /^\d{4}-\d{2}$/.test(z.to), `${z.from}–${z.to}: not months`);
+    assert.equal(boxes().length, g.panels.length);
+    boxes().forEach((r, i) => assert.ok(near(Number(r.attrs.x), x0) && near(Number(r.attrs.width), x1 - x0) && near(Number(r.attrs.y), g.panels[i].frame.top) && near(Number(r.attrs.height), g.panels[i].frame.bottom - g.panels[i].frame.top), `box ${i}: ${JSON.stringify(r.attrs)}`));
+    assert.deepEqual(readTip(), [`Zoom to ${z.a} – ${z.b}`]);
+    assert.ok(svg.find(withClass('cross')).every((l) => l.attrs.visibility === 'hidden'), 'the hairline stayed');
+    // Let go: the period zoomed to, in the address, in place of the step; the click a browser fires after it pins nothing.
+    svg.fire('pointerup', { ...ptr(), clientX: x1, clientY: y });
+    svg.fire('click', { clientX: x1, clientY: y });
+    await idle(10);
+    assert.deepEqual([page.state.from, page.state.to, history.length, browser.at], [z.from, z.to, steps, at]);
+    assert.equal(location.hash, formatRoute(page.state, index));
+    assert.match(location.hash, new RegExp(`[?&]from=${z.from}&to=${z.to}(&|$)`));
+    assert.deepEqual([$('ch-readout').hidden, boxes().length, readTip()], [true, 0, null], 'the click after the drag pinned, or the box or the tooltip stayed');
+    ({ m, g } = chartsNow());
+    assert.deepEqual(m.domain, [z.x0, z.x1], 'the chart is not the periods the drag touched');
+    assert.deepEqual(m.domain, [dayOf(periodBounds(z.from).start), dayOf(periodBounds(z.to).end) + 1]);
+    linesInside(g, 'zoomed');
+    assert.deepEqual($('ch-plot').find((el) => el.tag === 'text').map(text).sort(), g.texts.map((x) => x.text).sort());
+    // "Show all": the period on show, at the end of the options, named for a screen reader.
+    const all = allWords(m);
+    assert.deepEqual([$('ch-all').hidden, text($('ch-all')), $('ch-all').attrs['aria-label'], $('ch-toolbar').hidden], [false, all.text, all.label, false]);
+    // The next click pins, as it always did.
+    svg.fire('click', { clientX: (g.left + g.right) / 2, clientY: y });
+    assert.equal($('ch-readout').hidden, false, 'a click after the one a drag ends in does not pin');
+    unpin();
+    // A press that moves less than DRAG pixels is a click: it pins, and zooms nothing.
+    svg.fire('pointerdown', { ...ptr(), clientX: x0, clientY: y });
+    svg.fire('pointermove', { ...ptr(), clientX: x0 + DRAG - 1, clientY: y });
+    svg.fire('pointerup', { ...ptr(), clientX: x0 + DRAG - 1, clientY: y });
+    svg.fire('click', { clientX: x0 + DRAG - 1, clientY: y });
+    await idle(6);
+    assert.deepEqual([page.state.from, page.state.to, $('ch-readout').hidden, boxes().length], [z.from, z.to, false, 0]);
+    unpin();
+    // Escape, or pointercancel, in the middle of a drag: the box and its words go, nothing is zoomed, and the release pins nothing.
+    for (const stop of [() => svg.fire('keydown', { key: 'Escape' }), () => svg.fire('pointercancel', ptr())]) {
+      svg.fire('pointerdown', { ...ptr(), clientX: g.left + 10, clientY: y });
+      svg.fire('pointermove', { ...ptr(), clientX: g.right - 10, clientY: y });
+      assert.equal(boxes().length, g.panels.length);
+      stop();
+      assert.deepEqual([boxes().length, readTip()], [0, null], `${stop}: the box or its words stayed`);
+      svg.fire('pointerup', { ...ptr(), clientX: g.right - 10, clientY: y });
+      svg.fire('click', { clientX: g.right - 10, clientY: y });
+      await idle(6);
+      assert.deepEqual([page.state.from, page.state.to, $('ch-readout').hidden], [z.from, z.to, true], `${stop}`);
+    }
+    // Too short: across fewer than two of the lead series' points. The tooltip says so, and letting go changes nothing.
+    const lead = m.series.find((s) => s.points.some((p) => p.inRange && p.value !== null)), p1 = lead.points.find((p) => p.inRange && p.value !== null && g.x(p.place.b1) - g.x(p.place.b0) > DRAG + 4);
+    const xm = g.x((p1.place.b0 + p1.place.b1) / 2);
+    svg.fire('pointerdown', { ...ptr(), clientX: xm - (DRAG + 2) / 2, clientY: y });
+    svg.fire('pointermove', { ...ptr(), clientX: xm + (DRAG + 2) / 2, clientY: y });
+    assert.deepEqual(readTip(), [TOO_SHORT]);
+    svg.fire('pointerup', { ...ptr(), clientX: xm + (DRAG + 2) / 2, clientY: y });
+    svg.fire('click', { clientX: xm + (DRAG + 2) / 2, clientY: y });
+    await idle(6);
+    assert.deepEqual([page.state.from, page.state.to, history.length, $('ch-readout').hidden, readTip()], [z.from, z.to, steps, true, null]);
+    // A finger that moves up or down first scrolls the page: no drag, even when it then moves sideways; one moving sideways zooms.
+    svg.fire('pointerdown', { ...ptr('touch', 2), clientX: x0, clientY: y });
+    svg.fire('pointermove', { ...ptr('touch', 2), clientX: x0 + 2, clientY: y + 40 });
+    svg.fire('pointermove', { ...ptr('touch', 2), clientX: x1, clientY: y + 60 });
+    assert.equal(boxes().length, 0, 'a finger moving up the page started a drag');
+    svg.fire('pointerup', { ...ptr('touch', 2), clientX: x1, clientY: y + 60 });
+    await idle(6);
+    assert.deepEqual([page.state.from, page.state.to], [z.from, z.to]);
+    const tx0 = g.left + 20, tx1 = g.left + (g.right - g.left) * 0.5, tz = zoomRange(m, g.at(tx0), g.at(tx1));
+    svg.fire('pointerdown', { ...ptr('touch', 3), clientX: tx0, clientY: y });
+    svg.fire('pointermove', { ...ptr('touch', 3), clientX: tx1, clientY: y + 3 });
+    assert.equal(boxes().length, g.panels.length, 'a finger moving sideways did not drag');
+    svg.fire('pointerup', { ...ptr('touch', 3), clientX: tx1, clientY: y + 3 });
+    await idle(10);
+    assert.deepEqual([page.state.from, page.state.to], [tz.from, tz.to]);
+    // A press outside every panel's frame (the years under the chart, a margin) is no drag.
+    ({ m, g } = chartsNow());
+    svg.fire('pointerdown', { ...ptr(), clientX: (g.left + g.right) / 2, clientY: g.bottom + 12 });
+    svg.fire('pointermove', { ...ptr(), clientX: g.right - 4, clientY: g.bottom + 12 });
+    assert.equal(boxes().length, 0, 'a press under the chart started a drag');
+    svg.fire('pointerup', { ...ptr(), clientX: g.right - 4, clientY: g.bottom + 12 });
+    // A double-click: all years, and the values pinned let go.
+    svg.fire('pointerdown', { ...ptr(), clientX: (g.left + g.right) / 2, clientY: y });
+    svg.fire('pointerup', { ...ptr(), clientX: (g.left + g.right) / 2, clientY: y });
+    svg.fire('click', { clientX: (g.left + g.right) / 2, clientY: y });
+    assert.equal($('ch-readout').hidden, false);
+    svg.fire('dblclick', { clientX: (g.left + g.right) / 2, clientY: y });
+    await idle(10);
+    assert.deepEqual([page.state.from, page.state.to, $('ch-readout').hidden, $('ch-all').hidden, history.length], [null, null, true, true, steps]);
+    assert.doesNotMatch(location.hash, /[?&](from|to)=/);
+    // A drag over the whole span is all years: no keys.
+    ({ m, g } = chartsNow());
+    svg.fire('pointerdown', { ...ptr(), clientX: g.left + 0.5, clientY: y });
+    svg.fire('pointermove', { ...ptr(), clientX: g.right - 0.5, clientY: y });
+    svg.fire('pointerup', { ...ptr(), clientX: g.right - 0.5, clientY: y });
+    svg.fire('click', { clientX: g.right - 0.5, clientY: y });
+    await idle(10);
+    assert.deepEqual([page.state.from, page.state.to, zoomRange(m, g.at(g.left + 0.5), g.at(g.right - 0.5)).from], [null, null, null]);
+    assert.doesNotMatch(location.hash, /[?&](from|to)=/);
+    // "Show all": zoomed again, a press shows all years, in the same step, and it goes.
+    svg.fire('pointerdown', { ...ptr(), clientX: x0, clientY: y });
+    svg.fire('pointermove', { ...ptr(), clientX: x1, clientY: y });
+    svg.fire('pointerup', { ...ptr(), clientX: x1, clientY: y });
+    svg.fire('click', { clientX: x1, clientY: y });
+    await idle(10);
+    assert.equal($('ch-all').hidden, false);
+    $('ch-all').fire('click');
+    await idle(10);
+    assert.deepEqual([page.state.from, page.state.to, $('ch-all').hidden, history.length], [null, null, true, steps]);
+    // On a phone "Show all" is the period and ×.
+    setScreen(390);
+    await openCharts(page, `#/charts?s=receipts&from=${z.from}&to=${z.to}`);
+    assert.deepEqual([$('ch-all').hidden, text($('ch-all'))], [false, allWords(chartsNow().m, true).text]);
+    assert.match(text($('ch-all')), /^.+–.+ ×$/);
+  } finally { setScreen(1440); Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+});
+
+test('the Charts tab, zoom from the keyboard (spec §3.8): + and = halve the period on show around the keyboard\'s point, − doubles it, 0 shows all years, each in place of the step it is in; the chart says so to a screen reader; values pinned outside the period are let go; a view that keeps its zoom in the tab (not the address) keeps it until its series change', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const svg = $('ch-plot');
+  try {
+    setScreen(1440);
+    await openCharts(page, '#/charts?s=mts.balance');
+    const steps = history.length;
+    // Named for a screen reader: the keys, in its name and as its shortcuts.
+    assert.equal(svg.attrs['aria-keyshortcuts'], '+ - 0');
+    assert.match(svg.attrs['aria-label'], /, plus and minus zoom, 0 shows all$/);
+    svg.fire('focus');
+    let { m } = chartsNow();
+    const keyAt = () => page.chartsState.at;
+    // + : half the period, around the keyboard's point (the newest month, where the keyboard starts).
+    for (const [key, by] of [['+', 0.5], ['=', 0.5], ['-', 2]]) {
+      const z = zoomStep(m, keyAt(), by);
+      svg.fire('keydown', { key });
+      await idle(10);
+      assert.deepEqual([page.state.from, page.state.to, history.length], [z.from, z.to, steps], key);
+      ({ m } = chartsNow());
+      assert.ok(m.domain[0] <= keyAt() && keyAt() <= m.domain[1], `${key}: the keyboard's point left the chart`);
+      // A series with nothing else to choose: the row of options is there for "Show all" alone.
+      assert.deepEqual([$('ch-toolbar').hidden, $('ch-show').hidden, $('ch-cbo-box').hidden, $('ch-all').hidden, text($('ch-all'))], [false, true, true, false, allWords(m).text], key);
+    }
+    // Values pinned at a moment the chart then leaves are let go, and do not come back with all years.
+    const { g } = chartsNow(), y = (g.panels[0].frame.top + g.panels[0].frame.bottom) / 2;
+    svg.fire('pointerdown', { ...ptr(), clientX: g.left + 2, clientY: y });
+    svg.fire('pointerup', { ...ptr(), clientX: g.left + 2, clientY: y });
+    svg.fire('click', { clientX: g.left + 2, clientY: y });
+    assert.equal($('ch-readout').hidden, false);
+    const away = zoomRange(m, g.at(g.left + (g.right - g.left) * 0.6), g.at(g.right - 1));
+    page.go({ from: away.from, to: away.to });
+    await idle(10);
+    assert.deepEqual([page.chartsState.pinned, $('ch-readout').hidden], [null, true]);
+    // So is the keyboard's point, once a zoom leaves it out: on the chart again, the keyboard starts at the newest point in view.
+    ({ m } = chartsNow());
+    const g2 = chartsNow().g, early = zoomRange(m, g2.at(g2.left + 1), g2.at(g2.left + (g2.right - g2.left) * 0.4));
+    assert.ok(keyAt() > dayOf(periodBounds(early.to).end) + 1, 'the keyboard\'s point is not after the period');
+    page.go({ from: early.from, to: early.to });
+    await idle(10);
+    assert.equal(page.chartsState.at, null);
+    ({ m } = chartsNow());
+    svg.fire('focus');
+    const lead2 = m.series[0].points.filter((p) => p.inRange && p.value !== null);
+    assert.equal(Number(svg.attrs['aria-valuenow']), Math.round(lead2.at(-1).place.x));
+    svg.fire('keydown', { key: '0' });
+    await idle(10);
+    assert.deepEqual([page.state.from, page.state.to, $('ch-readout').hidden, history.length], [null, null, true, steps]);
+    // − from all years stays there.
+    svg.fire('keydown', { key: '-' });
+    await idle(10);
+    assert.deepEqual([page.state.from, page.state.to], [null, null]);
+    // With Ctrl, Cmd or Alt the keys are the browser's own page zoom: left to it.
+    for (const mod of ['ctrlKey', 'metaKey', 'altKey']) for (const key of ['+', '=', '-', '0']) {
+      let stopped = false;
+      svg.fire('keydown', { key, [mod]: true, preventDefault() { stopped = true; } });
+      await idle(6);
+      assert.deepEqual([page.state.from, page.state.to, stopped], [null, null, false], `${mod} ${key}`);
+    }
+    // A view that keeps its zoom in the tab, not the address (Year by year, and By president to come, set `by`): a drag
+    // keeps the period in the store, in the view's own units across, the address unchanged; drawn again it stays; a
+    // double-click lets it go, and so does a change of series or of view.
+    try {
+      page.state.by = 'year';
+      await page.render(); await idle(10);
+      ({ m } = chartsNow());
+      const gg = chartsNow().g, hash = location.hash, z = zoomRange(m, gg.at(gg.left + 100), gg.at(gg.left + 400));
+      const drag = async () => { svg.fire('pointerdown', { ...ptr(), clientX: gg.left + 100, clientY: y }); svg.fire('pointermove', { ...ptr(), clientX: gg.left + 400, clientY: y }); svg.fire('pointerup', { ...ptr(), clientX: gg.left + 400, clientY: y }); svg.fire('click', { clientX: gg.left + 400, clientY: y }); await idle(10); };
+      await drag();
+      assert.deepEqual([location.hash, page.state.from, page.state.to, page.chartsState.zoom, history.length], [hash, null, null, [z.x0, z.x1], steps]);
+      await page.render(); await idle(10);
+      assert.deepEqual(page.chartsState.zoom, [z.x0, z.x1], 'drawn again, the zoom was let go');
+      svg.fire('dblclick');
+      await idle(6);
+      assert.equal(page.chartsState.zoom, null);
+      await drag();
+      await page.go({ s: ['mts.balance', 'receipts'] });
+      await idle(10);
+      assert.equal(page.chartsState.zoom, null, 'a change of series kept the zoom');
+      await page.go({ s: ['mts.balance'] }); await idle(10);
+      await drag();
+      assert.deepEqual(page.chartsState.zoom, [z.x0, z.x1]);
+      page.state.by = 'time';
+      await page.render(); await idle(10);
+      // (The address names the view, and no period: Over time is all years again.)
+      assert.deepEqual([page.chartsState.zoom, location.hash], [null, hash.replace(/&by=year(?=&|$)/, '')], 'a change of view kept the zoom');
+    } finally { page.state.by = 'time'; }
+  } finally { Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+});
+
+test('the Charts tab zoomed by an address: years as the old range selector wrote them open as a zoom with "Show all"; a period wholly outside the data opens on all years and says so; zoomed into CBO\'s band, the band\'s words and its tag are drawn; the fiscal year in progress keeps its tag; money keeps zero; three weeks of a daily series are marked by day', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const tagsNow = () => $('ch-tags').children.filter(withClass('tag')).map((b) => [b.attrs['data-rule'], b.children.filter((c) => c instanceof Text).map(text).join('')]);
+  // An old link: from 1 January of its year, "Show all" saying the period, nothing said in the toast.
+  await inNewTab('oldyears', async (tab) => {
+    await idle(10);
+    const { m } = chartsNow(tab);
+    assert.deepEqual([tab.state.s, tab.state.from, tab.state.to, m.domain[0], location.hash], [['receipts', 'outlays'], '1940', null, Math.max(m.span[0], dayOf('1940-01-01')), '#/charts?s=receipts,outlays&from=1940']);
+    assert.deepEqual([$('ch-all').hidden, text($('ch-all')), $('toast').hidden], [false, allWords(m).text, true]);
+    assert.match(text($('ch-all')), /^1940 – \d{4} · Show all$/);
+  }, '#/charts?s=receipts,outlays&from=1940');
+  // Wholly outside the data, after it or before it: all years, the address without the period, the toast says why.
+  const receipts = CATALOG.series.find((d) => d.id === 'receipts'), after = Number(periodBounds(receipts.last).end.slice(0, 4)) + 30, before = Number(periodBounds(receipts.first).start.slice(0, 4)) - 5;
+  for (const [name, q] of [['outsideafter', `from=${after}`], ['outsidebefore', `from=${before - 10}-03&to=${before}`]]) {
+    await inNewTab(name, async (tab) => {
+      await idle(10);
+      assert.deepEqual([tab.state.from, tab.state.to, location.hash, text($('toast')), $('ch-all').hidden, history.length], [null, null, '#/charts?s=receipts', OUTSIDE, true, 1], q);
+      assert.deepEqual(chartsNow(tab).m.domain, chartsNow(tab).m.span, q);
+    }, `#/charts?s=receipts&${q}`);
+  }
+  try {
+    setScreen(1440);
+    // The default chart zoomed into CBO's band: the band's words over its panel, at its left, and CBO's tag.
+    await openCharts(page, '#/charts?s=debt.public_budget');
+    let { m } = chartsNow();
+    assert.ok(m.band, 'the default chart has no CBO band');
+    const inside = [isoOf(m.band.x + 500).slice(0, 7), isoOf(m.span[1] - 400).slice(0, 7)];
+    await openCharts(page, `#/charts?s=debt.public_budget&from=${inside[0]}&to=${inside[1]}`);
+    let g;
+    ({ m, g } = chartsNow());
+    assert.ok(m.domain[0] > m.band.x, 'the zoom is not inside the band');
+    const words = g.panels[0].seams.find((x) => x.band);
+    assert.ok(words?.right && $('ch-plot').find((el) => el.tag === 'text' && text(el) === words.right).length === 1, 'the band\'s words are not drawn');
+    assert.ok($('ch-plot').find((el) => el.tag === 'rect' && withClass('band')(el)).every((r) => Number(r.attrs.x) >= g.left - 0.5), 'the band runs left of the plot');
+    // It began before the period: no hairline where the plot starts, as if it began there.
+    assert.deepEqual($('ch-plot').find((el) => el.tag === 'line' && withClass('seam')(el) && Number(el.attrs.x1) <= g.left + 0.5), [], 'a hairline at the plot\'s left edge');
+    assert.ok(tagsNow().some(([rule, w]) => rule === 'projection' && w === 'CBO projection · not money spent'), JSON.stringify(tagsNow()));
+    assert.deepEqual($('ch-plot').find((el) => el.tag === 'text').map(text).sort(), g.texts.map((x) => x.text).sort());
+    linesInside(g, 'in the band');
+    // A fiscal-year flow zoomed: the year in progress keeps its tag, and money keeps zero.
+    await openCharts(page, '#/charts?s=receipts');
+    const late = tagsNow().filter(([rule]) => rule === 'late');
+    await openCharts(page, '#/charts?s=receipts&from=1990-01&to=2008-12');
+    ({ m, g } = chartsNow());
+    assert.deepEqual(tagsNow().filter(([rule]) => rule === 'late'), late);
+    assert.equal(g.panels[0].ticks[0].value, 0, 'the money axis lost zero');
+    // Before CBO's years nothing of CBO's is drawn: no band, no dashed key in the legend, no CBO pill in the sources line.
+    assert.deepEqual([m.band, text($('ch-legend')).includes('CBO projection'), (await sourcesOn('charts')).some(([k]) => k === 'CBO')], [null, false, false]);
+    await openCharts(page, '#/charts?s=receipts');
+    assert.deepEqual([text($('ch-legend')).includes('CBO projection'), (await sourcesOn('charts')).some(([k]) => k === 'CBO')], [true, true]);
+    assert.ok(m.series[0].points.filter((p) => p.inRange && p.value !== null).every((p) => p.value > 0));
+    // Three weeks of a daily series: marked by day along the bottom.
+    const yields = CATALOG.series.find((d) => d.frequency === 'day' && d.parts.length > 1);
+    if (yields) {
+      const to = yields.last, from = isoOf(dayOf(to) - 20);
+      await openCharts(page, `#/charts?s=${yields.id}&from=${from}&to=${to}`);
+      ({ m, g } = chartsNow());
+      assert.deepEqual([page.state.from, page.state.to], [from, to]);
+      const marks = $('ch-plot').find((el) => el.tag === 'text' && withClass('year')(el)).map(text);
+      assert.ok(marks.length >= 2 && marks.every((x) => /^[A-Z][a-z]{2} \d{1,2}$/.test(x)), JSON.stringify(marks));
+      assert.deepEqual(marks, g.xticks.map((x) => x.text));
+      // Only the decade part the three weeks are in was needed.
+      assert.equal(page.chartsState.files.get(yields.id).key, partsFor(yields, from, to).map((p) => p.file).join('|'));
+      assert.ok(partsFor(yields, from, to).length < yields.parts.length);
+    }
+  } finally { setScreen(1440); Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+});
+
+test('the Charts tab after "Show amounts as" was changed on another tab: shown again, it is drawn in the new way, its own select showing it, and so is an address that names it', async (t) => {
   if (!CATALOG) return t.skip('there is no charts export');
   const others = MODES.filter((m) => m !== 'dollars' && page.persp.on[m]);
   if (!others.length) return t.skip('no way of showing amounts but dollars converts anything');
   const units = () => $('ch-plot').find(withClass('unit')).map(text);
-  const pressed = () => $('ch-show').children.filter((b) => b.attrs['aria-pressed'] === 'true').map((b) => b.attrs['data-chshow']);
+  const pressed = () => [$('ch-show').value];
   try {
     for (const mode of others) {
       await show({ fy: defaultYear });
@@ -4024,20 +4584,21 @@ test('the Charts tab after "Show amounts as" was changed on another tab: shown a
       assert.equal(page.state.show, mode);
       assert.notDeepEqual(units(), before, `${mode}: the panels' units are still those of dollars`);
       assert.deepEqual($('ch-plot').find((el) => el.tag === 'text').map(text).sort(), g.texts.map((x) => x.text).sort(), mode);
-      assert.deepEqual(pressed(), [mode], `${mode}: the Charts tab's switch`);
+      assert.deepEqual(pressed(), [mode], `${mode}: the Charts tab's select`);
       assert.match(location.hash, new RegExp(`[?&]show=${mode}(&|$)`));
     }
-  } finally { Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+  } finally { Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear }); }
 });
 
-test('the Charts tab on a made-up catalog: a chip reads "Loading…" until its file arrives, a file that cannot be loaded says so with a way to ask again while the others draw, a series the catalog does not have is dropped and said once, and no series at all shows the presets', async () => {
+test('the Charts tab on a made-up catalog: a chip reads "Loading…" until its file arrives and nothing can be downloaded until something is drawn, a file that cannot be loaded says so with a way to ask again while the others draw, a series the catalog does not have is dropped and said once, and no series at all says what to do', async () => {
   const base = 'made-up/charts-s6', files = index.files;
   const def = (id, over = {}) => ({ id, title: `Made-up ${id}`, short: `Made ${id}`, category: 'budget', group: null, origin: 'publisher', publisher: 'Made-up Publisher', publisher_short: 'BLS', program: 'x', compilers: [{ name: 'x', publisher_short: 'BLS', from: null, to: null }], code: null, fred_id: null, measure: 'Made up.', frequency: 'month', kind: 'rate', unit: { key: 'percent', label: 'Percent', published_as: 'percent', scale: 1, base: null, adjustment: null, decimals: 1 }, axis: 'percent:of_labor_force', zero: true, crosses_zero: false, sign: 1, transforms: ['published'], converts: [], projection: null, calc: null, revision: { rule: 'not_revised', words: 'x' }, first: '2020-01', last: '2020-12', count: 12, latest: null, in_progress: null, updated: '2026-01-01', parts: [{ from: '2020-01', to: '2020-12', file: `${base}/${id}.json` }], info: { what: 'Made up.', why: 'x', facts: [], not_the_same_as: [] }, ...over });
   const months = Array.from({ length: 12 }, (_, i) => `2020-${String(i + 1).padStart(2, '0')}`);
   const series = (id) => ({ id, schema: 1, period_format: 'month', periods: months, values: months.map((x, i) => 4 + i / 10), texts: months.map((x, i) => (4 + i / 10).toFixed(1)), refs: months.map(() => 0), marks: {}, restated: {}, inputs: {}, sources: [{ source: 'made', publisher: 'Made-up Publisher', title: 'Made-up', table: null, line: null, row: null, column: null, code: 'X', date: null, request: { method: 'POST', url: 'https://example.invalid/api', body: { seriesid: ['X'] } }, page: 'https://example.invalid/x', raw_path: 'data/raw/made/x.json', figure: null, cell: null, published_as: 'percent', scale: 1 }], seams: [] });
-  const catalog = { schema: 1, data_changed_at: '2026-01-01T00:00:00Z', categories: [{ key: 'budget', label: 'x', info: 'x', groups: [] }], series: [def('a'), def('b')], presets: [{ id: 'p', title: 'Made-up preset', series: ['a'], transform: 'published', show: 'dollars', from: null, to: null, cbo: false, info: 'One made-up series.' }] };
+  const catalog = { schema: 1, data_changed_at: '2026-01-01T00:00:00Z', categories: [{ key: 'budget', label: 'x', info: 'x', groups: [] }], series: [def('a'), def('b'), def('c', { converts: ['share'] })], default: { series: ['a'], cbo: false } };
   fakes.set(`${base}/catalog.json`, catalog);
   fakes.set(`${base}/a.json`, series('a'));
+  fakes.set(`${base}/c.json`, series('c'));
   try {
     index.files = { ...files, charts: `${base}/catalog.json` };
     await inNewTab('chartsmadeup', async (tab) => {
@@ -4048,31 +4609,49 @@ test('the Charts tab on a made-up catalog: a chip reads "Loading…" until its f
       await idle(3);
       const chips = () => $('ch-chips').children.map((c) => text(c.find(withClass('nm'))[0]));
       assert.ok(chips().includes('Made a · Loading…'), `the chips read ${JSON.stringify(chips())}`);
+      // Nothing is drawn yet: nothing to download, and no table.
+      assert.deepEqual([$('ch-csv').disabled, $('ch-table').hidden, $('ch-table-link').hidden], [true, true, true]);
       await sleep(80); await idle(8);
       delays.delete(`${base}/a.json`);
       assert.deepEqual(chips(), ['Made a', 'Could not load Made b']);
       assert.deepEqual(tab.state.s, ['a', 'b'], 'the series not in the catalog is still in the state');
       assert.equal(text($('toast')), 'Part of this link is not in the data: zz.');
       assert.ok($('ch-plot').find((el) => el.attrs['data-series'] === 'a').length > 0, 'a is not drawn');
+      assert.deepEqual([$('ch-csv').disabled, $('ch-table').hidden, $('ch-table-link').hidden], [false, false, false]);
       // Asked again once its file is there, b draws.
       fakes.set(`${base}/b.json`, series('b'));
       $('ch-chips').children[1].find(withClass('retry'))[0].fire('click');
       await idle(10);
       assert.deepEqual(chips(), ['Made a', 'Made b']);
       assert.ok($('ch-plot').find((el) => el.attrs['data-series'] === 'b').length > 0, 'b is not drawn after Retry');
-      // Remove both: nothing chosen, the address says so, and the presets are offered; one opens its chart as a step of its own.
+      // Remove both: nothing chosen, the address says so, and the tab says what to do, with no preset: from the list beside
+      // it, or on a narrower screen with "+ Data".
       for (let i = 0; i < 2; i++) { $('ch-chips').children[0].find((el) => el.tag === 'button' && withClass('x')(el))[0].fire('click'); await idle(6); }
       assert.deepEqual([tab.state.s, location.hash.includes('s=&') || location.hash.endsWith('s=')], [[], true]);
       // An SVG element has no `hidden` property in a browser: the attribute hides it.
-      assert.deepEqual([$('ch-empty').hidden, $('ch-plot').hidden, 'hidden' in $('ch-plot').attrs, 'hidden' in $('ch-toolbar').attrs], [false, true, true, true]);
-      assert.match(text($('ch-empty')), /^Pick up to 4 series from the list, or start from one of these:/);
-      const n = history.length, preset = $('ch-empty').find((el) => el.tag === 'button' && withClass('pill')(el))[0];
-      assert.equal(text(preset), 'Made-up preset');
-      preset.fire('click');
-      await idle(8);
-      assert.deepEqual([tab.state.s, history.length], [['a'], n + 1]);
+      assert.deepEqual([$('ch-empty').hidden, $('ch-plot').hidden, 'hidden' in $('ch-plot').attrs, 'hidden' in $('ch-toolbar').attrs, $('ch-csv').disabled, $('ch-table').hidden], [false, true, true, true, true, true]);
+      assert.deepEqual([text($('ch-empty')), $('ch-empty').find(tag('button')).length], ['Pick up to 4 series from the list.', 0]);
+      setScreen(1099);
+      await tab.render(); await idle(6);
+      assert.deepEqual([text($('ch-empty')), $('ch-empty').find(tag('button')).length], ['Pick up to 4 series: press + Data.', 0]);
+      setScreen(1440);
+      // "Show amounts as" is shown while a series chosen converts, and a way that converts none of them cannot be chosen
+      // (c converts only to a share of GDP).
+      history.go('#/charts?s=a');
+      await idle(10);
+      assert.equal($('ch-show').hidden, true);
+      history.go('#/charts?s=a,c');
+      await idle(10);
+      const on = tab.persp.on;
+      assert.deepEqual([$('ch-show').hidden, $('ch-show').children.map((o) => [o.attrs.value, 'disabled' in o.attrs])], [false, [['dollars', false], ['share', !on.share], ['real', true], ['per_person', true]]]);
+      // A catalog written before `views` offers Over time only: no view control, and Year by year asked for is not in the data, and said.
+      assert.equal($('ch-views').hidden, true);
+      history.go('#/charts?s=a&by=year');
+      await idle(10);
+      assert.deepEqual([tab.state.by, $('ch-views').hidden, $('ch-lines').hidden, text($('toast'))], ['time', true, true, 'Part of this link is not in the data: by=year.']);
+      assert.doesNotMatch(location.hash, /by=/);
     }, '#/overview');
-  } finally { index.files = files; for (const k of ['catalog', 'a', 'b']) fakes.delete(`${base}/${k}.json`); delays.delete(`${base}/a.json`); }
+  } finally { setScreen(1440); index.files = files; for (const k of ['catalog', 'a', 'b', 'c']) fakes.delete(`${base}/${k}.json`); delays.delete(`${base}/a.json`); }
 });
 
 test('the Charts tab: drawn only while shown; another tab and another year draw nothing of it and ask for nothing under charts/; arriving again draws it only when what it shows has changed', async (t) => {
@@ -4099,7 +4678,16 @@ test('every ⓘ and tag on the Charts tab: closed as drawn, pointing at a note o
   if (!CATALOG) return t.skip('there is no charts export');
   const problems = [];
   try {
-    for (const hash of ['#/charts', '#/charts?s=receipts,unemployment&show=share&cbo=1', '#/charts?s=cpi_u,payrolls&t=yoy', '#/charts?s=debt.total,fed_holdings&show=real']) {
+    // Over time, and Year by year (spec §4): the default chart it does not suit, running totals with the year in progress,
+    // the change since the end of the year before, and both axes chosen together with another way of showing amounts.
+    for (const hash of ['#/charts', '#/charts?s=receipts,unemployment&show=share&cbo=1', '#/charts?s=cpi_u,payrolls', '#/charts?s=debt.total,fed_holdings&show=real', '#/charts?s=yield_10y,mts.balance,debt.public_budget,payrolls',
+      '#/charts?by=year', '#/charts?s=mts.balance&by=year', '#/charts?s=cpi_u,unemployment,yield_10y&by=year', '#/charts?s=mts.receipts,cpi_u,debt.public_budget&by=year&show=share',
+      // Over time's options (spec §4.2, §4.3, §4.4): 12-month totals beside a fiscal year's amounts; a log scale beside a
+      // rate, and beside a share of GDP; who held office over the default chart, over years before 1933, and zoomed in.
+      '#/charts?s=mts.receipts,mts.balance,receipts&sum=12', '#/charts?log=1', '#/charts?s=debt.public_budget,yield_10y,mts.receipts&log=1&sum=12', '#/charts?s=debt.public_budget,payrolls&show=share&log=1',
+      ...(fileOf(index, 'terms') ? ['#/charts?gov=1', '#/charts?s=debt.total,unemployment&gov=1&log=1', '#/charts?s=receipts&from=2019&to=2022&gov=1',
+        // By president (spec §4.5): the default chart it does not suit, a count beside a rate, prices beside output by quarter and a series it does not suit, in another way of showing amounts.
+        '#/charts?by=president', '#/charts?s=payrolls,unemployment&by=president', '#/charts?s=cpi_u,gdp_real,m2,receipts&by=president&show=share'] : [])]) {
       await openCharts(page, hash);
       for (const { b, note } of triggers('charts')) {
         const what = `${hash}: “${b.attrs['aria-label']}”`;
@@ -4111,11 +4699,148 @@ test('every ⓘ and tag on the Charts tab: closed as drawn, pointing at a note o
         note.fire('keydown', { key: 'Escape' });
         if (!note.hidden || document.activeElement !== b) problems.push(`${what}: Escape does not close it and give it the focus`);
         if (withClass('tag')(b)) { const bad = checkTag({ rule: b.attrs['data-rule'], words: b.children.filter((c) => c instanceof Text).map(text).join(''), names: b.attrs['data-names']?.split('|') ?? [], body: [text(note)] }); if (bad) problems.push(`${hash}: ${bad}`); }
+        // A tag's note is in view once opened (S9): none of its sentences past 25 words either.
+        if (withClass('tag')(b)) for (const sentence of overlong(text(note))) problems.push(`${what}: its note has a sentence past 25 words: “${sentence}”`);
       }
       for (const run of panelNodes('charts').filter((el) => !(el instanceof Text) && !el.parent).flatMap(visibleRuns)) for (const sentence of run.split(/(?<=[.!?])\s+/)) { const n = sentence.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length; if (n > 25) problems.push(`${hash}: ${n} words in view: “${sentence}”`); }
     }
-  } finally { Object.assign(page.state, { s: null, t: 'published', show: 'dollars', cbo: null }); await show({ fy: defaultYear }); }
+  } finally { Object.assign(page.state, { s: null, show: 'dollars', cbo: null, by: 'time', sum: null, log: null, gov: null }); await show({ fy: defaultYear }); }
   none(problems, 'the ⓘ and tags of Charts');
+});
+
+test('the Charts tab, Year by year (spec §4.0, §4.1): the view a press in place of the step the address is in, kept in it, the zoom let go; the default chart says what the view needs, offers series to add and says why its own is not drawn; "Add" draws the lines, the year in progress and the one before pressed; the lines, words, chips and tags are the model\'s at 390 and 1440 pixels; a fifth mark is refused and said, and a change of series lets the marks go; the table, the CSV and the values pinned follow the view; Over time again', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const offered = (id) => CATALOG.series.some((d) => d.id === id && d.views?.years);
+  if (!offered('mts.balance')) return t.skip('the catalog offers no monthly budget series by year');
+  const made = [], blob = globalThis.Blob, url = URL.createObjectURL;
+  const first = defaultChart(CATALOG), views = () => $('ch-views').children, chips = () => $('ch-lines').find(withClass('ch-line'));
+  const tagWords = () => $('ch-tags').children.filter(withClass('tag')).map((b) => b.children.filter((c) => c instanceof Text).map(text).join(''));
+  const short = (id) => CATALOG.series.find((d) => d.id === id).short;
+  try {
+    globalThis.Blob = class { constructor(parts, opts) { this.parts = parts; this.type = opts?.type; } };
+    URL.createObjectURL = (b) => { made.push(b); return `blob:made-${made.length}`; };
+    setScreen(1440);
+    // The default chart, zoomed by an address. The view: Over time pressed; on a phone shorter words, the long ones its name.
+    await openCharts(page, '#/charts?from=2010');
+    const steps = history.length;
+    // (By president is offered too while index.json names terms.json and the catalog has a series with `views.president`.)
+    const byPresident = Boolean(fileOf(index, 'terms')) && CATALOG.series.some((d) => d.views?.president);
+    assert.deepEqual(views().map((b) => [b.attrs['data-by'], text(b), b.attrs['aria-pressed'], b.attrs['aria-label']]), [['time', 'Over time', 'true', 'Over time'], ['year', 'Year by year', 'false', 'Year by year'], ...(byPresident ? [['president', 'By president', 'false', 'By president']] : [])]);
+    views()[1].fire('click');
+    await idle(10);
+    assert.deepEqual([page.state.by, page.state.from, page.state.to, history.length], ['year', null, null, steps], 'Year by year is a new step, or kept the zoom');
+    assert.equal(location.hash, formatRoute(page.state, index));
+    assert.match(location.hash, /[?&]by=year(&|$)/);
+    assert.deepEqual(views().map((b) => b.attrs['aria-pressed']), ['false', 'true', ...(byPresident ? ['false'] : [])]);
+    // None of the default chart's series suits the view: what it needs in the plot's place, the series to add, and why each is not drawn.
+    assert.deepEqual([$('ch-empty').hidden, 'hidden' in $('ch-plot').attrs, $('ch-lines').hidden, $('ch-tags').hidden, $('ch-csv').disabled, $('ch-table').hidden], [false, true, true, false, true, true]);
+    assert.equal(text($('ch-empty').children[0]), YEARS_NEED);
+    const adds = $('ch-empty').find((el) => 'data-suggest' in el.attrs);
+    assert.deepEqual(adds.map((b) => [b.attrs['data-suggest'], text(b), 'disabled' in b.attrs]), ['mts.balance', 'cpi_u'].filter(offered).map((id) => [id, `Add ${short(id)}`, false]));
+    assert.deepEqual(tagWords(), first.s.map((id) => `${short(id)}: not drawn by year`));
+    // "Add Monthly surplus/deficit": to the first free slot, in place of the step the address is in; its lines drawn.
+    adds[0].fire('click');
+    await idle(10);
+    assert.deepEqual([page.state.s, page.state.by, history.length], [[...first.s, 'mts.balance'], 'year', steps]);
+    for (const width of [390, 1440]) {
+      setScreen(width);
+      await page.render(); await idle(8);
+      const { m, g } = chartsNow(), where = `at ${width}`;
+      assert.deepEqual([$('ch-empty').hidden, 'hidden' in $('ch-plot').attrs, $('ch-lines').hidden], [true, false, false], where);
+      assert.deepEqual(views().map(text), [...(width < 760 ? ['Time', 'Years'] : ['Over time', 'Year by year']), ...(byPresident ? [width < 760 ? 'Presidents' : 'By president'] : [])], where);
+      const paths = $('ch-plot').find((el) => el.tag === 'path' && withClass('line')(el));
+      assert.deepEqual(paths.map((el) => [el.attrs.d, el.attrs['data-line'], el.attrs.stroke, Number(el.attrs['stroke-width'])]), g.panels.flatMap((pn) => pn.lines.filter((l) => l.d).map((l) => [l.d, l.line, l.color, l.width])), where);
+      for (const el of paths) for (const [, x, y] of pathNumbers(el.attrs.d)) if (!(x >= g.left - 0.5 && x <= g.right + 0.5) || (y !== null && !(y >= g.top - 0.5 && y <= g.bottom + 0.5))) assert.fail(`${where}: a line runs outside the plot at ${x},${y}`);
+      assert.deepEqual($('ch-plot').find((el) => el.tag === 'text').map(text).sort(), g.texts.map((x) => x.text).sort(), where);
+      // The chips: a line each, newest first, the year in progress and the one before pressed.
+      assert.deepEqual(chips().map((b) => [b.attrs['data-line'], text(b), b.attrs['aria-pressed']]), m.lines.map((l) => [l.key, l.label, String(l.pressed)]), where);
+      assert.deepEqual(m.pressed, m.lines.slice(0, 2).map((l) => l.key), where);
+      assert.match(m.lines[0].label, /^FY\d{4}( so far)?$/);
+      assert.deepEqual(tagWords(), m.tags.map((x) => x.words), where);
+      assert.ok(m.tags.some((x) => x.rule === 'timing') && m.tags.some((x) => x.words === `${short(first.s[0])}: not drawn by year`), where);
+      for (const b of $('ch-tags').children.filter(withClass('tag'))) assert.equal(checkTag({ rule: b.attrs['data-rule'], words: b.children.filter((c) => c instanceof Text).map(text).join(''), names: b.attrs['data-names']?.split('|') ?? [], body: [text($('ch-tags').find((n) => n.attrs.id === b.attrs['aria-controls'])[0])] }), '', where);
+      for (const bad of slips($('ch-plot'))) assert.fail(`${where}: the chart prints “${bad}”`);
+      // No "Show amounts as" and no CBO projection in this view.
+      assert.deepEqual([$('ch-show').hidden, $('ch-cbo-box').hidden], [true, true], where);
+    }
+    // Marks: up to four pressed; a fifth refused and said; a marked line in the page's colour.
+    const pressed = () => chips().filter((b) => b.attrs['aria-pressed'] === 'true').map((b) => b.attrs['data-line']);
+    const keys = chips().map((b) => b.attrs['data-line']);
+    chips()[2].fire('click'); await idle(4);
+    chips()[3].fire('click'); await idle(4);
+    assert.deepEqual(pressed(), keys.slice(0, 4));
+    chips()[4].fire('click'); await idle(4);
+    assert.deepEqual([text($('toast')), pressed(), page.chartsState.marks], [MARKS_FULL, keys.slice(0, MARKS), keys.slice(0, MARKS)]);
+    assert.ok($('ch-plot').find((el) => el.tag === 'path' && el.attrs['data-line'] === keys[2]).every((el) => el.attrs.stroke === 'var(--fg)'));
+    chips()[0].fire('click'); await idle(4);
+    assert.deepEqual(pressed(), [keys[1], keys[2], keys[3]]);
+    assert.equal(location.hash, formatRoute(page.state, index), 'a mark changed the address');
+    // The table and the CSV follow the view.
+    let { m } = chartsNow();
+    const tb = tableOf(m);
+    assert.deepEqual([text($('ch-table').find(tag('caption'))[0]), $('ch-table').find(tag('thead'))[0].find(tag('th')).map(text)], [tb.caption, tb.head]);
+    assert.deepEqual($('ch-table').find(tag('tbody'))[0].children.map((r) => r.children.map(text)), tb.rows.map((r) => [r.period, ...r.cells]));
+    $('ch-csv').fire('click');
+    const a = document.body.children.findLast((el) => el.tag === 'a');
+    assert.deepEqual([made.at(-1).parts.join(''), a.attrs.download], [csvOf(m), csvName(m)]);
+    assert.match(a.attrs.download, /^opengov-year-mts\.balance-\d{4}-\d{4}\.csv$/);
+    // A click pins every year's running total there; each opens its pop-up, which lists the months it adds up.
+    const { g } = chartsNow(), y = (g.panels[0].frame.top + g.panels[0].frame.bottom) / 2, x = g.x(6.2);
+    $('ch-plot').fire('click', { clientX: x, clientY: y });
+    await idle(4);
+    const tp = tipAt(m, g.at(x));
+    assert.deepEqual([$('ch-readout').hidden, text($('ch-readout').find(tag('b'))[0])], [false, tp.title]);
+    assert.match(tp.title, /^Through [A-Z][a-z]+$/);
+    const amounts = $('ch-readout').find(withClass('amt'));
+    assert.equal(amounts.length, tp.rows.filter((r) => r.k >= 0).length);
+    amounts[0].fire('click'); await idle(6);
+    assert.match(text($('sheet')), /Calculated by OpenGov: the sum of \d+ months? as Table \d+ prints them\./);
+    page.closeSheet?.();
+    // A change of series lets the marks go.
+    await page.go({ s: ['mts.balance'] }); await idle(10);
+    assert.equal(page.chartsState.marks, null);
+    assert.deepEqual(pressed(), chartsNow().m.lines.slice(0, 2).map((l) => l.key));
+    // Two panels: the pointer over one lists that series' lines only, each named by its year; the keyboard's, both.
+    if (offered('mts.receipts')) {
+      await page.go({ s: ['mts.balance', 'mts.receipts'] }); await idle(10);
+      const { m: m2, g: g2 } = chartsNow(), pn = g2.panels[1];
+      $('ch-plot').fire('pointermove', { ...ptr(), clientX: g2.x(6.2), clientY: (pn.frame.top + pn.frame.bottom) / 2 });
+      const rows = $('tip').children.filter(withClass('tr')).map(text);
+      assert.deepEqual(rows.map((r) => r.split(' · ')[0]), m2.series[1].lines.filter((l) => l.listed).map((l) => l.label));
+      $('ch-plot').fire('pointerleave');
+    }
+    // A calendar series: the ten newest years and "All {n} years", which draws the rest as faint lines.
+    if (offered('cpi_u')) {
+      await page.go({ s: ['cpi_u'] }); await idle(10);
+      ({ m } = chartsNow());
+      const all = chips().find((b) => b.attrs['data-line'] === 'all');
+      assert.deepEqual([chips().length, text(all), all.attrs['aria-pressed']], [m.lines.length + 1, `All ${m.all.n} years`, 'false']);
+      const before = $('ch-plot').find((el) => el.tag === 'path' && withClass('line')(el)).length;
+      all.fire('click'); await idle(4);
+      assert.ok($('ch-plot').find((el) => el.tag === 'path' && withClass('line')(el)).length > before && page.chartsState.allYears === true);
+      assert.equal(chips().find((b) => b.attrs['data-line'] === 'all').attrs['aria-pressed'], 'true');
+    }
+    // A moment pinned in Year by year, and the keyboard's place, are months across: with a series chosen that reaches back
+    // before 1970, Over time would read them as days of January 1970. Both are let go with the view.
+    const old = CATALOG.series.find((d) => !d.views?.years && (periodBounds(d.first)?.start ?? '9999') < '1969-12-01');
+    if (old) {
+      await page.go({ s: [old.id, 'mts.balance'] }); await idle(10);
+      const { g: gp } = chartsNow(), yp = (gp.panels[0].frame.top + gp.panels[0].frame.bottom) / 2;
+      $('ch-plot').fire('click', { clientX: gp.x(6.2), clientY: yp });
+      $('ch-plot').fire('keydown', { key: 'ArrowLeft' });
+      await idle(4);
+      assert.ok(page.chartsState.pinned > 0 && page.chartsState.pinned < 13 && page.chartsState.at > 0 && page.chartsState.at < 13 && !$('ch-readout').hidden, 'nothing pinned in Year by year');
+    }
+    // Over time again: in place of the step, the view's own zoom and marks let go, no zoom in the address; nothing pinned.
+    views()[0].fire('click'); await idle(10);
+    assert.deepEqual([page.state.by, history.length, page.chartsState.marks, page.chartsState.allYears, $('ch-lines').hidden], ['time', steps, null, false, true]);
+    assert.deepEqual([page.chartsState.pinned, page.chartsState.at, $('ch-readout').hidden, $('ch-plot').find((el) => withClass('pinned')(el)).length], [null, null, true, 0], 'a moment pinned in Year by year carried into Over time');
+    assert.doesNotMatch(location.hash, /[?&](by|from|to)=/);
+  } finally {
+    globalThis.Blob = blob; URL.createObjectURL = url;
+    setScreen(1440);
+    Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars', by: 'time' }); await show({ fy: defaultYear });
+  }
 });
 
 /** The row of a series in the side panel, and the words of a part of a note as the page draws them. */
@@ -4124,12 +4849,12 @@ const partWords = (parts) => parts.map((x) => (typeof x === 'string' ? x : text(
 /** Whether an element is open: a <details> with its attribute, and every <details> it is in. */
 const openAll = (el) => { for (let up = el.parent; up; up = up.parent) if (up.tag === 'details' && !('open' in up.attrs)) return false; return true; };
 
-test('the side panel from 1100 pixels: every series once, under its category and group in the catalog\'s order with how many each lists; a row adds its series (the same step), marks it in its colour and opens its category, and a second press takes it off; a fifth is refused and said; the search finds by title, short name, publisher, code and FRED id; each row\'s ⓘ says what the catalog says', async (t) => {
+test('the side panel from 1100 pixels: every series once, under its category and group in the catalog\'s order with how many each lists; a row is its swatch and title only, and its ⓘ begins with its newest value, period and publisher; a row adds its series (the same step), marks it in its colour and opens its category, and a second press takes it off; a fifth is refused and said; the search finds by title, short name, publisher, code and FRED id; each row\'s ⓘ says what the catalog says', async (t) => {
   if (!CATALOG) return t.skip('there is no charts export');
   try {
     setScreen(1440);
     await openCharts(page, '#/charts?s=');
-    assert.deepEqual([$('ch-panel').hidden, $('ch-add').hidden, $('ch-grid').classes.has('with-panel'), $('ch-panel').attrs.role ?? null, $('ch-sheet-head').hidden], [false, true, true, null, true]);
+    assert.deepEqual([$('ch-panel').hidden, $('ch-add').hidden, $('ch-grid').classes.has('with-panel'), $('ch-panel').attrs.role ?? null, $('ch-sheet-head').hidden, $('ch-side-head').hidden, $('ch-panel-body').hidden, text($('ch-side-k'))], [false, true, true, null, true, false, false, `Data · 0 of ${MAX_SERIES}`]);
     assert.deepEqual([$('ch-search').attrs.type, $('ch-search').attrs.placeholder], ['search', 'Find data or a FRED id']);
     const rows = () => $('ch-list').find(withClass('ch-row'));
     // Every series once, in the catalog's categories and groups, each heading with its count.
@@ -4137,12 +4862,14 @@ test('the side panel from 1100 pixels: every series once, under its category and
     assert.deepEqual(rows().map((r) => r.attrs['data-series']), tree.flatMap((c) => [...c.series, ...c.groups.flatMap((g) => g.series)]).map((d) => d.id));
     assert.deepEqual(rows().map((r) => r.attrs['data-series']).sort(), CATALOG.series.map((d) => d.id).sort());
     assert.deepEqual($('ch-list').children.filter(tag('details')).map((d) => text(d.children.find(tag('summary'))).replace(/i$/, '')), tree.map((c) => `${c.label} · ${c.count}`));
-    // Each row: the short title, the newest value and its period, the publisher, and where it stops when it stops early; its ⓘ's note is the catalog's words.
+    // Each row: its swatch and short title, nothing else (its full title in `title`); its ⓘ's note is the catalog's words, the
+    // first line its newest value, period and publisher, and where it stops when it stops early.
     for (const r of rows()) {
       const d = CATALOG.series.find((x) => x.id === r.attrs['data-series']), line = rowLine(d, CATALOG), item = r.parent;
-      assert.deepEqual([text(r.find(withClass('nm'))[0]), text(r.find(withClass('ln'))[0]), r.attrs['aria-pressed'], r.attrs.title], [d.short, `${[line.value, line.period].filter(Boolean).join(' · ')} ${line.publisher}${line.late ? ` to ${line.late}` : ''}`, 'false', d.title], d.id);
+      assert.deepEqual([r.children.map((c) => c.cls), text(r), r.attrs['aria-pressed'], r.attrs.title], [['sw', 'nm'], d.short, 'false', d.title], d.id);
       const i = item.children.find(withClass('i')), note = item.children.find((el) => el.attrs.id === i?.attrs['aria-controls']);
-      assert.deepEqual([i.attrs['aria-label'], note.hidden, text(note)], [`About: ${d.title}`, true, seriesNote(d).map(partWords).join('')], d.id);
+      assert.deepEqual([i.attrs['aria-label'], note.hidden, text(note)], [`About: ${d.title}`, true, seriesNote(d, CATALOG).map(partWords).join('')], d.id);
+      assert.equal(text(note.children.find(withClass('line'))), `Newest: ${[line.value, line.period, line.publisher].filter(Boolean).join(' · ')}${line.late ? ` · stops at ${line.late}` : ''}`, d.id);
       for (const bad of slips(item)) assert.fail(`${d.id}: the row prints “${bad}”`);
     }
     // A series from each of five categories: four are taken in order, in the slots' colours, each in the same step of the history; the fifth is refused.
@@ -4157,7 +4884,7 @@ test('the side panel from 1100 pixels: every series once, under its category and
       assert.deepEqual([history.length, rowOf(id), el.attrs['aria-pressed'], el.find(withClass('sw'))[0].attrs.style], [steps, el, 'true', `background:${SLOTS[k]};border-color:${SLOTS[k]}`], `${id}: a new step, a new row, or not marked`);
       assert.ok(openAll(el), `${id}: its category is closed`);
     }
-    assert.equal(text($('ch-panel-h')), `Data · ${MAX_SERIES} of ${MAX_SERIES}`);
+    assert.deepEqual([text($('ch-panel-h')), text($('ch-side-k'))], [`Data · ${MAX_SERIES} of ${MAX_SERIES}`, `Data · ${MAX_SERIES} of ${MAX_SERIES}`]);
     rowOf(five[MAX_SERIES]).fire('click');
     await idle(8);
     assert.deepEqual([page.state.s, text($('toast')), rowOf(five[MAX_SERIES]).attrs['aria-pressed']], [five.slice(0, MAX_SERIES), FIFTH, 'false']);
@@ -4193,7 +4920,7 @@ test('the side panel from 1100 pixels: every series once, under its category and
     // A category's ⓘ opens its note, and the category with it.
     const cat = $('ch-list').children.filter(tag('details')).find((d) => !('open' in d.attrs) && d.find(withClass('i'))[0]?.parent?.tag === 'summary');
     if (cat) { const i = cat.children.find(tag('summary')).children.find(withClass('i')); i.fire('click'); assert.deepEqual(['open' in cat.attrs, cat.find((el) => el.attrs.id === i.attrs['aria-controls'])[0].hidden], [true, false]); }
-  } finally { setScreen(1440); $('ch-search').value = ''; $('ch-search').fire('input', { target: { value: '' } }); Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+  } finally { setScreen(1440); $('ch-search').value = ''; $('ch-search').fire('input', { target: { value: '' } }); Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear }); }
 });
 
 test('below 1100 pixels the list is a sheet "+ Data" opens: a dialog that keeps the focus, says how many are chosen, stays open while series are chosen, and closes with Done, with Escape and with a press beside it, each giving the focus back to "+ Data"', async (t) => {
@@ -4204,6 +4931,8 @@ test('below 1100 pixels the list is a sheet "+ Data" opens: a dialog that keeps 
       await openCharts(page, '#/charts');
       const n = page.state.s.filter(Boolean).length, where = `at ${width}`;
       assert.deepEqual([$('ch-add').hidden, text($('ch-add')), $('ch-panel').hidden, $('ch-grid').classes.has('with-panel'), $('ch-scrim').hidden], [false, `+ Data (${n})`, true, false, true], where);
+      // No toggle below 1100 pixels: "+ Data" opens the list; the sheet's own head counts the series.
+      assert.deepEqual([$('ch-panel-toggle').hidden, $('ch-side-head').hidden, $('ch-grid').classes.has('collapsed')], [true, true, false], where);
       const open = () => { $('ch-add').fire('click'); };
       open();
       assert.deepEqual([$('ch-panel').hidden, $('ch-panel').attrs.role, $('ch-panel').attrs['aria-modal'], $('ch-panel').attrs['aria-labelledby'], text($('ch-panel-h')), $('ch-sheet-head').hidden, $('ch-scrim').hidden, $('ch-add').attrs['aria-expanded'], document.activeElement === $('ch-search'), document.body.classes.has('ch-sheet-open')], [false, 'dialog', 'true', 'ch-panel-h', `Data · ${n} of ${MAX_SERIES}`, false, false, 'true', true, true], where);
@@ -4243,30 +4972,199 @@ test('below 1100 pixels the list is a sheet "+ Data" opens: a dialog that keeps 
     setScreen(1440);
     await openCharts(page, '#/charts');
     assert.deepEqual([$('ch-panel').hidden, $('ch-panel').attrs.role ?? null, $('ch-add').hidden], [false, null, true]);
-  } finally { setScreen(1440); Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+  } finally { setScreen(1440); Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars' }); await show({ fy: defaultYear }); }
 });
 
-test('the presets over the chart: a chip each for those whose series are all listed, pressed while the chart is that preset\'s; a press is a step of its own and sets all the preset names, its way of showing amounts included; with nothing chosen they are the cards of the empty chart instead', async (t) => {
+test('the list beside the chart collapses to a rail and opens again (from 1100 pixels): the toggle says which, the chart widens by SIDE − RAIL and is drawn again, the focus stays on the toggle, the address never changes, and the choice is kept in the browser for the next visit; with nothing chosen and the list collapsed, "Show the list" opens it; a browser that keeps nothing opens it, and it still toggles', async (t) => {
   if (!CATALOG) return t.skip('there is no charts export');
-  const list = presetsOf(CATALOG);
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const kept = new Map(), store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)) };
+  /** The list as drawn: the store's state, the toggle's state, words and glyph, the count, and whether the list and the rail are shown. */
+  const looks = (tab) => [tab.chartsState.panel, $('ch-panel-toggle').hidden, $('ch-panel-toggle').attrs['aria-expanded'], $('ch-panel-toggle').attrs['aria-label'], text($('ch-panel-toggle')), text($('ch-side-k')), $('ch-panel-body').hidden, $('ch-grid').classes.has('collapsed')];
+  const open = (n) => ['open', false, 'true', 'Hide the list of data', '‹', `Data · ${n} of ${MAX_SERIES}`, false, false];
+  const closed = (n) => ['closed', false, 'false', `Show the list of data (${n} chosen)`, '›', String(n), true, true];
+  /** The width the chart is drawn to now, and the one the model gives with the list open and collapsed. */
+  const widths = (tab) => { const { m } = chartsNow(tab); return [tab.chartsState.geo.width, chartSize(screen.width, globalThis.innerHeight, m, { side: SIDE }).width, chartSize(screen.width, globalThis.innerHeight, m, { side: RAIL }).width]; };
+  /** A press on the toggle, with the focus on it: it stays there, and the address and the history do not change. */
+  const press = async (tab, what) => {
+    const tg = $('ch-panel-toggle'), hash = location.hash, steps = history.length, at = browser.at;
+    document.activeElement = tg;
+    tg.fire('click');
+    await idle(10);
+    assert.deepEqual([document.activeElement === tg, location.hash, history.length, browser.at], [true, hash, steps, at], `${what}: the focus moved, or the address changed`);
+  };
   try {
-    await openCharts(page, '#/charts?s=');
-    assert.deepEqual([$('ch-presets').hidden, $('ch-empty').hidden], [true, false]);
-    await openCharts(page, '#/charts');
-    const chips = () => $('ch-presets').find((el) => el.tag === 'button');
-    assert.deepEqual(chips().map((b) => [b.attrs['data-preset'], text(b), b.attrs.title]), list.map((p) => [p.id, p.title, p.info]));
-    for (const p of list) {
-      const b = chips().find((x) => x.attrs['data-preset'] === p.id), steps = history.length;
-      b.fire('click');
-      await idle(8);
-      const want = presetPatch(p, CATALOG);
-      for (const k of ['s', 't', 'from', 'to', 'cbo']) assert.deepEqual(page.state[k], want[k], `${p.id}: ${k}`);
-      assert.equal(page.state.show, page.persp.on[want.show] ? want.show : 'dollars', `${p.id}: show`);
-      assert.equal(history.length, steps + 1, `${p.id}: not a step of its own`);
-      assert.deepEqual(chips().map((x) => x.attrs['aria-pressed']), list.map((q) => String(presetOn(q, page.state, CATALOG))), p.id);
-      assert.equal(chips().find((x) => x.attrs['data-preset'] === p.id).attrs['aria-pressed'], String(page.state.show === want.show), `${p.id}: its chip is not pressed`);
+    setScreen(1440);
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => store });
+    await inNewTab('panelfirst', async (tab) => {
+      await tab.render(); await idle(10);
+      const n = tab.state.s.filter(Boolean).length;
+      // Open on a first visit: the chart as wide as the main column less the list.
+      assert.deepEqual(looks(tab), open(n));
+      const [w0, wOpen, wRail] = widths(tab);
+      assert.equal(w0, wOpen);
+      assert.equal(wRail - wOpen, SIDE - RAIL);
+      // Collapsed: a rail with the toggle and the count, the chart wider by SIDE − RAIL and drawn again, kept in the browser.
+      // (What the tab was drawn for includes whether the list is open, so arriving again with it changed draws it again.)
+      assert.notEqual(chartsKey(tab.state, { panel: 'open' }), chartsKey(tab.state, { panel: 'closed' }));
+      const drawn = tab.chartsState.model;
+      await press(tab, 'collapse');
+      assert.deepEqual(looks(tab), closed(n));
+      assert.deepEqual([tab.chartsState.geo.width, kept.get('og.chPanel')], [wRail, 'closed']);
+      assert.notEqual(tab.chartsState.model, drawn, 'the chart was not drawn again');
+      assert.deepEqual($('ch-plot').attrs.viewBox, `0 0 ${wRail} ${tab.chartsState.geo.height}`);
+      // Nothing chosen, with the list collapsed: "Show the list" opens it, the focus in its search.
+      history.go('#/charts?s=');
+      await idle(10);
+      const show = $('ch-empty').find(tag('button'))[0];
+      assert.deepEqual([text($('ch-empty').find(tag('p'))[0]), text(show)], ['Pick up to 4 series from the list.', 'Show the list']);
+      show.fire('click');
+      await idle(10);
+      assert.deepEqual([looks(tab), document.activeElement === $('ch-search'), kept.get('og.chPanel'), $('ch-empty').find(tag('button')).length], [open(0), true, 'open', 0]);
+      history.back();
+      await idle(10);
+      await press(tab, 'collapse again');
+      assert.deepEqual(looks(tab), closed(n));
+    }, '#/charts');
+    // A new visit opens it as it was left: collapsed, and the chart drawn to the rail's width.
+    await inNewTab('panelagain', async (tab) => {
+      await tab.render(); await idle(10);
+      const n = tab.state.s.filter(Boolean).length;
+      assert.deepEqual(looks(tab), closed(n));
+      const [w, , wRail] = widths(tab);
+      assert.equal(w, wRail);
+      await press(tab, 'open');
+      assert.deepEqual([looks(tab), kept.get('og.chPanel')], [open(n), 'open']);
+      // Below 1100 pixels there is no toggle, whatever was kept: "+ Data" opens the list as a sheet.
+      await press(tab, 'collapse');
+      setScreen(1099);
+      await tab.render(); await idle(10);
+      assert.deepEqual([$('ch-panel-toggle').hidden, $('ch-side-head').hidden, $('ch-grid').classes.has('collapsed'), $('ch-panel').hidden, $('ch-add').hidden], [true, true, false, true, false]);
+      setScreen(1440);
+    }, '#/charts');
+    // A browser that keeps nothing, or refuses to: the list opens, and toggles all the same.
+    for (const [name, get] of [['panelnone', () => undefined], ['panelrefused', () => { throw new Error('The operation is insecure.'); }]]) {
+      Object.defineProperty(globalThis, 'localStorage', { configurable: true, get });
+      await inNewTab(name, async (tab) => {
+        await tab.render(); await idle(10);
+        const n = tab.state.s.filter(Boolean).length;
+        assert.deepEqual(looks(tab), open(n), name);
+        await press(tab, `${name}: collapse`);
+        assert.deepEqual(looks(tab), closed(n), name);
+        await press(tab, `${name}: open`);
+        assert.deepEqual(looks(tab), open(n), name);
+      }, '#/charts');
     }
-  } finally { Object.assign(page.state, { s: null, t: 'published', from: null, to: null, cbo: null, tbl: null, show: 'dollars' }); await show({ fy: defaultYear }); }
+  } finally {
+    setScreen(1440);
+    if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage;
+  }
+});
+
+test('the Charts tab from the keyboard (S9): a view\'s button keeps the focus when its row is made again; a chip\'s × gives it to the next chip\'s × (or the one before), the last chip\'s to where a series is chosen (the search; "Show the list" while the list is collapsed; "+ Data" on a phone); "Show all", Unpin and "Add {short}" give it to the chart; a press while the focus is elsewhere moves nothing', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const views = () => $('ch-views').children, viewOf = (by) => views().find((b) => b.attrs['data-by'] === by);
+  /** A press from the keyboard: the focus on the button, then its click (as Enter or Space gives it). */
+  const press = async (b, n = 10) => { document.activeElement = b; b.fire('click'); await idle(n); };
+  const xOf = (id) => $('ch-chips').find((el) => el.attrs['data-series'] === id)[0]?.find(withClass('x'))[0] ?? null;
+  const ids = ['debt.public_budget', 'yield_10y', 'unemployment'].filter((id) => CATALOG.series.some((d) => d.id === id));
+  const chosen = () => (page.state.s ?? []).filter(Boolean);
+  try {
+    setScreen(1440);
+    await openCharts(page, `#/charts?s=${ids.join(',')}`);
+    // A view's button: the row is made again, and the button of the view pressed has the focus; with the focus elsewhere
+    // (a pointer in a browser that does not focus a button), none.
+    if (!$('ch-views').hidden) {
+      for (const by of ['year', 'time']) {
+        await press(viewOf(by));
+        assert.deepEqual([page.state.by ?? 'time', document.activeElement === viewOf(by)], [by, true], `the view ${by}`);
+      }
+      document.activeElement = null;
+      viewOf('year').fire('click'); await idle(10);
+      assert.deepEqual([page.state.by, document.activeElement], ['year', null]);
+      viewOf('time').fire('click'); await idle(10);
+    }
+    // A chip's ×: the next chip's ×; the last chip's, the one before; the only chip's, the search beside the chart.
+    await press(xOf(ids[0]));
+    assert.deepEqual([chosen(), document.activeElement === xOf(ids[1])], [ids.slice(1), true], 'the first chip\'s ×');
+    await press(xOf(ids.at(-1)));
+    assert.deepEqual([chosen(), document.activeElement === xOf(ids.at(-2))], [ids.slice(1, -1), true], 'the last chip\'s ×');
+    await press(xOf(ids[1]));
+    assert.deepEqual([chosen(), document.activeElement === $('ch-search')], [[], true], 'the only chip\'s ×');
+    // With the list collapsed: "Show the list"; and a press with the focus elsewhere moves nothing.
+    await openCharts(page, `#/charts?s=${ids[0]}`);
+    await press($('ch-panel-toggle'));
+    assert.equal(page.chartsState.panel, 'closed');
+    await press(xOf(ids[0]));
+    assert.deepEqual([document.activeElement === $('ch-empty').find(tag('button'))[0], text(document.activeElement)], [true, 'Show the list']);
+    $('ch-empty').find(tag('button'))[0].fire('click'); await idle(10);
+    assert.equal(page.chartsState.panel, 'open');
+    await openCharts(page, `#/charts?s=${ids[0]}`);
+    document.activeElement = null;
+    xOf(ids[0]).fire('click'); await idle(10);
+    assert.deepEqual([chosen(), document.activeElement], [[], null]);
+    // "Show all": the chart, with all years in the address.
+    await openCharts(page, `#/charts?s=${ids[0]}&from=2010&to=2016`);
+    assert.equal($('ch-all').hidden, false);
+    await press($('ch-all'));
+    assert.deepEqual([page.state.from, page.state.to, $('ch-all').hidden, document.activeElement === $('ch-plot')], [null, null, true, true], '"Show all"');
+    // Unpin: the chart the values were pinned from.
+    $('ch-plot').fire('keydown', { key: 'Enter' }); await idle();
+    assert.equal($('ch-readout').hidden, false);
+    await press($('ch-readout').find((el) => el.tag === 'button' && withClass('x')(el))[0]);
+    assert.deepEqual([$('ch-readout').hidden, document.activeElement === $('ch-plot')], [true, true], 'Unpin');
+    // "Add {short}", where the view suits none of the series chosen: the chart it draws.
+    if (CATALOG.series.some((d) => d.views?.years)) {
+      await openCharts(page, `#/charts?s=${ids[0]}&by=year`);
+      const add = $('ch-empty').find((el) => 'data-suggest' in el.attrs)[0];
+      await press(add);
+      assert.deepEqual([chosen(), $('ch-empty').hidden, document.activeElement === $('ch-plot')], [[ids[0], add.attrs['data-suggest']], true, true], '"Add"');
+    }
+    // On a phone the last chip's × gives the focus to "+ Data", where a series is chosen.
+    setScreen(390);
+    await openCharts(page, `#/charts?s=${ids[0]}`);
+    await press(xOf(ids[0]));
+    assert.deepEqual([chosen(), document.activeElement === $('ch-add')], [[], true], 'on a phone');
+  } finally {
+    setScreen(1440);
+    page.chartsState.panel = 'open';
+    Object.assign(page.state, { s: null, by: 'time', from: null, to: null }); await show({ fy: defaultYear });
+  }
+});
+
+test('a pop-up takes the focus when it opens, so the keyboard and a screen reader are in it; Escape and its × give the focus back to the button that opened it; one opened from inside it keeps that button; a pop-up closed by another control leaves the focus on that control', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const escape = () => { for (const f of windowListeners.keydown) f({ key: 'Escape' }); };
+  try {
+    await openCharts(page, '#/charts?s=debt.public_budget');
+    $('ch-plot').fire('keydown', { key: 'Enter' }); await idle();
+    const amount = $('ch-readout').find(withClass('amt'))[0];
+    assert.ok(amount, 'no value is pinned');
+    for (const close of ['Escape', '×']) {
+      document.activeElement = amount;
+      amount.fire('click'); await idle();
+      assert.deepEqual([readSheet().open, document.activeElement === $('sheet'), $('sheet').attrs.tabindex, $('sheet').attrs.role], [true, true, '-1', 'dialog'], close);
+      if (close === 'Escape') escape();
+      else { const x = $('sheet').children.find(withClass('x')); document.activeElement = x; x.fire('click'); }
+      assert.deepEqual([readSheet().open, document.activeElement === amount], [false, true], close);
+    }
+    // Closed by another control (the focus on it): the focus stays there.
+    document.activeElement = amount;
+    amount.fire('click'); await idle();
+    document.activeElement = $('ch-csv');
+    page.closeSheet();
+    escape();
+    assert.deepEqual([readSheet().open, document.activeElement === $('ch-csv')], [false, true]);
+    // A pop-up opened from a button inside one: Escape still gives the focus to the button outside that opened the first.
+    document.activeElement = amount;
+    amount.fire('click'); await idle();
+    const inside = $('sheet').children.find((el) => el.tag === 'button' && !withClass('x')(el)) ?? $('sheet').children.find(withClass('x'));
+    document.activeElement = inside;
+    page.openSheet({ label: 'Another', color: '#fff', value: 1, desc: 'Opened from inside the first.' });
+    assert.equal(document.activeElement, $('sheet'));
+    escape();
+    assert.deepEqual([readSheet().open, document.activeElement === amount], [false, true]);
+  } finally { page.closeSheet(); Object.assign(page.state, { s: null }); await show({ fy: defaultYear }); }
 });
 
 test('the hint over the diagram on a first visit that starts on another tab: not counted as seen until Overview is shown', async () => {
@@ -4282,4 +5180,754 @@ test('the hint over the diagram on a first visit that starts on another tab: not
     }, '#/debt');
     await inNewTab('hintagain', async () => { await idle(6); assert.equal($('hint').hidden, true, 'the hint is shown on the second visit'); });
   } finally { if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage; }
+});
+
+// ---- Over time's options: 12-month totals (S5, spec §4.2) and a log scale (S6, spec §4.3) ---------------------------------
+
+/** The words of the tags under the chart, and whether each keeps its rule with its note as the page draws it. */
+const chartTagWords = () => $('ch-tags').children.filter(withClass('tag')).map((b) => b.children.filter((c) => c instanceof Text).map(text).join(''));
+const chartTagProblems = () => $('ch-tags').children.filter(withClass('tag')).map((b) => checkTag({ rule: b.attrs['data-rule'], words: b.children.filter((c) => c instanceof Text).map(text).join(''), names: b.attrs['data-names']?.split('|') ?? [], body: [text($('ch-tags').find((n) => n.attrs.id === b.attrs['aria-controls'])[0])] })).filter(Boolean);
+
+test('the Charts tab, 12-month totals (spec §4.2): offered exactly while a chosen series has them, in Over time only; a press draws them in place of the step the address is in, sum=12 in it, the chart, tags and pinned values the model\'s at 390 and 1440 pixels, its tags keeping their rules; no words in view say a total equals a fiscal-year table, and a September total\'s pop-up lists its 12 months; Year by year keeps sum=12 in the address and does not offer it; opened again in a new tab, the same chart', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const offered = CATALOG.series.filter((d) => d.views?.sum12);
+  if (!offered.length) return t.skip('the catalog offers no 12-month totals');
+  const id = offered[0].id, other = CATALOG.series.find((d) => !d.views?.sum12 && d.frequency === 'fiscal_year' && d.kind === 'flow'), box = () => $('ch-sum-box');
+  const has = (ids) => ids.some((x) => CATALOG.series.find((d) => d.id === x)?.views?.sum12);
+  // (" = " with its spaces, as words write it: a request's address has "=" in it too.)
+  const claims = /\s=\s|\bequals?\b|same as|fiscal[- ]year('s)? (total|amount)/i;
+  try {
+    setScreen(1440);
+    // The markup: label[data-opt=sum] > input#ch-sum "12-month totals", in #ch-opts after CBO's projection, hidden until it applies.
+    assert.deepEqual([box().tag, box().attrs['data-opt'], staticParent.get('ch-sum-box'), staticParent.get('ch-sum'), $('ch-sum').attrs.type, 'hidden' in box().attrs], ['label', 'sum', 'ch-opts', 'ch-sum-box', 'checkbox', true]);
+    assert.match(markup, /<label class="ch-opt" id="ch-sum-box" data-opt="sum" hidden><input id="ch-sum" type="checkbox"><span>12-month totals<\/span><\/label>/);
+    assert.ok(markup.indexOf(' id="ch-cbo-box"') < markup.indexOf(' id="ch-sum-box"'));
+    // Offered exactly while a chosen series has them: the default chart, a fiscal-year series, and with one that has them.
+    for (const hash of ['#/charts', `#/charts?s=${other.id}`, `#/charts?s=${other.id},${id}`, `#/charts?s=${id}&sum=12`]) {
+      await openCharts(page, hash);
+      assert.equal(box().hidden, !has(page.state.s), hash);
+    }
+    await openCharts(page, `#/charts?s=${other.id},${id}`);
+    assert.deepEqual([box().hidden, $('ch-sum').checked, $('ch-toolbar').hidden, page.state.sum], [false, false, false, null]);
+    // A press: in place of the step, sum=12 in the address.
+    const steps = history.length;
+    $('ch-sum').fire('change', { target: { checked: true } });
+    await idle(8);
+    assert.deepEqual([page.state.sum, history.length, $('ch-sum').checked], ['12', steps, true]);
+    assert.match(location.hash, /[?&]sum=12(&|$)/);
+    assert.equal(location.hash, formatRoute(page.state, index));
+    for (const width of [390, 1440]) {
+      setScreen(width);
+      await page.render(); await idle(8);
+      const { m, g } = chartsNow(), where = `at ${width}`;
+      assert.deepEqual(m.panels.map((p) => p.axis), [other.axis, 'usd:flow:12m'], where);
+      assert.deepEqual($('ch-plot').find((el) => el.tag === 'text').map(text).sort(), g.texts.map((x) => x.text).sort(), where);
+      const paths = $('ch-plot').find((el) => el.tag === 'path' && withClass('line')(el));
+      assert.deepEqual(paths.map((el) => el.attrs.d), g.panels.flatMap((pn) => pn.lines.filter((l) => l.d).map((l) => l.d)), where);
+      assert.deepEqual(chartTagWords(), m.tags.map((x) => x.words), where);
+      assert.ok(['12-month totals · calculated by OpenGov', 'Not adjusted for calendar shifts'].every((w) => chartTagWords().includes(w)), where);
+      assert.deepEqual(chartTagProblems(), [], where);
+      // No words in view, nor behind the tags, say a total equals a fiscal-year table.
+      for (const run of visibleRuns($('ch-main'))) assert.doesNotMatch(run, claims, `${where}: “${run}”`);
+      for (const note of $('ch-tags').children.filter((n) => withClass('info')(n))) assert.doesNotMatch(text(note), claims, where);
+      for (const bad of slips($('ch-plot'))) assert.fail(`${where}: the chart prints “${bad}”`);
+    }
+    // A September total pinned: its row says the 12 months it adds; its pop-up lists them, each with its request, and says
+    // what September's total is, and nothing more.
+    setScreen(1440); await page.render(); await idle(8);
+    const { m, g } = chartsNow(), s = m.series.find((x) => x.id === id), sept = s.points.findLast((p) => p.value !== null && p.period.endsWith('-09'));
+    const pn = g.panels.find((p) => p.axis === 'usd:flow:12m');
+    $('ch-plot').fire('click', { clientX: g.x(sept.place.x), clientY: (pn.frame.top + pn.frame.bottom) / 2 });
+    await idle(4);
+    const row = $('ch-readout').find(withClass('rr')).find((r) => text(r.find(withClass('nm'))[0]) === s.def.short);
+    assert.equal(text(row.find(withClass('per'))[0]), `12 months to ${periodWords(sept.period)}`);
+    row.find(withClass('amt'))[0].fire('click'); await idle(6);
+    const sheet = text($('sheet'));
+    assert.match(sheet, /= the fiscal year's 12 months of Table \d+\. Calculated by OpenGov: the sum of 12 months as Table \d+ prints them\./);
+    assert.equal(sheet.match(/(GET|POST) https:\/\//g)?.length, 12, 'the pop-up does not give 12 requests');
+    assert.deepEqual([...sheet.matchAll(/\s=\s([^.]*)/g)].map((x) => x[1]), [sheet.match(/= (the fiscal year's 12 months of Table \d+)/)[1]]);
+    page.closeSheet?.();
+    // Year by year: the address keeps sum=12; the option is not offered there. Over time again: offered, and on.
+    $('ch-views').children[1].fire('click'); await idle(10);
+    assert.deepEqual([page.state.by, page.state.sum, box().hidden], ['year', '12', true]);
+    assert.match(location.hash, /[?&]by=year&sum=12(&|$)/);
+    $('ch-views').children[0].fire('click'); await idle(10);
+    assert.deepEqual([page.state.by, page.state.sum, box().hidden, $('ch-sum').checked], ['time', '12', false, true]);
+    // Opened again in a new tab: the same chart.
+    const hash = location.hash, charts = () => snapshot().filter((line) => line.startsWith('#ch-') && !/^#ch-list /.test(line)).map((line) => line.replace(/ aria-value(now|text)="[^"]*"/g, ''));
+    $('ch-readout').find((el) => el.tag === 'button' && withClass('x')(el))[0]?.fire('click');
+    await idle(4);
+    const here = charts();
+    let again;
+    await inNewTab('sumagain', async (tab) => { await openCharts(tab, hash); again = { hash: location.hash, page: charts(), sum: tab.state.sum }; });
+    assert.deepEqual([again.hash, again.sum], [hash, '12']);
+    assert.equal(firstDifference(again.page, here), null, `${hash} opened again does not draw the same chart`);
+    // Pressed again: off, and gone from the address.
+    $('ch-sum').fire('change', { target: { checked: false } }); await idle(8);
+    assert.deepEqual([page.state.sum, history.length], [null, steps]);
+    assert.doesNotMatch(location.hash, /[?&]sum=/);
+    assert.ok(!chartTagWords().includes('12-month totals · calculated by OpenGov'));
+  } finally {
+    setScreen(1440);
+    Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars', by: 'time', sum: null, log: null }); await show({ fy: defaultYear });
+  }
+});
+
+test('the Charts tab on a made-up catalog, 12-month totals of a series in two parts zoomed to the start of its second: the page loads the part before too, so every total in view is drawn', async () => {
+  const base = 'made-up/charts-sum12', files = index.files;
+  const months = (y) => Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`);
+  const part = (y) => ({ id: 'p', schema: 1, period_format: 'month', periods: months(y), values: months(y).map((x, i) => 1e9 + i * 1e7 + (y - 2019) * 1e8), texts: months(y).map((x, i) => String(1e9 + i * 1e7 + (y - 2019) * 1e8)), refs: months(y).map(() => 0), marks: {}, restated: {}, inputs: {}, sources: [{ source: 'made', publisher: 'Made-up Publisher', title: 'Made-up Statement, Table 1', table: '1', line: '2', row: null, column: null, code: null, date: `${y}-09-30`, request: { method: 'GET', url: `https://example.invalid/mts?y=${y}`, body: null }, page: 'https://example.invalid/x', raw_path: `data/raw/made/${y}.json`, figure: null, cell: null, published_as: 'dollars', scale: 1 }], seams: [] });
+  const def = { id: 'p', title: 'Made-up money in', short: 'Made in', category: 'budget', group: null, origin: 'publisher', publisher: 'Made-up Publisher', publisher_short: 'Treasury', program: 'x', compilers: [{ name: 'x', publisher_short: 'Treasury', from: null, to: null }], code: null, fred_id: null, measure: 'Made up.', frequency: 'month', kind: 'flow', unit: { key: 'usd', label: 'Dollars of each year', published_as: 'dollars', scale: 1, base: null, adjustment: null, decimals: 2 }, axis: 'usd:flow:month', zero: true, crosses_zero: false, sign: 1, transforms: ['published'], converts: [], projection: null, calc: null, revision: { rule: 'as_of_year_end_statement', words: 'Each month as its September statement prints it.' }, first: '2019-01', last: '2020-12', count: 24, latest: null, in_progress: null, updated: '2026-01-01', parts: [2019, 2020].map((y) => ({ from: `${y}-01`, to: `${y}-12`, file: `${base}/p/${y}.json` })), info: { what: 'Made up.', why: 'x', facts: [], not_the_same_as: [] }, views: { years: { axis: 'fiscal', measure: 'running_total' }, president: null, sum12: true, log: true, why: {} } };
+  fakes.set(`${base}/catalog.json`, { schema: 2, data_changed_at: '2026-01-01T00:00:00Z', categories: [{ key: 'budget', label: 'x', info: 'x', groups: [] }], series: [def], default: { series: ['p'], cbo: false } });
+  for (const y of [2019, 2020]) fakes.set(`${base}/p/${y}.json`, part(y));
+  try {
+    index.files = { ...files, charts: `${base}/catalog.json` };
+    await inNewTab('chartssum12parts', async (tab) => {
+      await tab.render();
+      history.go('#/charts?s=p&sum=12&from=2020-01&to=2020-12');
+      await idle(12);
+      const m = tab.chartsState.model, inView = m.series[0].points.filter((p) => p.inRange);
+      assert.deepEqual([inView.length, inView.every((p) => p.calc?.kind === 'sum12' && p.value !== null)], [12, true], 'a total in view is not drawn: the part before it was not loaded');
+      const all = [...part(2019).values, ...part(2020).values];
+      assert.deepEqual(inView.map((p) => p.value), inView.map((p, j) => all.slice(j + 1, j + 13).reduce((t, v) => t + Math.round(v * 100), 0) / 100));
+      assert.equal($('ch-sum-box').hidden, false);
+    }, '#/overview');
+  } finally { index.files = files; fakes.delete(`${base}/catalog.json`); for (const y of [2019, 2020]) fakes.delete(`${base}/p/${y}.json`); }
+});
+
+test('the Charts tab, a log scale (spec §4.3, W9): offered exactly while a panel could be drawn on one, in Over time only ("Log" on a phone); a press draws it in place of the step the address is in, log=1 in it; the panels, amounts up the side, unit and tags the model\'s at 390 and 1440 pixels: 1, 2 and 5 times a power of ten, no zero line in a log panel, " · log scale" on its unit only, and the tag naming a panel that stays linear; a zoom works the amounts out afresh; Year by year keeps log=1 and does not offer it; opened again in a new tab, the same chart', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const first = defaultChart(CATALOG), box = () => $('ch-log-box');
+  const rate = CATALOG.series.find((d) => d.unit?.key === 'percent' && !d.views?.log), jobs = CATALOG.series.find((d) => d.views?.log && !d.converts?.length && d.unit?.key === 'persons');
+  if (!first || !rate || !CATALOG.series.some((d) => d.views?.log)) return t.skip('the catalog offers no log scale');
+  const is125 = (v) => { const k = Math.floor(Math.log10(v) + 1e-9), m = v / 10 ** k; return [1, 2, 5].some((x) => Math.abs(m - x) < 1e-9); };
+  try {
+    setScreen(1440);
+    // The markup: label[data-opt=log] > input#ch-log, "Log scale", after 12-month totals, hidden until it applies.
+    assert.deepEqual([box().tag, box().attrs['data-opt'], staticParent.get('ch-log-box'), staticParent.get('ch-log'), $('ch-log').attrs.type, 'hidden' in box().attrs], ['label', 'log', 'ch-opts', 'ch-log-box', 'checkbox', true]);
+    assert.match(markup, /<label class="ch-opt" id="ch-log-box" data-opt="log" hidden><input id="ch-log" type="checkbox"><span id="ch-log-words">Log scale<\/span><\/label><label class="ch-opt" id="ch-gov-box"/);
+    // Offered exactly while a panel could be drawn on one: the model's `log.offered`, and never in Year by year.
+    for (const hash of ['#/charts', `#/charts?s=${rate.id}`, `#/charts?s=${first.s.join(',')}&show=share`, ...(jobs ? [`#/charts?s=${first.s.join(',')},${jobs.id}&show=share`] : []), '#/charts?s=mts.balance', '#/charts?s=mts.balance&sum=12', '#/charts?s=mts.receipts&by=year']) {
+      await openCharts(page, hash);
+      const { m } = chartsNow();
+      assert.equal(box().hidden, page.state.by === 'year' || !m.log.offered, hash);
+      if (page.state.by !== 'year') assert.equal(m.log.offered, m.panels.some((p) => p.logOK), hash);
+    }
+    assert.equal(box().hidden, true, 'offered in Year by year');
+    // The default chart beside a rate: offered; a press draws the log scale, in place of the step.
+    await openCharts(page, `#/charts?s=${first.s.join(',')},${rate.id}`);
+    assert.deepEqual([box().hidden, $('ch-log').checked, page.state.log], [false, false, null]);
+    const steps = history.length;
+    $('ch-log').fire('change', { target: { checked: true } });
+    await idle(8);
+    assert.deepEqual([page.state.log, history.length, $('ch-log').checked], ['1', steps, true]);
+    assert.match(location.hash, /[?&]log=1(&|$)/);
+    assert.equal(location.hash, formatRoute(page.state, index));
+    for (const width of [390, 1440]) {
+      setScreen(width);
+      await page.render(); await idle(8);
+      const { m, g } = chartsNow(), where = `at ${width}`;
+      assert.equal(text($('ch-log-words')), width < 760 ? 'Log' : 'Log scale', where);
+      assert.deepEqual(m.panels.map((p) => p.log), [...first.s.map(() => true), false], where);
+      assert.deepEqual($('ch-plot').find((el) => el.tag === 'text').map(text).sort(), g.texts.map((x) => x.text).sort(), where);
+      assert.deepEqual($('ch-plot').find((el) => el.tag === 'text' && withClass('tick')(el)).map(text), g.panels.flatMap((pn) => pn.ticks.map((x) => x.text)), where);
+      for (const pn of g.panels.filter((p) => p.log)) {
+        assert.ok(pn.ticks.length >= 2 && pn.ticks.every((x) => is125(x.value)), `${where}: ${pn.ticks.map((x) => x.value)}`);
+        const f = pn.frame, inside = (el) => Number(el.attrs.y1) >= f.top - 0.5 && Number(el.attrs.y1) <= f.bottom + 0.5;
+        assert.deepEqual($('ch-plot').find((el) => el.tag === 'line' && withClass('zero')(el) && inside(el)), [], `${where}: a zero line in a log panel`);
+        assert.ok(pn.label.lines.map((l) => l.text).join(' · ').includes('log scale'), where);
+      }
+      for (const pn of g.panels.filter((p) => !p.log)) assert.ok(!pn.label.lines.some((l) => l.text.includes('log scale')), where);
+      assert.deepEqual(chartTagWords(), m.tags.map((x) => x.words), where);
+      assert.ok(chartTagWords().includes('Log scale: equal steps are equal % changes'), where);
+      const note = text($('ch-tags').find((n) => n.attrs.id === $('ch-tags').children.find((b) => withClass('tag')(b) && b.attrs['data-rule'] === 'scale').attrs['aria-controls'])[0]);
+      assert.ok(note.includes(`${m.panels.at(-1).label} stays linear: a rate.`), `${where}: ${note}`);
+      assert.deepEqual(chartTagProblems(), [], where);
+      for (const bad of slips($('ch-plot'))) assert.fail(`${where}: the chart prints “${bad}”`);
+    }
+    // A zoom by the address: the amounts up the side worked out afresh, for the values in range.
+    setScreen(1440);
+    const before = chartsNow().g.panels[0].ticks.map((x) => x.value);
+    await page.go({ from: '2015', to: '2020' }); await idle(10);
+    const { g: zg } = chartsNow(), after = zg.panels[0].ticks.map((x) => x.value);
+    assert.notDeepEqual(after, before, 'the amounts up the side were not worked out again for the zoom');
+    assert.deepEqual($('ch-plot').find((el) => el.tag === 'text' && withClass('tick')(el)).map(text), zg.panels.flatMap((pn) => pn.ticks.map((x) => x.text)));
+    await page.go({ from: null, to: null }); await idle(10);
+    // Year by year: the address keeps log=1; the option is not offered there. Over time again: offered, and on.
+    $('ch-views').children[1].fire('click'); await idle(10);
+    assert.deepEqual([page.state.by, page.state.log, box().hidden], ['year', '1', true]);
+    assert.match(location.hash, /[?&]log=1(&|$)/);
+    $('ch-views').children[0].fire('click'); await idle(10);
+    assert.deepEqual([page.state.by, page.state.log, box().hidden, $('ch-log').checked], ['time', '1', false, true]);
+    // Opened again in a new tab: the same chart.
+    const hash = location.hash, charts = () => snapshot().filter((line) => line.startsWith('#ch-') && !/^#ch-list /.test(line)).map((line) => line.replace(/ aria-value(now|text)="[^"]*"/g, ''));
+    const here = charts();
+    let again;
+    await inNewTab('logagain', async (tab) => { await openCharts(tab, hash); again = { hash: location.hash, page: charts(), log: tab.state.log }; });
+    assert.deepEqual([again.hash, again.log], [hash, '1']);
+    assert.equal(firstDifference(again.page, here), null, `${hash} opened again does not draw the same chart`);
+    // Pressed again: linear, and gone from the address.
+    $('ch-log').fire('change', { target: { checked: false } }); await idle(8);
+    assert.deepEqual([page.state.log, history.length, chartsNow().m.panels.some((p) => p.log)], [null, steps, false]);
+    assert.doesNotMatch(location.hash, /[?&]log=/);
+    assert.ok(!chartTagWords().includes('Log scale: equal steps are equal % changes'));
+  } finally {
+    setScreen(1440);
+    Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars', by: 'time', sum: null, log: null }); await show({ fy: defaultYear });
+  }
+});
+
+// ---- Over time's option: who held office (S7, spec §4.4, W9) -----------------------------------------------------------
+
+test('the Charts tab, who held office (spec §4.4, W9): offered exactly while index.json names its file, in Over time only; a press draws the ribbons in place of the step the address is in, gov=1 in it, the file asked for only then; the rows, segments, fills and words the model\'s at 390 and 1440 pixels, every segment of 10 pixels or more lettered, D solid, R hatched, no colour and no line through the panels; its tags keep their rules; a pointer over a ribbon names who held each office, and a click opens its pop-up and pins nothing; the values pinned add the three rows, each a button to the same pop-up, and the slider says them; Year by year keeps gov=1 and does not offer it; opened again in a new tab, the same chart', async (t) => {
+  const termsPath = fileOf(index, 'terms');
+  if (!CATALOG || !termsPath) return t.skip('there is no charts or terms export');
+  const box = () => $('ch-gov-box'), first = defaultChart(CATALOG), T = file(termsPath);
+  const FILLS = { D: 'var(--line)', R: 'url(#ch-hatch)' };
+  const sheetHas = (sh) => { const words = text($('sheet')); return [sh.label, sh.amountText, ...sh.src.map((x) => x.textContent)].every((w) => words.includes(w)); };
+  try {
+    setScreen(1440);
+    // The markup: label[data-opt=gov] > input#ch-gov "Who held office", last in #ch-opts, hidden until it applies; and the
+    // hatch of a Republican segment, a pattern in the page's own colours.
+    assert.deepEqual([box().tag, box().attrs['data-opt'], staticParent.get('ch-gov-box'), staticParent.get('ch-gov'), $('ch-gov').attrs.type, 'hidden' in box().attrs], ['label', 'gov', 'ch-opts', 'ch-gov-box', 'checkbox', true]);
+    assert.match(markup, /<label class="ch-opt" id="ch-gov-box" data-opt="gov" hidden><input id="ch-gov" type="checkbox"><span>Who held office<\/span><\/label><\/div>/);
+    assert.match(markup, /<svg class="ch-defs"[^>]*aria-hidden="true"[^>]*><defs><pattern id="ch-hatch" [^>]*><rect [^>]*fill="var\(--faint\)"\/><\/pattern><\/defs><\/svg>/);
+    // Offered while the file is named, in Over time; in a new tab (the same file under a path not yet asked for), nothing of
+    // it asked for until it is pressed, then once.
+    const files = index.files, fresh = 'made-up/terms-s7.json', freshAsked = () => requested.filter((u) => u.endsWith(fresh)).length;
+    try {
+      fakes.set(fresh, T); index.files = { ...files, terms: fresh };
+      await inNewTab('govasked', async (tab) => {
+        await openCharts(tab, '#/charts'); await idle(8);
+        assert.deepEqual([box().hidden, $('ch-gov').checked, tab.state.gov, freshAsked(), tab.chartsState.terms], [false, false, null, 0, null]);
+        $('ch-gov').fire('change', { target: { checked: true } }); await idle(10);
+        assert.deepEqual([tab.state.gov, freshAsked(), Boolean(tab.chartsState.terms?.data)], ['1', 1, true]);
+        await tab.go({ gov: null }); await idle(4); await tab.go({ gov: '1' }); await idle(8);
+        assert.equal(freshAsked(), 1, 'the file was asked for again');
+      }, '#/overview');
+    } finally { index.files = files; fakes.delete(fresh); }
+    await openCharts(page, '#/charts');
+    assert.deepEqual([box().hidden, $('ch-gov').checked, page.state.gov], [false, false, null]);
+    const steps = history.length;
+    $('ch-gov').fire('change', { target: { checked: true } });
+    await idle(10);
+    assert.deepEqual([page.state.gov, history.length, $('ch-gov').checked], ['1', steps, true]);
+    assert.match(location.hash, /[?&]gov=1(&|$)/);
+    assert.equal(location.hash, formatRoute(page.state, index));
+    for (const width of [390, 1440]) {
+      setScreen(width);
+      await page.render(); await idle(8);
+      const { m, g } = chartsNow(), where = `at ${width}`;
+      assert.ok(m.gov?.drawn && g.gov, `${where}: no ribbons`);
+      // Each segment drawn where the geometry puts it, filled by its party, never a colour; its words where they fit.
+      const rects = $('ch-plot').find((el) => el.tag === 'rect' && withClass('rib')(el));
+      assert.deepEqual(rects.map((r) => [r.attrs['data-row'], r.attrs['data-key'], r.attrs.x, r.attrs.width, r.attrs.fill, r.attrs.stroke ?? null]), g.gov.rows.flatMap((row) => row.segs.map((sg) => [row.key, sg.key, String(sg.x), String(sg.width), FILLS[sg.party] ?? 'none', FILLS[sg.party] ? null : 'var(--faint)'])), where);
+      assert.deepEqual([...new Set(rects.map((r) => r.attrs.fill))].filter((f) => !Object.values(FILLS).includes(f) && f !== 'none'), [], `${where}: a ribbon filled with a colour`);
+      for (const row of g.gov.rows) for (const sg of row.segs) if (sg.width >= 10) assert.ok(sg.words === sg.letter || sg.words.endsWith(` · ${sg.letter}`), `${where}: ${sg.key} says “${sg.words}”`);
+      const ribTexts = $('ch-plot').find((el) => el.tag === 'text' && withClass('rib')(el)).map(text);
+      assert.deepEqual(ribTexts, g.gov.rows.flatMap((row) => row.segs.filter((sg) => sg.words).map((sg) => sg.words)), where);
+      assert.deepEqual($('ch-plot').find((el) => el.tag === 'text' && withClass('rib-name')(el)).map(text), width < 760 ? ['Pres.', 'Sen.', 'House'] : ['President', 'Senate', 'House'], where);
+      assert.deepEqual($('ch-plot').find((el) => el.tag === 'text').map(text).sort(), g.texts.map((x) => x.text).sort(), where);
+      // No line through the panels: the lines drawn are those of the chart without the ribbons.
+      const lines = () => $('ch-plot').find((el) => el.tag === 'line').map((el) => el.attrs.class).sort();
+      const on = lines();
+      await page.go({ gov: null }); await idle(8);
+      assert.deepEqual(on, lines(), `${where}: the ribbons drew a line`);
+      assert.equal($('ch-plot').find((el) => withClass('rib')(el)).length, 0);
+      await page.go({ gov: '1' }); await idle(8);
+      // The tags: the model's, who held office first; each keeping its rule; none of their sentences past 25 words.
+      assert.deepEqual(chartTagWords(), m.tags.map((x) => x.words), where);
+      assert.ok(chartTagWords().includes('Who held office, not who caused the change'), where);
+      assert.equal(chartTagWords().includes('First fiscal year of each term began under the predecessor'), m.series.some((s) => s.def.frequency === 'fiscal_year'), where);
+      assert.deepEqual(chartTagProblems(), [], where);
+      for (const b of $('ch-tags').children.filter((x) => withClass('tag')(x) && ['office', 'timing'].includes(x.attrs['data-rule']))) assert.deepEqual(overlong(text($('ch-tags').find((n) => n.attrs.id === b.attrs['aria-controls'])[0])), [], where);
+      for (const bad of slips($('ch-plot'))) assert.fail(`${where}: the chart prints “${bad}”`);
+    }
+    // A pointer over a ribbon: who held each office then, the row under it marked, and no hairline; a click opens the
+    // segment's pop-up (its rows as printed, with their requests) and pins nothing.
+    setScreen(1440); await page.render(); await idle(8);
+    const { m, g } = chartsNow();
+    for (const row of g.gov.rows) {
+      const sg = row.segs.filter((x) => x.width >= 10).at(-2), at = (sg.x0 + sg.x1) / 2;
+      $('ch-plot').fire('pointermove', { clientX: g.x(at), clientY: row.y + row.height / 2, pointerId: 1 });
+      const lines = officeTip(m.gov, g.at(g.x(at)), row.key);
+      assert.deepEqual(readTip()?.slice(1), lines.map((l) => l.text), row.key);
+      assert.ok(lines.find((l) => l.row === row.key).near);
+      assert.ok(page.chartsState.cross.every((c) => c.attrs.visibility === 'hidden'), `${row.key}: a hairline over the ribbons`);
+      page.closeSheet();
+      $('ch-plot').fire('click', { clientX: g.x(at), clientY: row.y + row.height / 2 });
+      await idle(4);
+      assert.ok($('sheet').classes.has('open'), `${row.key}: no pop-up`);
+      assert.ok(sheetHas(officeSheet(m.gov, m.gov.rows.find((r) => r.key === row.key).segs.find((x) => x.key === sg.key))), `${row.key}: the pop-up is not the segment's`);
+      const sheet = text($('sheet'));
+      const entry = sg.item, urls = row.key === 'president' ? [T.presidents.find((p) => p.id === entry.president).dates.url, entry.party_from.url] : [entry.url];
+      for (const u of urls) assert.ok(sheet.includes(`GET ${u}`), `${row.key}: no request for ${u}`);
+      assert.equal(page.chartsState.pinned, null, `${row.key}: a click on a ribbon pinned the values`);
+      page.closeSheet();
+    }
+    // A click in the panel pins: the values pinned add a row each for the President, the Senate and the House, each a button that opens the same pop-up; the slider says them.
+    const pn = g.panels[0], at = m.gov.rows[0].segs.at(-2).x0 + 200;
+    $('ch-plot').fire('click', { clientX: g.x(at), clientY: (pn.frame.top + pn.frame.bottom) / 2 });
+    await idle(4);
+    // (Read over the days of the values pinned, as their title names them: a balance's day, a fiscal year's twelve months.)
+    const pinned = page.chartsState.pinned, office = $('ch-readout').find(withClass('office')), want = officeRows(m.gov, momentOf(m, pinned));
+    assert.deepEqual(office.map((r) => [r.attrs['data-row'], text(r.find(withClass('nm'))[0]), r.find(withClass('amt')).map(text), r.find(withClass('per')).map(text)]), want.map((r) => [r.row, r.name, r.parts.map((x) => x.text), r.parts.map((x) => x.period)]));
+    assert.equal(office.length, 3);
+    for (const [i, r] of want.entries()) for (const [j, x] of r.parts.entries()) { page.closeSheet(); office[i].find(withClass('amt'))[j].fire('click'); await idle(4); assert.ok(sheetHas(officeSheet(m.gov, x.seg)), `${r.row}: the button does not open its pop-up`); }
+    page.closeSheet();
+    const slider = page.chartsState.at ?? page.chartsState.lead.at(-1);
+    assert.ok($('ch-plot').attrs['aria-valuetext'].endsWith(officeWords(m.gov, momentOf(m, slider))), $('ch-plot').attrs['aria-valuetext']);
+    // A fiscal year that ran under two Congresses: both, each its own button.
+    const fiscal = CATALOG.series.find((d) => d.frequency === 'fiscal_year' && d.kind === 'flow');
+    if (fiscal) {
+      await page.go({ s: [fiscal.id], cbo: null }); await idle(10);
+      const { m: fm, g: fg } = chartsNow(), odd = fm.series[0].points.findLast((x) => x.value !== null && x.inRange && Number(x.period.slice(2)) % 2 === 1 && officeRows(fm.gov, momentOf(fm, x.place.x)).length);
+      $('ch-plot').fire('click', { clientX: fg.x(odd.place.x), clientY: (fg.panels[0].frame.top + fg.panels[0].frame.bottom) / 2 }); await idle(4);
+      const rows = $('ch-readout').find(withClass('office')), fw = officeRows(fm.gov, momentOf(fm, odd.place.x));
+      assert.deepEqual(rows.map((r) => r.find(withClass('amt')).map(text)), fw.map((r) => r.parts.map((x) => x.text)), odd.period);
+      assert.ok(fw.find((r) => r.row === 'house').parts.length === 2, `${odd.period}: the House of both Congresses of the fiscal year`);
+      // The slider says the same of the fiscal year where the pointer (or the keyboard) is on it.
+      $('ch-plot').fire('pointermove', { clientX: fg.x(odd.place.x), clientY: (fg.panels[0].frame.top + fg.panels[0].frame.bottom) / 2, pointerId: 1 });
+      const said = officeWords(fm.gov, momentOf(fm, odd.place.x));
+      assert.ok(said.includes(' then ') && $('ch-plot').attrs['aria-valuetext'].endsWith(said), $('ch-plot').attrs['aria-valuetext']);
+      await page.go({ s: first.s, cbo: first.cbo }); await idle(10);
+    }
+    // The sources line names whose rows the ribbons are.
+    const pills = (await sourcesOn('charts')).map(([k]) => k);
+    assert.ok(['House Historian', 'Senate'].every((k) => pills.includes(k)), pills.join(', '));
+    await choose('charts');
+    // Year by year: the address keeps gov=1; the option is not offered there, and nothing is drawn of it. Over time again: on.
+    $('ch-views').children[1].fire('click'); await idle(10);
+    assert.deepEqual([page.state.by, page.state.gov, box().hidden, $('ch-plot').find((el) => withClass('rib')(el)).length], ['year', '1', true, 0]);
+    assert.match(location.hash, /[?&]by=year&gov=1(&|$)/);
+    $('ch-views').children[0].fire('click'); await idle(10);
+    assert.deepEqual([page.state.by, page.state.gov, box().hidden, $('ch-gov').checked], ['time', '1', false, true]);
+    // Opened again in a new tab: the same chart.
+    const hash = location.hash, charts = () => snapshot().filter((line) => line.startsWith('#ch-') && !/^#ch-list /.test(line)).map((line) => line.replace(/ aria-value(now|text)="[^"]*"/g, ''));
+    $('ch-readout').find((el) => el.tag === 'button' && withClass('x')(el))[0]?.fire('click');
+    await idle(4);
+    const here = charts();
+    let again;
+    await inNewTab('govagain', async (tab) => { await openCharts(tab, hash); await idle(8); again = { hash: location.hash, page: charts(), gov: tab.state.gov }; });
+    assert.deepEqual([again.hash, again.gov], [hash, '1']);
+    assert.equal(firstDifference(again.page, here), null, `${hash} opened again does not draw the same chart`);
+    // Pressed again: gone, from the chart, its tags and the address.
+    $('ch-gov').fire('change', { target: { checked: false } }); await idle(8);
+    assert.deepEqual([page.state.gov, history.length], [null, steps]);
+    assert.doesNotMatch(location.hash, /[?&]gov=/);
+    assert.ok(!chartTagWords().includes('Who held office, not who caused the change'));
+    assert.equal($('ch-plot').find((el) => withClass('rib')(el)).length, 0);
+    assert.ok(first);
+  } finally {
+    setScreen(1440);
+    Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars', by: 'time', sum: null, log: null, gov: null }); await show({ fy: defaultYear });
+  }
+});
+
+test('the Charts tab without files.terms: no "Who held office" and no By president, and an address that asks for either opens the chart without it and says it is not in the data; nothing breaks', async (t) => {
+  if (!CATALOG) return t.skip('there is no charts export');
+  const files = index.files;
+  try {
+    index.files = { ...files, terms: null };
+    await inNewTab('noterms', async (tab) => {
+      await tab.render();
+      history.go('#/charts?by=president&s=payrolls'); await idle(12);
+      assert.deepEqual([tab.state.tab, tab.state.by, $('ch-views').children.map((b) => b.attrs['data-by']).includes('president'), $('ch-lines').hidden], ['charts', 'time', false, true]);
+      assert.match(text($('toast')), /by=president/);
+      assert.doesNotMatch(location.hash, /by=/);
+      assert.ok($('ch-plot').find((el) => el.tag === 'path' && withClass('line')(el)).length > 0, 'the chart is not drawn');
+      history.go('#/charts?gov=1'); await idle(12);
+      assert.deepEqual([tab.state.tab, tab.state.gov, $('ch-gov-box').hidden], ['charts', null, true]);
+      assert.match(text($('toast')), /gov=1/);
+      assert.doesNotMatch(location.hash, /gov=/);
+      assert.ok($('ch-plot').find((el) => el.tag === 'path' && withClass('line')(el)).length > 0, 'the chart is not drawn');
+      assert.equal($('ch-plot').find((el) => withClass('rib')(el)).length, 0);
+      assert.ok(!chartTagWords().some((w) => /held office/.test(w)));
+    }, '#/overview');
+  } finally { index.files = files; }
+});
+
+test('the Charts tab, By president (spec §4.0, §4.5, W10, W12): offered exactly while index.json names terms.json, the file asked for only once it is pressed; a press in place of the step the address is in, by=president in it, the zoom let go; the default chart says what the view needs and offers series to add; a line a term, the newest and the one before pressed; the lines, words, chips and tags the model\'s at 390 and 1440 pixels, the terms in "Terms ({n})" on a phone with the party buttons outside; "Democratic terms" marks exactly the D terms and a single press clears it; no average, rank or party total in view; the table, the CSV and the values pinned follow the view, each opening its pop-up; a drag zooms in the tab; Over time again', async (t) => {
+  const termsPath = fileOf(index, 'terms');
+  if (!CATALOG || !termsPath) return t.skip('there is no charts or terms export');
+  const offered = (id) => CATALOG.series.some((d) => d.id === id && d.views?.president);
+  if (!offered('payrolls')) return t.skip('the catalog offers no jobs series by president');
+  const made = [], blob = globalThis.Blob, url = URL.createObjectURL, T = file(termsPath), first = defaultChart(CATALOG);
+  const views = () => $('ch-views').children, button = (by) => views().find((b) => b.attrs['data-by'] === by);
+  const chips = () => $('ch-lines').find((el) => withClass('ch-line')(el) && !withClass('party')(el)), parties = () => $('ch-lines').children.filter(withClass('party'));
+  const pressed = () => chips().filter((b) => b.attrs['aria-pressed'] === 'true').map((b) => b.attrs['data-line']);
+  const short = (id) => CATALOG.series.find((d) => d.id === id).short;
+  const svg = $('ch-plot');
+  try {
+    globalThis.Blob = class { constructor(parts, opts) { this.parts = parts; this.type = opts?.type; } };
+    URL.createObjectURL = (b) => { made.push(b); return `blob:made-${made.length}`; };
+    setScreen(1440);
+    // In a new tab, the same file under a path not yet asked for: nothing of it asked for until By president is pressed, then once.
+    const files = index.files, fresh = 'made-up/terms-s8.json', freshAsked = () => requested.filter((u) => u.endsWith(fresh)).length;
+    try {
+      fakes.set(fresh, T); index.files = { ...files, terms: fresh };
+      await inNewTab('presasked', async (tab) => {
+        await openCharts(tab, '#/charts?s=payrolls'); await idle(8);
+        assert.equal(freshAsked(), 0);
+        button('president').fire('click'); await idle(12);
+        assert.deepEqual([tab.state.by, freshAsked(), Boolean(tab.chartsState.terms?.data), chips().length > 0], ['president', 1, true, true]);
+      }, '#/overview');
+    } finally { index.files = files; fakes.delete(fresh); }
+    // The default chart, zoomed by an address: the view, a step it does not take; the zoom let go.
+    await openCharts(page, '#/charts?from=2010');
+    const steps = history.length;
+    assert.deepEqual([text(button('president')), button('president').attrs['aria-pressed'], button('president').attrs['aria-label']], ['By president', 'false', 'By president']);
+    button('president').fire('click');
+    await idle(12);
+    assert.deepEqual([page.state.by, page.state.from, page.state.to, history.length], ['president', null, null, steps]);
+    assert.equal(location.hash, formatRoute(page.state, index));
+    assert.match(location.hash, /[?&]by=president(&|$)/);
+    assert.deepEqual(views().map((b) => b.attrs['aria-pressed']), ['false', 'false', 'true']);
+    // None of the default chart's series suits the view: what it needs, the series to add, and why each is not drawn.
+    assert.deepEqual([$('ch-empty').hidden, 'hidden' in $('ch-plot').attrs, $('ch-lines').hidden, $('ch-csv').disabled], [false, true, true, true]);
+    assert.equal(text($('ch-empty').children[0]), PRESIDENT_NEED);
+    const adds = $('ch-empty').find((el) => 'data-suggest' in el.attrs);
+    assert.deepEqual(adds.map((b) => [b.attrs['data-suggest'], text(b), 'disabled' in b.attrs]), PRESIDENT_SUGGEST.filter(offered).map((id) => [id, `Add ${short(id)}`, false]));
+    assert.deepEqual(chartTagWords(), first.s.map((id) => `${short(id)}: not drawn by president`));
+    adds[0].fire('click');
+    await idle(12);
+    assert.deepEqual([page.state.s, page.state.by, history.length], [[...first.s, 'payrolls'], 'president', steps]);
+    await page.go({ s: ['payrolls'] }); await idle(10);
+    for (const width of [390, 1440]) {
+      setScreen(width);
+      await page.render(); await idle(8);
+      const { m, g } = chartsNow(), where = `at ${width}`;
+      assert.deepEqual([$('ch-empty').hidden, 'hidden' in $('ch-plot').attrs, $('ch-lines').hidden, $('ch-lines').attrs['aria-label']], [true, false, false, 'Terms'], where);
+      assert.deepEqual(views().map(text), width < 760 ? ['Time', 'Years', 'Presidents'] : ['Over time', 'Year by year', 'By president'], where);
+      const paths = $('ch-plot').find((el) => el.tag === 'path' && withClass('line')(el));
+      assert.deepEqual(paths.map((el) => [el.attrs.d, el.attrs['data-line'], el.attrs.stroke, Number(el.attrs['stroke-width'])]), g.panels.flatMap((pn) => pn.lines.filter((l) => l.d).map((l) => [l.d, l.line, l.color, l.width])), where);
+      for (const el of paths) for (const [, x, y] of pathNumbers(el.attrs.d)) if (!(x >= g.left - 0.5 && x <= g.right + 0.5) || (y !== null && !(y >= g.top - 0.5 && y <= g.bottom + 0.5))) assert.fail(`${where}: a line runs outside the plot at ${x},${y}`);
+      assert.deepEqual($('ch-plot').find((el) => el.tag === 'text').map(text).sort(), g.texts.map((x) => x.text).sort(), where);
+      assert.deepEqual(g.xticks.map((x) => x.text), ['0', '1 yr', '2 yrs', '3 yrs', '4 yrs'], where);
+      assert.ok($('ch-plot').find((el) => el.tag === 'text').some((el) => text(el) === 'months since taking office'), where);
+      // The party buttons first; then a chip a term, newest first, the newest two pressed; on a phone inside "Terms ({n})".
+      assert.deepEqual(parties().map((b) => [b.attrs['data-line'], text(b), b.attrs['aria-pressed']]), m.parties.map((p) => [p.key, p.label, 'false']), where);
+      assert.deepEqual(m.parties.map((p) => p.label), ['Democratic terms', 'Republican terms'], where);
+      assert.deepEqual(chips().map((b) => [b.attrs['data-line'], text(b), b.attrs['aria-pressed']]), m.lines.map((l) => [l.key, l.label, String(l.pressed)]), where);
+      assert.deepEqual(pressed(), m.lines.slice(0, 2).map((l) => l.key), where);
+      assert.match(m.lines[0].label, /^\S+ \d{4} · [DR]$/, where);
+      const details = $('ch-lines').children.filter((el) => el.tag === 'details');
+      if (width < 760) {
+        assert.equal(details.length, 1, where);
+        assert.equal(text(details[0].children[0]), `Terms (${m.lines.length})`, where);
+        assert.ok(chips().every((b) => b.parent.parent === details[0]) && parties().every((b) => b.parent === $('ch-lines')), `${where}: the party buttons are not outside the list of terms`);
+      } else assert.deepEqual([details.length, chips().every((b) => b.parent === $('ch-lines'))], [0, true], where);
+      // The tags: the model's, the change calculated by OpenGov and a term, not a president's doing, each keeping its rule.
+      assert.deepEqual(chartTagWords(), m.tags.map((x) => x.words), where);
+      assert.deepEqual(chartTagWords().slice(0, 2), ['Change since the month before each term · calculated by OpenGov', "A term, not a president's doing"], where);
+      assert.deepEqual(chartTagProblems(), [], where);
+      // No average, rank or party total anywhere in view: the chart, the chips, the tags and their notes.
+      const said = [...$('ch-plot').find((el) => el.tag === 'text').map(text), text($('ch-lines')), text($('ch-tags'))].join(' · ');
+      assert.doesNotMatch(said, /average|median|\bmean\b|\brank|party total|\btotal\b/i, where);
+      for (const bad of slips($('ch-main'))) assert.fail(`${where}: the chart prints “${bad}”`);
+      // Over time's options are not offered here.
+      assert.deepEqual(['ch-show', 'ch-cbo-box', 'ch-sum-box', 'ch-log-box', 'ch-gov-box'].map((id) => $(id).hidden), [true, true, true, true, true], where);
+    }
+    // "Democratic terms": exactly the Democratic terms pressed and drawn in a style of their own; a single press clears it.
+    setScreen(1440); await page.render(); await idle(8);
+    const lines = chartsNow().m.lines, D = lines.filter((l) => l.party === 'D').map((l) => l.key), R = lines.filter((l) => l.party === 'R').map((l) => l.key);
+    const styled = () => [...new Set($('ch-plot').find((el) => el.tag === 'path' && withClass('line')(el) && el.attrs.stroke !== 'var(--faint)').map((el) => el.attrs['data-line']))].sort();
+    parties()[0].fire('click'); await idle(4);
+    assert.deepEqual([pressed(), parties().map((b) => b.attrs['aria-pressed']), page.chartsState.marks], [D, ['true', 'false'], 'party:D']);
+    assert.deepEqual(styled(), [...D].sort());
+    assert.deepEqual(chartsNow().g.panels[0].labels.map((l) => l.line).sort(), [...D].sort(), 'the Democratic terms are not all labelled');
+    chips().find((b) => b.attrs['data-line'] === R[1]).fire('click'); await idle(4);
+    assert.deepEqual([pressed(), parties().map((b) => b.attrs['aria-pressed']), page.chartsState.marks], [[R[1]], ['false', 'false'], [R[1]]]);
+    // The row is made again at each press: the button pressed keeps the focus.
+    assert.equal(document.activeElement, chips().find((b) => b.attrs['data-line'] === R[1]), 'the term pressed lost the focus');
+    // "Republican terms", pressed and pressed again: the newest term and the one before once more.
+    parties()[1].fire('click'); await idle(4);
+    assert.deepEqual([pressed(), styled()], [R, [...R].sort()]);
+    parties()[1].fire('click'); await idle(4);
+    assert.deepEqual([pressed(), page.chartsState.marks], [lines.slice(0, 2).map((l) => l.key), null]);
+    // Single terms: up to four, a fifth refused and said; the address never changes.
+    for (const k of [2, 3]) { chips()[k].fire('click'); await idle(4); }
+    chips()[4].fire('click'); await idle(4);
+    assert.deepEqual([text($('toast')), pressed().length], [MARKS_FULL, MARKS]);
+    assert.equal(location.hash, formatRoute(page.state, index), 'a mark changed the address');
+    // The table and the CSV follow the view.
+    let { m, g } = chartsNow();
+    const tb = tableOf(m);
+    assert.deepEqual([text($('ch-table').find(tag('caption'))[0]), $('ch-table').find(tag('thead'))[0].find(tag('th')).map(text)], [tb.caption, tb.head]);
+    $('ch-csv').fire('click');
+    const a = document.body.children.findLast((el) => el.tag === 'a');
+    assert.deepEqual([made.at(-1).parts.join(''), a.attrs.download], [csvOf(m), csvName(m)]);
+    assert.match(a.attrs.download, /^opengov-president-payrolls-\d{4}-\d{4}\.csv$/);
+    // A click pins each labelled term's change there; each opens its pop-up, with both values and the Congress at its start.
+    const y = (g.panels[0].frame.top + g.panels[0].frame.bottom) / 2;
+    $('ch-plot').fire('click', { clientX: g.x(12.2), clientY: y }); await idle(4);
+    const tp = tipAt(m, g.at(g.x(12.2)));
+    assert.deepEqual([$('ch-readout').hidden, text($('ch-readout').find(tag('b'))[0])], [false, 'Month 12 in office']);
+    assert.deepEqual(tp.title, 'Month 12 in office');
+    const amounts = $('ch-readout').find(withClass('amt'));
+    assert.equal(amounts.length, tp.rows.filter((r) => r.k >= 0).length);
+    amounts[0].fire('click'); await idle(6);
+    assert.match(text($('sheet')), /Calculated by OpenGov: \w{3} \d{4} [\d,]+ ÷ \w{3} \d{4} [\d,]+ − 1\./);
+    assert.match(text($('sheet')), /Congress at the term's start, the \d+(st|nd|rd|th): House [DR–] · Senate [DR–]\./);
+    page.closeSheet?.();
+    // A drag keeps its zoom in the tab, in months across; the address unchanged.
+    const hash = location.hash, z = zoomRange(m, g.at(g.left + 100), g.at(g.left + 400));
+    svg.fire('pointerdown', { ...ptr(), clientX: g.left + 100, clientY: y }); svg.fire('pointermove', { ...ptr(), clientX: g.left + 400, clientY: y }); svg.fire('pointerup', { ...ptr(), clientX: g.left + 400, clientY: y }); svg.fire('click', { clientX: g.left + 400, clientY: y });
+    await idle(10);
+    assert.deepEqual([location.hash, page.chartsState.zoom, text($('ch-all'))], [hash, [z.x0, z.x1], `${z.a} – ${z.b} · Show all`]);
+    assert.match(z.a, /^Month \d+$/);
+    // Over time again: in place of the step; the view's zoom, marks and pinned values let go; no zoom in the address.
+    button('time').fire('click'); await idle(10);
+    assert.deepEqual([page.state.by, history.length, page.chartsState.marks, page.chartsState.zoom, page.chartsState.pinned, $('ch-lines').hidden], ['time', steps, null, null, null, true]);
+    assert.doesNotMatch(location.hash, /[?&](by|from|to)=/);
+  } finally {
+    globalThis.Blob = blob; URL.createObjectURL = url;
+    setScreen(1440);
+    Object.assign(page.state, { s: null, from: null, to: null, cbo: null, show: 'dollars', by: 'time' }); await show({ fy: defaultYear });
+  }
+});
+
+// ---- Bills (spec §6.3): Federal | State, the federal list, a bill's page ----
+
+const BILLS = fileOf(index, 'bills') ? file(fileOf(index, 'bills')) : null;
+const billRows = () => $('bills-list').find(withClass('bill-row'));
+const billsNow = () => billsModel(page.billsState.file, { on: page.billsState.on, query: page.billsState.query, limit: page.billsState.limit });
+const levelButton = (key) => $('bills-level').children.find((b) => b.attrs['data-level'] === key);
+const chipOf = (id) => $('bills-filters').find(tag('button')).find((b) => b.attrs['data-filter'] === id);
+const searchBills = async (q) => { $('bills-search').value = q; $('bills-search').fire('input', { target: { value: q } }); await idle(2); };
+const tagWordsOf = (b) => b.children.filter((c) => c instanceof Text).map(text).join('');
+/** The tags of an element: each one's words, rule and names, as checkTag reads them, with the note it opens. */
+const billTags = (el) => el.find(withClass('tag')).map((b) => ({ b, rule: b.attrs['data-rule'], words: tagWordsOf(b), names: b.attrs['data-names']?.split('|') ?? [], note: el.find((n) => n.attrs.id === b.attrs['aria-controls'])[0] ?? null }));
+/** What is wrong on the Bills tab as drawn: a tag that fails its rule or has no note, a sentence of OpenGov's past 25 words, a slip, an instruction to click. */
+function billsProblems(where) {
+  const problems = [];
+  for (const id of ['bills-count', 'bill-page']) for (const t of billTags($(id))) { const bad = checkTag({ rule: t.rule, words: t.words, names: t.names, body: [text(t.note)] }); if (bad || !t.note) problems.push(`${where}: ${bad || `“${t.words}” has no note`}`); }
+  for (const run of panelNodes('bills').filter((el) => !(el instanceof Text) && !el.parent).flatMap(ownRuns)) for (const sentence of overlong(run)) problems.push(`${where}: past 25 words: “${sentence}”`);
+  for (const id of ['bills-level', 'bills-state', 'bills-none', 'bills-lead', 'bills-count', 'bills-filters', 'bills-list', 'bills-more', 'bill-page']) for (const bad of slips($(id))) problems.push(`${where}: #${id} prints “${bad}”`);
+  if (/\b(click|tap)\b/i.test(ownText('bills'))) problems.push(`${where}: an instruction to click or tap`);
+  return problems;
+}
+
+test('the Bills tab (spec §6.3): Federal | State under the heading; the federal list (its lead, the count with its pop-up and tags, the filters, a row a bill, newest action first, "Show more bills"), the filters and the search drawing it again without touching the address; the sources line names GovInfo', { skip: !BILLS && 'no bills file in data/export' }, async () => {
+  try {
+    await show({ fy: defaultYear });
+    await choose('bills');
+    await idle(6);
+    const at0 = browser.at, steps = history.length;
+    assert.deepEqual([page.state.tab, page.state.level, page.state.bill, location.hash, document.title], ['bills', 'federal', null, '#/bills', 'Bills · OpenGov']);
+    // Federal | State: a group of two buttons under the heading, the side on show pressed.
+    assert.deepEqual([$('bills-level').attrs.role, $('bills-level').attrs['aria-label'], $('bills-level').hidden], ['group', 'Bills of', false]);
+    assert.deepEqual($('bills-level').children.map((b) => [b.attrs['data-level'], text(b), b.attrs['aria-pressed']]), [['federal', 'Federal', 'true'], ['state', 'State', 'false']]);
+    assert.deepEqual([$('bills-federal').hidden, $('bills-state').hidden, $('bills-none').hidden, $('bills-index').hidden, $('bill-page').hidden, $('yearpick').hidden], [false, true, true, false, true, true]);
+    // The list: the lead, the count (an amount that opens its pop-up), the day saved, and the tags; then the rows.
+    const m = billsNow();
+    assert.equal(text($('bills-lead')), leadOf(BILLS));
+    const count = $('bills-count').find(withClass('amt'))[0];
+    assert.equal(text(count), m.count.text);
+    assert.ok(text($('bills-count')).includes(asOf(BILLS)), 'the day the copy was saved');
+    assert.deepEqual(billTags($('bills-count')).map((t) => [t.rule, t.words, t.b.attrs['aria-expanded'], t.note?.hidden]), [countTag(), stageTag()].map((t) => [t.rule, t.words, 'false', true]));
+    count.fire('click'); await idle();
+    assert.deepEqual(readSheet(), sheetFor(m.count.sheet));
+    assert.match(readSheet().request, /^The requests that list every file, one a kind of measure: GET https:\/\/www\.govinfo\.gov\/bulkdata\/json\/BILLSTATUS\//);
+    page.closeSheet();
+    assert.deepEqual(billRows().map((a) => a.attrs['data-bill']), m.rows.map((r) => r.id));
+    assert.equal(billRows().length, Math.min(BILLS_PAGE, BILLS.bills.length));
+    for (const [a, r] of billRows().map((x, i) => [x, m.rows[i]]).slice(0, 20)) {
+      assert.equal(a.attrs.href, formatRoute({ ...page.state, bill: r.id }, index), r.id);
+      assert.deepEqual(a.children.map((c) => [c.attrs.class, text(c).slice(0, 40)]).slice(0, 2), [['bn', r.label], ['bt printed', r.title.slice(0, 40)]]);
+      const meta = text(a.children[2]);
+      assert.ok(meta.startsWith(r.stageWords) && meta.includes(r.sponsor) && r.groups.every((g) => meta.includes(g)) && meta.includes('CBO estimate') === r.cbo, `${r.id}: “${meta}”`);
+    }
+    assert.deepEqual([$('bills-more').hidden, text($('bills-more'))], [BILLS.bills.length <= BILLS_PAGE, 'Show more bills']);
+    // The filters: a group a row, each named, a chip a button, none pressed.
+    assert.deepEqual($('bills-filters').children.map((g) => [g.attrs.role, g.attrs['aria-label'], g.find(tag('button')).map((b) => [b.attrs['data-filter'], text(b), b.attrs['aria-pressed']])]), filtersOf(BILLS).map((g) => ['group', g.label, g.chips.map((c) => [c.id, c.words, 'false'])]));
+    // The sources line: GovInfo.
+    assert.deepEqual(await sourcesOn('bills'), [['GovInfo', 'GovInfo.gov (Bill Status, from the U.S. Government Publishing Office with the Library of Congress)']]);
+    none(billsProblems('the list'), 'the Bills tab');
+    // A filter pressed: the rows that meet it, the count "n of N bills"; another group narrows; pressed again, let go. Never the address or the history.
+    const [first] = filtersOf(BILLS), a = first.chips.at(-1).id;
+    chipOf(a).fire('click'); await idle();
+    assert.deepEqual([chipOf(a).attrs['aria-pressed'], billRows().map((x) => x.attrs['data-bill']), text($('bills-count').find(withClass('amt'))[0])], ['true', billsModel(BILLS, { on: new Set([a]) }).rows.map((r) => r.id), billsModel(BILLS, { on: new Set([a]) }).count.text]);
+    assert.match(text($('bills-count').find(withClass('amt'))[0]), /^[\d,]+ of [\d,]+ bills$/);
+    const cbo = chipOf('cbo');
+    if (cbo) { cbo.fire('click'); await idle(); assert.deepEqual(billRows().map((x) => x.attrs['data-bill']), billsModel(BILLS, { on: new Set([a, 'cbo']) }).rows.map((r) => r.id)); cbo.fire('click'); await idle(); }
+    chipOf(a).fire('click'); await idle();
+    assert.deepEqual([chipOf(a).attrs['aria-pressed'], billRows().map((x) => x.attrs['data-bill'])], ['false', m.rows.map((r) => r.id)]);
+    // The search: a bill's number as it is written finds it; the address does not keep it.
+    const b0 = BILLS.bills.find((b) => b.id === m.rows.at(-1).id);
+    await searchBills(billLabel(b0));
+    assert.deepEqual(billRows().map((x) => x.attrs['data-bill']), [b0.id]);
+    await searchBills('no bill has these words zqxj');
+    assert.deepEqual([billRows().length, text($('bills-list')), $('bills-more').hidden], [0, 'No bill meets these filters and this search.', true]);
+    await searchBills('');
+    assert.deepEqual(billRows().map((x) => x.attrs['data-bill']), m.rows.map((r) => r.id));
+    assert.deepEqual([location.hash, browser.at, history.length], ['#/bills', at0, steps], 'a filter or the search changed the address');
+    // "Show more bills": the next page, the focus on its first row.
+    if (!$('bills-more').hidden) {
+      $('bills-more').fire('click'); await idle();
+      assert.equal(billRows().length, Math.min(2 * BILLS_PAGE, BILLS.bills.length));
+      assert.equal(document.activeElement, billRows()[BILLS_PAGE]);
+    }
+    none(billsProblems('the list, longer'), 'the Bills tab');
+    // A middle click, or one with a key held, on a row is the browser's.
+    billRows()[0].fire('click', { button: 1 }); billRows()[0].fire('click', { button: 0, metaKey: true }); await idle();
+    assert.deepEqual([page.state.bill, location.hash], [null, '#/bills']);
+    // The state side: in place of the step; one sentence, no list, no sources. Pressed from the keyboard, the row is made
+    // again and the side's button keeps the focus (S9).
+    document.activeElement = levelButton('state');
+    levelButton('state').fire('click'); await idle(6);
+    assert.deepEqual([page.state.level, location.hash, browser.at, history.length], ['state', '#/bills?level=state', at0, steps]);
+    assert.deepEqual([$('bills-state').hidden, text($('bills-state')), $('bills-federal').hidden, $('footer-src').hidden, levelButton('state').attrs['aria-pressed']], [false, STATE_LATER, true, true, 'true']);
+    assert.equal(document.activeElement, levelButton('state'), 'the side pressed lost the focus');
+    none(billsProblems('the state side'), 'the Bills tab');
+    document.activeElement = levelButton('federal');
+    levelButton('federal').fire('click'); await idle(6);
+    assert.deepEqual([page.state.level, location.hash, $('bills-federal').hidden, $('bills-index').hidden, document.activeElement === levelButton('federal')], ['federal', '#/bills', false, false, true]);
+  } finally {
+    page.billsState.on.clear(); await searchBills('');
+    Object.assign(page.state, { level: 'federal', bill: null });
+    await show({ fy: defaultYear });
+  }
+});
+
+test('a bill\'s page (spec §6.3): opened from its row as a step, in place of the list, its heading focused; its number, title, stage (whose pop-up names its GovInfo XML as the request), laws, facts, CBO\'s estimates as links, its text and record, the actions oldest first; Back closes it, and "‹ All bills" goes back to its row', { skip: !BILLS && 'no bills file in data/export' }, async () => {
+  try {
+    await show({ fy: defaultYear });
+    await choose('bills');
+    await idle(6);
+    // The newest bill with the most of a page to show: one with a CBO estimate and a law, where the list has one.
+    const m = billsNow(), withAll = m.rows.find((r) => r.cbo && r.laws.length) ?? m.rows.find((r) => r.cbo) ?? m.rows[0];
+    const b = BILLS.bills.find((x) => x.id === withAll.id), v = billView(BILLS, b), at0 = browser.at;
+    globalThis.scrollY = 600;
+    billRows().find((a) => a.attrs['data-bill'] === b.id).fire('click', { button: 0 }); await idle(6);
+    assert.deepEqual([page.state.bill, location.hash, browser.at, globalThis.scrollY, document.title], [b.id, `#/bills?bill=${b.id}`, at0 + 1, 0, `${v.label} · Bills · OpenGov`]);
+    assert.deepEqual([$('bills-index').hidden, $('bill-page').hidden, $('bills-level').hidden], [true, false, true]);
+    assert.equal(document.activeElement, page.billsState.heading);
+    assert.deepEqual([page.billsState.heading.tag, page.billsState.heading.attrs.id, text(page.billsState.heading)], ['h3', 'bill-h', v.title]);
+    assert.equal($('bill-page').attrs['aria-labelledby'], 'bill-h');
+    const pg = $('bill-page'), kids = pg.children;
+    assert.deepEqual([text(kids[0]), text(kids[1])], ['‹ All bills', `${v.label}${v.congress}`]);
+    const stage = kids[3];
+    assert.deepEqual([text(stage.children[0]), stage.children[0].attrs.class], [v.stage.words, 'amt']);
+    if (v.laws.length) assert.ok(text(stage).includes(v.laws.join(', ')), 'the law number');
+    assert.deepEqual(pg.find(tag('dt')).map(text), v.facts.map(([k]) => k));
+    assert.deepEqual(pg.find(tag('dd')).map((dd) => text(dd).replace(/Cosponsors calculated by OpenGovi.*$/, '')), v.facts.map(([, w]) => w));
+    // CBO's estimates: a link each, "CBO cost estimate, {date}, {version} ↗", its title as printed under it; never an amount.
+    const cboLinks = pg.find(tag('a')).filter((a) => /^CBO cost estimate, /.test(text(a)));
+    assert.deepEqual(cboLinks.map((a) => [a.attrs.href, text(a), a.attrs.target]), v.cbo.map((c) => [c.url, c.words, '_blank']));
+    assert.deepEqual(cboLinks.map((a) => text(a.parent.find(tag('small'))[0] ?? { textContent: '' })), v.cbo.map((c) => c.title));
+    // Its text and its record on GovInfo, and the pop-up.
+    const links = pg.find(withClass('links'))[0];
+    assert.deepEqual(links.find(tag('a')).map((a) => [a.attrs.href, text(a)]), [...(v.text ? [[v.text.url, v.text.words]] : []), [b.verify_url, 'Its Bill Status record on GovInfo.gov ↗']]);
+    // The actions, oldest first; the one that decides the stage marked.
+    const items = pg.find(withClass('timeline'))[0].children;
+    assert.deepEqual(items.map((li) => [text(li.find(tag('time'))[0]), text(li.find(withClass('printed'))[0]), li.attrs.class === 'decides']), v.actions.map((x) => [x.when, x.words, x.decides]));
+    if (b.stage_date && b.stage !== 'introduced') assert.ok(items.some((li) => li.attrs.class === 'decides'), 'no action is marked as deciding the stage');
+    // The stage, the cosponsors and "Where this page comes from" each open the bill's pop-up, which names its GovInfo XML as the request.
+    for (const opener of [stage.children[0], pg.find(tag('dd'))[2].find(withClass('amt'))[0], links.find(withClass('amt'))[0]]) {
+      opener.fire('click'); await idle();
+      assert.deepEqual(readSheet(), sheetFor(v.sheet));
+      assert.equal(readSheet().request, `The request that returns it: GET ${b.verify_url}`);
+      page.closeSheet();
+    }
+    assert.deepEqual(billTags(pg).map((t) => [t.rule, t.words]), v.tags.map((t) => [t.rule, t.words]));
+    none(billsProblems(`${b.id}'s page`), 'a bill\'s page');
+    // Back closes it: the list again, where the reader was.
+    history.back(); await idle(6);
+    assert.deepEqual([page.state.bill, location.hash, $('bill-page').hidden, $('bills-index').hidden, $('bills-level').hidden, document.title, globalThis.scrollY], [null, '#/bills', true, false, false, 'Bills · OpenGov', 600]);
+    history.forward(); await idle(6);
+    assert.deepEqual([page.state.bill, $('bill-page').hidden], [b.id, false]);
+    // "‹ All bills": a step to the list, the focus on the bill's row.
+    const before = browser.at;
+    $('bill-page').children[0].fire('click'); await idle(6);
+    assert.deepEqual([page.state.bill, location.hash, browser.at, $('bills-index').hidden], [null, '#/bills', before + 1, false]);
+    assert.equal(document.activeElement?.attrs?.['data-bill'], b.id);
+  } finally {
+    Object.assign(page.state, { level: 'federal', bill: null });
+    globalThis.scrollY = 0;
+    await show({ fy: defaultYear });
+  }
+});
+
+test('Bills from an address: the state side opens as it is; a bill the data does not have opens the list and says so once; notes=open draws a bill\'s tags open; an export with no bills file says federal bills are coming, and a file that cannot be loaded says so; a made-up file: a law no action dates, and never a CBO amount', async () => {
+  // The state side: its sentence, and the federal file not asked for.
+  await inNewTab('billsstate', async () => {
+    await idle(8);
+    assert.deepEqual([location.hash, history.length, $('toast').hidden, $('bills-state').hidden, text($('bills-state')), $('bills-federal').hidden, $('footer-src').hidden], ['#/bills?level=state', 1, true, false, STATE_LATER, true, true]);
+    assert.deepEqual($('bills-level').children.map((b) => b.attrs['aria-pressed']), ['false', 'true']);
+  }, '#/bills?level=state');
+  if (BILLS) {
+    const congress = BILLS.congress, absent = `${congress}-hr-${Math.max(...BILLS.bills.filter((b) => b.type === 'hr').map((b) => b.number)) + 1}`;
+    await inNewTab('billgone', async () => {
+      await idle(8);
+      assert.deepEqual([location.hash, history.length, $('bills-index').hidden, $('bill-page').hidden, $('toast').hidden, text($('toast'))], ['#/bills', 1, false, true, false, `Part of this link is not in the data: ${absent}.`]);
+    }, `#/bills?bill=${absent}`);
+    const id = billsModel(BILLS).rows[0].id;
+    await inNewTab('billnotes', async () => {
+      await idle(8);
+      const tags = billTags($('bill-page'));
+      assert.ok(tags.length >= 2, `${tags.length} tags`);
+      for (const t of tags) assert.deepEqual([t.b.attrs['aria-expanded'], t.note?.hidden], ['true', false], t.words);
+      assert.equal(location.hash, `#/bills?bill=${id}&notes=open`);
+      none(billsProblems('notes=open'), 'a bill\'s page with its notes open');
+    }, `#/bills?bill=${id}&notes=open`);
+  }
+  const files = index.files;
+  try {
+    // No bills file: the federal side says what is coming; no list, no sources; the state side as ever.
+    index.files = Object.fromEntries(Object.entries(files).filter(([k]) => k !== 'bills'));
+    await show({ fy: defaultYear, tab: 'bills' }); await idle(6);
+    assert.deepEqual([$('bills-none').hidden, text($('bills-none')), $('bills-index').hidden, $('footer-src').hidden, $('bills-level').hidden], [false, FEDERAL_LATER, true, true, false]);
+    none(billsProblems('no bills file'), 'the Bills tab with no bills file');
+    // A file that cannot be loaded.
+    index.files = { ...files, bills: 'made-up/no-such-bills.json' };
+    await show({ fy: defaultYear, tab: 'bills' }); await idle(6);
+    assert.deepEqual([$('bills-none').hidden, text($('bills-none')), $('bills-index').hidden, $('footer-src').hidden], [false, FEDERAL_FAILED, true, true]);
+    // A made-up file: a law Bill Status lists with no action that records it, and a CBO estimate whose entry carries amounts.
+    const act = (date, type, code, words) => ({ date, type, code, text: words });
+    const one = (number, over) => ({ id: `120-hr-${number}`, type: 'hr', number, title: `A made-up bill ${number}`, introduced: '2027-01-10', origin_chamber: 'House', sponsor: { name: `Rep. Made, Up [R-ZZ-${number}]`, party: 'R', state: 'ZZ', district: number }, cosponsors: 3, committees: ['hswm00'], policy_area: 'Taxation', stage: 'introduced', stage_date: '2027-01-10', latest_action: { date: '2027-01-10', text: 'Introduced in House' }, actions: [act('2027-01-10', 'IntroReferral', '1000', 'Introduced in House')], laws: [], cbo: [], text_url: null, verify_url: `https://www.govinfo.gov/bulkdata/BILLSTATUS/120/hr/BILLSTATUS-120hr${number}.xml`, raw_path: 'data/raw/govinfo_billstatus/120-hr.json', sha256: 'cd'.repeat(32), last_modified: '01-Mar-2027 09:00', ...over });
+    const MADE = { schema: 1, congress: 120, data_changed_at: '2027-03-02T00:00:00.000Z', source: { key: 'govinfo_billstatus', title: 'Bill Status (BILLSTATUS)', publisher: 'U.S. Government Publishing Office, with the Library of Congress', terms: 'public domain (17 U.S.C. 105)', listing_urls: ['https://www.govinfo.gov/bulkdata/json/BILLSTATUS/120/hr'] }, selection: 'A bill or joint resolution of the 120th Congress is kept when any of these holds.', stage_rule: 'made up', counts: { listed: 9, read: 9, selected: 2 }, committees: { hswm00: { name: 'Ways and Means Committee', chamber: 'House' } },
+      bills: [
+        one(5, { stage: 'law', stage_date: null, laws: [{ type: 'public', number: '120-9' }], latest_action: { date: '2027-02-01', text: 'Became Public Law No: 120-9.' }, cbo: [{ date: '2027-01-30T22:00:00Z', title: 'H.R. 5, the Made&#039;Up Act', version: 'As ordered reported by the Committee on Ways and Means', url: 'https://www.cbo.gov/publication/99999', cost: 987654321, amount: '$4.56 billion', deficit: -123 }] }),
+        one(6),
+      ] };
+    fakes.set('made-up/bills-120.json', MADE);
+    index.files = { ...files, bills: 'made-up/bills-120.json' };
+    await show({ fy: defaultYear, tab: 'bills' }); await idle(6);
+    assert.deepEqual(billRows().map((a) => a.attrs['data-bill']), ['120-hr-5', '120-hr-6']);
+    assert.ok(text(billRows()[0]).includes('Became law · no action gives the day (Public Law 120-9)'), text(billRows()[0]));
+    assert.equal(text($('bills-count').find(withClass('amt'))[0]), '2 bills');
+    billRows()[0].fire('click', { button: 0 }); await idle(6);
+    const pg = $('bill-page');
+    assert.deepEqual([text(pg.children[3].children[0]), pg.find(withClass('decides')).length], ['Became law · no action gives the day', 0]);
+    assert.deepEqual(pg.find(tag('a')).filter((a) => /^CBO/.test(text(a))).map(text), [`CBO cost estimate, Jan 30, 2027, As ordered reported by the Committee on Ways and Means\u00a0↗`]);
+    assert.ok(text(pg).includes("H.R. 5, the Made'Up Act"), 'the CBO title as it reads');
+    assert.ok(text(pg).includes('Bill Status links no text for it yet.'));
+    const all = text(pg) + text($('bills-count')) + text($('bills-list'));
+    for (const amount of ['987654321', '987,654,321', '4.56', '$', '123']) assert.ok(!all.includes(amount), `“${amount}” is on the page`);
+    pg.children[3].children[0].fire('click'); await idle();
+    assert.ok(!JSON.stringify(readSheet()).includes('987') && !readSheet().amount.includes('$'), 'an amount of CBO\'s in the pop-up');
+    assert.deepEqual(readSheet().chips.slice(0, 2), ['No action gives the day', "Stage: OpenGov's reading"]);
+    page.closeSheet();
+    none(billsProblems('made up'), 'the made-up bills');
+  } finally {
+    index.files = files;
+    Object.assign(page.state, { level: 'federal', bill: null });
+    await show({ fy: defaultYear });
+  }
+});
+
+test('Bills at 390 pixels: nothing wider than the screen; each group of filters a row that scrolls sideways, a row a bill in one column, a bill\'s facts and actions in one column', () => {
+  const phone = [...css.matchAll(/@media \(max-width: 759px\) \{\n([^@]*?)\n {2}\}/g)].map((m) => m[1]).find((b) => b.includes('.bf'));
+  assert.ok(phone, 'no phone rules for Bills');
+  assert.match(phone, /#bills-search \{ flex: 1 1 100%; \}/);
+  assert.match(phone, /\.bf \{ flex-wrap: nowrap; overflow-x: auto;/);
+  assert.match(phone, /a\.bill-row \{ grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(phone, /\.bill dl \{ grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(phone, /\.timeline li \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  // Every grid and row of the tab can shrink: a column of minmax(0, …), and long words broken anywhere.
+  assert.match(css, /\n\s*\.bf \{[^}]*min-width: 0;/);
+  assert.match(css, /\n\s*\.bill-row \.bt \{[^}]*min-width: 0;[^}]*overflow-wrap: anywhere;/);
+  assert.match(css, /\n\s*\.bill dd \{[^}]*min-width: 0;[^}]*overflow-wrap: anywhere;/);
+  assert.match(css, /\n\s*#bills-search \{[^}]*min-width: 0;/);
 });

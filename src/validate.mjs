@@ -24,6 +24,8 @@ import { monthsOf, gdpOf, quartersOf, spanWords, vintageOrder } from './perspect
 import { TABLE_IDS, FUNCTIONS, RECEIPTS, HISTORY_FROM, FIRST_TREASURY_YEAR, rowCell, columnCell, functionRows, subfunctionRows, functionOf, publishedText, amountCents } from './history.mjs';
 import { databaseColumns, DATABASE, DATABASE_FILES } from './omb.mjs';
 import { readVintage, vintageLabel, billionsToCents } from './projections.mjs';
+import { FROM, cdirPresidencies, ordinal } from './terms.mjs';
+import { TYPES as BILL_KINDS, CONGRESS, keyOf as billKey } from './billstatus.mjs';
 
 // Each tolerance is the smallest the saved data allows. The largest real difference seen under each one
 // is given as it stood in December 2026 (13 statements; year-end debt for fiscal years 1789 to 2026).
@@ -274,7 +276,7 @@ export function table1MonthChecks(table1, years = []) {
  * @param cbo         the pinned vintages of CBO's baseline (see cboChecks); left out, those checks are not made
  * @param known       the entries of validation/known-discrepancies.json, each for one fiscal year, or grouped (see expandKnown)
  */
-export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = null, known = [], awards = null, statements = null, pennyNewest = null, ofs2 = undefined, context = null, omb = null, cbo = null, fed = null }) {
+export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = null, known = [], awards = null, statements = null, pennyNewest = null, ofs2 = undefined, context = null, omb = null, cbo = null, fed = null, terms = null, bills = null }) {
   const out = [];
   const t1 = new Map([...table1].map(([date, rows]) => [date, parseTable1(rows)]));
   const statementDates = [...t1.keys()].sort();
@@ -454,6 +456,12 @@ export function validate({ years, table1 = new Map(), debt = [], pennyFyEnd = nu
 
   // 11. The Federal Reserve Board's series: H.15 against Treasury's yield curve, and H.4.1 against the Federal Reserve's holdings.
   if (fed) out.push(...fedChecks(fed));
+
+  // 12. Who held office: the terms, the Senate's periods and the Congresses (terms.mjs), and GPO's directory against the House Historian.
+  if (terms) out.push(...termsChecks(terms));
+
+  // 13. The federal money bills (billstatus.mjs): every file GovInfo's listings name was read.
+  if (bills) out.push(billsCheck(bills));
 
   // A mismatch a person has explained stays `known` only while both numbers are the ones they looked at. A check of texts that
   // are not money (the H.15 yields) is matched by its texts, exactly as each side prints them.
@@ -854,6 +862,109 @@ export function fedChecks({ files = {}, yields = [], holdings = null }) {
     else out.push(result({ ...base, theirs: unitsToCents(level.get(day), 6), compared_with: where, detail: 'H.4.1 and OpenGov\'s calculation (Table OFS-2, in billions to one decimal, minus Debt to the Penny on the same day) are more than $0.1 billion apart.' }));
   }
   return out;
+}
+
+/**
+ * The four checks of who held office (terms.mjs), each one result, run or skipped with the reason:
+ *   internal.terms.cover      the terms, the Senate's majority periods and the Congresses each run from FROM with no gap and no
+ *                             overlap, the newest term and Senate period still running; a list that ends before the newest day
+ *                             of the data (the build's day: notes.day) is `known`, naming where it ends and why (the saved page
+ *                             lists nothing after it yet, or a running presidency's term ended at an inauguration: notes.held)
+ *   internal.terms.party      every term has a party row: NARA's for one begun at an inauguration, the Senate's list of vice
+ *                             presidents for one begun when a president died or resigned. Not run while a NARA page is not saved
+ *   internal.house.majority   each Congress has a party with more than half the seats as first elected; otherwise `known`, naming it
+ *   cross_dataset.cdir.terms  the House Historian's days for each presidency against GPO's directory of 2000, from Franklin
+ *                             Roosevelt's to the start of Bill Clinton's: dates only (the two differ on Kennedy's Congresses)
+ * @param built  what termsOf returned ({ terms, missing, notes }), or null with `error` when the saved rows could not be read
+ * @param cdir   GPO's saved rows, or null
+ */
+export function termsChecks({ built = null, cdir = null, error = null }) {
+  const SRC = { cover: 'The House Historian\'s presidents and party divisions, and the Senate\'s party division', party: 'National Archives, Electoral College Results; Senate, Vice Presidents of the United States', majority: 'House Historian, Party Divisions of the House of Representatives (seats as first elected)', cdir: SOURCES.gpo_cdir_presidents.title };
+  const base = {
+    cover: { fiscal_year: null, check_id: 'internal.terms.cover', kind: 'internal', name: `The terms, the Senate's majority periods and the Congresses each run from ${FROM} to the newest day, with no gap and no overlap`, compared_with: SRC.cover },
+    party: { fiscal_year: null, check_id: 'internal.terms.party', kind: 'internal', name: 'Every term has a party row', compared_with: SRC.party },
+    majority: { fiscal_year: null, check_id: 'internal.house.majority', kind: 'internal', name: 'Each Congress has a party with more than half the House seats as first elected', compared_with: SRC.majority },
+    cdir: { fiscal_year: null, check_id: 'cross_dataset.cdir.terms', kind: 'cross_dataset', name: 'GPO\'s Congressional Directory of 2000 gives each presidency the same first and last day as the House Historian, from Franklin Roosevelt to the start of Bill Clinton\'s', compared_with: SRC.cdir },
+  };
+  const all = (status, detail) => Object.values(base).map((b) => plain({ ...b, status, detail }));
+  if (error) return all('skipped', `Not run: the saved pages of who held office could not be read (${error}).`);
+  if (!built?.terms) return all('skipped', `Not run: ${(built?.missing ?? []).map((k) => SOURCES[k].title).join('; ') || 'the pages of who held office'} ${built?.missing?.length === 1 ? 'is' : 'are'} not saved.`);
+  const { terms, notes } = built;
+  const out = [];
+
+  // Cover: each list from FROM, each entry ending where the next begins.
+  const named = { terms: (t) => t.id, senate: (s) => `the ${ordinal(s.congress)} Congress's ${s.party_name ?? 'other'} period from ${s.start}`, house: (h) => `the ${ordinal(h.congress)} Congress` };
+  const wrong = [], short = [];
+  for (const [key, what, page] of [['terms', 'The terms', 'house_presidents'], ['senate', 'The Senate\'s periods', 'senate_party_division'], ['house', 'The Congresses', 'house_party_divisions']]) {
+    const list = terms[key];
+    if (!list.length) { wrong.push(`${what}: there are none`); continue; }
+    if (list[0].start !== FROM) wrong.push(`${what} begin on ${list[0].start}, not ${FROM}`);
+    list.slice(1).forEach((b, i) => {
+      const a = list[i];
+      if (a.end === null) wrong.push(`${what}: ${named[key](a)} has no end, but ${named[key](b)} follows it`);
+      else if (a.end < b.start) wrong.push(`${what}: a gap from ${a.end} (end of ${named[key](a)}) to ${b.start}`);
+      else if (a.end > b.start) wrong.push(`${what}: ${named[key](a)} runs to ${a.end}, after ${named[key](b)} begins on ${b.start}`);
+    });
+    // Each list is held to the build's day, not to the day a page's rows last changed: a page that has not changed since a Congress
+    // ended still ends before the newest day.
+    const last = list.at(-1), day = notes.day ?? null;
+    if (last.end === null || !day || last.end >= day) continue;
+    const cut = key === 'terms' ? notes.held?.find((h) => h.term === last.id) : null;
+    short.push(`${what} end with ${named[key](last)}, on ${last.end}, before the newest day of the data, ${day}: ${cut ? `its term ended at the inauguration after the ${cut.election} election, as ${cut.detail}` : `the saved copy of ${SOURCES[page].title} lists nothing after it yet`}`);
+  }
+  for (const g of notes.gaps) wrong.push(`The House Historian's rows of a presidency leave a gap: ${g}`);
+  out.push(plain({ ...base.cover, status: wrong.length ? 'fail' : short.length ? 'known' : 'pass', detail: wrong.length ? `${wrong.slice(0, 6).join('. ')}.` : short.length ? `${short.join('. ')}.` : null }));
+
+  // Party: a row for every term.
+  const { party } = notes;
+  out.push(plain({ ...base.party, status: party.wrong.length ? 'fail' : party.missing.length ? 'skipped' : 'pass', detail: party.wrong.length ? `${party.wrong.map((p) => `${p.term}: ${p.detail}`).join('. ')}.` : party.missing.length ? `Not run for ${party.missing.map((p) => p.term).join(', ')}: ${party.missing.map((p) => p.detail).join('; ')}.` : null }));
+
+  // The House's majority: worked out by OpenGov from the seats as first elected.
+  const none = terms.house.filter((h) => h.party === null);
+  out.push(plain({ ...base.majority, status: none.length ? 'known' : 'pass', detail: none.length ? `No party had more than half the seats as first elected in ${none.map((h) => `the ${ordinal(h.congress)} Congress (${h.seats.total} seats: Democrats ${h.seats.D}, Republicans ${h.seats.R})`).join('; ')}, so its House ribbon has no majority.` : null }));
+
+  // GPO's directory of 2000: the same days, Franklin Roosevelt to Bill Clinton's start.
+  if (!cdir) out.push(plain({ ...base.cdir, status: 'skipped', detail: `Not run: ${SOURCES.gpo_cdir_presidents.title} is not saved.` }));
+  else {
+    let theirs;
+    try { theirs = cdirPresidencies(cdir); } catch (err) { theirs = null; out.push(plain({ ...base.cdir, status: 'fail', detail: `GPO's saved rows could not be read: ${err.message}.` })); }
+    if (theirs) {
+      const ours = terms.presidents;
+      const differ = [];
+      if (!theirs.length) differ.push('GPO\'s list has no presidency from 1933 on');
+      theirs.forEach((t, i) => {
+        const o = ours[i];
+        if (!o || o.short.toLowerCase() !== t.short.toLowerCase()) return differ.push(`GPO's presidency ${i + 1} from 1933 is ${t.name}'s, the House Historian's ${o ? `${o.name}'s` : 'is not there'}`);
+        if (o.start !== t.start) differ.push(`${o.name} began on ${o.start} (House Historian), ${t.start} (GPO)`);
+        if (t.end !== null && o.end !== t.end) differ.push(`${o.name} ended on ${o.end ?? 'no day yet'} (House Historian), ${t.end} (GPO)`);
+      });
+      out.push(plain({ ...base.cdir, status: differ.length ? 'fail' : 'pass', detail: differ.length ? `${differ.join('. ')}.` : `${theirs.length} presidencies, from ${theirs[0].name} to ${theirs.at(-1).name}: the same first days, and the same last days where GPO gives one.` }));
+    }
+  }
+  return out;
+}
+
+/**
+ * internal.billstatus.read: in each saved kind of GovInfo's Bill Status (billstatus.mjs), the listing's count of files equals the files
+ * read: every file the listing named has the SHA-256 of the XML read, and every one selected the record read from it. A kind is saved
+ * only once its listing has been read whole (fetch.mjs), so this fails only on a saved file altered by hand. Not run while a kind is
+ * not saved.
+ * @param files  { type: saved file | null }
+ */
+export function billsCheck({ files }) {
+  const base = { fiscal_year: null, check_id: 'internal.billstatus.read', kind: 'internal', name: `Each Bill Status listing of the ${ordinal(CONGRESS)} Congress: its count of files equals the files read`, compared_with: `${SOURCES.govinfo_billstatus.title}, the listings of the ${ordinal(CONGRESS)} Congress (GovInfo)` };
+  const missing = BILL_KINDS.filter((t) => !files[t]);
+  if (missing.length) return plain({ ...base, status: 'skipped', detail: `Not run: ${missing.map((t) => rawFile('govinfo_billstatus', billKey(t))).join(', ')} ${missing.length === 1 ? 'is' : 'are'} not saved.` });
+  const short = [];
+  let listed = 0, read = 0;
+  for (const t of BILL_KINDS) {
+    const list = files[t].files;
+    const done = list.filter((f) => /^[0-9a-f]{64}$/.test(f.sha256 ?? '') && (!f.selected || f.record));
+    listed += list.length;
+    read += done.length;
+    if (done.length !== list.length) short.push(`${t}: ${list.length} listed, ${done.length} read (not read: ${list.filter((f) => !done.includes(f)).slice(0, 6).map((f) => f.name).join(', ')})`);
+  }
+  return plain({ ...base, status: short.length ? 'fail' : 'pass', detail: short.length ? `${short.join('; ')}.` : `${listed} files listed in ${BILL_KINDS.length} listings, and ${read} read.` });
 }
 
 /**
@@ -1259,6 +1370,8 @@ export function rowDifferences(saved, fresh, key) {
  * state's largest programs, has lost entries when it comes back shorter.
  */
 const line = (r) => `line ${r.src_line_nbr}`;
+/** A name or a heading without a footnote mark stuck to its end ("Franklin D. Roosevelt4", "2nd session (1/3/2026---) 3"). */
+const unmarked = (s) => String(s ?? '').replace(/\s*\d{1,3}$/, '').replace(/(\))\s*\d{1,3}$/, '$1').trim();
 const STATE_LISTS = { program: 'programs', contract_agency: 'contract agencies', contract_recipient: 'contract recipients' };
 export const ENTRY = {
   mts_table_9: line,
@@ -1309,10 +1422,24 @@ export const ENTRY = {
   // A year of one of CBO's variables. A vintage saved at one commit and downloaded at another (a person moved CBO_COMMIT)
   // is held to the saved copy, so a year or a variable it has lost is refused.
   cbo_baseline: (r) => `${r.date} ${r.variable}`,
+  // Who held office (terms.mjs): a page's row, by what stays when the page fills in an end ("present" becoming a day, a session's
+  // end): a presidency's number and the vice president of the row; a Congress (the House's header rows are not entries); a Senate
+  // interval's Congress, session and first day, and the row's day; a vice president and the presidency served; a row of NARA's
+  // summary of an election, by its heading; a president and the first day of a row of GPO's list.
+  // (A name or day can gain a footnote mark, stuck to it, when a page adds a footnote; the mark is not part of the entry.)
+  house_presidents: (r) => `${unmarked(r.cells[1])} with ${unmarked(r.cells[2])}`,
+  house_party_divisions: (r) => /^\d+(?:st|nd|rd|th)\b/.exec(r.cells[0])?.[0] ?? null,
+  senate_party_division: (r) => `${/^\d+(?:st|nd|rd|th)/.exec(r.cells[0])?.[0]} ${unmarked(r.cells[1]).replace(/\s*\(\s*([\d/]+)[^)]*\)$/, ' from $1')} ${/^[\d/]*/.exec(r.cells[4])[0] || 'first row'}`,
+  senate_vice_presidents: (r) => `${unmarked(r.cells[0])} with ${unmarked(r.cells[2])}`,
+  nara_electoral: (r) => r.cells[0],
+  gpo_cdir_presidents: (r) => `${r.cells[0]} ${r.cells[2].slice(0, 13)}`,
   usaspending_states: (r) => r.shape_code,
   usaspending_state_detail: (r) => (r.level === 'county' ? `county ${r.fips}` : r.level === 'contracts_total' ? `contracts in ${r.state}` : `${STATE_LISTS[r.level] ?? r.level} for ${r.state}`),
   usaspending_explorer: (r) => (r.level === 'budget_function' ? `purpose ${r.id ?? r.name}` : null),
   census_state_finances: (r) => `row "${r.name}"`,
+  // A bill or resolution of GovInfo's Bill Status, by its file's name, in the saved file of its kind (billstatus.mjs). A listing that
+  // no longer names a bill saved here is refused: GovInfo lists every bill of a Congress, so a bill gone is taken for a cut-off listing.
+  govinfo_billstatus: (r) => r.name,
 };
 
 /**

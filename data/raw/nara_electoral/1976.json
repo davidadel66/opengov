@@ -1,0 +1,15 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1976",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "9e57b6b48ed85f00021d0094372156ce3ad0ea4e0ad28e9c5783f676fc57561e",
+ "http_last_modified": "Mon, 14 Dec 2026 00:07:01 GMT",
+ "rows": [
+{"cells":["President","Jimmy Carter [D]"],"text":"President | Jimmy Carter [D]","footnotes":[]},
+{"cells":["Main Opponent","Gerald R. Ford [R]"],"text":"Main Opponent | Gerald R. Ford [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 297","Main Opponent: 240","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 297 | Main Opponent: 240 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Votes for Others","Ronald Reagan (1)"],"text":"Votes for Others | Ronald Reagan (1)","footnotes":[]},
+{"cells":["Vice President","Walter F. Mondale (297)"],"text":"Vice President | Walter F. Mondale (297)","footnotes":[]},
+{"cells":["V.P. Opponent","Robert Dole (241)"],"text":"V.P. Opponent | Robert Dole (241)","footnotes":[]},
+{"cells":["Notes","A Washington (State) elector voted for Ronald Reagan."],"text":"Notes | A Washington (State) elector voted for Ronald Reagan.","footnotes":[]}
+ ]
+}

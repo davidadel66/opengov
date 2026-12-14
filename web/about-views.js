@@ -14,6 +14,7 @@ export const ROLES = [
   ['context', 'Context', 'what an amount is divided or converted by on request; never added to a total'],
   ['projection', 'Projection', 'a forecast, shown apart from every published amount'],
   ['series', 'Series', 'shown as its own line on the Charts tab, as published'],
+  ['reference', 'Reference', 'who held office and when, drawn beside a chart; never added, converted or checked against a figure'],
   ['validation', 'Validation', 'used only to cross-check'],
 ];
 
