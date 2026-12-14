@@ -345,7 +345,8 @@ test('every saved download is the file its checksum was taken from, in the manif
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     assert.equal(sha256, f.sha256, `${f.path} is not the file the manifest recorded`);
     assert.equal(stored.get(f.path)?.sha256, sha256, `${f.path}: the database was built from a different file`);
-    assert.equal(JSON.parse(bytes).rows.length, f.rows, `${f.path} row count`);
+    // (A kind of GovInfo's Bill Status holds `files`, a row for each file its listing names.)
+    assert.equal((JSON.parse(bytes).rows ?? JSON.parse(bytes).files).length, f.rows, `${f.path} row count`);
     assert.equal(stored.get(f.path).row_count, f.rows, `${f.path} row count in the database`);
   }
   // Every row of every file is in raw_rows.

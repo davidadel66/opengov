@@ -1,0 +1,14 @@
+{
+ "url": "https://www.archives.gov/electoral-college/2004",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "60afd667d37890abb3828ef424acc2ba2a5686f93932ea85f2d8770508892183",
+ "http_last_modified": "Mon, 14 Dec 2026 00:22:38 GMT",
+ "rows": [
+{"cells":["President","George W. Bush [R]"],"text":"President | George W. Bush [R]","footnotes":[]},
+{"cells":["Main Opponent","John F. Kerry [D]"],"text":"Main Opponent | John F. Kerry [D]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 286","Main Opponent: 251","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 286 | Main Opponent: 251 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","Richard B. Cheney (286)"],"text":"Vice President | Richard B. Cheney (286)","footnotes":[]},
+{"cells":["V.P. Opponent:","John Edwards (252)"],"text":"V.P. Opponent: | John Edwards (252)","footnotes":[]},
+{"cells":["Notes","During the counting of the vote in Congress, Rep. Stephanie Tubbs Jones (D-Ohio) and Sen. Barabara Boxer (D-Calif.) raised objections to the Ohio Certificate of Vote alleging that the votes were not regularly given. Both houses voted to override the objection, 74 to 1 in the Senate and 267 to 31 in the House of Representatives."],"text":"Notes | During the counting of the vote in Congress, Rep. Stephanie Tubbs Jones (D-Ohio) and Sen. Barabara Boxer (D-Calif.) raised objections to the Ohio Certificate of Vote alleging that the votes were not regularly given. Both houses voted to override the objection, 74 to 1 in the Senate and 267 to 31 in the House of Representatives.","footnotes":[]}
+ ]
+}

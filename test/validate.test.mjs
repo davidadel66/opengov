@@ -7,6 +7,7 @@ import { ombEdition, EDITION, ENTITY, units } from './omb-fixture.mjs';
 import { STATES, STATE_FIPS, SOURCES, withCents } from '../src/sources.mjs';
 import { year, nextYear, DATE, table6, table6d, table8, PENNY, OFS2, PENNY_OFS2, RATES, INTEREST_EXPENSE } from './fixture.mjs';
 import { table6Figures, table8Figures, pennySplit, INTEREST_T5 } from '../src/debt.mjs';
+import { PAGES, ELECTIONS } from './terms-fixture.mjs';
 
 // The miniature year from fixture.mjs: fiscal year 2030, receipts 805, outlays 1005, balance -200.
 let line = 0;
@@ -658,6 +659,36 @@ test('the entries a fresh answer has lost are named: a state, a line, a year-end
   assert.deepEqual(lostEntries(INTEREST_EXPENSE, INTEREST_EXPENSE.slice(1), ENTRY.interest_expense), ['line 1']);
   // Every list the downloader saves has a key here, except the one-row file of the newest debt figure.
   assert.deepEqual(Object.keys(SOURCES).filter((id) => !ENTRY[id]), ['debt_to_penny']);
+});
+
+test('the pages of who held office: a row is lost when it is gone, not when the page fills in an end or adds a footnote mark', () => {
+  // (The row as the page prints it changes with the cell.)
+  const edit = (rows, i, cell, to) => rows.map((r, k) => (k === i ? { ...r, cells: r.cells.map((c, j) => (j === cell ? to(c) : c)), text: r.text.split(' | ').map((c, j) => (j === cell ? to(c) : c)).join(' | ') } : r));
+  const lastOf = (rows) => rows.length - 1;
+  for (const [source, cell, to] of [
+    // The presidency in progress gets its end day, and a mark when it ends in death or resignation.
+    ['house_presidents', 3, (c) => c.replace('present', 'Jan. 20, 2099')],
+    ['house_presidents', 1, (c) => `${c}4`],
+    // A session in progress gets its end day, and its header and first day a footnote mark.
+    ['senate_party_division', 1, (c) => c.replace(/\(([\d/]+)-[^)]*\)/, '($1-12/18/2099) 3')],
+    ['senate_party_division', 4, (c) => `${c || '1/3/2099'} 2`.trim()],
+    ['senate_vice_presidents', 3, (c) => c.replace('present', '2099')],
+    ['senate_vice_presidents', 0, (c) => `${c}31`],
+    // A Congress's row gets a footnote mark stuck to its seats.
+    ['house_party_divisions', 1, (c) => `${c}7`],
+  ]) {
+    const rows = PAGES[source], at = source === 'senate_party_division' && cell === 4 ? rows.findIndex((r) => r.cells[4] !== '') : lastOf(rows);
+    const changed = edit(rows, at, cell, to);
+    assert.notDeepEqual(changed, rows, source);
+    assert.deepEqual(lostEntries(rows, changed, ENTRY[source]), [], `${source}, cell ${cell}`);
+  }
+  // A row gone is lost, by what it is: a presidency's row, a Congress, a Senate row, a vice president, a row of NARA's summary.
+  for (const [source, rows] of [...Object.entries(PAGES), ['nara_electoral', ELECTIONS[2012]]]) {
+    const at = rows.findIndex((r) => ENTRY[source](r) !== null);
+    assert.deepEqual(lostEntries(rows, rows.filter((r, i) => i !== at), ENTRY[source]).length, 1, source);
+  }
+  // The House's header rows are not entries: a page that repeats its header less often has lost nothing.
+  assert.deepEqual(lostEntries(PAGES.house_party_divisions, PAGES.house_party_divisions.filter((r) => r.cells[0] !== 'Congress (Years)'), ENTRY.house_party_divisions), []);
 });
 
 // --- What amounts are converted with: the Census files, and the revisions of GDP and population ---

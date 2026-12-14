@@ -1,0 +1,14 @@
+{
+ "url": "https://www.archives.gov/electoral-college/2000",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "7445d8a80e90d72f0c9f294ec626f994949a6fd7e6810f0a2f788ac9e46b93a0",
+ "http_last_modified": "Mon, 14 Dec 2026 00:14:08 GMT",
+ "rows": [
+{"cells":["President","George W. Bush [R]"],"text":"President | George W. Bush [R]","footnotes":[]},
+{"cells":["Main Opponent","Albert Gore, Jr. [D]"],"text":"Main Opponent | Albert Gore, Jr. [D]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 271","Main Opponent: 266*","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 271 | Main Opponent: 266* | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","Richard B. Cheney (271)"],"text":"Vice President | Richard B. Cheney (271)","footnotes":[]},
+{"cells":["V.P. Opponent:","Joseph Lieberman (266*)"],"text":"V.P. Opponent: | Joseph Lieberman (266*)","footnotes":[]},
+{"cells":["Notes","George W. Bush received fewer popular votes than Albert Gore Jr., but received a majority of electoral votes. An elector from the District of Columbia \"cast a blank ballot\", effectively abstaining, so DC cast only 2 of its 3 electoral votes for a candidate for both President and Vice President."],"text":"Notes | George W. Bush received fewer popular votes than Albert Gore Jr., but received a majority of electoral votes. An elector from the District of Columbia \"cast a blank ballot\", effectively abstaining, so DC cast only 2 of its 3 electoral votes for a candidate for both President and Vice President.","footnotes":[]}
+ ]
+}

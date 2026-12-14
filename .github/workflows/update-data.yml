@@ -12,7 +12,14 @@
 # nothing is committed. GitHub then notifies the repository's watchers. A source not yet published, a
 # newer OMB edition or CBO vintage (only reported; a person moves the pins, see CONTRIBUTING), the
 # weeks between releases, and a year's, month's or decade's turn never fail it. Every Charts series
-# source is optional: one that cannot be downloaded is reported, and its saved copy stands in.
+# source is optional: one that cannot be downloaded is reported, and its saved copy stands in. Nor do the
+# pages of who held office ever fail it: a page refused, even two runs running, or not answered is
+# reported, and its saved rows stand; a new president, Congress or Senate interval is named in the summary.
+# GovInfo's Bill Status (the Bills tab) is optional too: a listing, file or zip not answered is reported, with
+# the day each kind was last read in full, and the saved copy stands. A listing or file laid out another way
+# (a spoiled file, a new format) is refused and reported on every run, and never fails it. A listing that has
+# lost a bill is refused, and fails the job only when refused again the next run, as any refused answer does.
+# A new Congress is named in the summary and never fails it.
 
 name: Update data
 
@@ -63,6 +70,33 @@ jobs:
     #   about 760 of them USAspending's). Most of the time is the Spending Explorer's recipient lists, each given up on
     #   after its tries of a minute or two. Once USAspending publishes fiscal year 2027's first quarter, the weekly
     #   download covers two years of the Spending Explorer, about 13 minutes each.
+    # - Who held office (src/terms.mjs; the pages of the House Historian, the Senate, the National Archives and GPO):
+    #   measured on 13 December 2026 (14 December UTC) in the first real run on the laptop, which asked for all 29 pages one
+    #   at a time (the four weekly pages, 24 of NARA's elections and GPO's directory) in 3 seconds; the update took 5
+    #   minutes 36 seconds in all, no year of USAspending detail being due. An ordinary day asks for none of them (the four
+    #   weekly pages are due once in 7 days, and on the first run after a 3 January or an inauguration day, about 1 second;
+    #   NARA's and GPO's only while not saved), and the build reads
+    #   the saved rows into charts/terms.json in under a millisecond: the ordinary day rises by about a second at most.
+    #   (On a day whose data does not change, the manifest is put back below, so the weekly pages are asked for again the
+    #   next day: four small requests.) The weekly pages are never asked for in a run that downloads a year of USAspending
+    #   detail, so the longest day is not lengthened. If both hosts (history.house.gov, www.senate.gov) take each request
+    #   and never answer, each is given up on after 20 seconds and tried twice, and a host that does not answer is not asked
+    #   again in the run: about 80 seconds, once a week at most. npm test took 1 minute 48 seconds: 768 tests, 554 seconds
+    #   of CPU (terms.test.mjs about 20 of them, its runs on the stand-in network side by side with the other files).
+    # - Federal money bills (src/billstatus.mjs; GovInfo's Bill Status of the 119th Congress): measured on 13 December 2026
+    #   (14 December UTC) on the laptop. The first real run read the eight listings and the eight zips: 18 requests (two
+    #   files newer than their zips asked for on their own), 64.6 MB, 20,648 files read in 25 seconds; the update took
+    #   6 minutes 35 seconds in all. An ordinary day asks for the eight listings (7.4 MB, about 6 seconds; nothing more on
+    #   a day nothing changed), then each file that changed, two at a time. The 340 files GovInfo changed in the 24 hours
+    #   before that run took 348 requests, 13.4 MB and 12 seconds with the listings. GovInfo changes 6 to 524 files a
+    #   day, so an ordinary day rises by 6 to about 30 seconds: under a minute. Only a kind with more than 1,000 changed
+    #   files (a new version of Bill Status) takes its zip; the eight zips together are about 57 MB and took 25 seconds.
+    #   A zip is given 2 minutes and asked for once (the H.R. zip, about 35 MB, took 13 seconds with its listing): if
+    #   GovInfo answers the listings but not a zip, that day waits 2 minutes more, and no further zip is asked for.
+    #   The build reads the saved rows (7.8 MB) into bills/federal-119.json (5.3 MB) and raw_rows in about 0.2 seconds.
+    #   If GovInfo takes each request and never answers, the first listing is given up on after 20 seconds and tried
+    #   twice, and no further kind is asked for: about 41 seconds. The tests, two files at a time on the laptop to spare
+    #   its memory, took 4 minutes 21 seconds: 797 tests, 574 seconds of CPU (billstatus.test.mjs about 26 of them).
     # The limit, 90 minutes, is about twice the longest day measured with GitHub's tests and set-up (about 40 minutes),
     # with room for the weekly download of two Spending Explorer years. A run cut off here commits nothing and does the
     # same work again the next day, so too low a limit would fail every day.

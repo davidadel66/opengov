@@ -43,7 +43,7 @@ import { API, SOURCES, STATES, rawFile, downloadedAt, checkedAt, OMB_EDITION, CB
 import { fetchExplorer, checkExplorer, unavailableLists, retryRecipientLists, fillList, RETRY } from './explorer.mjs';
 import { fetchStateDetail, checkStateDetail, post as search } from './state-detail.mjs';
 import { listStateTotals, fetchStateTotals, ROW_NUMBERS } from './census.mjs';
-import { missingStates, lostEntries, some, ENTRY, EXPLORER_FROM } from './validate.mjs';
+import { missingStates, lostEntries, some, ENTRY, EXPLORER_FROM, termsChecks } from './validate.mjs';
 import { BEA_MONTHLY_URL, BEA_MONTHLY, fetchBeaMonthly, beaMonthlyOf, BEA_URL, BEA_SERIES, BEA_REFERENCE_YEAR, fetchBea, beaSeriesOf, BLS_URL, fetchBls, parseBls, parseBlsSeries, blsDecades, blsBackfill, hasPreliminary, BLS_PER_RUN, BLS_SERIES, CPI_SERIES, CENSUS_PINNED, newestVintage, fetchCensus, vintageOrder } from './context-fetch.mjs';
 import { fetchTable, fetchDatabase, probeEdition, TABLE_IDS, DATABASE_FILES } from './omb.mjs';
 import { fetchVintage, probeVintages } from './cbo.mjs';
@@ -54,6 +54,8 @@ import { FED_DDP, CENSUS_INDICATORS, INCOME_TABLE, FHFA_HPI } from './sources.mj
 import { CENSUS_PROGRAMS, fetchIndicators } from './census-indicators.mjs';
 import { fetchIncome } from './census-income.mjs';
 import { fetchFhfa } from './fhfa.mjs';
+import { WEEKLY, NARA, CDIR, naraYears, naraUrl, askPage, readPage, termsOf, newRows, weeklyDue as pageDue } from './terms.mjs';
+import { TYPES as BILL_KINDS, keyOf as billKey, listingUrl, zipName, askGovInfo, readType, Refused as BillsRefused } from './billstatus.mjs';
 
 const UA = 'opengov-data-pipeline';
 
@@ -144,7 +146,12 @@ async function put(path, text) {
  *   kept: files of a source saved one per release, vintage or decade (see sources.mjs), and pinned files, carried into
  *   the manifest as they were without being asked for: { path, source, record_date };
  *   newer: a newer edition (OMB) or vintage (CBO) of a pinned source that a probe saw, reported and not downloaded: { source, message };
- *   cpi_changed: months of CPI-U whose saved value BLS now gives differently: { month, was, now }.
+ *   cpi_changed: months of CPI-U whose saved value BLS now gives differently: { month, was, now };
+ *   reference: the pages of who held office (terms.mjs): { asked (requests sent), seconds, waiting (the weekly pages due but left
+ *   for the next run, because this run downloads a year of USAspending detail), new_rows ([{ source, record_date, text }]: rows a
+ *   page has that its saved copy did not) };
+ *   bills: GovInfo's Bill Status (billstatus.mjs): { asked (requests sent), bytes, seconds, read (files read), zips (the kinds read from
+ *   their zips), kinds: [{ type, listed, read, selected, zip, seconds }] (each kind answered) }.
  */
 export async function fetchAllSources(root, log = console.log, { now = new Date().toISOString() } = {}) {
   let previous = { files: [] };
@@ -193,7 +200,10 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
    */
   // `held`: the answer has already been held to the saved copy by the caller, as a whole of which this file is a part (the Federal
   // Reserve Board's release saved in a file per year), so it is not held again file by file.
-  async function save(src, date, url, { rows, labels, request }, { filled = false, closed = true, more = {}, layout = null, held = false } = {}) {
+  // `head`: what the file begins with, in place of the usual source, url, request, record_date and labels (the pages of who held office:
+  // their url, when they were read, the SHA-256 of the page and its Last-Modified date; see "Who held office" below).
+  // `as`: the name of the list of rows in the file, `rows` but for GovInfo's Bill Status, whose rows are the `files` a listing names.
+  async function save(src, date, url, { rows, labels, request }, { filled = false, closed = true, more = {}, layout = null, held = false, head: top = null, as = 'rows' } = {}) {
     if (!rows.length) throw new Error(`No rows returned for ${src} ${date ?? ''}: ${url}`);
     const path = rawFile(src, date);
     const good = usable(path);
@@ -202,12 +212,12 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
       const lost = lostEntries((await readSaved(path)).rows, rows, ENTRY[src]);
       if (lost.length) throw new Error(`The answer has ${rows.length} rows and lacks ${lost.length} ${lost.length === 1 ? 'entry' : 'entries'} that the saved copy, ${path}, has (${some(lost)}). An answer that has lost an entry is taken for a cut-off answer, so the saved copy is kept. Delete it to accept the answer.`);
     }
-    const head = { source: src, url, ...(request ? { request } : {}), record_date: date ?? null, labels };
+    const head = top ?? { source: src, url, ...(request ? { request } : {}), record_date: date ?? null, labels };
     // A wide sheet (OMB's workbooks, up to 90 columns and 5,760 rows) and the long files of a few short fields (CBO's 3,334
     // rows; the Federal Reserve Board's, the Daily Treasury Statement's, the Census Bureau's indicators and Table H-5, and
     // FHFA's index) are saved one row to a line (`layout: 'rows'`), which keeps them smaller and lets a change be seen row by
     // row; everything else one field to a line.
-    const text = layout === 'rows' ? `${JSON.stringify(head, null, 1).replace(/\n}$/, () => `,\n "rows": [\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n ]\n}`)}\n` : JSON.stringify({ ...head, rows }, null, 1) + '\n';
+    const text = layout === 'rows' ? `${JSON.stringify(head, null, 1).replace(/\n}$/, () => `,\n "${as}": [\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n ]\n}`)}\n` : JSON.stringify({ ...head, [as]: rows }, null, 1) + '\n';
     const sha256 = createHash('sha256').update(text).digest('hex');
     const old = before.get(path);
     const isNew = !old;
@@ -239,11 +249,13 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
   // A request that failed after its retries (or at once, for an answer that asking again would not change, such as BLS's
   // daily limit), and a year not asked for because of one, are not refusals.
   const unanswered = (message) => / failed after \d+ attempts?: /.test(message) || message.startsWith('not asked for');
-  const refusedSince = (src, path, message) => (unanswered(message) ? {} : { refused_since: (previous.problems ?? []).find((p) => p.source === src && p.path === path)?.refused_since ?? now });
+  // `as`: the kind of refusal, where a source tells two apart (GovInfo's Bill Status: 'layout', a listing or file laid out another
+  // way, which summary.mjs reports and never fails a run for). A refusal of another kind than the run before's begins anew.
+  const refusedSince = (src, path, message, as = null) => (unanswered(message) ? {} : { refused_since: (previous.problems ?? []).find((p) => p.source === src && p.path === path && (p.refused_as ?? null) === as)?.refused_since ?? now });
   // A source saved one file per key has no path to name when nothing of it is saved and the run could not learn the key.
   const pathOf = (src, date) => (SOURCES[src].per_statement && (date === null || date === undefined) ? null : rawFile(src, date));
-  const problem = (src, date, message, kept) => {
-    problems.push({ source: src, record_date: date ?? null, path: pathOf(src, date), message, kept_previous: kept, ...refusedSince(src, pathOf(src, date), message) });
+  const problem = (src, date, message, kept, { refused_as = null } = {}) => {
+    problems.push({ source: src, record_date: date ?? null, path: pathOf(src, date), message, kept_previous: kept, ...refusedSince(src, pathOf(src, date), message, refused_as), ...(refused_as && !unanswered(message) ? { refused_as } : {}) });
     log(`  could not refresh ${pathOf(src, date) ?? SOURCES[src].title}: ${message}${kept ? '' : ' (and there is no saved copy to fall back on)'}`);
   };
 
@@ -379,6 +391,8 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
     return { ...found, entry };
   }
 
+  // How many years of USAspending detail this run downloads in full (a long day: the pages of who held office wait; see below).
+  let detailDownloads = 0;
   // The detail beneath each purpose (programs, what they buy, recipients).
   const failedLists = []; // per year downloaded in this run: recipient lists USAspending did not return
   const justAsked = new Set(); // the years downloaded in full in this run
@@ -391,7 +405,10 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
       const found = action === 'compare' ? await compare('usaspending_explorer', date, old, () => checkExplorer(saved, log)) : null;
       if (found?.same) return;
       // The saved copy goes along, so that a recipient list USAspending fails on today does not replace one saved earlier.
+      detailDownloads++;
       const got = await fetchExplorer(fy, log, { previous: saved && { ...saved, downloaded_at: old.downloaded_at }, upper: found?.upper });
+      // (A year USAspending has not published is one request answered HTTP 400, not a download.)
+      if (!got) detailDownloads--;
       if (!got) {
         // Only the saved quarter and later ones were asked for (see fetchExplorer): a saved period is never replaced by an earlier one.
         const through = saved?.request.filters.quarter;
@@ -458,6 +475,7 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
     await optional('usaspending_state_detail', date, async () => {
       const found = action === 'compare' ? await compare('usaspending_state_detail', date, old, async () => checkStateDetail(fy, await readSaved(old.path))) : null;
       if (found?.same) return;
+      detailDownloads++;
       const got = await fetchStateDetail(fy, STATES, log, { top: found?.top });
       const labels = { level: 'county (total for one county), contracts_total (contracts in one state), program (an assistance program in one state), contract_agency, contract_recipient', amount: `Award amount (obligations), fiscal year ${fy}`, state: 'State the money was used in', fips: 'County FIPS code' };
       await save('usaspending_state_detail', date, SOURCES.usaspending_state_detail.url, { rows: got.rows, labels, request: got.request }, { closed: over(fy) });
@@ -1127,6 +1145,186 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
     for (const u of probe.unreachable) log(`  could not look for a newer CBO baseline (this is not counted as a problem): ${u}`);
   }
 
+  // ---- Who held office (terms.mjs): the reference pages ----
+  // The House Historian's two pages and the Senate's two are asked for weekly: when the saved copy was last set against its page
+  // more than DUE_DAYS before, or before a 3 January or an inauguration day that has come since (weeklyDue: a new Congress, session
+  // or president shows on the pages within days of it). Not in a run that downloads a year of USAspending detail (the longest days): they wait for the next
+  // run. NARA's page of each election and GPO's directory of 2000 are asked for only while they are not saved. Each request is given
+  // up on after 20 seconds and tried twice (askPage), and a host that does not answer is not asked again in the run, so a run spends
+  // at most about 80 seconds on them (two hosts, two tries, 20 seconds). A page is read into its rows (readPage), and the rows are
+  // what is saved, never the HTML, with the SHA-256 and Last-Modified date of the page they were read from. Rows the same as the
+  // saved copy's keep the saved file as it is. Other rows are held to the saved copy (no fewer than half, and no entry lost) and
+  // then, with every other page, as saved or as answered, made into who held office and checked (termsOf, termsChecks): a check that
+  // fails refuses every page that changed in this run, and the saved copies stand. None of this ever fails a run: a page refused or
+  // not answered is reported, and the saved rows stand (summary.mjs).
+  const reference = { asked: 0, seconds: 0, waiting: [], new_rows: [] };
+  {
+    const started = Date.now();
+    const day = now.slice(0, 10);
+    const silentHosts = new Set();
+    const candidate = { files: {}, nara: {}, read: {} };
+    const take = (src, key, file, read) => {
+      if (src === NARA) candidate.nara[key] = file;
+      else candidate.files[src] = file;
+      if (WEEKLY.includes(src)) candidate.read[src] = read;
+    };
+    const keepSaved = async (good) => {
+      keep(good);
+      take(good.source, good.record_date, await readSaved(good.path), good.downloaded_at.slice(0, 10));
+    };
+    const answers = []; // pages whose rows differ from the saved copy: saved, or refused, once every page has been asked
+    const ask = async (src, key, url) => {
+      const path = rawFile(src, key), good = usable(path), host = new URL(url).host;
+      const saved = good ? await readSaved(path) : null;
+      if (saved) take(src, key, saved, good.downloaded_at.slice(0, 10));
+      if (silentHosts.has(host)) {
+        if (good) files.push(good);
+        problem(src, key, `not asked for, because ${host} had not answered earlier in this run`, Boolean(good));
+        return;
+      }
+      reference.asked++;
+      try {
+        const got = await askPage(url);
+        let rows;
+        try {
+          rows = readPage(src, got.body, key);
+        } catch (err) {
+          throw new Error(`${url}: ${err.message}. The page is not read as it was, so its rows are not saved`);
+        }
+        if (saved && rows.length * 2 < saved.rows.length) throw new Error(`${url}: the page has ${rows.length} rows and the saved copy, ${path}, has ${saved.rows.length}. Fewer than half is taken for a cut-off or changed page, so the saved copy is kept`);
+        const lost = saved ? lostEntries(saved.rows, rows, ENTRY[src]) : [];
+        if (lost.length) throw new Error(`${url}: the page lacks ${lost.length} ${lost.length === 1 ? 'row' : 'rows'} that the saved copy, ${path}, has (${some(lost)}). A page that has lost a row is taken for a cut-off or changed page, so the saved copy is kept`);
+        if (saved && JSON.stringify(saved.rows) === JSON.stringify(rows)) {
+          files.push({ ...good, checked_at: now });
+          downloaded++;
+          return;
+        }
+        const file = { url, retrieved: now, sha256: got.sha256, http_last_modified: got.last_modified, rows };
+        answers.push({ src, key, url, file, good, saved });
+        take(src, key, file, day);
+      } catch (err) {
+        if (good) files.push(good);
+        // An election NARA has no page of yet (HTTP 404), with none saved: not published, and asked for again in the next run.
+        if (err.final && src === NARA && !good) {
+          unpublished.push({ source: src, record_date: key });
+          log(`  NARA has no page of the ${key} election yet; nothing is saved for it`);
+          return;
+        }
+        problem(src, key, reason(err), Boolean(good));
+        if (unanswered(reason(err)) && !err.final) {
+          silentHosts.add(host);
+          log(`  ${host} did not answer, so it is not asked again in this run`);
+        }
+      }
+    };
+    // Due weekly, and on the first run after a 3 January or an inauguration day since the saved copy was checked (weeklyDue, terms.mjs).
+    const dueAt = (good) => !good || pageDue(good.checked_at, now);
+    const weeklyDue = WEEKLY.filter((src) => dueAt(usable(rawFile(src))));
+    const waits = weeklyDue.length > 0 && detailDownloads > 0;
+    if (waits) {
+      reference.waiting = weeklyDue;
+      log(`  ${weeklyDue.length} weekly page(s) of who held office are due, but this run downloads a year of USAspending detail, so they wait for the next run`);
+    }
+    for (const src of WEEKLY) {
+      const good = usable(rawFile(src));
+      if (weeklyDue.includes(src) && !waits) await ask(src, null, SOURCES[src].url);
+      else if (good) await keepSaved(good);
+    }
+    const elections = naraYears(now);
+    for (const f of previous.files.filter((f) => f.source === NARA && !elections.includes(f.record_date) && intact.has(f.path))) await keepSaved(f);
+    for (const year of elections) {
+      const good = usable(rawFile(NARA, year));
+      if (good) await keepSaved(good);
+      else await ask(NARA, year, naraUrl(year));
+    }
+    const cdir = usable(rawFile(CDIR));
+    if (cdir) await keepSaved(cdir);
+    else await ask(CDIR, null, SOURCES[CDIR].url);
+
+    // The pages that changed are saved only if who held office, made with them, passes its checks.
+    if (answers.length) {
+      let failed = null;
+      try {
+        const built = termsOf({ files: candidate.files, nara: candidate.nara, read: candidate.read, day, paths: rawFile });
+        const fail = termsChecks({ built, cdir: candidate.files[CDIR]?.rows ?? null }).find((c) => c.status === 'fail');
+        if (fail) failed = `${fail.name.charAt(0).toLowerCase()}${fail.name.slice(1)} no longer holds: ${fail.detail}`;
+      } catch (err) {
+        failed = `who held office could not be made from them: ${err.message}`;
+      }
+      for (const a of answers) {
+        if (failed) {
+          if (a.good) files.push(a.good);
+          problem(a.src, a.key, `${a.url}: the page was read, but with the rows of this run ${failed.replace(/\.$/, '')}. It is taken for a misread or changed page, so its rows are not saved`, Boolean(a.good));
+          continue;
+        }
+        const { url, retrieved, sha256, http_last_modified, rows } = a.file;
+        await save(a.src, a.key, a.url, { rows }, { head: { url, retrieved, sha256, http_last_modified }, layout: 'rows' });
+        if (a.saved) for (const r of newRows(a.saved.rows, rows)) reference.new_rows.push({ source: a.src, record_date: a.key, text: r.text });
+      }
+    }
+    reference.seconds = Math.round((Date.now() - started) / 100) / 10;
+    log(`  Who held office: ${reference.asked} page(s) asked for, in ${reference.seconds} s`);
+  }
+
+  // ---- Federal money bills (billstatus.mjs): GovInfo's Bill Status of the Congress ----
+  // Every run reads the eight listings, one per kind of measure, and asks only for the files that changed (readType): a kind with no
+  // saved copy, or with more than ZIP_FROM changed files, from its zip. Each listing or file is given up on after 20 seconds and tried
+  // twice, and once GovInfo does not answer, no further kind is asked for in the run. A zip is given 2 minutes and asked for once; one
+  // not answered keeps its kind's saved copy, and no further zip is asked for in the run, but the other kinds' listings and changed
+  // files are. A kind is saved only when every file its listing names has been read; a listing that names exactly the saved files,
+  // unchanged, keeps the saved file byte for byte. A listing that has lost a bill the saved copy has is refused, and the saved copy
+  // stands (refused again in the next run, it fails the run, as for any source: the lost-entry rule). A listing or file laid out
+  // another way is refused too, and its kind's saved copy stands; it is reported on every run and never fails one (refused_as
+  // 'layout'). A kind GovInfo did not answer for keeps its saved copy and is asked again the next run.
+  const bills = { asked: 0, bytes: 0, seconds: 0, read: 0, zips: [], kinds: [] };
+  {
+    const started = Date.now();
+    const ask = async (url, how) => {
+      bills.asked++;
+      const body = await askGovInfo(url, how);
+      bills.bytes += body.length;
+      return body;
+    };
+    const heldTo = (savedFiles, listed) => lostEntries(savedFiles, listed, ENTRY.govinfo_billstatus);
+    let silent = null, zips = null;
+    for (const type of BILL_KINDS) {
+      const key = billKey(type), path = rawFile('govinfo_billstatus', key), good = usable(path);
+      if (silent) {
+        if (good) files.push(good);
+        problem('govinfo_billstatus', key, `not asked for, because ${silent} had not answered earlier in this run`, Boolean(good));
+        continue;
+      }
+      const began = Date.now(), seconds = () => Math.round((Date.now() - began) / 100) / 10;
+      try {
+        const saved = good ? await readSaved(path) : null;
+        const got = await readType(type, saved, { ask, heldTo, log, zips });
+        if (got.same) {
+          files.push({ ...good, checked_at: now });
+          downloaded++;
+          bills.kinds.push({ type, listed: saved.files.length, read: 0, selected: saved.files.filter((f) => f.selected).length, zip: false, seconds: seconds() });
+          continue;
+        }
+        bills.read += got.read;
+        if (got.zip) bills.zips.push(type);
+        bills.kinds.push({ type, listed: got.files.length, read: got.read, selected: got.files.filter((f) => f.selected).length, zip: got.zip, seconds: seconds() });
+        log(`  Bills, ${type}: ${got.files.length} listed, ${got.read} read${got.zip ? ' (from the zip)' : ''}, in ${seconds()} s`);
+        await save('govinfo_billstatus', key, listingUrl(type), { rows: got.files }, { head: { listing_url: listingUrl(type), retrieved: now }, layout: 'rows', held: true, as: 'files' });
+      } catch (err) {
+        if (good) files.push(good);
+        problem('govinfo_billstatus', key, reason(err), Boolean(good), err instanceof BillsRefused && !err.lost ? { refused_as: 'layout' } : {});
+        if (err.zip && !err.final) {
+          zips = `${zipName(type)} was not answered earlier in this run`;
+          log(`  GovInfo did not answer for ${zipName(type)}, so no further zip is asked for in this run`);
+        } else if (unanswered(reason(err)) && !err.final && !reason(err).startsWith('not asked for')) {
+          silent = new URL(listingUrl(type)).host;
+          log(`  ${silent} did not answer, so no further kind of bill is asked for in this run`);
+        }
+      }
+    }
+    bills.seconds = Math.round((Date.now() - started) / 100) / 10;
+    log(`  Bills: ${bills.asked} request(s) to GovInfo, ${(bills.bytes / 1e6).toFixed(1)} MB, ${bills.read} file(s) read${bills.zips.length ? ` (from the zips of ${bills.zips.join(', ')})` : ''}, in ${bills.seconds} s`);
+  }
+
   // Only each September statement and the newest month are kept. Last month's statement is given up for a
   // later month of the same fiscal year (see `replacedBy`), table by table: a table whose later month is not
   // saved, because that one request failed, stays listed until it is. Nothing else is ever dropped or removed, but a Federal Reserve
@@ -1165,5 +1363,5 @@ export async function fetchAllSources(root, log = console.log, { now = new Date(
   }
 
   log(`${files.length} files in the manifest: ${downloaded} downloaded (${changed.filter((c) => c.kind === 'new').length} new, ${changed.filter((c) => c.kind === 'revised').length} revised), ${compared.filter((c) => c.same).length} compared with the source and unchanged, ${notDue.length} not due${problems.length ? `, ${problems.length} could not be refreshed` : ''}`);
-  return { manifest, changed, problems, notDue, compared, retried, unpublished, downloaded, kept, newer, cpi_changed: cpiChanged };
+  return { manifest, changed, problems, notDue, compared, retried, unpublished, downloaded, kept, newer, cpi_changed: cpiChanged, reference, bills };
 }

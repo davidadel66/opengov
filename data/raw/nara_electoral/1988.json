@@ -1,0 +1,15 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1988",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "a6ad57ceb0c21dd485f5d526369d5e75902d0975df4f016f97b171150701fa1b",
+ "http_last_modified": "Sun, 13 Dec 2026 23:55:41 GMT",
+ "rows": [
+{"cells":["President","George Bush [R]"],"text":"President | George Bush [R]","footnotes":[]},
+{"cells":["Main Opponent","Michael S. Dukakis [D]"],"text":"Main Opponent | Michael S. Dukakis [D]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 426","Main Opponent: 111","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 426 | Main Opponent: 111 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Votes for Others","Lloyd Bentsen (1)"],"text":"Votes for Others | Lloyd Bentsen (1)","footnotes":[]},
+{"cells":["Vice President","James Danforth Quayle (426)"],"text":"Vice President | James Danforth Quayle (426)","footnotes":[]},
+{"cells":["V.P. Opponents","Lloyd Bentsen (111), Michael Dukakis (1)"],"text":"V.P. Opponents | Lloyd Bentsen (111), Michael Dukakis (1)","footnotes":[]},
+{"cells":["Notes","A West Virginia elector voted for Bentsen as President and Dukakis as Vice President."],"text":"Notes | A West Virginia elector voted for Bentsen as President and Dukakis as Vice President.","footnotes":[]}
+ ]
+}

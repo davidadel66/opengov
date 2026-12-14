@@ -1,0 +1,14 @@
+{
+ "url": "https://www.archives.gov/electoral-college/2024",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "16d8a16f37c8e1619591798759a973545fc8c3d19d578e8a96ac5bca3264a521",
+ "http_last_modified": "Sun, 13 Dec 2026 23:49:39 GMT",
+ "rows": [
+{"cells":["President","Donald J. Trump [R]"],"text":"President | Donald J. Trump [R]","footnotes":[]},
+{"cells":["Main Opponent","Kamala D. Harris [D]"],"text":"Main Opponent | Kamala D. Harris [D]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 312","Main Opponent: 226","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 312 | Main Opponent: 226 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","JD Vance [R]"],"text":"Vice President | JD Vance [R]","footnotes":[]},
+{"cells":["V.P. Opponent","Tim Walz [D]"],"text":"V.P. Opponent | Tim Walz [D]","footnotes":[]},
+{"cells":["Notes","Both Maine and Nebraska split their electoral votes: Maine distributes its electoral votes proportionally, with two at-large electors representing the statewide winning presidential and vice presidential candidates and one elector each representing the winners from its two Congressional districts. For the third time since adopting this system, Maine's four electoral votes were split between the two major party tickets. Nebraska distributes its electoral votes proportionally, with two at-large electors representing the statewide winning presidential and vice presidential candidates and one elector each representing the winners from its three Congressional districts. For the third time since adopting this system, Nebraska's five electoral votes were split between the two major party tickets."],"text":"Notes | Both Maine and Nebraska split their electoral votes: Maine distributes its electoral votes proportionally, with two at-large electors representing the statewide winning presidential and vice presidential candidates and one elector each representing the winners from its two Congressional districts. For the third time since adopting this system, Maine's four electoral votes were split between the two major party tickets. Nebraska distributes its electoral votes proportionally, with two at-large electors representing the statewide winning presidential and vice presidential candidates and one elector each representing the winners from its three Congressional districts. For the third time since adopting this system, Nebraska's five electoral votes were split between the two major party tickets.","footnotes":[]}
+ ]
+}

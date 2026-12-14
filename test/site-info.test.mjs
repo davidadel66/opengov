@@ -75,12 +75,25 @@ test('RULES: the words the spec gives each kind of tag keep its rule, and words 
     ['measure', '2026: gap $1.99T, widest since 2021 · total debt rose $2.53T', ['gap', 'total debt']], ['date', 'Parts on Dec 10 · total on Dec 11', ['Dec 10', 'Dec 11']],
     ['kept', 'In dollars'], ['kept', 'Diagram in dollars'], ['asis', 'Unemployment: not converted'], ['late', 'Not final'], ['late', 'FY2027 so far (2 months) not drawn'],
     ['scope', 'Awards, not total spending', ['Awards, not total spending']], ['absent', '2027 not drawn'], ['absent', 'No CBO projection in this mode'], ['calc', 'Other interest, net (calculated)'],
+    // Year by year's (S4) and the ribbons' (S7): when a period begins or a payment falls.
+    ['timing', 'Not adjusted for calendar shifts'], ['timing', 'First fiscal year of each term began under the predecessor'],
+    // The log scale's (S6).
+    ['scale', 'Log scale: equal steps are equal % changes'], ['scale', 'On a log scale'],
+    // Who held office (S7), and By president's (S8): the ASCII apostrophe of the rule.
+    ['office', 'Who held office, not who caused the change'], ['office', "A term, not a president's doing"],
+    // By president's (S8): its calculation, a term it cannot draw, a series it does not suit.
+    ['calc', 'Change since the month before each term · calculated by OpenGov'], ['calc', 'Change since the month or quarter before each term · calculated by OpenGov'],
+    ['absent', 'Payroll jobs: not drawn by president'], ['absent', 'By president not drawn'], ['absent', 'Jobs: Oct 2025, Eads 2009 · D not drawn'],
   ];
   for (const [rule, words, names = null] of pass) assert.equal(checkTag({ rule, words, ...(names ? { names } : {}), body: ['A note.'] }), '', `${rule}: “${words}”`);
   const fail = [
     ['gap', '≠ 74.9M'], ['gap', '$74.9M'], ['gap', 'Rows and heading differ'], ['projection', 'CBO projection'], ['request', 'A proposal, not law'],
     ['measure', 'Committed $2.14T · paid out $1.07T', ['USAspending.gov', 'Treasury']], ['measure', 'Treasury $997B', ['Treasury']], ['date', 'Parts on Dec 10', ['Dec 10', 'Dec 11']],
     ['kept', 'Dollars'], ['asis', 'Unemployment'], ['late', 'Final'], ['scope', 'Awards', ['Awards, not total spending']], ['absent', '2027 missing'], ['calc', 'Other interest, net'],
+    ['timing', 'Not adjusted'], ['timing', 'Calendar shifts'], ['timing', 'Each term began in January'],
+    ['scale', 'Equal steps are equal % changes'], ['scale', 'Logarithmic'], ['scale', 'Scale: log'],
+    ['office', 'Who held office'], ['office', 'Presidents and Congress'], ['office', 'A term, not a president’s doing'], ['office', 'Who held office · D and R'],
+    ['calc', 'Change since the month before each term'], ['absent', 'Payroll jobs: by month only'], ['office', 'Democratic terms'],
   ];
   for (const [rule, words, names = null] of fail) assert.notEqual(checkTag({ rule, words, ...(names ? { names } : {}), body: ['A note.'] }), '', `${rule}: “${words}” passes`);
   // An unknown rule, no words, or nothing behind them, is a problem; every rule says what it is for.

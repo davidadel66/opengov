@@ -1,0 +1,13 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1952",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "0a774f49e10b4038f86944a2166220c0a6db41289e916491a07f70454897f0ef",
+ "http_last_modified": "Sun, 13 Dec 2026 23:55:41 GMT",
+ "rows": [
+{"cells":["President","Dwight D. Eisenhower [R]"],"text":"President | Dwight D. Eisenhower [R]","footnotes":[]},
+{"cells":["Main Opponent","Adlai Stevenson [D]"],"text":"Main Opponent | Adlai Stevenson [D]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 442","Main Opponent: 89","Total/Majority: 531/266"],"text":"Electoral Vote | Winner: 442 | Main Opponent: 89 | Total/Majority: 531/266","footnotes":[]},
+{"cells":["Vice President","Richard M. Nixon (442)"],"text":"Vice President | Richard M. Nixon (442)","footnotes":[]},
+{"cells":["V.P. Opponent","John Sparkman (89)"],"text":"V.P. Opponent | John Sparkman (89)","footnotes":[]}
+ ]
+}

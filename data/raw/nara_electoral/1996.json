@@ -1,0 +1,14 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1996",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "6fc2bdd66d8adb7f3d85beaa6054db22dc5e031ccf77f23d775ddee9418b4bda",
+ "http_last_modified": "Mon, 14 Dec 2026 00:43:21 GMT",
+ "rows": [
+{"cells":["President","William J. Clinton [D]"],"text":"President | William J. Clinton [D]","footnotes":[]},
+{"cells":["Main Opponent","Bob Dole [R]"],"text":"Main Opponent | Bob Dole [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 379","Main Opponent: 159","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 379 | Main Opponent: 159 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","Albert Gore, Jr. (379)"],"text":"Vice President | Albert Gore, Jr. (379)","footnotes":[]},
+{"cells":["V.P. Opponent","Jack Kemp (159)"],"text":"V.P. Opponent | Jack Kemp (159)","footnotes":[]},
+{"cells":["Notes","Reform Party candidate H. Ross Perot received 7,866,284 popular votes for President, but no electoral votes."],"text":"Notes | Reform Party candidate H. Ross Perot received 7,866,284 popular votes for President, but no electoral votes.","footnotes":[]}
+ ]
+}

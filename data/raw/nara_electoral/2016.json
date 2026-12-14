@@ -1,0 +1,14 @@
+{
+ "url": "https://www.archives.gov/electoral-college/2016",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "34c27f6adeda4fc30dd31c2208eafc05a2b2254d88e326715f7c815eb4f137ba",
+ "http_last_modified": "Mon, 14 Dec 2026 00:22:48 GMT",
+ "rows": [
+{"cells":["President","Donald J. Trump [R]"],"text":"President | Donald J. Trump [R]","footnotes":[]},
+{"cells":["Main Opponent","Hillary Clinton [D]"],"text":"Main Opponent | Hillary Clinton [D]","footnotes":[]},
+{"cells":["Electoral Vote*","Winner: 304","Main Opponent: 227","Total/Majority: 538/270"],"text":"Electoral Vote* | Winner: 304 | Main Opponent: 227 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","Michael R. Pence (305)"],"text":"Vice President | Michael R. Pence (305)","footnotes":[]},
+{"cells":["V.P. Opponent:","Timothy Kaine (227)"],"text":"V.P. Opponent: | Timothy Kaine (227)","footnotes":[]},
+{"cells":["Notes","Maine distributes its electoral votes proportionally by Congressional district, with two at-large electors representing the statewide winning presidential and vice presidential candidates and one elector each representing the winners from its two Congressional districts. For the first time since adopting this system, Maine's four electoral votes were split between the two major party tickets. There were faithless votes cast for president and vice president in Hawaii, Texas, and Washington."],"text":"Notes | Maine distributes its electoral votes proportionally by Congressional district, with two at-large electors representing the statewide winning presidential and vice presidential candidates and one elector each representing the winners from its two Congressional districts. For the first time since adopting this system, Maine's four electoral votes were split between the two major party tickets. There were faithless votes cast for president and vice president in Hawaii, Texas, and Washington.","footnotes":[]}
+ ]
+}

@@ -36,8 +36,10 @@ test('every source of index.json is listed once, under its own role, in the orde
       assert.deepEqual([x.publisher, x.title, x.url, x.cadence, x.used_for], [s.publisher, s.title, s.dataset_page ?? s.url ?? null, s.cadence ?? null, s.used_for ?? null], `${where}: ${x.key}`);
     }
   }
-  // The roles in the spec's order, every one the export may give a source.
-  assert.deepEqual(ROLES.map(([role]) => role), ['primary', 'supplementary', 'context', 'projection', 'series', 'validation']);
+  // The roles in the spec's order, every one the export may give a source: `reference` (who held office and when, drawn
+  // beside a chart) is listed under its own words, never its raw name, before any source has it.
+  assert.deepEqual(ROLES.map(([role]) => role), ['primary', 'supplementary', 'context', 'projection', 'series', 'reference', 'validation']);
+  assert.deepEqual(ROLES.find(([role]) => role === 'reference'), ['reference', 'Reference', 'who held office and when, drawn beside a chart; never added, converted or checked against a figure']);
   assert.deepEqual(sourceGroups(madeUp(), { charts: true }).map((g) => [g.role, g.label]), [...ROLES.map(([role, label]) => [role, label]), ['other', 'other']]);
 });
 
@@ -68,6 +70,23 @@ test('while the Charts tab is not offered, About names no Charts tab: a source o
   assert.deepEqual([by.t1, by.v1, by.v2, by.c1, 'c2' in by], ['The latest revised totals, and a cross-check.', 'Cross-checks every month against BLS, which publishes it. One saved file per decade.', null, 'Its yields are kept only to cross-check Treasury\'s. One saved file per release.', false]);
   assert.equal(usedWithoutCharts('Nothing about it.'), 'Nothing about it.');
   assert.equal(usedWithoutCharts(null), null);
+});
+
+test('every sentence About shows of a source (its title, how often it is asked for, what it is used for) is 25 words or fewer, with the Charts tab offered and without it', () => {
+  // The same rule as the page's (test/site-page.test.mjs `overlong`): a sentence ends at . ! or ? before a space; a word has a
+  // letter or a digit.
+  const overlong = (run) => String(run ?? '').split(/(?<=[.!?][”"’)]?)\s+/).filter((s) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length > 25);
+  const problems = [];
+  for (const charts of [true, false]) {
+    for (const x of sourceGroups(index, { charts }).flatMap((g) => g.sources)) {
+      for (const field of ['title', 'cadence', 'used_for']) for (const sentence of overlong(x[field])) problems.push(`${x.key} ${field}${charts ? '' : ' (no Charts tab)'}: “${sentence}”`);
+    }
+  }
+  assert.deepEqual(problems, []);
+  // The rule itself: 26 words is one too many, and a full stop inside "H.15" or "1,000" ends no sentence.
+  assert.equal(overlong(`${'word '.repeat(25).trim()}.`).length, 0);
+  assert.equal(overlong(`${'word '.repeat(26).trim()}.`).length, 1);
+  assert.equal(overlong(`H.15 ${'word '.repeat(24).trim()}.`).length, 0);
 });
 
 test('the checks bar: one part per status with its count, adding up to every check, in the order of the statuses', () => {
@@ -103,6 +122,8 @@ test('the whole tab: the ways of showing amounts are web/perspective.js\'s, the 
   }
   // Without perspective.json, Dollars alone.
   assert.deepEqual(aboutView(index, null).modes.map((x) => x.mode), ['dollars']);
+  // How each way of showing amounts works is in view on the tab (S9): no sentence of it runs past 25 words.
+  for (const x of m.modes) for (const sentence of x.words.split(/(?<=[.!?][”"’)]?)\s+/)) assert.ok(sentence.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length <= 25, `${x.mode}: “${sentence}”`);
 });
 
 test('the FRED section follows the data: the price index only while FRED republishes the copy read, the cross-checks only while index.json lists FRED series, the Charts links only with the Charts tab', () => {

@@ -1,0 +1,14 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1944",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "2ed9b412bd81d2f9609dbd4a06427d2f0d77de7f3c5122726939534b6179b563",
+ "http_last_modified": "Sun, 13 Dec 2026 23:57:47 GMT",
+ "rows": [
+{"cells":["President","Franklin D. Roosevelt [D]"],"text":"President | Franklin D. Roosevelt [D]","footnotes":[]},
+{"cells":["Main Opponent","Thomas E. Dewey [R]"],"text":"Main Opponent | Thomas E. Dewey [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 432","Main Opponent: 99","Total/Majority: 531/266"],"text":"Electoral Vote | Winner: 432 | Main Opponent: 99 | Total/Majority: 531/266","footnotes":[]},
+{"cells":["Vice President","Harry S. Truman (432)"],"text":"Vice President | Harry S. Truman (432)","footnotes":[]},
+{"cells":["V.P. Opponents","John W. Bricker (99)"],"text":"V.P. Opponents | John W. Bricker (99)","footnotes":[]},
+{"cells":["Notes","Franklin D. Roosevelt died April 12, 1945. He was succeeded by Harry S. Truman."],"text":"Notes | Franklin D. Roosevelt died April 12, 1945. He was succeeded by Harry S. Truman.","footnotes":[]}
+ ]
+}

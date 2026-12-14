@@ -1,0 +1,28 @@
+{
+ "url": "https://www.senate.gov/about/officers-staff/vice-president/vice-presidents.htm",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "4e000f2de3b2c98120951f1e782dd91a98eb5e0ec7012c01b39b82f9f8b99f14",
+ "http_last_modified": null,
+ "rows": [
+{"cells":["Charles Curtis","Republican","Herbert C. Hoover","1929–1933"],"text":"Charles Curtis | Republican | Herbert C. Hoover | 1929–1933","footnotes":[]},
+{"cells":["John Nance Garner","Democratic","Franklin Roosevelt","1933–1941"],"text":"John Nance Garner | Democratic | Franklin Roosevelt | 1933–1941","footnotes":[]},
+{"cells":["Henry A. Wallace","Democratic","Franklin Roosevelt","1941–1945"],"text":"Henry A. Wallace | Democratic | Franklin Roosevelt | 1941–1945","footnotes":[]},
+{"cells":["Harry S. Truman","Democratic","Franklin Roosevelt","1945 24"],"text":"Harry S. Truman | Democratic | Franklin Roosevelt | 1945 ²⁴","footnotes":[{"mark":"24","cell":3,"text":"Harry S. Truman succeeded to the presidency on April 12, 1945 and the vice presidency remained vacant until 1949."}]},
+{"cells":["Alben W. Barkley","Democratic","Harry Truman","1949–1953"],"text":"Alben W. Barkley | Democratic | Harry Truman | 1949–1953","footnotes":[]},
+{"cells":["Richard M. Nixon","Republican","Dwight Eisenhower","1953–1961"],"text":"Richard M. Nixon | Republican | Dwight Eisenhower | 1953–1961","footnotes":[]},
+{"cells":["Lyndon B. Johnson","Democratic","John Kennedy","1961–1963 25"],"text":"Lyndon B. Johnson | Democratic | John Kennedy | 1961–1963 ²⁵","footnotes":[{"mark":"25","cell":3,"text":"Lyndon B. Johnson succeeded to the presidency on November 22, 1963 and the vice presidency remained vacant until 1965."}]},
+{"cells":["Hubert H. Humphrey","Democratic","Lyndon B. Johnson","1965–1969"],"text":"Hubert H. Humphrey | Democratic | Lyndon B. Johnson | 1965–1969","footnotes":[]},
+{"cells":["Spiro T. Agnew","Republican","Richard Nixon","1969–1973 26"],"text":"Spiro T. Agnew | Republican | Richard Nixon | 1969–1973 ²⁶","footnotes":[{"mark":"26","cell":3,"text":"Spiro T. Agnew resigned on October 10, 1973 and the vice presidency remained vacant until December 6, 1973."}]},
+{"cells":["Gerald R. Ford27","Republican","Richard Nixon","1973–1974 28"],"text":"Gerald R. Ford²⁷ | Republican | Richard Nixon | 1973–1974 ²⁸","footnotes":[{"mark":"27","cell":0,"text":"Lyndon Johnson's succession to the presidency in 1963 following the assassination of John F. Kennedy left the vice presidency vacant for the 16th time in U.S. history. To avoid such a vacancy in the future, Congress passed and the states ratified the Twenty-fifth Amendment to the U.S. Constitution in 1967, allowing for the appointment and confirmation of a new vice president if such a vacancy occurs. Gerald Ford became the first vice president to be nominated by the president and confirmed by the Congress pursuant to the Twenty-fifth Amendment. Ford took the oath of office as vice president on December 6, 1973, and served until August 9, 1974, when he succeeded to the presidency."},{"mark":"28","cell":3,"text":"Gerald R. Ford succeeded to the presidency on August 9, 1974 and the vice presidency remained vacant until December 19, 1974."}]},
+{"cells":["Nelson A. Rockefeller29","Republican","Gerald Ford","1974–1977"],"text":"Nelson A. Rockefeller²⁹ | Republican | Gerald Ford | 1974–1977","footnotes":[{"mark":"29","cell":0,"text":"Following succession to the presidency after the resignation of Richard Nixon in 1974, Gerald Ford nominated Nelson Rockefeller as vice president, as prescribed by the Twenty-fifth Amendment to the U.S. Constitution. Rockefeller took the oath of office in the Senate Chamber on December 19, 1974. Television cameras that had been recently installed in the Senate Chamber in anticipation of a possible impeachment trial of Richard Nixon were instead used to televise the swearing in of Vice President Rockefeller. This marked the first time television cameras had been allowed in the Senate Chamber."}]},
+{"cells":["Walter F. Mondale","Democratic","Jimmy Carter","1977–1981"],"text":"Walter F. Mondale | Democratic | Jimmy Carter | 1977–1981","footnotes":[]},
+{"cells":["George H. W. Bush","Republican","Ronald Reagan","1981–1989"],"text":"George H. W. Bush | Republican | Ronald Reagan | 1981–1989","footnotes":[]},
+{"cells":["J. Danforth Quayle","Republican","George H. W. Bush","1989–1993"],"text":"J. Danforth Quayle | Republican | George H. W. Bush | 1989–1993","footnotes":[]},
+{"cells":["Albert A. Gore, Jr.","Democratic","William J. Clinton","1993–2001"],"text":"Albert A. Gore, Jr. | Democratic | William J. Clinton | 1993–2001","footnotes":[]},
+{"cells":["Richard B. Cheney","Republican","George W. Bush","2001–2009"],"text":"Richard B. Cheney | Republican | George W. Bush | 2001–2009","footnotes":[]},
+{"cells":["Joseph R. Biden, Jr.","Democratic","Barack Obama","2009–2017"],"text":"Joseph R. Biden, Jr. | Democratic | Barack Obama | 2009–2017","footnotes":[]},
+{"cells":["Michael R. Pence","Republican","Donald Trump","2017–2021"],"text":"Michael R. Pence | Republican | Donald Trump | 2017–2021","footnotes":[]},
+{"cells":["Kamala D. Harris","Democratic","Joseph R. Biden, Jr.","2021–2025"],"text":"Kamala D. Harris | Democratic | Joseph R. Biden, Jr. | 2021–2025","footnotes":[]},
+{"cells":["J.D. Vance","Republican","Donald Trump","2025–present"],"text":"J.D. Vance | Republican | Donald Trump | 2025–present","footnotes":[]}
+ ]
+}

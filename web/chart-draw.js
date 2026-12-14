@@ -131,6 +131,45 @@ export function frame({ width, height, margin: m, x: [x0, x1], y: [y0, y1] }) {
   return { width, height, margin: m, x, y, domain: [x0, x1], left: m.l, right: width - m.r, top: m.t, bottom: height - m.b, between: (a, b) => (x(a) + x(b)) / 2 };
 }
 
+/**
+ * The plot inside a chart on a log scale (spec §4.3 of the navigation spec): as `frame`, but up the side each power of ten
+ * takes the same height, so equal steps are equal ratios. `y` is the range of values, [low, high], both above zero.
+ * `log` says so. The charts that draw on `frame` are unchanged.
+ */
+export function logFrame({ width, height, margin, x, y: [y0, y1] }) {
+  const f = frame({ width, height, margin, x, y: [Math.log10(y0), Math.log10(y1)] });
+  return { ...f, y: (v) => f.y(Math.log10(v)), log: true };
+}
+/** 1, 2 and 5 times each power of ten from the one below `lo` to the one above `hi`, in order. */
+function marks125(lo, hi) {
+  const out = [];
+  for (let k = Math.floor(Math.log10(lo)) - 1; k <= Math.ceil(Math.log10(hi)) + 1; k++) for (const m of [1, 2, 5]) out.push(Number((m * 10 ** k).toPrecision(12)));
+  return out;
+}
+/**
+ * The range up the side of a log panel drawing `values` (all above zero): out to the 1, 2 or 5 times a power of ten at or
+ * below the lowest and at or above the highest, as a linear panel's range runs out to its round steps; one value alone,
+ * to the marks either side of it. [low, high].
+ */
+export function logRange(values) {
+  const lo = Math.min(...values), hi = Math.max(...values), ms = marks125(lo, hi);
+  let i = ms.findLastIndex((v) => v <= lo * (1 + 1e-12)), j = ms.findIndex((v) => v >= hi * (1 - 1e-12));
+  if (j <= i) { i -= 1; j += 1; }
+  return [ms[i], ms[j]];
+}
+/**
+ * The amounts up the side of a log plot (`f`, from logFrame) whose values run from `low` to `high`: the 1, 2 and 5 times a
+ * power of ten between them, thinned so that no two are closer than `gap` pixels, the 1s kept first, then the 2s, then
+ * the 5s (each lowest first). Each { value, y }, lowest first.
+ */
+export function logTicks(f, low, high, gap = 18) {
+  const all = marks125(low, high).filter((v) => v >= low * (1 - 1e-12) && v <= high * (1 + 1e-12));
+  const lead = (v) => Math.round(v / 10 ** Math.floor(Math.log10(v) + 1e-12));
+  const kept = [];
+  for (const m of [1, 2, 5]) for (const v of all.filter((x) => lead(x) === m)) if (kept.every((k) => Math.abs(f.y(k) - f.y(v)) >= gap)) kept.push(v);
+  return kept.sort((a, b) => a - b).map((value) => ({ value, y: f.y(value) }));
+}
+
 const at = (p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
 /** A line through points ({ x, y } in pixels), in order. */
 export const path = (points) => points.map((p, i) => `${i ? 'L' : 'M'}${at(p)}`).join('');
@@ -189,13 +228,14 @@ export function nearest(f, values, px) {
 /**
  * Panels stacked on one time axis: each `height` high, `tops[i]` pixels of room over panel i (its words) and `gap`
  * between two, all `width` wide with the margins `margin.l` and `margin.r`. `x` is the days the chart spans and `ys[i]`
- * the range of values of panel i. Returns each panel's frame (web/chart-draw.js frame), which share their `x`.
+ * the range of values of panel i; `logs[i]` says panel i is on a log scale. Returns each panel's frame (frame, or
+ * logFrame for a log panel), which share their `x`.
  */
-export function timeFrame({ width, margin, tops, height, gap, x, ys }) {
+export function timeFrame({ width, margin, tops, height, gap, x, ys, logs = [] }) {
   let at = 0;
   return ys.map((y, i) => {
     at += tops[i] ?? 0;
-    const top = at, f = frame({ width, height: top + height, margin: { l: margin.l, r: margin.r, t: top, b: 0 }, x, y });
+    const top = at, f = (logs[i] ? logFrame : frame)({ width, height: top + height, margin: { l: margin.l, r: margin.r, t: top, b: 0 }, x, y });
     at += height + gap;
     return f;
   });
@@ -206,7 +246,9 @@ const dayNumber = (y, m) => Date.UTC(y, m - 1, 1) / 864e5;
 /**
  * The marks along the bottom of a chart that spans the days `d0` to `d1` across `width` pixels: the first of January of
  * every 1, 2, 5, 10, 20, 25, 50 or 100 years, the smallest step that leaves about 90 pixels a year label (spec §8.4).
- * Where fewer than two years fit in the span, the first of every 1, 2, 3 or 6 months ("Jan 2026"). Each { day, text }.
+ * Where fewer than two years fit in the span, the first of every 1, 2, 3 or 6 months ("Jan 2026"); where fewer than two
+ * months fit (a chart zoomed to a few weeks), a day every 1, 2, 7 or 14 days ("Mar 5"), at least 60 pixels apart, the
+ * weekly marks on Mondays. Each { day, text }.
  */
 export function dateTicks(d0, d1, width, size = 12) {
   const y0 = new Date(d0 * 864e5).getUTCFullYear(), y1 = new Date(d1 * 864e5).getUTCFullYear();
@@ -220,7 +262,13 @@ export function dateTicks(d0, d1, width, size = 12) {
   const months = [1, 2, 3, 6].find((m) => m * 30.44 * perDay >= wide) ?? 12;
   const out = [];
   for (let y = y0; y <= y1; y++) for (let m = 1; m <= 12; m += months) { const d = dayNumber(y, m); if (d >= d0 && d <= d1) out.push({ day: d, text: `${MONTH_SHORT[m - 1]} ${y}` }); }
-  return out.length ? out : years;
+  // A day every n days, counted from a Monday (day 4 since 1 January 1970, a Thursday), so 7 and 14 fall on Mondays; where
+  // not even 14 days are 60 pixels wide the span is too long for days, and keeps its one month or year.
+  const n = [1, 2, 7, 14].find((k) => k * perDay >= Math.max(60, textWidth('Mar 25', size) + 12));
+  if (out.length >= 2 || n === undefined) return out.length ? out : years;
+  const days = [];
+  for (let d = Math.ceil((d0 - 4) / n) * n + 4; d <= d1; d += n) { const t = new Date(d * 864e5); days.push({ day: d, text: `${MONTH_SHORT[t.getUTCMonth()]} ${t.getUTCDate()}` }); }
+  return days.length ? days : out.length ? out : years;
 }
 
 /**

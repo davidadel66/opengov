@@ -4,10 +4,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chartsOf, AXIS_FORM, PERIOD_FORMS, fiscalYearEnd, difference } from '../src/charts.mjs';
+import { chartsOf, viewsOf, hold, defaultOf, AXIS_FORM, PERIOD_FORMS, fiscalYearEnd, difference } from '../src/charts.mjs';
 import { yieldsUrl } from '../src/yields.mjs';
 import { FED_DDP, CENSUS_INDICATORS, SOURCES } from '../src/sources.mjs';
-import { BLOCKED, SERIES, PRESETS, CATEGORIES } from '../src/charts-catalog.mjs';
+import { BLOCKED, SERIES, DEFAULT, VIEWS, MAX_SERIES, CATEGORIES } from '../src/charts-catalog.mjs';
 import { buildYear, debtFigure } from '../src/transform.mjs';
 import { table8Figures, pennySplit, table6Figures, debtHolders, interestRates } from '../src/debt.mjs';
 import { T9, T5, DATE, table6, table8, OFS2, PENNY_OFS2, RATES } from './fixture.mjs';
@@ -87,6 +87,12 @@ const built = chartsOf(input());
 const entry = (id, c = built) => c.catalog.series.find((s) => s.id === id);
 const file = (id, c = built) => c.files.find((f) => f.data.id === id)?.data;
 const at = (id, period, c = built) => file(id, c).periods.indexOf(period);
+/** The catalog's default chart is listed, draws 1 to 4 series (written out here), and names only series of the catalog. */
+const defaultListed = (c, why) => {
+  const d = c.catalog.default;
+  assert.ok(d && Array.isArray(d.series) && d.series.length >= 1 && d.series.length <= 4, `${why}: ${JSON.stringify(d)}`);
+  assert.deepEqual(d.series.filter((id) => !entry(id, c)), [], why);
+};
 
 // --- The tests ---
 
@@ -104,7 +110,7 @@ test('series that share an axis share their seasonal adjustment, so that a panel
 });
 
 test('every series has the fields of the schema, an id, title and short name of the allowed form, and an axis key of the allowed form', () => {
-  const FIELDS = ['id', 'title', 'short', 'category', 'group', 'origin', 'publisher', 'publisher_short', 'program', 'compilers', 'code', 'fred_id', 'measure', 'frequency', 'kind', 'unit', 'axis', 'zero', 'crosses_zero', 'sign', 'transforms', 'converts', 'projection', 'calc', 'revision', 'first', 'last', 'count', 'latest', 'in_progress', 'updated', 'parts', 'info'];
+  const FIELDS = ['id', 'title', 'short', 'category', 'group', 'origin', 'publisher', 'publisher_short', 'program', 'compilers', 'code', 'fred_id', 'measure', 'frequency', 'kind', 'unit', 'axis', 'zero', 'crosses_zero', 'sign', 'transforms', 'converts', 'views', 'projection', 'calc', 'revision', 'first', 'last', 'count', 'latest', 'in_progress', 'updated', 'parts', 'info'];
   assert.ok(built.catalog.series.length >= 40);
   for (const s of built.catalog.series) {
     assert.deepEqual(Object.keys(s), FIELDS, s.id);
@@ -134,12 +140,15 @@ test('every series has the fields of the schema, an id, title and short name of 
   }
   for (const c of built.catalog.categories) assert.ok(built.catalog.series.some((s) => s.category === c.key), c.key);
   assert.deepEqual(built.catalog.categories.map((c) => c.key), CATEGORIES.map((c) => c.key).filter((k) => built.catalog.categories.some((c) => c.key === k)));
-  assert.deepEqual([built.catalog.schema, built.catalog.data_changed_at], [1, '2030-11-12T10:00:00.000Z']);
+  // The catalog's schema is its own: 2 (the navigation spec, §5.3); written out here.
+  assert.deepEqual([built.catalog.schema, built.catalog.data_changed_at], [2, '2030-11-12T10:00:00.000Z']);
 });
 
-test('each series file: periods of its format and strictly increasing, a value, a text and a valid source for each point; latest is the last point', () => {
+test('each series file: schema 1, periods of its format and strictly increasing, a value, a text and a valid source for each point; latest is the last point', () => {
   for (const s of built.catalog.series) {
     const f = file(s.id);
+    // A series file keeps schema 1 when the catalog's moves on; written out here.
+    assert.equal(f.schema, 1, s.id);
     assert.equal(f.periods.length, s.count, s.id);
     for (const k of ['values', 'texts', 'refs']) assert.equal(f[k].length, f.periods.length, `${s.id} ${k}`);
     f.periods.forEach((p, i) => {
@@ -271,7 +280,7 @@ test('calculated points carry their published inputs, and add up from them', () 
   assert.equal(entry('fed_holdings').origin, 'calculated');
 });
 
-test('a gap inside a series is a point with no value, marked; a series with no point is not listed, nor a preset that needs it', () => {
+test('a gap inside a series is a point with no value, marked; a series with no point is not listed, and the default chart, which needs none of them, is', () => {
   // Treasury Inflation-Protected Securities as one series begin in August 2030 (two series in July); Floating Rate Notes too.
   assert.deepEqual(file('rates.tips').periods, ['2030-08-31', DATE]);
   const gappy = interestRates(RATES.map((r) => (r.record_date === '2030-08-31' && r.security_desc === 'Treasury Bills' ? { ...r, avg_interest_rate_amt: 'null' } : r)));
@@ -280,14 +289,14 @@ test('a gap inside a series is a point with no value, marked; a series with no p
   assert.deepEqual([bills.values, bills.marks], [[4.1, null, 4.1], { 1: 'never_published' }]);
   // Its words say what Treasury's dataset gives, by the line it publishes; never that no one publishes a value.
   assert.equal(entry('rates.bills', c).info.facts.at(-1), `${SOURCES.avg_interest_rates.title} gives no value for “${gappy.series.find((r) => r.key === 'bills').published_as}” on 31 August 2030.`);
-  // Without the average interest rates there is no rates series, and the preset that needs one is left out.
+  // Without the average interest rates there is no rates series; the default chart is still listed.
   const none = chartsOf(input({ interest: null }));
   assert.equal(none.catalog.series.some((s) => s.group === 'rates'), false);
   assert.equal(none.catalog.categories.find((x) => x.key === 'debt').groups.some((g) => g.key === 'rates'), false);
-  // Presets keep their order, and only those whose every series is listed: those that need BLS or yields are not.
-  assert.deepEqual(built.catalog.presets.map((p) => p.id), PRESETS.filter((p) => p.series.every((id) => entry(id))).map((p) => p.id));
-  assert.equal(built.catalog.presets[0].id, 'debt-gdp');
-  assert.ok(!built.catalog.presets.some((p) => p.id === 'inflation'));
+  defaultListed(none, 'no rates');
+  // Nor does it need BLS's series or the yields, which the made-up data does not have.
+  assert.deepEqual([entry('cpi_u'), entry('yield_10y')], [undefined, undefined]);
+  defaultListed(built, 'no BLS, no yields');
   // Nothing at all: no catalog.
   assert.equal(chartsOf({ years: [] }), null);
 });
@@ -324,7 +333,7 @@ test('the population: each 1 July from the newest file that has it', () => {
 });
 
 test('no BLOCKED code or address: none in the catalog\'s words, and a source pointing at FRED stops the build', () => {
-  const text = JSON.stringify({ SERIES, PRESETS, CATEGORIES });
+  const text = JSON.stringify({ SERIES, DEFAULT, CATEGORIES });
   for (const b of BLOCKED) assert.ok(!(b.includes('.') ? text.includes(b) : new RegExp(`\\b${b}\\b`).test(text)), b);
   assert.ok(!JSON.stringify(built).includes('fred.stlouisfed.org'));
   const fred = [{ key: '2030-10-30', file: { ...BEA[0].file, url: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDP' } }];
@@ -370,7 +379,7 @@ test('BLS: each month as published in its saved decade, a preliminary month mark
   assert.deepEqual([u.publisher_short, u.origin, u.compilers.map((x) => x.publisher_short), u.kind, unemployment.period_format, u.axis, u.transforms], ['BLS', 'publisher', ['BLS'], 'rate', 'month', 'percent:of_labor_force', ['published']]);
   assert.deepEqual([p.axis, p.transforms, p.unit.scale, i.axis, i.transforms, i.unit.base], ['persons:sa', ['published', 'index', 'yoy'], 1e3, 'index:1982-1984=100', ['published', 'index', 'yoy'], '1982-1984=100']);
   assert.equal(file('cpi_u_nsa', c).fiscal_years, undefined);
-  // A series with no month in the saved decades is not listed; the presets that need BLS appear once their series are.
+  // A series with no month in the saved decades is not listed; the default chart is, beside BLS's series.
   assert.equal(entry('job_openings', c), undefined);
   // Job openings are a count on the month's last business day: a level (a stock), keyed by its month as BLS gives it, so its
   // point belongs at the month's end, not its middle; its words say so.
@@ -379,7 +388,7 @@ test('BLS: each month as published in its saved decade, a preliminary month mark
   assert.deepEqual([o.kind, o.frequency, file('job_openings', openings).period_format, file('job_openings', openings).periods], ['stock', 'month', 'month', ['2030-01']]);
   assert.match(o.measure, /on the last business day of the month/);
   assert.ok(o.info.facts.some((f) => /last business day of the month, not over the whole month.*sits at the month's end/.test(f)), o.info.facts.join(' | '));
-  for (const id of ['inflation', 'jobs-deficit']) assert.ok(c.catalog.presets.some((x) => x.id === id), id);
+  defaultListed(c, 'with BLS');
   assert.deepEqual(c.catalog.categories.map((x) => x.key).filter((k) => ['prices', 'jobs'].includes(k)), ['prices', 'jobs']);
   // The newest download of a decade a series uses is when it was updated.
   assert.equal(entry('payrolls', chartsOf(input({ bls: BLS_CPI, blsSeries: BLS_SERIES_FILES, downloaded: (path) => (path.endsWith('bls_series/2030.json') ? '2030-04-04T10:00:00.000Z' : '2030-01-01T10:00:00.000Z') }))).updated, '2030-04-04');
@@ -414,10 +423,10 @@ test('BEA: each quarter as published in the newest release of the chart series, 
   // The words of a category, and of a series' "not the same as", name only series that are listed.
   const info = (key, x = built) => x.catalog.categories.find((k) => k.key === key)?.info;
   assert.equal(info('economy'), 'The size of the economy: the Bureau of Economic Analysis\'s GDP, and OMB\'s before fiscal year 1948.');
-  assert.equal(info('economy', c), 'The size of the economy: the Bureau of Economic Analysis\'s GDP, and OMB\'s before fiscal year 1948; and how fast the economy grows: BEA\'s real GDP, with the effect of price changes taken out, and its change from the quarter before.');
+  assert.equal(info('economy', c), 'The size of the economy: the Bureau of Economic Analysis\'s GDP, and OMB\'s before fiscal year 1948. How fast the economy grows: BEA\'s real GDP, with the effect of price changes taken out, and its change from the quarter before.');
   assert.equal(info('prices', c), 'The prices of everything produced in the United States (the GDP implicit price deflator), as the Bureau of Economic Analysis publishes them.');
   const both = chartsOf(input({ beaSeries: BEA_SERIES_FILES, bls: BLS_CPI, blsSeries: BLS_SERIES_FILES }));
-  assert.equal(info('prices', both), 'Consumer prices, as the Bureau of Labor Statistics publishes them; and the prices of everything produced in the United States (the GDP implicit price deflator), as the Bureau of Economic Analysis publishes them.');
+  assert.equal(info('prices', both), 'Consumer prices, as the Bureau of Labor Statistics publishes them. The prices of everything produced in the United States (the GDP implicit price deflator), as the Bureau of Economic Analysis publishes them.');
   // A191RD is BEA's implicit price deflator (Table 1.1.9), not what BEA calls its GDP price index (A191RG, Table 1.1.4): no
   // word of the series or its category gives it that name.
   assert.deepEqual([d.code, d.title, d.short], ['A191RD', 'GDP implicit price deflator', 'GDP deflator']);
@@ -462,12 +471,12 @@ test('Treasury\'s yields: each day as published, in one file per decade with its
   // A day Treasury printed with no 2-year yield is a gap inside the line, and its words say so.
   const twoYear = partsOf('yield_2y', c)[0];
   assert.deepEqual([twoYear.values, twoYear.texts, twoYear.marks], [[6.2, null], ['6.20', null], { 1: 'never_published' }]);
-  const blank = `${SOURCES.ust_yields.title} prints no value in its “2 Yr” column for 31 December 1999.`;
+  const blank = 'Treasury\'s yield curve files print no “2 Yr” value for 31 December 1999.';
   assert.equal(entry('yield_2y', c).info.facts.at(-1), blank);
   // Where the Board's H.15 gives the same maturity's yield on that day, the words give it too, as H.15 publishes it; a day H.15 marks
   // ND (no data) is not named.
   const h15 = (text) => ({ H15: { parts: [], rows: [{ series: 'RIFLGFCY02_N.B', date: '1999-12-30', text: '6.20' }, { series: 'RIFLGFCY02_N.B', date: '1999-12-31', text }] } });
-  assert.equal(entry('yield_2y', chartsOf(input({ yields: YIELDS, fed: h15('6.24') }))).info.facts.at(-1), `${blank} The Federal Reserve Board's H.15 gives the yield at the same maturity as 6.24 percent on 31 December 1999.`);
+  assert.equal(entry('yield_2y', chartsOf(input({ yields: YIELDS, fed: h15('6.24') }))).info.facts.at(-1), `${blank} The Federal Reserve Board's H.15 gives 6.24 percent at that maturity on 31 December 1999.`);
   assert.equal(entry('yield_2y', chartsOf(input({ yields: YIELDS, fed: h15('ND') }))).info.facts.at(-1), blank);
   // The spreads: only the days both yields are published; each value the first text minus the second, on the digits (6.40
   // minus 6.20 is 0.2, which subtracting the numbers does not give), with both texts as inputs and both sources listed.
@@ -487,8 +496,8 @@ test('Treasury\'s yields: each day as published, in one file per decade with its
   }
   assert.equal(entry('rates.marketable', c).axis, entry('yield_10y', c).axis);
   // Treasury's averages of total marketable and total interest-bearing debt leave out TIPS and Floating Rate Notes, as Fiscal
-  // Data says of both: each says so in its title, its measure and its facts, and so does the preset that sets the
-  // marketable average beside the 10-year yield. The averages of a single kind of security say nothing of it.
+  // Data says of both: each says so in its title, its measure and its facts. The averages of a single kind of security say
+  // nothing of it.
   for (const [id, of] of [['rates.total', 'all interest-bearing debt'], ['rates.marketable', 'all marketable securities']]) {
     const r = entry(id, c);
     assert.match(r.title, /\(excl\. TIPS and FRNs\)$/, id);
@@ -497,7 +506,6 @@ test('Treasury\'s yields: each day as published, in one file per decade with its
     assert.ok(r.info.facts.some((f) => f.startsWith(`Treasury's average for ${of} leaves out Treasury Inflation-Protected Securities (TIPS) and Floating Rate Notes (FRN)`)), id);
   }
   for (const id of ['rates.bills', 'rates.notes', 'rates.tips']) assert.doesNotMatch(JSON.stringify([entry(id, c).title, entry(id, c).measure, entry(id, c).info]), /leaves out|excl\./, id);
-  assert.match(c.catalog.presets.find((p) => p.id === 'borrowing-cost').info, /marketable debt outstanding \(excluding TIPS and FRNs\)/);
   for (const id of ['spread_10y_2y', 'breakeven_10y']) {
     const s = entry(id, c);
     assert.deepEqual([s.origin, s.publisher_short, s.frequency, s.axis, s.unit.key, s.fred_id, s.transforms], ['calculated', 'OpenGov', 'day', 'percentage_points:spread', 'percentage_points', null, ['published']], id);
@@ -510,12 +518,11 @@ test('Treasury\'s yields: each day as published, in one file per decade with its
   assert.match(bill.info.what, /bond-equivalent/);
   assert.deepEqual(bill.info.not_the_same_as.map((n) => [n.id, n.title]), [[null, 'FRED\'s TB3MS'], ['rates.bills', 'Average interest rate on Treasury bills']]);
   assert.deepEqual([bill.code, bill.fred_id, entry('real_yield_10y', c).code, entry('real_yield_10y', c).fred_id], ['3 Mo', 'DGS3MO', '10 YR', 'DFII10']);
-  // The preset that needs the 10-year yield appears, after those before it.
-  assert.deepEqual(c.catalog.presets.map((p) => p.id), PRESETS.filter((p) => p.series.every((id) => entry(id, c))).map((p) => p.id));
-  assert.ok(c.catalog.presets.some((p) => p.id === 'borrowing-cost') && !built.catalog.presets.some((p) => p.id === 'borrowing-cost'));
+  // The default chart is listed beside the yields.
+  defaultListed(c, 'with the yields');
   // The category's words name only what is listed: without the real curve, no inflation-protected yield.
   const words = (x) => x.catalog.categories.find((k) => k.key === 'market')?.info;
-  assert.match(words(c), /^What new Treasury securities yield .*; and the yield above inflation on Treasury Inflation-Protected Securities.*; and differences between them, calculated by OpenGov\.$/);
+  assert.match(words(c), /^What new Treasury securities yield .*\. The yield above inflation on Treasury Inflation-Protected Securities.*\. Differences between them, calculated by OpenGov\.$/);
   const nominal = chartsOf(input({ yields: { ust_yields: YIELDS.ust_yields } }));
   assert.deepEqual(['real_yield_10y', 'breakeven_10y', 'spread_10y_2y'].map((id) => Boolean(entry(id, nominal))), [false, false, true]);
   assert.doesNotMatch(words(nominal), /Inflation-Protected/);
@@ -593,12 +600,12 @@ test('phase 2: BEA’s monthly series each month as published in the newest rele
   // The categories: households, the Federal Reserve, trade, each with words naming only the series listed.
   const cat = (key) => c.catalog.categories.find((x) => x.key === key);
   assert.deepEqual(c.catalog.categories.map((x) => x.key), CATEGORIES.map((x) => x.key).filter((k) => c.catalog.series.some((s) => s.category === k)));
-  assert.match(cat('fed').info, /^The interest rate the Federal Reserve steers; what it holds, and what it owes the Treasury from its earnings, each Wednesday; the money people hold \(the money stock M2\), as the Federal Reserve Board publishes them\.$/);
+  assert.match(cat('fed').info, /^The interest rate the Federal Reserve steers\. What it holds, and what it owes the Treasury from its earnings, each Wednesday\. The money people hold \(the money stock M2\)\. Each as the Federal Reserve Board publishes it\.$/);
   assert.match(cat('households').info, /^What people have to spend after taxes/);
   assert.doesNotMatch(cat('households').info, /credit cards/);
-  assert.match(cat('households').info, /how much of their income after taxes goes to the payments due on their debts each quarter, as the Federal Reserve Board measures it/);
+  assert.match(cat('households').info, /[Hh]ow much of their income after taxes goes to the payments due on their debts each quarter, as the Federal Reserve Board measures it/);
   assert.match(cat('prices').info, /personal consumption expenditures/);
-  assert.match(cat('debt').info, /the cash Treasury holds at the Federal Reserve/);
+  assert.match(cat('debt').info, /[Tt]he cash Treasury holds at the Federal Reserve/);
   assert.doesNotMatch(cat('economy').info, /factories/);
   assert.doesNotMatch(built.catalog.categories.find((x) => x.key === 'debt').info, /cash Treasury holds/);
   assert.deepEqual(['households', 'fed', 'trade'].map((k) => built.catalog.categories.some((x) => x.key === k)), [false, false, false]);
@@ -649,10 +656,160 @@ test('P8: the Census Bureau’s indicators each period as their release’s save
   const cat = (x, key) => x.catalog.categories.find((k) => k.key === key)?.info ?? '';
   assert.equal(cat(c, 'trade'), 'What the United States sells abroad minus what it buys, goods and services, as the Census Bureau and BEA publish it.');
   assert.match(cat(c, 'prices'), /[Tt]he prices of single-family houses, as the Federal Housing Finance Agency's index measures them each month\.$/);
-  assert.match(cat(c, 'economy'), /what stores and restaurants sell each month, as the Census Bureau estimates it; and how many new homes builders start each month/);
-  assert.match(cat(c, 'households'), /[Tt]he income of the household in the middle, before taxes, .*; and how many households own the home they live in/);
+  assert.match(cat(c, 'economy'), /What stores and restaurants sell each month, as the Census Bureau estimates it\. How many new homes builders start each month/);
+  assert.match(cat(c, 'households'), /[Tt]he income of the household in the middle, before taxes, .*\. How many households own the home they live in/);
   const houses = chartsOf(input({ fhfa: FHFA }));
   assert.deepEqual([/stores/.test(cat(houses, 'economy')), houses.catalog.categories.some((k) => k.key === 'trade'), /houses/.test(cat(houses, 'prices'))], [false, false, true]);
   assert.deepEqual(['retail_sales', 'housing_starts', 'homeownership_rate', 'trade_balance', 'median_income', 'house_prices'].map((id) => Boolean(entry(id))), [false, false, false, false, false, false]);
   assert.doesNotMatch(cat(built, 'prices'), /houses/);
+});
+
+// --- The views each series may be drawn in, and the default chart (the navigation spec, §5.1) ---
+
+// The made-up budget, debt, rates and holders, with BLS's months, BEA's quarters and Treasury's yields: a catalog with every kind
+// of view, and series that lack each.
+const many = chartsOf(input({ bls: BLS_CPI, blsSeries: BLS_SERIES_FILES, beaSeries: BEA_SERIES_FILES, yields: YIELDS }));
+const PERCENTAGES = ['percent', 'percentage_points'];
+// The key of the list in `byKey` that names an id (an axis, or a measure), or null.
+const listedIn = (byKey, id) => Object.entries(byKey).find(([, ids]) => ids.includes(id))?.[0] ?? null;
+
+test('views: each series has the views the allow-list gives it, a log scale only where its own data never reach zero and it is no percentage, and words for each view it lacks', () => {
+  const kinds = new Set();
+  for (const s of many.catalog.series) {
+    const v = s.views;
+    assert.deepEqual(Object.keys(v), ['years', 'president', 'sum12', 'log', 'why'], s.id);
+    // As the allow-list gives it: the axis and measure of Year by year, the measure of By president, 12-month totals.
+    const axis = Object.keys(VIEWS.years).find((a) => listedIn(VIEWS.years[a], s.id)) ?? null;
+    assert.deepEqual(v.years, axis ? { axis, measure: listedIn(VIEWS.years[axis], s.id) } : null, s.id);
+    assert.deepEqual(v.president, listedIn(VIEWS.president, s.id) ? { measure: listedIn(VIEWS.president, s.id) } : null, s.id);
+    assert.equal(v.sum12, VIEWS.sum12.includes(s.id), s.id);
+    // Worked out from the series' own data and unit.
+    assert.equal(v.log, !s.crosses_zero && !PERCENTAGES.includes(s.unit.key), s.id);
+    if (s.crosses_zero || PERCENTAGES.includes(s.unit.key)) assert.equal(v.log, false, s.id);
+    // Only Treasury's months run by fiscal year, and only they have 12-month totals.
+    assert.equal(v.years?.axis === 'fiscal', s.id.startsWith('mts.'), s.id);
+    assert.equal(v.sum12, s.id.startsWith('mts.'), s.id);
+    // Words for exactly the views it lacks, never empty.
+    assert.deepEqual(Object.keys(v.why).sort(), ['president', 'years'].filter((k) => v[k] === null), s.id);
+    for (const words of Object.values(v.why)) assert.ok(typeof words === 'string' && words.length > 0, s.id);
+    kinds.add(`years ${v.years ? `${v.years.axis} ${v.years.measure}` : 'none'}`).add(`president ${v.president?.measure ?? 'none'}`).add(`log ${v.log}`).add(`sum12 ${v.sum12}`);
+  }
+  // Every kind of view, and the lack of each, is in the made-up catalog, so none of the rules above goes untried.
+  assert.deepEqual([...kinds].sort(), ['log false', 'log true', 'president none', 'president pct', 'president points', 'sum12 false', 'sum12 true', 'years calendar pct', 'years calendar points', 'years fiscal running_total', 'years none']);
+  // A percentage that never reaches zero still has no log scale; a count has one until a value of it reaches zero.
+  assert.deepEqual([entry('rates.total', many).crosses_zero, entry('rates.total', many).views.log], [false, false]);
+  const rows = CENSUS[1].file.rows;
+  const zero = chartsOf(input({ census: [CENSUS[0], { ...CENSUS[1], file: { ...CENSUS[1].file, rows: [rows[0], { ...rows[1], population: '0' }] } }] }));
+  assert.deepEqual([entry('population').views.log, entry('population', zero).crosses_zero, entry('population', zero).views.log], [true, true, false]);
+});
+
+test('views: the words for a view a series lacks are the first rule\'s that applies, in order', () => {
+  // Made-up definitions, none in the allow-list: as much of a catalog entry as the rules read.
+  const why = (s) => viewsOf({ id: 'made_up', frequency: 'month', kind: 'stock', unit: { key: 'usd' }, crosses_zero: false, first: '2000-01', ...s }).why;
+  const YEAR = 'one value a year has no months to follow', QUARTERS = 'four values a year are too few to follow', ZERO = 'it crosses zero, so a change in percent means nothing';
+  const FLOW = 'a month\'s flow is not a level to measure a change from', CASH = 'the cash balance swings with tax dates and the debt limit, so a change in percent misleads', UNCHECKED = 'not yet checked for this view';
+  const FISCAL = 'a fiscal year\'s value is no level to change from, and a term\'s first fiscal year was budgeted under the one before', DAILY = 'drawn by month or quarter only';
+  // Year by year: a year, then a quarter, then a series crossing zero, a flow, Treasury's cash, and anything else.
+  assert.equal(why({ frequency: 'fiscal_year', first: 'FY1940', kind: 'flow', crosses_zero: true }).years, YEAR);
+  assert.equal(why({ frequency: 'year', first: '1900' }).years, YEAR);
+  assert.equal(why({ frequency: 'quarter', first: '1947-Q1', kind: 'flow', crosses_zero: true }).years, QUARTERS);
+  assert.equal(why({ kind: 'flow', crosses_zero: true, id: 'treasury_cash' }).years, ZERO);
+  assert.equal(why({ kind: 'flow', id: 'treasury_cash' }).years, FLOW);
+  assert.equal(why({ id: 'treasury_cash', frequency: 'day', first: '2005-10-03' }).years, CASH);
+  assert.equal(why({ frequency: 'day', first: '2005-10-03' }).years, UNCHECKED);
+  // By president: a fiscal year, then a day or a week, a series crossing zero, one that starts after December 2008, and anything else.
+  assert.equal(why({ frequency: 'fiscal_year', first: 'FY2015', crosses_zero: true }).president, FISCAL);
+  assert.equal(why({ frequency: 'week', first: '2020-01-01', crosses_zero: true }).president, DAILY);
+  assert.equal(why({ frequency: 'day' }).president, DAILY);
+  assert.equal(why({ crosses_zero: true, first: '2013-10' }).president, ZERO);
+  // The year a series starts in, whatever the form of its first period; from December 2008 back, no such words.
+  for (const [frequency, first, year] of [['month', '2009-01', '2009'], ['month', '2014-01-31', '2014'], ['quarter', '2009-Q1', '2009'], ['quarter', '2010-03-31', '2010'], ['year', '2009', '2009']]) {
+    assert.equal(why({ frequency, first }).president, `it starts in ${year}: too few terms to compare`, first);
+  }
+  for (const [frequency, first] of [['month', '2008-12'], ['month', '2008-12-31'], ['quarter', '2008-Q4'], ['year', '2008'], ['month', '1948-01']]) assert.equal(why({ frequency, first }).president, UNCHECKED, first);
+  // None for a view a series has.
+  assert.deepEqual([entry('payrolls', many).views.why, Object.keys(entry('rates.total', many).views.why)], [{}, ['president']]);
+});
+
+test('views: the build refuses a view that does not suit its series, each rule shown by a made-up definition that breaks only it', () => {
+  // A listed series with one thing changed, its views given again by the allow-list (or by a made-up allow-list).
+  const files = (id) => many.files.filter((f) => f.data.id === id);
+  const made = (id, change = {}, list = VIEWS) => {
+    const s = { ...entry(id, many), ...change };
+    return { ...s, views: viewsOf(s, list) };
+  };
+  const refused = (id, change, list, pattern) => assert.throws(() => hold(made(id, change, list), files(id)), pattern, `${id} ${JSON.stringify(change)}`);
+  for (const id of ['mts.receipts', 'cpi_u', 'unemployment', 'payrolls']) assert.doesNotThrow(() => hold(made(id), files(id)), id);
+  // A fiscal year's running total: a monthly flow in dollars, each month as its year's September statement prints it.
+  const TOTAL = /a fiscal year's running total needs a monthly flow in dollars/;
+  refused('mts.receipts', { frequency: 'quarter', axis: 'usd:flow:quarter' }, VIEWS, TOTAL);
+  refused('mts.receipts', { kind: 'stock' }, VIEWS, TOTAL);
+  refused('mts.receipts', { unit: { ...entry('mts.receipts', many).unit, key: 'percent' } }, VIEWS, TOTAL);
+  refused('mts.receipts', { revision: { rule: 'as_last_revised', words: 'Made up.' } }, VIEWS, TOTAL);
+  // By calendar year: a monthly, weekly or daily series.
+  refused('cpi_u', { frequency: 'quarter' }, VIEWS, /Year by year by calendar year needs a monthly, weekly or daily series, not one by quarter/);
+  // In percent: a series that can be indexed.
+  refused('cpi_u', { transforms: ['published'] }, VIEWS, /a change in percent needs a series that can be indexed/);
+  // In percentage points: a percentage.
+  refused('unemployment', { unit: { ...entry('unemployment', many).unit, key: 'index' } }, VIEWS, /a change in percentage points needs a unit in percent or percentage points, not index/);
+  // By president: a monthly or quarterly series.
+  refused('payrolls', { frequency: 'week' }, VIEWS, /By president needs a monthly or quarterly series, not one by week/);
+  // 12-month totals: only beside the fiscal year's running total.
+  refused('cpi_u', {}, { ...VIEWS, sum12: ['cpi_u'] }, /12-month totals are offered only with the fiscal year's running total/);
+  // A view the schema does not have.
+  refused('mts.receipts', {}, { ...VIEWS, years: { ...VIEWS.years, fiscal: { pct: ['mts.receipts'] } }, sum12: [] }, /Year by year has no fiscal view by pct/);
+  refused('payrolls', {}, { ...VIEWS, president: { share: ['payrolls'] } }, /By president has no view by share/);
+});
+
+test('the default chart: debt held by the public with CBO\'s projection while it is listed, and nothing else beside the series; one of no series or more than 4 stops the build; and every id the allow-list and the default name is a series', () => {
+  // The catalog's fields, and no others (schema 2).
+  assert.deepEqual(Object.keys(built.catalog), ['schema', 'data_changed_at', 'categories', 'series', 'default']);
+  assert.deepEqual(built.catalog.default, { series: ['debt.public_budget'], cbo: true });
+  defaultListed(built, 'the made-up catalog');
+  // Without debt held by the public (no Table 6, no OMB Table 7.1) there is no default; the rest of the catalog is built.
+  const without = { ...finished, figures: Object.fromEntries(Object.entries(finished.figures).filter(([id]) => id !== 'debt.public_budget')) };
+  const h = history();
+  h.years = h.years.map((y) => (y.omb ? { ...y, omb: { ...y.omb, debt: {} } } : y));
+  const none = chartsOf(input({ years: [without, progress], history: h }));
+  assert.deepEqual([entry('debt.public_budget', none), none.catalog.default, Object.keys(none.catalog)], [undefined, null, Object.keys(built.catalog)]);
+  assert.ok(none.catalog.series.length > 0);
+  // Made-up default charts: a copy of the one given, its CBO choice kept, while each series is listed; else none. One of no
+  // series, or of more than a chart draws (4, written out here), stops the build whether or not its series are listed.
+  const all = () => true;
+  assert.deepEqual(defaultOf(all, { series: ['a', 'b', 'c', 'd'], cbo: false }), { series: ['a', 'b', 'c', 'd'], cbo: false });
+  assert.deepEqual(defaultOf((id) => id !== 'b', { series: ['a', 'b'], cbo: true }), null);
+  const chart = { series: ['a'], cbo: true };
+  assert.notEqual(defaultOf(all, chart).series, chart.series);
+  for (const listed of [all, () => false]) {
+    for (const series of [[], ['a', 'b', 'c', 'd', 'e']]) assert.throws(() => defaultOf(listed, { series, cbo: false }), new RegExp(`the default chart: ${series.length} series; a chart draws 1 to 4`), String(series.length));
+  }
+  // Written by hand, so held here: every id names a series that can be built, once in each view; the default draws 1 to 4.
+  const ids = new Set(SERIES.map((d) => d.id));
+  const lists = { years: Object.values(VIEWS.years).flatMap((byMeasure) => Object.values(byMeasure).flat()), president: Object.values(VIEWS.president).flat(), sum12: VIEWS.sum12, default: DEFAULT.series };
+  for (const [view, list] of Object.entries(lists)) assert.deepEqual([list.filter((id) => !ids.has(id)), new Set(list).size], [[], list.length], view);
+  assert.ok(DEFAULT.series.length >= 1 && DEFAULT.series.length <= MAX_SERIES);
+});
+
+test('the catalog\'s own words make no sentence past 25 words: every series\' what, why, facts, what it is not the same as and how it is revised, and every category\'s words with all its series listed', () => {
+  // The site's rule (test/site-page.test.mjs `overlong`): a sentence ends at . ! or ? before a space; a word has a letter or a digit.
+  // These are the words written in src/charts-catalog.mjs; words the build makes from the data (a list of the days a publisher
+  // left blank, a footnote quoted as printed) are not among them.
+  const overlong = (run) => String(run ?? '').split(/(?<=[.!?][”"’)]?)\s+/).filter((s) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length > 25);
+  const problems = [];
+  for (const c of CATEGORIES) {
+    const words = typeof c.info === 'function' ? c.info(() => true) : c.info;
+    for (const sentence of overlong(words)) problems.push(`category ${c.key}: “${sentence}”`);
+  }
+  for (const d of SERIES) {
+    const i = d.info ?? {};
+    for (const [field, words] of [['what', i.what], ['why', i.why], ...(i.facts ?? []).map((f, k) => [`facts[${k}]`, f]), ...(i.not_the_same_as ?? []).map((n, k) => [`not_the_same_as[${k}]`, n.words]), ['revision', d.revision?.words]]) {
+      for (const sentence of overlong(typeof words === 'string' ? words : '')) problems.push(`${d.id} ${field}: “${sentence}”`);
+    }
+  }
+  assert.deepEqual(problems, []);
+  // A category's parts are a sentence each, so its words stay short whichever of its series are listed.
+  const prices = CATEGORIES.find((c) => c.key === 'prices').info;
+  assert.equal(prices((id) => id === 'gdp_deflator'), 'The prices of everything produced in the United States (the GDP implicit price deflator), as the Bureau of Economic Analysis publishes them.');
+  assert.equal(overlong(prices(() => true)).length, 0);
+  assert.equal(prices(() => true).split(/(?<=\.)\s+/).length, 4);
 });

@@ -21,6 +21,8 @@ import { YIELD_SOURCES } from './yields.mjs';
 import { NO_VALUE, FED_RELEASES, releaseOfKey } from './fed-ddp.mjs';
 import { dtsClosing } from './dts.mjs';
 import { NOT_AVAILABLE } from './census-indicators.mjs';
+import { WEEKLY, NARA, CDIR, REFERENCE_SOURCES, termsOf } from './terms.mjs';
+import { TYPES as BILL_KINDS, CONGRESS, keyOf as billKey, billsOf } from './billstatus.mjs';
 
 /**
  * The date a saved row is stored under in raw_rows, for a source saved whole in one file whose rows carry no date of their own: the
@@ -215,6 +217,32 @@ export async function compute(root) {
   const indicators = Object.fromEntries(listed('census_indicators').map((key) => [key, saved('census_indicators', key)]));
   const income = saved('census_income');
   const fhfa = saved('fhfa_hpi');
+  // Who held office (terms.mjs): the saved rows of its pages, made into charts/terms.json. While a page it needs is not saved there is
+  // no file (the site then draws no ribbons and offers no By president), and its checks say why. Its saved rows passed these checks
+  // when they were downloaded (fetch.mjs), so rows that can no longer be read are reported, not a reason to stop the build. A
+  // presidency is split at each inauguration up to the newest day of the data.
+  const referenceFiles = [...WEEKLY, ...listed(NARA).map((y) => [NARA, y])].map((k) => (Array.isArray(k) ? rawFile(...k) : rawFile(k))).filter((p) => entries.has(p));
+  let termsBuilt = null, termsError = null;
+  try {
+    termsBuilt = termsOf({
+      files: Object.fromEntries([...WEEKLY, CDIR].map((k) => [k, saved(k)])),
+      nara: Object.fromEntries(listed(NARA).map((y) => [y, saved(NARA, y)])),
+      read: Object.fromEntries(WEEKLY.filter((k) => entries.has(rawFile(k))).map((k) => [k, downloadedAt(manifest, entries.get(rawFile(k))).slice(0, 10)])),
+      day: dataChangedAt(manifest).slice(0, 10),
+      paths: rawFile,
+    });
+  } catch (err) {
+    termsError = err.message;
+  }
+  // When its rows last changed: the newest change to a page it is made from.
+  const terms = termsBuilt?.terms ? { schema: 1, data_changed_at: referenceFiles.map((p) => entries.get(p).changed_at).sort().at(-1), ...termsBuilt.terms } : null;
+
+  // Federal money bills of the Congress (billstatus.mjs): the saved files of GovInfo's Bill Status, one per kind of measure, made into
+  // bills/federal-119.json. Null while a kind is not saved (the Bills tab keeps its placeholder, and the check of the listings says why).
+  const billFiles = Object.fromEntries(BILL_KINDS.map((t) => [t, saved('govinfo_billstatus', billKey(t))]));
+  const billsBuilt = billsOf({ files: billFiles, paths: (t) => rawFile('govinfo_billstatus', billKey(t)), source: { key: 'govinfo_billstatus', ...SOURCES.govinfo_billstatus } });
+  // When its rows last changed: the newest change to a kind's saved file.
+  const bills = billsBuilt.bills ? { schema: 1, congress: billsBuilt.bills.congress, data_changed_at: BILL_KINDS.map((t) => entries.get(rawFile('govinfo_billstatus', billKey(t))).changed_at).sort().at(-1), ...billsBuilt.bills } : null;
 
   // Federal award money by state (a different measure from the budget totals; see sources.mjs). USAspending divides by
   // the 2020 census count in every year; beside it, each state's population on 1 July of the fiscal year, as the Census
@@ -306,6 +334,8 @@ export async function compute(root) {
     omb: { edition: E, tables: ombTables, database: ombDatabase, entities: explanations?.entities ?? [], gdp: new Map((perspective?.years ?? []).filter((p) => p.gdp_source === 'bea_nipa').map((p) => [p.fiscal_year, p.gdp_cents])) },
     cbo,
     fed: { files: fed, yields: yields.ust_yields ?? [], holdings: holders?.fed ?? null },
+    terms: { built: termsBuilt, cdir: saved(CDIR)?.rows ?? null, error: termsError },
+    bills: { files: billFiles },
     context: {
       years: contextYears,
       census: census.map(({ key, file }) => ({ key, rows: file.rows, title: file.request?.title ?? null })),
@@ -348,7 +378,7 @@ export async function compute(root) {
   // BLS's series from its saved decades; and Treasury's daily yields from their saved years. Null while no series has a point.
   const charts = chartsOf({ years, debtOnly, history, perspective, projections, holders, ofs2, interest, trustFunds, table1, bea, beaSeries, census, bls, blsSeries, yields, beaMonthly, fed, dts, indicators, income, fhfa, downloaded: (path) => (entries.has(path) ? downloadedAt(manifest, entries.get(path)) : null), dataChangedAt: dataChangedAt(manifest) });
 
-  return { manifest, raw, unlisted, years, debtOnly, validations, states, detail, stateDetail, budgets, trustFunds, holders, interest, series, perspective, history, accounts, request, projections, charts };
+  return { manifest, raw, unlisted, years, debtOnly, validations, states, detail, stateDetail, budgets, trustFunds, holders, interest, series, perspective, history, accounts, request, projections, charts, terms, termsError, bills };
 }
 
 /**
@@ -374,7 +404,7 @@ function restate(years, validations) {
  * The export files beyond the fiscal years, the debt and the state data, each named once it is written,
  * and null until then. The site draws a section only when its file is named here.
  */
-const FILE_KEYS = ['trust_funds', 'debt_holders', 'interest_rates', 'perspective', 'history', 'request', 'projections', 'charts'];
+const FILE_KEYS = ['trust_funds', 'debt_holders', 'interest_rates', 'perspective', 'history', 'request', 'projections', 'charts', 'terms', 'bills'];
 
 /** When the saved government data last changed (not when it was last checked): the newest `changed_at` in the manifest. */
 const dataChangedAt = (manifest) => manifest.files.map((f) => f.changed_at).sort().at(-1);
@@ -643,8 +673,12 @@ export async function writeDatabase(root, { manifest, raw, years, debtOnly, vali
     rawFileRow(f.path, f.source, f.record_date, f.url, f.rows, f.sha256, f.changed_at, downloadedAt(manifest, f), checkedAt(manifest, f));
     // The rows come from the copy compute() read and checked against this checksum, not from a second read of the disk.
     if (!raw?.has(f.path)) throw new Error(`${f.path} was not read and checked against its checksum, so its rows cannot be stored`);
-    raw.get(f.path).rows.forEach((r, i) => {
-      rawRow.run(f.source, r.record_date ?? r.observation_date ?? f.record_date ?? ROW_PERIOD[f.source]?.(r), Number(r.src_line_nbr ?? i + 1), typeof r.name === 'string' ? r.name : (r.classification_desc ?? r.display_name ?? r.security_desc ?? r.securities_owner ?? r.expense_type_desc ?? r.cells?.A ?? null), JSON.stringify(r));
+    const file = raw.get(f.path);
+    // (A page of who held office is one file with no key, and its rows no date: they are stored under the day the page was read. A kind
+    // of GovInfo's Bill Status holds `files`, a row for each file its listing names, stored under its key, 119-hr, by the file's name.)
+    const reference = REFERENCE_SOURCES.includes(f.source);
+    (file.rows ?? file.files).forEach((r, i) => {
+      rawRow.run(f.source, r.record_date ?? r.observation_date ?? f.record_date ?? ROW_PERIOD[f.source]?.(r) ?? (reference ? file.retrieved.slice(0, 10) : undefined), Number(r.src_line_nbr ?? i + 1), reference ? r.text : typeof r.name === 'string' ? r.name : (r.classification_desc ?? r.display_name ?? r.security_desc ?? r.securities_owner ?? r.expense_type_desc ?? r.cells?.A ?? null), JSON.stringify(r));
     });
   }
 
@@ -761,7 +795,7 @@ export async function writeDatabase(root, { manifest, raw, years, debtOnly, vali
 }
 
 /** Plain JSON copies of the same data, for a static site that cannot open a database. */
-export async function writeExport(root, { manifest, years, debtOnly, validations, states, detail, stateDetail, budgets, trustFunds = null, holders = null, interest = null, perspective = null, history = null, accounts = null, request = null, projections = null, charts = null }) {
+export async function writeExport(root, { manifest, years, debtOnly, validations, states, detail, stateDetail, budgets, trustFunds = null, holders = null, interest = null, perspective = null, history = null, accounts = null, request = null, projections = null, charts = null, terms = null, bills = null }) {
   const dir = join(root, 'data/export');
   await mkdir(join(dir, 'fiscal-years'), { recursive: true });
   const written = new Set();
@@ -865,6 +899,18 @@ export async function writeExport(root, { manifest, years, debtOnly, validations
     await write('charts/catalog.json', charts.catalog);
     files.charts = 'charts/catalog.json';
   }
+  // Who held office, from 4 March 1933 (see terms.mjs): drawn beside a chart, never added to a total or used to convert.
+  if (terms) {
+    await mkdir(join(dir, 'charts'), { recursive: true });
+    await write('charts/terms.json', terms);
+    files.terms = 'charts/terms.json';
+  }
+  // The federal money bills of the Congress (see billstatus.mjs): each with its stage, OpenGov's reading of its actions, and links.
+  if (bills) {
+    await mkdir(join(dir, 'bills'), { recursive: true });
+    await write(`bills/federal-${CONGRESS}.json`, bills);
+    files.bills = `bills/federal-${CONGRESS}.json`;
+  }
   await write('validations.json', validations);
   await write('index.json', {
     // When the saved government data last changed (not when it was last checked), so this file only changes when data does.
@@ -915,6 +961,7 @@ export async function build(root, log = console.log) {
   log(`Built ${DB_PATH}: ${data.years.length} fiscal years with statements, ${data.debtOnly.length} earlier years of debt, ${figures} figures`);
   log(`Read ${data.manifest.files.length} saved downloads; each matches the checksum recorded when it was downloaded`);
   if (data.unlisted.length) log(`  not used: ${data.unlisted.length} file(s) under data/raw/ that the manifest does not list: ${data.unlisted.join(', ')}`);
+  if (data.termsError) log(`  Who held office was not made (charts/terms.json is left out): its saved rows could not be read: ${data.termsError}`);
   log(`Validation: ${counts.pass} pass, ${counts.fail} fail, ${counts.revised} revised by Treasury, ${counts.known} known discrepancies, ${counts.skipped} not run`);
   for (const v of data.validations.filter((v) => v.status === 'fail')) {
     log(`  FAIL  FY${v.fiscal_year} ${v.name}: ${v.ours === null ? '' : `ours ${v.ours} vs ${v.theirs} `}(${v.compared_with})${v.detail ? `\n        ${v.detail}` : ''}`);

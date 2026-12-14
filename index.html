@@ -10,29 +10,42 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif; -webkit-font-smoothing: antialiased; transition: background 0.3s, color 0.3s; }
   button { font: inherit; color: inherit; cursor: pointer; }
-  /* The bar: the name, the tabs (each a link with its own address) and the year. Sticky; on a phone the name's row scrolls away (top: -40px) and the row of tabs stays. */
+  /* The bar: the name, the sections (each a link with its own address), About and the year. Sticky; on a phone the name's row (with About) scrolls away (top: -40px) and the row of sections stays.
+     Under it, the views of the section on show (#subtabs, while it has two or more): sticky under the bar from 760 pixels, in the flow of the page on a phone. */
   #bar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; gap: 18px; height: 56px; padding: 0 clamp(16px, 3vw, 44px); background: var(--bg); border-bottom: 1px solid var(--line); }
   #mark { flex: none; font-weight: 700; font-size: 17px; letter-spacing: -0.02em; color: var(--fg); text-decoration: none; white-space: nowrap; }
   #mark span { color: var(--muted); font-weight: 500; }
   #tabs { flex: 1 1 auto; min-width: 0; align-self: stretch; display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
-  #tabs::-webkit-scrollbar { display: none; }
-  .tab { flex: none; display: flex; align-items: center; padding: 0 12px; font-size: 15px; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; scroll-snap-align: start; }
+  #tabs::-webkit-scrollbar, #subtabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 15px; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; scroll-snap-align: start; }
   .tab:hover, .tab:focus-visible { color: var(--fg); }
-  .tab[aria-current="page"] { color: var(--fg); border-bottom-color: var(--fg); font-weight: 650; }
-  .tab.about { margin-left: auto; color: var(--faint); }
+  .tab[aria-current] { color: var(--fg); border-bottom-color: var(--fg); font-weight: 650; }
+  .tab.about { margin-left: auto; align-self: stretch; color: var(--faint); }
   .tab.about[aria-current="page"] { color: var(--fg); }
+  #subtabs { display: flex; gap: 24px; height: 40px; padding: 0 clamp(16px, 3vw, 44px); background: var(--bg); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .subtab { flex: none; display: flex; align-items: center; font-size: 14.5px; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; scroll-snap-align: start; }
+  .subtab:hover, .subtab:focus-visible { color: var(--fg); }
+  .subtab[aria-current="page"] { color: var(--fg); border-bottom-color: var(--fg); font-weight: 650; }
+  @media (min-width: 760px) {
+    #subtabs { position: sticky; top: 56px; z-index: 14; }
+    section.part, section.time { scroll-margin-top: 104px; }
+  }
+  /* Between a phone and a wide screen the four sections keep their room: the name loses its tagline. */
+  @media (min-width: 760px) and (max-width: 979px) { #mark span { display: none; } }
   #yearpick { flex: none; display: flex; align-items: center; gap: 6px; }
   #yearpick button { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; background: none; font-size: 18px; line-height: 1; }
   #yearpick button:disabled { opacity: 0.3; cursor: default; }
   #year { font: inherit; font-size: 15px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; font-variant-numeric: tabular-nums; }
   @media (max-width: 759px) {
     #bar { top: -40px; height: 84px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 40px 44px; gap: 0; padding: 0; }
-    #mark { grid-column: 1 / -1; align-self: center; padding: 0 16px; }
+    #mark { grid-row: 1; grid-column: 1; align-self: center; padding: 0 16px; }
     #mark span { display: none; }
-    #tabs { grid-row: 2; padding-left: 6px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+    #tabs { grid-row: 2; grid-column: 1; padding-left: 6px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
     .tab { padding: 0 10px; font-size: 14px; }
-    .tab.about { margin-left: 0; }
-    #yearpick { grid-row: 2; padding: 0 12px 0 4px; }
+    .tab.about { grid-row: 1; grid-column: 2; justify-self: end; margin-left: 0; padding: 0 16px; }
+    #yearpick { grid-row: 2; grid-column: 2; padding: 0 12px 0 4px; }
+    #subtabs { gap: 18px; padding: 0 28px 0 16px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+    .subtab { font-size: 14px; }
     #yearpick button { display: none; }
     #year { width: 72px; font-size: 14px; padding: 5px 8px; }
   }
@@ -416,9 +429,80 @@
   .checks i { display: block; min-width: 2px; }
   @media (max-width: 759px) { .prose dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .prose dd { margin-bottom: 8px; } }
 
-  /* Charts: the chips of the series chosen, the toolbar, the panels on one time axis, the values pinned, the legend, the tags, the table. */
+  /* Bills: Federal | State under the heading; on the federal side the list (its lead, the search, the count and its tags,
+     the filters, a row a bill, newest action first) or, in its place, a bill's page. Words Bill Status prints are .printed. */
+  .bills-level { margin: 6px clamp(16px, 3vw, 44px) 18px; }
+  section.part.bills p.say { max-width: 80ch; }
+  .bills-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 16px; padding: 4px clamp(16px, 3vw, 44px) 0; }
+  #bills-search { flex: 0 1 340px; min-width: 0; font: inherit; font-size: 14px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; }
+  #bills-search::placeholder { color: var(--muted); }
+  .bills-count { flex: 1 1 320px; padding-top: 6px; font-size: 14px; color: var(--muted); }
+  .info ul.rules { margin: 6px 0; padding-left: 18px; }
+  .info span.after { display: block; }
+  .bills-count .amt { font-size: 15px; }
+  .bills-filters { display: grid; gap: 6px; padding: 12px clamp(16px, 3vw, 44px) 0; }
+  .bf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+  .bf-k { flex: 0 0 6em; font-size: 13px; color: var(--muted); }
+  .bf button { flex: none; border: 1px solid var(--line); background: none; border-radius: 999px; padding: 3px 11px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .bf button:hover, .bf button:focus-visible { color: var(--fg); border-color: var(--faint); }
+  .bf button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .bills-list { list-style: none; display: grid; gap: 2px; max-width: 1180px; margin: 14px 0 0; padding: 0 clamp(16px, 3vw, 44px); }
+  /* A row's hover reaches 10 pixels past the words, which line up with the rest of the tab. */
+  a.bill-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 2px 14px; margin: 0 -10px; padding: 8px 10px; border-radius: 9px; color: var(--fg); text-decoration: none; }
+  a.bill-row:hover, a.bill-row:focus-visible { background: var(--line); }
+  .bill-row .bn { font-weight: 650; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bill-row .bt { min-width: 0; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bill-row .bm { grid-column: 2; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .bill-row .st { color: var(--fg); font-weight: 600; }
+  /* A sponsor's name and "[D-HI-2]" kept together where the line has room. */
+  .bill-row .sp { display: inline-block; max-width: 100%; }
+  .bills-more { margin: 14px clamp(16px, 3vw, 44px) 0; }
+  /* A bill's page: the way back, its number and Congress, its title, its stage with its tag, the facts, CBO's estimates (links), its text and record, the actions oldest first. */
+  .bill { display: grid; gap: 18px; max-width: 980px; padding: 0 clamp(16px, 3vw, 44px); }
+  .bill > .pill { justify-self: start; }
+  section.part .bill p { margin: 0; font-size: 15px; }
+  .bill .num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; color: var(--muted); font-size: 14px; }
+  .bill .num b { color: var(--fg); font-size: 16px; }
+  .bill h3 { margin: -10px 0 0; font-size: clamp(20px, 2.2vw, 28px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; overflow-wrap: anywhere; outline: none; }
+  .bill .stage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 15px; }
+  .bill .stage .amt { font-size: 17px; }
+  .bill .stage .law { color: var(--muted); }
+  .bill dl { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: 15px; }
+  .bill dt { color: var(--muted); }
+  .bill dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+  .bill dd > .info { flex: 1 1 100%; }
+  .bill h4 { margin: 0 0 8px; font-size: 15px; font-weight: 650; }
+  .bill ul { display: grid; gap: 8px; margin: 0; padding-left: 18px; font-size: 15px; }
+  .bill a { color: var(--fg); overflow-wrap: anywhere; }
+  .bill li small { display: block; color: var(--muted); font-size: 13px; }
+  .bill .links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 15px; }
+  .bill .links .amt { font-weight: 600; }
+  .timeline { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
+  .timeline li { position: relative; display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 2px 12px; font-size: 14px; }
+  .timeline li::before { content: ''; position: absolute; left: -23px; top: 5px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--faint); background: var(--bg); }
+  .timeline li.decides::before { border-color: var(--fg); background: var(--fg); }
+  .timeline li.decides .printed { font-weight: 650; }
+  .timeline time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .timeline .printed { overflow-wrap: anywhere; }
+  @media (max-width: 759px) {
+    .bills-level { margin-bottom: 12px; }
+    #bills-search { flex: 1 1 100%; }
+    /* On a phone each group of filters is one row that scrolls sideways, its name first. */
+    .bf { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); padding-right: 24px; }
+    .bf::-webkit-scrollbar { display: none; }
+    .bf-k { flex: none; min-width: 5.2em; }
+    a.bill-row { grid-template-columns: minmax(0, 1fr); margin: 0 -6px; padding: 8px 6px; }
+    .bill-row .bm { grid-column: 1; }
+    .bill dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .bill dd { margin-bottom: 10px; }
+    .timeline li { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Charts: the chips of the series chosen and the download, the options, the panels on one time axis, the values pinned, the legend, the tags.
+     Its heading is for a screen reader, so the chart starts close under the bar. */
+  .panel > section.part.charts:first-child { padding-top: 18px; }
   .ch-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 4px clamp(16px, 3vw, 44px) 0; }
-  @media (min-width: 1100px) { .ch-grid.with-panel { grid-template-columns: 300px minmax(0, 1fr); } }
+  @media (min-width: 1100px) { .ch-grid.with-panel { grid-template-columns: 300px minmax(0, 1fr); } .ch-grid.with-panel.collapsed { grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; } }
   .ch-main { display: grid; gap: 12px; min-width: 0; align-content: start; align-self: start; }
   .ch-chips { display: flex; flex-wrap: wrap; gap: 6px 8px; }
   .ch-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; border: 1px solid var(--line); border-radius: 999px; padding: 3px 3px 3px 11px; font-size: 13.5px; }
@@ -430,23 +514,51 @@
   @keyframes pulse { 50% { opacity: 0.45; } }
   i.sw { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
   .pub { flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; font-size: 11.5px; line-height: 1.5; color: var(--muted); font-style: normal; }
+  /* The options over the chart, each shown only while it applies: "Show amounts as" (a select), CBO's projection,
+     12-month totals and a log scale; and at the row's end, while the chart is zoomed, the period on show with "Show all". */
   .ch-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-  .ch-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; max-width: 100%; }
+  .ch-all { margin-left: auto; padding: 4px 12px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ch-all:hover, .ch-all:focus-visible { border-color: var(--faint); }
+  .ch-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
   .ch-toolbar .seg button { padding: 4px 11px; font-size: 13px; }
   .ch-toolbar select { font: inherit; font-size: 13px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
-  .ch-years { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
-  .ch-cbo { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--fg); cursor: pointer; }
-  .ch-toolbar .pill { padding: 5px 12px; font-size: 13px; }
-  .ch-toolbar .pill[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-  .ch-toolbar .pill:disabled { opacity: 0.4; cursor: default; }
-  .ch-toolbar > .info { margin: 0 max(0px, calc(100% - 70ch)) 0 0; }
-  .ch-linkbox { flex: 1 1 100%; }
-  .ch-linkbox input { width: min(100%, 70ch); font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
-  #ch-plot { display: block; width: 100%; height: auto; touch-action: pan-y; outline: none; cursor: crosshair; }
+  .ch-cbo, .ch-opt { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--fg); cursor: pointer; white-space: nowrap; }
+  /* Year by year: a button a line (a year), pressed while drawn in a style of its own, its swatch in that style; "All {n} years" last. Wraps under the plot. */
+  .ch-lines { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .ch-lines .ch-line { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ch-lines .ch-line[aria-pressed="true"] { background: var(--card); color: var(--fg); border-color: var(--fg); font-weight: 600; }
+  .ch-lines .ch-line .sw { width: 10px; height: 10px; border: 1.5px solid var(--faint); border-radius: 3px; }
+  .ch-lines .ch-line[aria-pressed="true"] .sw { border-color: transparent; }
+  .ch-lines .ch-line.all { margin-left: 4px; }
+  /* By president: "Democratic terms" and "Republican terms" first, apart from the terms; on a phone the terms inside "Terms ({n})". */
+  .ch-lines .ch-line.party + .ch-line:not(.party), .ch-lines .ch-line.party + .ch-terms { margin-left: 8px; }
+  .ch-terms[open] { flex-basis: 100%; margin-left: 0; }
+  .ch-terms summary { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px; cursor: pointer; font-size: 13px; color: var(--fg); list-style: none; white-space: nowrap; }
+  .ch-terms summary::-webkit-details-marker { display: none; }
+  .ch-terms summary::before { content: '▸'; color: var(--muted); font-size: 12px; }
+  .ch-terms[open] > summary::before { content: '▾'; }
+  .ch-terms-list { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 6px; }
+  .ch-suggest { display: flex; flex-wrap: wrap; gap: 0 8px; }
+  /* The download over the chart: an arrow into a tray, at its top right, 32 pixels to the touch (44 on a touch screen). */
+  button.icon { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; margin-left: auto; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--muted); }
+  button.icon:hover:not(:disabled), button.icon:focus-visible { color: var(--fg); border-color: var(--faint); }
+  button.icon:disabled { opacity: 0.4; cursor: default; }
+  @media (pointer: coarse) { button.icon { width: 44px; height: 44px; } }
+  /* The way to the table for a screen reader: hidden until it has the focus. */
+  .skip { justify-self: start; padding: 5px 12px; font-size: 13px; }
+  .skip:not(:focus) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  /* A drag across the chart zooms; on a touch screen the page still scrolls up and down and pinch-zooms. A drag selects no words. */
+  #ch-plot { display: block; width: 100%; height: auto; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; outline: none; cursor: crosshair; }
+  #ch-plot rect.zoombox { fill: var(--fg); fill-opacity: 0.1; stroke: var(--muted); stroke-width: 1; pointer-events: none; }
   #ch-plot:focus-visible { box-shadow: 0 0 0 2px var(--faint); border-radius: 4px; }
   #ch-plot text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
   #ch-plot text.unit { fill: var(--fg); font-weight: 600; }
   #ch-plot text.end { font-weight: 650; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+  /* Who held office: the ribbons' words over their fill (a hatch for R), and a pointer over a segment, whose click opens its pop-up. */
+  #ch-plot text.rib { fill: var(--fg); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 2.5px; stroke-linejoin: round; pointer-events: none; }
+  #ch-plot rect.rib { cursor: pointer; }
+  .ch-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .ch-readout .rr.office .nm { color: var(--muted); }
   .ch-readout { display: grid; gap: 4px; max-width: 760px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; }
   .ch-readout .rh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .ch-readout .rr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
@@ -458,28 +570,22 @@
   .ch-legend .proj i.line-key { display: inline-block; margin: 0 6px 0 10px; }
   .ch-legend i.line-key.dashed { border-top-style: dashed; }
   .ch-legend .proj { display: inline; white-space: nowrap; }
-  .ch-table { overflow-x: auto; color-scheme: dark; }
-  .ch-table table { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; min-width: min(100%, 480px); }
-  .ch-table th, .ch-table td { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .ch-table thead th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--bg); }
-  .ch-table .n { text-align: right; }
-  .ch-table .pill { margin-top: 10px; }
-  .ch-empty .ch-cards { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; }
-  .ch-card { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; }
-  .ch-card .info { flex: 1 1 100%; }
   section.part .ch-main p.say, section.part .ch-empty p.say { margin: 0; font-size: 15px; color: var(--muted); }
-  /* "+ Data" (below 1100 pixels) and the chips of the series chosen, on one row. */
-  .ch-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ch-empty .pill { margin-top: 10px; font-size: 13.5px; padding: 5px 12px; }
+  /* "+ Data" (below 1100 pixels), the chips of the series chosen and the download, on one row; the download at its right. */
+  .ch-top { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
   .ch-top:has(> .ch-add[hidden]):has(> .ch-chips[hidden]) { display: none; }
   .ch-top .ch-chips { flex: 1 1 auto; min-width: 0; }
-  .ch-add { flex: none; padding: 5px 12px; font-size: 13.5px; font-weight: 600; }
-  /* The presets: a row of chips, each pressed while the chart is that preset's. */
-  .ch-presets { display: flex; align-items: center; gap: 6px 10px; min-width: 0; font-size: 13px; color: var(--muted); }
-  .ch-presets .row { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-  .ch-presets .pill { padding: 3px 10px; font-size: 12.5px; color: var(--fg); }
-  .ch-presets .pill[aria-pressed="true"] { color: var(--bg); }
-  /* The list of every series: beside the chart from 1100 pixels, sticky, with its own scroll. */
+  .ch-add { flex: none; margin-top: 1px; padding: 5px 12px; font-size: 13.5px; font-weight: 600; }
+  .ch-top > button.icon { margin-top: 1px; }
+  /* The list of every series: beside the chart from 1100 pixels, sticky, with its own scroll; its head holds the toggle and
+     the count. Collapsed, it is a rail of 40 pixels holding the same two, where the list was. */
   .ch-panel { min-width: 0; }
+  .ch-side-head { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 14.5px; font-weight: 650; }
+  .ch-panel-toggle { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0 0 2px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--muted); font-size: 20px; line-height: 1; }
+  .ch-panel-toggle:hover, .ch-panel-toggle:focus-visible { color: var(--fg); border-color: var(--faint); }
+  .ch-grid.collapsed .ch-side-head { flex-direction: column; gap: 8px; width: 40px; margin: 0; padding: 3px 0 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ch-grid.collapsed .ch-panel-toggle { border-color: transparent; }
   #ch-search { display: block; width: 100%; font: inherit; font-size: 14px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; margin: 0 0 10px; }
   #ch-search::placeholder { color: var(--muted); }
   .ch-list details { border-top: 1px solid var(--line); }
@@ -494,22 +600,20 @@
   .ch-list .info .line { display: block; }
   .ch-list .info .line + .line { margin-top: 6px; }
   .ch-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 2px; margin-left: 12px; }
-  .ch-item > button.i { margin-top: 9px; }
+  .ch-item > button.i { margin-top: 7px; }
   .ch-item > .info { grid-column: 1 / -1; margin-left: 4px; }
   button.ch-row { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 1px 8px; align-items: center; width: 100%; min-width: 0; padding: 6px 6px; border: 0; border-radius: 8px; background: none; text-align: left; }
   button.ch-row:hover, button.ch-row:focus-visible { background: var(--line); }
   button.ch-row .sw { width: 11px; height: 11px; border: 1.5px solid var(--faint); border-radius: 3px; background: none; }
   button.ch-row .nm { font-size: 14px; font-weight: 550; overflow-wrap: anywhere; }
   button.ch-row[aria-pressed="true"] .nm { font-weight: 700; }
-  button.ch-row .ln { grid-column: 2; font-size: 12px; line-height: 1.6; color: var(--muted); font-variant-numeric: tabular-nums; }
-  button.ch-row .ln .p, button.ch-row .ln .pub, button.ch-row .ln .late { display: inline-block; white-space: nowrap; }
-  button.ch-row .late { color: #f5b83d; }
   .ch-sheet-head { display: flex; align-items: center; gap: 10px; }
   .ch-sheet-head h3 { flex: 1 1 auto; margin: 0; font-size: 16px; }
   .ch-sheet-head .grab { position: absolute; top: 7px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--faint); }
   @media (prefers-reduced-motion: no-preference) { .ch-skeleton { animation: pulse 1.2s ease-in-out infinite; } }
   @media (min-width: 1100px) {
-    .ch-panel { position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 84px); overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 16px 0; }
+    /* (overflow-x hidden: a list of 300 pixels with a part of a pixel too much drew a horizontal scrollbar under it, S9.) */
+    .ch-panel { position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 84px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 4px 16px 0; }
   }
   /* Below 1100 pixels the list is a sheet over the page, from the bottom, 85% of the window high, opened by "+ Data". */
   @media (max-width: 1099px) {
@@ -519,19 +623,25 @@
     body.ch-sheet-open { overflow: hidden; }
   }
   @media (max-width: 759px) {
-    .ch-presets { flex-wrap: nowrap; }
-    .ch-presets .row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .ch-presets .pill { white-space: nowrap; }
-    .ch-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .ch-table table { font-size: 12.5px; }
-    .ch-table th, .ch-table td { padding-right: 9px; }
-    .ch-toolbar { gap: 8px 10px; }
+    .ch-toolbar, .ch-opts { gap: 8px 10px; }
     .ch-toolbar .seg button { padding: 4px 9px; }
+    /* W12: "Show amounts as", CBO, Log and Who held office on one row at 390 pixels; a chip is its title and ×, the
+       publisher named in the legend and over the panel (the pill stays for a screen reader). */
+    .ch-opts { column-gap: 6px; }
+    .ch-opts .ch-cbo, .ch-opts .ch-opt { gap: 4px; }
+    .ch-toolbar select { padding: 4px 6px; }
+    .ch-chip .pub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* By president on a phone (W12): the two party buttons and "Terms ({n})" on one row. */
+    .ch-lines { column-gap: 6px; }
+    .ch-lines .ch-line.party { padding: 3px 8px; }
+    .ch-lines .ch-line.party + .ch-terms { margin-left: 0; }
+    .ch-terms summary { padding: 3px 2px; }
   }
 
   .sheet { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 130%); width: min(760px, calc(100vw - 24px)); background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 22px 24px 20px; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 20; max-height: 76vh; overflow: auto; }
   .sheet { visibility: hidden; transform: translate(-50%, calc(100% + 60px)); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.35s; }
   .sheet.open { transform: translate(-50%, 0); visibility: visible; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sheet:focus { outline: none; }
   .sheet .x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--line); font-size: 18px; line-height: 1; }
   .sheet .banner { margin: 0 44px 10px 0; padding: 7px 11px; border-radius: 10px; background: var(--line); color: var(--fg); font-size: 13px; font-weight: 600; }
   .sheet .top { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; padding-right: 40px; }
@@ -568,14 +678,17 @@
   .tip b { font-size: 17px; display: block; font-variant-numeric: tabular-nums; }
   .tip .tt { font-weight: 650; margin-bottom: 4px; }
   .tip .tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .tip .tr.near { font-weight: 700; }
 </style>
 </head>
 <body>
 <header id="bar">
   <a id="mark" href="#/overview">OpenGov<span> · U.S. federal budget</span></a>
-  <nav id="tabs" aria-label="Sections"><a class="tab" data-tab="overview" href="#/overview">Overview</a><a class="tab" data-tab="debt" href="#/debt">Debt</a><a class="tab" data-tab="interest" href="#/interest">Interest</a><a class="tab" data-tab="trust-funds" href="#/trust-funds">Trust funds</a><a class="tab" data-tab="outlook" href="#/outlook">Outlook</a><a class="tab" data-tab="states" href="#/states">States</a><a class="tab" data-tab="charts" href="#/charts" hidden>Charts</a><a class="tab about" data-tab="about" href="#/about">About</a></nav>
+  <nav id="tabs" aria-label="Sections"><a class="tab" data-top="federal" href="#/overview">Federal</a><a class="tab" data-top="state" href="#/states">State</a><a class="tab" data-top="bills" href="#/bills">Bills</a><a class="tab" data-top="charts" href="#/charts" hidden>Charts</a></nav>
+  <a id="about-link" class="tab about" data-tab="about" href="#/about">About</a>
   <div id="yearpick"><button id="year-prev" type="button" aria-label="Previous fiscal year">‹</button><select id="year" aria-label="Fiscal year"></select><button id="year-next" type="button" aria-label="Next fiscal year">›</button></div>
 </header>
+<nav id="subtabs" aria-label="Federal" hidden><a class="subtab" data-tab="overview" href="#/overview">Overview</a><a class="subtab" data-tab="debt" href="#/debt">Debt</a><a class="subtab" data-tab="interest" href="#/interest">Interest</a><a class="subtab" data-tab="trust-funds" href="#/trust-funds">Trust funds</a><a class="subtab" data-tab="outlook" href="#/outlook">Outlook</a></nav>
 <main id="main">
 <div class="panel" id="panel-overview" role="region" aria-labelledby="title">
   <div class="top">
@@ -662,30 +775,45 @@
   </section>
   <p class="empty" id="empty-states" hidden></p>
 </div>
+<div class="panel" id="panel-bills" role="region" aria-labelledby="h-bills" hidden>
+  <section class="part bills" id="bills"><h2 id="h-bills" tabindex="-1">Bills</h2>
+    <div class="seg bills-level" id="bills-level" role="group" aria-label="Bills of"></div>
+    <p class="say" id="bills-state" hidden></p>
+    <div id="bills-federal" hidden>
+      <p class="say" id="bills-none" hidden></p>
+      <div id="bills-index" hidden>
+        <p class="say bills-lead" id="bills-lead"></p>
+        <div class="bills-bar"><input id="bills-search" type="search" placeholder="Find a bill by number or title" aria-label="Find a bill by number or title" autocomplete="off"><div class="tags bills-count" id="bills-count"></div></div>
+        <div class="bills-filters" id="bills-filters"></div>
+        <ol class="bills-list" id="bills-list" aria-label="Bills, newest action first"></ol>
+        <button class="pill bills-more" id="bills-more" type="button" hidden></button>
+      </div>
+      <article class="bill" id="bill-page" aria-labelledby="bill-h" hidden></article>
+    </div>
+  </section>
+</div>
 <div class="panel" id="panel-charts" role="region" aria-labelledby="h-charts" hidden>
   <section class="part charts" id="charts" hidden>
-    <h2 id="h-charts" tabindex="-1">Charts</h2>
+    <h2 id="h-charts" class="sr-only" tabindex="-1">Charts</h2>
     <div class="ch-grid" id="ch-grid">
       <div class="ch-scrim" id="ch-scrim" hidden></div>
-      <aside class="ch-panel" id="ch-panel" aria-label="Data" hidden><div class="ch-sheet-head" id="ch-sheet-head" hidden><span class="grab" aria-hidden="true"></span><h3 id="ch-panel-h">Data</h3><button class="pill" id="ch-done" type="button">Done</button></div><input id="ch-search" type="search" placeholder="Find data or a FRED id" aria-label="Find data or a FRED id"><div class="ch-list" id="ch-list"></div></aside>
+      <aside class="ch-panel" id="ch-panel" aria-label="Data" hidden><div class="ch-side-head" id="ch-side-head" hidden><button class="ch-panel-toggle" id="ch-panel-toggle" type="button" aria-controls="ch-panel-body" aria-expanded="true" aria-label="Hide the list of data">‹</button><span id="ch-side-k">Data</span></div><div class="ch-sheet-head" id="ch-sheet-head" hidden><span class="grab" aria-hidden="true"></span><h3 id="ch-panel-h">Data</h3><button class="pill" id="ch-done" type="button">Done</button></div><div class="ch-panel-body" id="ch-panel-body"><input id="ch-search" type="search" placeholder="Find data or a FRED id" aria-label="Find data or a FRED id"><div class="ch-list" id="ch-list"></div></div></aside>
       <div class="ch-main" id="ch-main">
-        <div class="ch-top"><button class="pill ch-add" id="ch-add" type="button" aria-haspopup="dialog" aria-controls="ch-panel" hidden>+ Data</button><div class="ch-chips" id="ch-chips"></div></div>
-        <div class="ch-presets" id="ch-presets" hidden></div>
-        <div class="ch-toolbar" id="ch-toolbar">
-          <div class="ch-group"><div class="seg" role="group" aria-label="How the series are drawn"><button type="button" data-ct="published" aria-pressed="true">As published</button><button type="button" data-ct="index" aria-pressed="false">Index = 100</button><button type="button" data-ct="yoy" aria-pressed="false">Change from a year earlier</button></div><button class="i" id="ch-ct-i" type="button" aria-expanded="false" aria-controls="ch-ct-note" aria-label="About: how the series are drawn">i</button></div>
-          <div class="info note" id="ch-ct-note" role="note" hidden></div>
-          <div class="ch-group"><div class="seg" id="ch-show" role="group" aria-label="Show amounts as"></div><button class="i" id="ch-show-i" type="button" aria-expanded="false" aria-controls="ch-show-note" aria-label="About: how amounts are shown here">i</button></div>
-          <div class="info note" id="ch-show-note" role="note" hidden></div>
-          <div class="ch-group"><div class="seg" role="group" aria-label="Years"><button type="button" data-span="10" aria-pressed="false">10 yrs</button><button type="button" data-span="25" aria-pressed="false">25 yrs</button><button type="button" data-span="1940" aria-pressed="false">Since 1940</button><button type="button" data-span="all" aria-pressed="false">All</button></div><span class="ch-years"><label class="sr-only" for="ch-from">From</label><select id="ch-from"></select><span aria-hidden="true">–</span><label class="sr-only" for="ch-to">To</label><select id="ch-to"></select></span><label class="ch-cbo" id="ch-cbo-box" hidden><input id="ch-cbo" type="checkbox"><span id="ch-cbo-words">CBO projection</span></label></div>
-          <div class="ch-group"><button class="pill" id="ch-table-toggle" type="button" aria-pressed="false">Table</button><button class="pill" id="ch-csv" type="button">Download CSV</button><button class="pill" id="ch-link" type="button">Copy link</button></div>
-          <div class="ch-linkbox" id="ch-linkbox" hidden></div>
+        <div class="ch-top" id="ch-top"><button class="pill ch-add" id="ch-add" type="button" aria-haspopup="dialog" aria-controls="ch-panel" hidden>+ Data</button><div class="ch-chips" id="ch-chips"></div><button class="icon" id="ch-csv" type="button" aria-label="Download CSV of this chart" title="Download CSV" disabled><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M2.75 10.5v2.75h10.5V10.5"/></svg></button></div>
+        <div class="ch-toolbar" id="ch-toolbar" hidden>
+          <div class="seg ch-views" id="ch-views" role="group" aria-label="View" hidden></div>
+          <div class="ch-opts" id="ch-opts"><select id="ch-show" aria-label="Show amounts as" hidden></select><label class="ch-cbo" id="ch-cbo-box" hidden><input id="ch-cbo" type="checkbox"><span id="ch-cbo-words">CBO projection</span></label><label class="ch-opt" id="ch-sum-box" data-opt="sum" hidden><input id="ch-sum" type="checkbox"><span>12-month totals</span></label><label class="ch-opt" id="ch-log-box" data-opt="log" hidden><input id="ch-log" type="checkbox"><span id="ch-log-words">Log scale</span></label><label class="ch-opt" id="ch-gov-box" data-opt="gov" hidden><input id="ch-gov" type="checkbox"><span>Who held office</span></label></div>
+          <button class="pill ch-all" id="ch-all" type="button" hidden></button>
         </div>
-        <svg id="ch-plot" role="slider" tabindex="0" aria-label="Chart" aria-valuemin="0" aria-valuemax="0"></svg>
+        <div class="ch-empty" id="ch-empty" hidden></div>
+        <svg id="ch-plot" role="slider" tabindex="0" aria-label="Chart" aria-keyshortcuts="+ - 0" aria-valuemin="0" aria-valuemax="0"></svg>
+        <button class="pill skip" id="ch-table-link" type="button" hidden>Data table for this chart</button>
         <div class="ch-readout" id="ch-readout" hidden></div>
+        <div class="ch-lines" id="ch-lines" role="group" aria-label="Years" hidden></div>
         <div class="legend ch-legend" id="ch-legend"></div>
         <div class="tags" id="ch-tags"></div>
-        <div class="ch-table" id="ch-table" hidden></div>
-        <div class="ch-empty" id="ch-empty" hidden></div>
+        <div class="ch-table sr-only" id="ch-table" tabindex="-1" hidden></div>
+        <svg class="ch-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><pattern id="ch-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="2" height="5" fill="var(--faint)"/></pattern></defs></svg>
       </div>
     </div>
   </section>
@@ -696,11 +824,11 @@
 </main>
 <footer id="footer"><span id="footer-src"></span><a id="footer-about" href="#/about">Sources &amp; method</a><span id="footer-own">OpenGov is independent and not affiliated with the U.S. government.</span></footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<div class="sheet" id="sheet" role="dialog" aria-label="Details"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Details" tabindex="-1"></div>
 <div class="tip" id="tip" hidden></div>
 
 <script type="module">
-import { h, loadIndex, loadYear, loadStates, loadDetail, loadStateDetail, loadCounties, loadBudgets, loadPerspective, loadHistory, loadProjections, loadRequest, loadDebt, loadFile, loadAccounts, loadCatalog, fileOf, money, dollars, newest } from './web/lib.js';
+import { h, loadIndex, loadYear, loadStates, loadDetail, loadStateDetail, loadCounties, loadBudgets, loadPerspective, loadHistory, loadProjections, loadRequest, loadDebt, loadFile, loadAccounts, loadCatalog, loadBills, fileOf, money, dollars, newest } from './web/lib.js';
 import { C, of100, topView, resolve, printed, headLines, headline, bars, requestLine, DIAGRAM_NOTE } from './web/views.js';
 import { MEASURES, MEASURE_WORDS, programOf } from './web/accounts-views.js';
 import { awardsView, budgetItem, budgetView, budgetTag, stateSheet, countySheet, landTags, landStat, rankedRows, lateTag, recordedBadge, populationNote, countyPlan, countyNote, statePerPerson, mapRows } from './web/state-views.js';
@@ -711,10 +839,11 @@ import { historyModel, hasHistory, cardYears, firstTreasury, yearCard, sinceChar
 import { trustView, holdingsChart } from './web/trust-views.js';
 import { MODES, modeLabel, modesOn, kpisIn, modeNote, modeTag, nodeConv, dollarsOnlyTag, cpiSource, sparkOf, showNote } from './web/perspective.js';
 import { outlookView, lastFinished, PROJECTED_MODES, SWITCH_NOTE } from './web/outlook-views.js';
-import { TABS, tabOf, DEFAULTS, keysOf, parseRoute, formatRoute, navKind } from './web/route.js';
-import { presetsOf, presetPatch } from './web/charts-views.js';
+import { TABS, TOP, tabOf, topOf, DEFAULTS, keysOf, parseRoute, formatRoute, navKind } from './web/route.js';
+import { defaultChart } from './web/charts-views.js';
 import { drawCharts, wireCharts, chartsKey, chartsStore, closeChartsSheet } from './web/charts-page.js';
 import { aboutView } from './web/about-views.js';
+import { LEVELS, STATE_LATER, FEDERAL_LATER, FEDERAL_FAILED, PAGE as BILLS_PAGE, filtersOf, billsModel, billView, billLabel, leadOf, asOf, stageTag, countTag } from './web/bills-views.js';
 import { infoPair, infoFor, tagButton, tagFor, noteIds } from './web/info.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -753,7 +882,12 @@ const hideTip = () => (tipEl.hidden = true);
 // A year's card (web/history-views.js) has `groups`: lists of bars under their own heading, each bar a button that opens
 // its own pop-up; that pop-up has `back`, a button that opens the card again.
 // A projection's or a request's pop-up begins with what it is (`banner`), over everything else.
+// The pop-up takes the focus when it opens, so the keyboard and a screen reader are in it; its × and Escape give the focus
+// back to what opened it (`sheetFrom`: the button pressed outside it; a pop-up opened from inside one keeps the first).
+let sheetFrom = null;
+const inSheet = (el) => { for (let e = el; e; e = e.parentNode ?? e.parent ?? null) if (e === $('sheet')) return true; return false; };
 function openSheet({ banner = null, label, color, value, amountText = null, share = null, shareText, ch = null, desc, list, chips, src, req, reqNote, conv = null, groups = null, back = null }) {
+  if (!inSheet(document.activeElement)) sheetFrom = document.activeElement;
   const b = bars(list), r = requestLine({ req, reqNote });
   const max = b ? Math.max(...b.shown.map((x) => x.value), 1) : 1;
   const group = (g) => h('div', { class: 'group' },
@@ -762,7 +896,7 @@ function openSheet({ banner = null, label, color, value, amountText = null, shar
     g.note ? h('p', { class: 'note' }, g.note) : null);
   $('sheet').scrollTop = 0;
   $('sheet').replaceChildren(...[
-    h('button', { class: 'x', 'aria-label': 'Close', onclick: closeSheet }, '×'),
+    h('button', { class: 'x', 'aria-label': 'Close', onclick: dismissSheet }, '×'),
     back ? h('button', { type: 'button', class: 'back', onclick: () => openSheet(back.sheet()) }, back.label) : null,
     banner ? h('p', { class: 'banner' }, banner) : null,
     h('div', { class: 'top' }, h('i', { style: `background:${color}` }), label),
@@ -776,9 +910,16 @@ function openSheet({ banner = null, label, color, value, amountText = null, shar
     r ? h('div', { class: 'src' }, `${r.label}: `, h('code', {}, r.text), r.after ? ` ${r.after}` : null) : null,
   ].filter(Boolean));
   $('sheet').classList.add('open');
+  $('sheet').focus?.({ preventScroll: true });
 }
 const closeSheet = () => $('sheet').classList.remove('open');
-addEventListener('keydown', (e) => e.key === 'Escape' && closeSheet());
+/** The pop-up closed by its × or by Escape: where the focus was inside it, it goes back to what opened the pop-up. */
+function dismissSheet() {
+  const back = $('sheet').classList.contains('open') && inSheet(document.activeElement) ? sheetFrom : null;
+  closeSheet();
+  if (back && back !== document.body) back.focus?.({ preventScroll: true });
+}
+addEventListener('keydown', (e) => e.key === 'Escape' && dismissSheet());
 // A link in a pop-up to a tab of this page closes the pop-up and opens the tab: for the year the link names (the pop-up's
 // own year, which may not be the one on show), else for the same year.
 $('sheet').addEventListener('click', (e) => {
@@ -1120,8 +1261,9 @@ function drawTrend(index, year) {
   fill($('timecap'), T.caption);
   const tagPairs = T.tags.map((t) => tagPair(t, ids()));
   $('trend-tags').replaceChildren(...tagPairs.map(([b]) => b), ...tagPairs.map(([, n]) => n));
-  // Open in Charts: the same years and amounts on the Charts tab, while the site offers it.
-  $('trend-open').setAttribute('href', formatRoute({ tab: 'charts', s: ['receipts', 'outlays'], show: state.show, from: T.range, cbo: '1' }, site.index));
+  // Open in Charts: the same amounts on the Charts tab, while the site offers it. No years: Charts opens on all of them,
+  // as it always does when the address names none.
+  $('trend-open').setAttribute('href', formatRoute({ tab: 'charts', s: ['receipts', 'outlays'], show: state.show, cbo: '1' }, site.index));
   $('trend-open').hidden = !site.tabs?.has('charts');
 }
 /** A note already on the page, given new words: its × (web/info.js) stays at its end. */
@@ -1293,12 +1435,23 @@ function rateBlock(m, ids) {
 // "Show amounts as", again, beside a chart it converts: the same choice as Overview's switch (state.show), made again
 // each time the chart is drawn. Offered where Overview's is; a way that converts nothing cannot be pressed.
 // `can` are the ways this copy may be pressed at all (the outlook's: Dollars and % of GDP); the others are drawn, and cannot be.
+// The copy is made again with its chart: pressed from the keyboard, the same way's button of the new copy (the first, where
+// a tab has two) takes the focus once the tab is drawn (S9).
 function showMini(modes = MODES, can = MODES) {
   if (!MODES.some((m) => m !== 'dollars' && persp.on[m])) return null;
-  return h('div', { class: 'seg show-mini', role: 'group', 'aria-label': 'Show amounts as' }, modes.map((m) => {
+  const group = h('div', { class: 'seg show-mini', role: 'group', 'aria-label': 'Show amounts as' });
+  group.append(...modes.map((m) => {
     const [, short, full] = modeLabel(m, persp.P), on = persp.on[m] && can.includes(m);
-    return h('button', { type: 'button', 'data-mini': m, 'aria-pressed': String(state.show === m), 'aria-label': full, disabled: !on, onclick: () => { if (state.show === m || !on) return; closeSheet(); hideTip(); go({ show: m }); } }, short);
+    const b = h('button', { type: 'button', 'data-mini': m, 'aria-pressed': String(state.show === m), 'aria-label': full, disabled: !on, onclick: async () => {
+      if (state.show === m || !on) return;
+      const kept = document.activeElement === b, panel = $(`${state.tab}-body`) ?? $(`panel-${state.tab}`);
+      closeSheet(); hideTip();
+      await go({ show: m });
+      if (kept) (panel.find?.((el) => el.attrs?.['data-mini'] === m)?.[0] ?? panel.querySelector?.(`[data-mini="${m}"]`))?.focus?.();
+    } }, short);
+    return b;
   }));
+  return group;
 }
 // ---- A chart of one amount a year since 1940 (web/history-views.js sinceModel and sinceChart) ----
 // With CBO's projections, the charts of the debt and of interest go on after the newest finished year, dashed.
@@ -1353,7 +1506,7 @@ function sinceBlock(m, size = null, tab = 'overview', { ids = null, series = nul
   // and the way to the same series on Charts (while the site offers that tab); then the legend: whose amounts the line
   // is, the projection's tag while it is drawn, and what is not drawn.
   const [i, about] = infoPair({ topic: 'this chart', body: m.caption, id: ids(), open: notesOpen() });
-  const toCharts = h('a', { class: 'charts-link', href: formatRoute({ tab: 'charts', s: [series], show: state.show, from: String(m.rows[0].fiscal_year), cbo: '1' }, site.index) }, 'Open in Charts →');
+  const toCharts = h('a', { class: 'charts-link', href: formatRoute({ tab: 'charts', s: [series], show: state.show, cbo: '1' }, site.index) }, 'Open in Charts →');
   toCharts.hidden = !site.tabs?.has('charts');
   const pairs = [m.legendTag, ...(m.tags ?? [])].filter(Boolean).map((t) => tagPair(t, ids()));
   const legend = h('div', { class: 'legend' }, (m.legend ?? []).map((l) => h('span', {}, h('i', { style: `height:2.5px;background:${l.color}` }), l.label)), pairs.map(([b]) => b), pairs.map(([, n]) => n));
@@ -1563,11 +1716,13 @@ const SECTIONS = {
   'trust-funds': { has: (index) => Boolean(fileOf(index, 'trust_funds')), draw: drawTrust },
   outlook: { has: (index) => Boolean(fileOf(index, 'projections')), draw: drawOutlook },
 };
-// What the page knows about the site as a whole: the index, and the tabs it offers (web/route.js parseRoute takes them).
-const site = { index: null, tabs: null };
-/** The tabs the site offers: Overview and About always; a section's when the default year has its data; States when any year has award data; Charts when the export names its catalog (index.files.charts). */
+// What the page knows about the site as a whole: the index, the tabs it offers (web/route.js parseRoute takes them), and
+// the last view shown in each section of the top row during this visit (`last`, where a press on the section goes back to;
+// not kept in the browser).
+const site = { index: null, tabs: null, last: Object.fromEntries(TOP.map((t) => [t.key, t.tabs[0]])) };
+/** The tabs the site offers: Overview, Bills and About always; a section's when the default year has its data; States when any year has award data; Charts when the export names its catalog (index.files.charts). */
 function tabsOn(index, defaultYear) {
-  const on = new Set(['overview', 'about']);
+  const on = new Set(['overview', 'bills', 'about']);
   for (const [key, part] of Object.entries(SECTIONS)) if (part.has(index, defaultYear)) on.add(key);
   if (index.fiscal_years.some((y) => y.states_file)) on.add('states');
   if (fileOf(index, 'charts')) on.add('charts');
@@ -1618,6 +1773,12 @@ function sourcesOf(tab) {
     has('fed') ? ['Fed Board', 'the Board of Governors of the Federal Reserve System'] : null,
     has('fhfa') ? ['FHFA', 'the Federal Housing Finance Agency'] : null,
     has('usaspending') ? ['USAspending.gov', 'USAspending.gov'] : null,
+    // Who held office, on Charts (spec §4.4): presidents' dates and the House, the Senate's majorities, and NARA's elections.
+    has('house_historian') ? ['House Historian', 'the U.S. House of Representatives, Office of the Historian'] : null,
+    has('senate') ? ['Senate', 'the U.S. Senate (its Historical Office, and its page of the Vice Presidents)'] : null,
+    has('nara') ? ['NARA', 'the National Archives and Records Administration (Electoral College results)'] : null,
+    // Bills: GovInfo's Bill Status.
+    has('govinfo') ? ['GovInfo', 'GovInfo.gov (Bill Status, from the U.S. Government Publishing Office with the Library of Congress)'] : null,
   ].filter(Boolean);
 }
 function drawFooter() {
@@ -1804,6 +1965,114 @@ async function drawState(index, year, stale) {
 }
 
 
+// ---- Bills: web/bills-views.js, drawn ----
+// Drawn only while the tab is shown (showTab), like Charts: the bills file (index.json's files.bills) is loaded the first
+// time the federal side is (`path` is the file it was loaded from, `failed` whether it could not be). `drawn` is what the tab
+// was last drawn for (billsKey): the side, the bill whose page is open and notes=open. The filters pressed (`on`), the search
+// and how many rows are shown are the tab's own, not the address's, and draw the list again at once. `heading` and `rows`
+// are the elements the focus goes to.
+const billsState = { path: null, file: null, failed: false, drawn: null, title: null, on: new Set(), query: '', limit: BILLS_PAGE, chips: [], rows: [], heading: null };
+const billsKey = () => `${state.level}|${state.bill}|${state.notes}|${fileOf(site.index, 'bills')}`;
+const drawBills = newest(async (stale) => {
+  const federal = state.level !== 'state', path = fileOf(site.index, 'bills');
+  uses.get('bills').clear();
+  // Federal | State, a press in place of the step it is in. A bill's page has the way back to the list instead. The row is
+  // made again: a side's button that had the focus (pressed from the keyboard) keeps it.
+  const levelFocus = [...$('bills-level').children].find((b) => b === document.activeElement)?.getAttribute('data-level') ?? null;
+  $('bills-level').replaceChildren(...LEVELS.map(([key, words]) => h('button', { type: 'button', 'data-level': key, 'aria-pressed': String(state.level === key), onclick: () => { if (state.level === key) return; closeSheet(); go({ level: key }); } }, words)));
+  if (levelFocus) [...$('bills-level').children].find((b) => b.getAttribute('data-level') === levelFocus)?.focus();
+  $('bills-state').textContent = STATE_LATER;
+  $('bills-state').hidden = federal;
+  $('bills-federal').hidden = !federal;
+  if (federal && path && billsState.path !== path) {
+    const file = await loadBills(site.index).catch(() => null);
+    if (stale()) return;
+    Object.assign(billsState, { path, file, failed: !file, limit: BILLS_PAGE });
+    if (file) drawFilters(file);
+  }
+  const file = path && billsState.path === path ? billsState.file : null;
+  // A bill the data does not have (or no bills at all): the list, and the address says so, once.
+  if (federal && state.bill && (!path || (file && !file.bills.some((b) => b.id === state.bill)))) { dropped(state.bill); state.bill = null; writeAddress(false); }
+  const bill = federal && file && state.bill ? file.bills.find((b) => b.id === state.bill) : null;
+  $('bills-level').hidden = Boolean(bill);
+  $('bills-none').hidden = !federal || Boolean(file);
+  $('bills-none').textContent = path && billsState.failed ? FEDERAL_FAILED : FEDERAL_LATER;
+  $('bills-index').hidden = !federal || !file || Boolean(bill);
+  $('bill-page').hidden = !bill;
+  if (federal && file) use('bills', 'govinfo');
+  // What is drawn is what is shown: a bill's page in place of the list, or the list in place of a bill's page.
+  if (bill) { for (const id of ['bills-lead', 'bills-count', 'bills-list', 'bills-more']) $(id).replaceChildren(); $('bills-more').hidden = true; billsState.rows = []; drawBill(file, bill); }
+  else { $('bill-page').replaceChildren(); billsState.heading = null; if (federal && file) drawBillsList(); }
+  billsState.title = bill ? `${billLabel(bill)} · Bills · OpenGov` : null;
+  if (state.tab === 'bills') document.title = billsState.title ?? 'Bills · OpenGov';
+  billsState.drawn = billsKey();
+  drawFooter();
+});
+/** The filters, made once with the file: a group a row (Stage, Committee, Sponsor, CBO), a chip a button that toggles it. */
+function drawFilters(file) {
+  const groups = filtersOf(file);
+  billsState.chips = [];
+  $('bills-filters').replaceChildren(...groups.map((g) => h('div', { class: 'bf', role: 'group', 'aria-label': g.label }, h('span', { class: 'bf-k', 'aria-hidden': 'true' }, g.label),
+    g.chips.map((c) => { const b = h('button', { type: 'button', 'data-filter': c.id, 'aria-pressed': 'false', onclick: () => toggleFilter(c.id) }, c.words); billsState.chips.push(b); return b; }))));
+}
+function toggleFilter(id) {
+  if (billsState.on.has(id)) billsState.on.delete(id); else billsState.on.add(id);
+  billsState.limit = BILLS_PAGE;
+  closeSheet();
+  drawBillsList();
+}
+/** The list: its lead, the count (an amount with its pop-up) and the tags, the chips pressed, a row a bill, and "Show more bills". */
+function drawBillsList() {
+  const file = billsState.file, m = billsModel(file, { on: billsState.on, query: billsState.query, limit: billsState.limit }), ids = noteIds('bills');
+  $('bills-lead').textContent = leadOf(file);
+  for (const b of billsState.chips) b.setAttribute('aria-pressed', String(billsState.on.has(b.getAttribute('data-filter'))));
+  const pairs = [countTag(), stageTag()].map((t) => tagPair(t, ids())), badge = asOf(file);
+  $('bills-count').replaceChildren(h('span', {}, amountButton(m.count), m.n > 1 ? ' · newest action first' : ''), badge ? h('span', { class: 'badge' }, badge) : null, ...pairs.map(([b]) => b), ...pairs.map(([, n]) => n));
+  billsState.rows = m.rows.map((r) => h('a', { class: 'bill-row', href: formatRoute({ ...state, bill: r.id }, site.index), 'data-bill': r.id, onclick: (e) => openBill(e, r.id) },
+    h('span', { class: 'bn' }, r.label), h('span', { class: 'bt printed' }, r.title),
+    h('span', { class: 'bm' }, h('span', { class: 'st' }, r.stageWords), r.laws.length ? ` (${r.laws.join(', ')})` : '', ' · ', h('span', { class: 'printed sp' }, r.sponsor), r.groups.length ? ` · ${r.groups.join(', ')}` : '', r.cbo ? ' · CBO estimate' : '')));
+  $('bills-list').replaceChildren(...(m.rows.length ? billsState.rows.map((a) => h('li', {}, a)) : [h('li', { class: 'say' }, 'No bill meets these filters and this search.')]));
+  $('bills-more').hidden = !m.more;
+  $('bills-more').textContent = 'Show more bills';
+}
+/** A row pressed: the bill's page, in place of the list (a step in the history), at the top with its heading focused. A middle click or one with a key held is the browser's. */
+function openBill(e, id) {
+  if (!plainClick(e)) return;
+  e.preventDefault?.();
+  closeSheet();
+  return Promise.resolve(go({ bill: id })).then(() => { scrollTo({ top: 0 }); billsState.heading?.focus?.({ preventScroll: true }); });
+}
+/**
+ * A bill's page (web/bills-views.js billView): the way back, its number and Congress, its title, its stage (an amount that
+ * opens its pop-up, which names its GovInfo XML as the request) with its tag and laws, the facts, CBO's estimates as links,
+ * its text and record, and the actions oldest first, the one that decides its stage marked.
+ */
+function drawBill(file, b) {
+  const v = billView(file, b), ids = noteIds('bill'), open = () => openSheet(v.sheet);
+  const [stageButton, stageNote] = tagPair(v.tags[0], ids()), [coButton, coNote] = tagPair(v.tags[1], ids());
+  const out = (href, words, attrs = {}) => h('a', { href, target: '_blank', rel: 'noopener', ...attrs }, words);
+  billsState.heading = h('h3', { id: 'bill-h', tabindex: '-1', class: 'printed' }, v.title);
+  $('bill-page').replaceChildren(
+    h('button', { type: 'button', class: 'pill', onclick: () => backToBills(b.id) }, '‹ All bills'),
+    h('p', { class: 'num' }, h('b', {}, v.label), h('span', {}, v.congress)),
+    billsState.heading,
+    h('div', { class: 'stage tags' }, h('button', { type: 'button', class: 'amt', onclick: open }, v.stage.words), v.laws.length ? h('span', { class: 'law' }, v.laws.join(', ')) : null, stageButton, stageNote),
+    h('dl', {}, v.facts.flatMap(([k, w]) => [h('dt', {}, k), k === 'Cosponsors' ? h('dd', {}, amountButton(v.cosponsors), coButton, coNote) : h('dd', { class: ['Sponsor', 'Committees', 'Policy area'].includes(k) ? 'printed' : null }, w)])),
+    h('section', {}, h('h4', {}, 'CBO cost estimates'), v.cbo.length
+      ? h('ul', {}, v.cbo.map((c) => h('li', {}, out(c.url, c.words, { class: 'printed', title: c.when ? `Published ${c.when} (Bill Status gives the moment in UTC; the day is Washington's)` : null }), c.title ? h('small', { class: 'printed' }, c.title) : null)))
+      : h('p', {}, 'Bill Status lists no CBO cost estimate for it.')),
+    h('section', {}, h('h4', {}, 'Text and record'), h('p', { class: 'links' }, v.text ? out(v.text.url, v.text.words) : h('span', {}, 'Bill Status links no text for it yet.'), out(v.record.url, v.record.words), h('button', { type: 'button', class: 'amt', onclick: open }, 'Where this page comes from'))),
+    h('section', {}, h('h4', {}, 'Actions'), v.actions.length
+      ? h('ol', { class: 'timeline' }, v.actions.map((a) => h('li', { class: a.decides ? 'decides' : null }, h('time', { datetime: a.date }, a.when), h('span', { class: 'printed' }, a.words), a.decides ? h('span', { class: 'sr-only' }, ' (the action that decides its stage)') : null)))
+      : h('p', {}, 'Bill Status records no action of the Library of Congress for it.')),
+  );
+}
+/** "‹ All bills": the list again (a step in the history), with the focus on the row of the bill left. */
+function backToBills(id) {
+  closeSheet();
+  return Promise.resolve(go({ bill: null })).then(() => { const row = billsState.rows.find((a) => a.getAttribute('data-bill') === id); if (row) { row.focus?.({ preventScroll: true }); row.scrollIntoView?.({ block: 'center' }); } else $('h-bills').focus?.({ preventScroll: true }); });
+}
+
 // ---- About: web/about-views.js, drawn ----
 function drawAbout(index) {
   const m = aboutView(index, persp.P, { charts: site.tabs?.has('charts') });
@@ -1845,7 +2114,7 @@ function writeAddress(push) {
 /**
  * The one way what the page shows changes: `patch` is merged into the state, the address is written (a new entry in the
  * browser's history where web/route.js navKind says the change is a step, else the same entry replaced; `push` says so
- * where the change itself cannot, as for a Charts preset), and the page draws what changed.
+ * where the change itself cannot), and the page draws what changed.
  */
 function go(patch, { push = null } = {}) {
   const prev = { ...state };
@@ -1926,16 +2195,46 @@ if (globalThis.history && 'scrollRestoration' in history) history.scrollRestorat
 let scrollTimer = null;
 addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(() => { if (globalThis.history?.state !== undefined) history.replaceState({ ...(history.state ?? {}), scroll: globalThis.scrollY ?? 0 }, ''); }, 150); });
 
-/** The bar: each tab offered, the one on show marked, each link the address of the tab with everything else as it is now. */
+/** Where a press on a section of the top row goes: the last view shown in it, or else its first view offered (null: none is offered). */
+const sectionView = (top) => [site.last[top.key], ...top.tabs].find((k) => site.tabs?.has(k)) ?? null;
+/**
+ * A row that scrolls sideways brings `a` to its middle, as scrollIntoView({ inline: 'center' }) would, without ever
+ * scrolling the page up or down (on a phone the row of views is in the flow of the page, and may be scrolled out of view).
+ */
+function centerIn(row, a) {
+  if (!row?.getBoundingClientRect || !(row.scrollWidth > row.clientWidth)) return;
+  const r = row.getBoundingClientRect(), x = a.getBoundingClientRect();
+  row.scrollLeft = Math.max(0, (row.scrollLeft || 0) + (x.left + x.width / 2) - (r.left + r.width / 2));
+}
+/**
+ * The two rows of tabs. Each section of the top row (`[data-top]`) is shown while it offers a view; its link is the address
+ * of the view a press opens (the last one shown in it) with everything else as it is now; it is marked as the section on
+ * show (aria-current "true" over its row of views, "page" where it has none). Each view (`[data-tab]`: the row of views,
+ * and About) is shown while offered, a view of a section only while that section is on show; its link is its own address,
+ * and the one on show is marked. The row of views (#subtabs) is shown while the section on show offers two or more.
+ */
 function drawTabs() {
+  const here = topOf(state.tab), views = here ? here.tabs.filter((k) => site.tabs?.has(k)) : [], row = views.length >= 2;
+  document.querySelectorAll('[data-top]').forEach((a) => {
+    const top = TOP.find((t) => t.key === a.dataset.top), to = top ? sectionView(top) : null;
+    a.hidden = !to;
+    if (to) a.setAttribute('href', formatRoute({ ...state, tab: to }, site.index));
+    if (top && top === here) a.setAttribute('aria-current', row ? 'true' : 'page'); else a.removeAttribute('aria-current');
+    // On a phone the top row scrolls sideways: the section on show is brought into it.
+    if (top && top === here) centerIn($('tabs'), a);
+  });
   document.querySelectorAll('[data-tab]').forEach((a) => {
-    const key = a.dataset.tab;
-    a.hidden = !site.tabs?.has(key);
+    const key = a.dataset.tab, top = topOf(key);
+    a.hidden = !site.tabs?.has(key) || (top !== null && top !== here);
     a.setAttribute('href', formatRoute({ ...state, tab: key }, site.index));
     if (key === state.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    // On a phone the row of tabs scrolls sideways: the tab on show is brought into it.
-    if (key === state.tab) a.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   });
+  $('subtabs').hidden = !row;
+  if (row) {
+    $('subtabs').setAttribute('aria-label', here.label);
+    const on = [...document.querySelectorAll('[data-tab]')].find((a) => a.dataset.tab === state.tab);
+    if (on) centerIn($('subtabs'), on);
+  }
 }
 /** The year control: every fiscal year, the year in progress "so far"; ‹ and › stop at the ends. Hidden on the tabs that show no year. */
 function drawYearPick(index) {
@@ -1943,8 +2242,11 @@ function drawYearPick(index) {
   if ($('year').children.length !== fys.length) $('year').replaceChildren(...fys.map((y) => h('option', { value: y.fiscal_year }, y.complete ? String(y.fiscal_year) : `${y.fiscal_year} so far`)));
   $('year').value = String(state.fy);
   const at = fys.findIndex((y) => y.fiscal_year === state.fy);
+  // ‹ or › pressed from the keyboard onto the first or last year is disabled under the focus: the focus goes to the year itself (S9).
+  const stuck = [$('year-prev'), $('year-next')].find((b) => b === document.activeElement);
   $('year-prev').disabled = at <= 0;
   $('year-next').disabled = at < 0 || at >= fys.length - 1;
+  if (stuck?.disabled) $('year').focus();
 }
 /**
  * Shows the panel of the tab in the state, marks it in the bar, names it in the window's title and the sources line. The
@@ -1961,11 +2263,15 @@ async function showTab() {
   // The first visit's hint is seen once Overview is shown, and is kept as seen from then on.
   if (hint.due && state.tab === 'overview') { hint.due = false; keep.set('og.hint', 'seen'); }
   $('yearpick').hidden = !t.year;
+  // A press on its section of the top row comes back to this view, for the rest of the visit.
+  if (topOf(state.tab)) site.last[topOf(state.tab).key] = state.tab;
   drawTabs();
-  document.title = t.year && state.fy ? `${t.label}, ${state.fy} · OpenGov` : `${t.label} · OpenGov`;
+  document.title = state.tab === 'bills' && billsState.title ? billsState.title : t.year && state.fy ? `${t.label}, ${state.fy} · OpenGov` : `${t.label} · OpenGov`;
   drawFooter();
+  // Bills too is drawn only while it is shown: arriving on it, or a change of its side, its bill or notes=open, draws it.
+  if (state.tab === 'bills' && site.index && billsState.drawn !== billsKey()) return drawBills();
   // Charts too is drawn only while it is shown: arriving on it, or a change of what it shows, draws it.
-  if (state.tab === 'charts' && site.index && site.tabs?.has('charts') && chartsState.drawn !== chartsKey(state)) return render();
+  if (state.tab === 'charts' && site.index && site.tabs?.has('charts') && chartsState.drawn !== chartsKey(state, chartsState)) return render();
   if (state.tab === 'states' && site.index) {
     if (mapState.drawn !== statesKey()) return render();
     if (arriving && mapState.map && mapState.data) mapState.map.update(mapRows(mapState.data), state.map, document.documentElement.dataset.theme);
@@ -1987,14 +2293,14 @@ const render = newest(async (stale) => {
   if (!site.tabs.has(state.tab)) state.tab = 'overview';
   state.fy ??= index.default_fiscal_year;
   if (!index.fiscal_years.some((y) => y.fiscal_year === state.fy)) state.fy = index.default_fiscal_year;
-  // The Charts tab with no series in its address opens the first preset of its catalog (its series, years, transform and
-  // projection), before anything is drawn. Not its way of showing amounts: that is the whole site's, and only the reader
-  // changes it (a press on a preset does).
+  // The Charts tab with no series in its address opens the catalog's default chart (its series, and CBO's projection),
+  // before anything is drawn. Nothing else: the way of showing amounts is the whole site's, and the years stay as the
+  // address has them, so the chart opens on all of them.
   if (state.tab === 'charts' && site.tabs.has('charts') && state.s === null) {
     const catalog = await loadCatalog(index).catch(() => null);
     if (stale()) return;
-    const first = presetsOf(catalog)[0];
-    if (first) { const { show, ...patch } = presetPatch(first, catalog); Object.assign(state, patch); }
+    const first = defaultChart(catalog);
+    if (first) Object.assign(state, first);
   }
   const fy = state.fy;
   // What "Show amounts as" converts with comes with the year: the headline numbers and the chart are drawn in its terms.
@@ -2044,7 +2350,7 @@ const render = newest(async (stale) => {
     uses.get('charts').clear();
     await drawCharts(chartsCtx, stale);
     if (stale()) return;
-    chartsState.drawn = chartsKey(state);
+    chartsState.drawn = chartsKey(state, chartsState);
   }
   // The States tab: the map and a state's page, only while it is shown.
   const hasStates = Boolean(info.states_file);
@@ -2080,11 +2386,20 @@ const stepYear = (by) => () => { const fys = site.index?.fiscal_years ?? [], at 
 $('year-prev').addEventListener('click', stepYear(-1));
 $('year-next').addEventListener('click', stepYear(1));
 // A tab: its link is the tab's own address, so a middle click or a new window opens the same view; a plain click stays on the page.
+// A section of the top row opens the last view shown in it (its link is that view's address).
+const plainClick = (e) => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 document.querySelectorAll('[data-tab]').forEach((a) => a.addEventListener('click', (e) => {
-  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (!plainClick(e)) return;
   e.preventDefault?.();
   closeSheet();
   openTab(a.dataset.tab);
+}));
+document.querySelectorAll('[data-top]').forEach((a) => a.addEventListener('click', (e) => {
+  if (!plainClick(e)) return;
+  e.preventDefault?.();
+  closeSheet();
+  const to = sectionView(TOP.find((t) => t.key === a.dataset.top));
+  if (to) openTab(to);
 }));
 document.querySelectorAll('[data-group]').forEach((b) => b.addEventListener('click', () => { closeSheet(); go({ group: b.dataset.group, at: [] }); }));
 $('st-close').addEventListener('click', () => { closeSheet(); $('statepanel').hidden = true; $('national').hidden = false; go({ st: null }); });
@@ -2094,9 +2409,16 @@ document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('cli
 document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { closeSheet(); go({ map: b.dataset.mode }); }));
 // The map or the ranked view of the same figures: kept in the address, in place of the step it is in.
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { closeSheet(); hideTip(); go({ view: b.dataset.view }); }));
-// The Charts tab (web/charts-page.js) is handed what the page shares, and wires the controls of its markup once.
+// The Bills tab's search: the list drawn again at each change, from its first rows; the address does not keep it.
+$('bills-search').addEventListener('input', (e) => { billsState.query = String(e?.target?.value ?? $('bills-search').value ?? ''); billsState.limit = BILLS_PAGE; if (billsState.file) drawBillsList(); });
+// More rows: the next page of the list, the focus on the first row added.
+$('bills-more').addEventListener('click', () => { const from = billsState.limit; billsState.limit += BILLS_PAGE; drawBillsList(); billsState.rows[from]?.focus?.(); });
+// The Charts tab (web/charts-page.js) is handed what the page shares, what the browser keeps (whether the list beside the
+// chart was left collapsed), and wires the controls of its markup once.
 const chartsState = chartsStore();
-const chartsCtx = { store: chartsState, state, go, render: () => render(), openSheet, closeSheet, tipShow, hideTip, toast, use: (tab, ...keys) => use(tab, ...keys), dropped: (what) => dropped(what), tagPair, data: () => ({ index: site.index, P: persp.P, Pr: proj.Pr, H: hist.H }), persp: () => persp };
+// `said` is a sentence on what the page changed in the address (a zoom wholly outside the data): said with the rest of
+// what the address could not have, or at once where the change did not come from an address.
+const chartsCtx = { store: chartsState, state, go, render: () => render(), openSheet, closeSheet, tipShow, hideTip, toast, use: (tab, ...keys) => use(tab, ...keys), dropped: (what) => dropped(what), said: (w) => { if (!site.fromAddress) toast(w); else if (!changes.includes(w)) changes.push(w); }, tagPair, data: () => ({ index: site.index, P: persp.P, Pr: proj.Pr, H: hist.H }), persp: () => persp, keep };
 wireCharts(chartsCtx);
 let timer; let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(timer); timer = setTimeout(() => { clearLayouts(); mapState.drawn = null; render(); }, 150); });
 render().catch((e) => { document.body.append(h('p', { style: 'padding:24px' }, `Could not load the data: ${e.message}`)); });

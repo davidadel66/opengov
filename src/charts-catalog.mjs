@@ -1,6 +1,8 @@
-// What the Charts tab lists, as data: the categories and groups, the presets, the codes and addresses never used, and
-// the words, units and links of each series. src/charts.mjs builds every series from the objects compute() holds and puts
-// these words beside it; nothing here is a number of the data. See the export schema in the redesign's spec.
+// What the Charts tab lists, as data: the categories and groups, the default chart, the views each series may be drawn in
+// and why one is not, the codes and addresses never used, and the words, units and links of each series.
+// src/charts.mjs builds every series from the objects compute() holds and puts these words beside it; nothing here is a number
+// of the data. See the export schema in the redesign's spec (and, for `default`, `views` and the catalog's schema 2, the
+// navigation spec, §5.1 and §5.3).
 //
 // A series' `compilers` name who publishes each stretch of it. More than one means the site draws a seam between them,
 // with both names (`seam`). Each compiler has a `key` that charts.mjs gives each point. `publisher` is the full name.
@@ -12,10 +14,16 @@
 
 import { SOURCES, FED_DDP, CENSUS_INDICATORS, censusIdentifier, INCOME_TABLE, FHFA_HPI } from './sources.mjs';
 
-/** The schema of charts/catalog.json and charts/series/*.json. A change after this needs both lanes and a new number. */
+/** The schema of each series file, charts/series/*.json. A change after this needs both lanes and a new number. */
 export const SCHEMA = 1;
 
-/** The most series one chart draws at once (owner decision 4). The site enforces it; presets keep to it. */
+/**
+ * The schema of charts/catalog.json, its own since the presets went (schema 1 had `presets`; 2 has none, and `default`
+ * opens the tab). A change after this needs both lanes and a new number.
+ */
+export const CATALOG_SCHEMA = 2;
+
+/** The most series one chart draws at once (owner decision 4). The site enforces it; the default chart keeps to it. */
 export const MAX_SERIES = 4;
 
 /**
@@ -25,10 +33,9 @@ export const MAX_SERIES = 4;
  */
 export const BLOCKED = ['A091RC', 'W006RC', 'FYFSGDA188S', 'GFDEGDQ188S', 'FDHBFRBN', 'GDPPOT', 'USREC', 'T10Y2Y', 'fred.stlouisfed.org'];
 
-/** A category's words from its parts, each said only when a series it names is listed (`listed(id)`). */
+/** A category's words from its parts, a sentence each, each said only when a series it names is listed (`listed(id)`). */
 const said = (parts) => {
-  const text = parts.filter(Boolean).join('; and ');
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+  return parts.filter(Boolean).map((p) => `${p.charAt(0).toUpperCase()}${p.slice(1)}.`).join(' ');
 };
 
 /**
@@ -39,7 +46,7 @@ export const CATEGORIES = [
   {
     key: 'budget',
     label: 'Federal budget',
-    info: 'Money in, money out and the gap between them: by fiscal year, from OMB\'s Historical Tables before 2015 and Treasury\'s statements from 2015; and by month, from Treasury\'s statements.',
+    info: 'Money in, money out and the gap between them, by fiscal year: from OMB\'s Historical Tables before 2015 and Treasury\'s statements from 2015. Also by month, from Treasury\'s statements.',
     groups: [
       { key: 'by_source', label: 'Receipts by source' },
       { key: 'by_purpose', label: 'Spending by purpose' },
@@ -82,8 +89,8 @@ export const CATEGORIES = [
   {
     key: 'households', label: 'Households', groups: [],
     info: (listed) => said([
-      (listed('real_dpi_per_person') || listed('saving_rate')) && 'what people have to spend after taxes, with the effect of price changes taken out, and how much of it they save, as the Bureau of Economic Analysis publishes them',
-      (listed('consumer_credit') || listed('net_worth')) && 'what households owe on credit cards, car loans and student loans, and what they own net of everything they owe, as the Federal Reserve Board publishes them',
+      (listed('real_dpi_per_person') || listed('saving_rate')) && 'what people have to spend after taxes, with the effect of price changes taken out, and how much of it they save. The Bureau of Economic Analysis publishes them',
+      (listed('consumer_credit') || listed('net_worth')) && 'what households owe on credit cards, car loans and student loans, and what they own net of everything they owe. The Federal Reserve Board publishes them',
       listed('debt_service') && 'how much of their income after taxes goes to the payments due on their debts each quarter, as the Federal Reserve Board measures it',
       listed('median_income') && 'the income of the household in the middle, before taxes, as the Census Bureau estimates it each year',
       listed('homeownership_rate') && 'how many households own the home they live in, as the Census Bureau estimates it each quarter',
@@ -100,11 +107,11 @@ export const CATEGORIES = [
   {
     key: 'fed', label: 'The Federal Reserve', groups: [],
     // (The category is listed only when one of its series is, so at least one part is said.)
-    info: (listed) => said([`${[
+    info: (listed) => `${said([
       listed('fed_funds') && 'the interest rate the Federal Reserve steers',
       ['fed_assets', 'fed_treasuries', 'fed_remittances'].some(listed) && 'what it holds, and what it owes the Treasury from its earnings, each Wednesday',
       listed('m2') && 'the money people hold (the money stock M2)',
-    ].filter(Boolean).join('; ')}, as the Federal Reserve Board publishes them`]),
+    ])} Each as the Federal Reserve Board publishes it.`,
   },
   {
     key: 'trade', label: 'Trade and the dollar', groups: [],
@@ -116,17 +123,72 @@ export const CATEGORIES = [
   { key: 'people', label: 'Population', info: 'How many people live in the United States, as the Census Bureau estimates it.', groups: [] },
 ];
 
-/** The launch presets, in order. presets[0] opens when the address names no series. Each is listed only when every one of its series is. */
-export const PRESETS = [
-  { id: 'debt-gdp', title: 'Debt held by the public, % of GDP, with CBO', series: ['debt.public_budget'], transform: 'published', show: 'share', from: '1940', to: null, cbo: true, info: 'Debt held by the public as a share of GDP since 1940, then CBO\'s projection after the newest finished year: a projection, not money spent.' },
-  { id: 'gap-1940', title: 'Money in and out since 1940, % of GDP', series: ['receipts', 'outlays'], transform: 'published', show: 'share', from: '1940', to: null, cbo: true, info: 'Money in and money out as shares of GDP since 1940, then CBO\'s projection for the years CBO gives each share.' },
-  { id: 'months', title: 'The surplus or deficit, month by month', series: ['mts.balance'], transform: 'published', show: 'dollars', from: '2013', to: null, cbo: false, info: 'Each month\'s money in minus money out, from Table 1 of Treasury\'s statements.' },
-  { id: 'borrowing-cost', title: 'What the debt costs, and today\'s 10-year yield', series: ['rates.marketable', 'yield_10y'], transform: 'published', show: 'dollars', from: null, to: null, cbo: false, info: 'The average rate on marketable debt outstanding (excluding TIPS and FRNs) beside the market yield on new 10-year notes.' },
-  { id: 'inflation', title: 'Inflation: prices a year earlier', series: ['cpi_u', 'cpi_core'], transform: 'yoy', show: 'dollars', from: null, to: null, cbo: false, info: 'Consumer prices against the same month a year earlier, all items and without food and energy.' },
-  { id: 'jobs-deficit', title: 'Unemployment and the deficit', series: ['unemployment', 'balance'], transform: 'published', show: 'share', from: null, to: null, cbo: false, info: 'The unemployment rate beside the surplus or deficit as a share of GDP.' },
-  { id: 'holders', title: 'Who holds the debt', series: ['holders.foreign_and_international', 'holders.mutual_funds', 'fed_holdings'], transform: 'published', show: 'dollars', from: null, to: null, cbo: false, info: 'Three of the largest holders of the debt owed outside the government, as Treasury estimates them.' },
-  { id: 'trust', title: 'What the trust funds hold', series: ['trust.oasi.held', 'trust.di.held', 'trust.hi.held', 'trust.smi.held'], transform: 'published', show: 'dollars', from: null, to: null, cbo: false, info: 'The Treasury securities the four Social Security and Medicare trust funds hold.' },
-];
+/**
+ * The chart the Charts tab opens when the address names no series (catalog `default`): debt held by the public, with CBO's
+ * projection after it. The catalog gives null when a series it names is not listed, and the build stops unless it names 1 to
+ * MAX_SERIES series. (The catalog has no presets: the owner asked for them to go. The site falls back to an older export's
+ * first preset only for an export written before `default`.)
+ */
+export const DEFAULT = { series: ['debt.public_budget'], cbo: true };
+
+/**
+ * The views beyond Over time that each series may be drawn in (catalog `views`), written by hand: a judgement for each series,
+ * which hold() in charts.mjs holds to the series' own frequency, kind, unit, transforms and revision rule. An id the build does
+ * not list is skipped.
+ *   years.fiscal.running_total     Year by year, October to September: each month the sum of its fiscal year's months so far.
+ *   years.calendar.pct | .points   Year by year, January to December: the change since the end of the year before, in percent
+ *                                  (an amount, a count or an index) or in percentage points (a rate).
+ *   president.pct | .points        By president: the change since the last full month (or quarter) before each term.
+ *   sum12                          12-month totals, an option of Over time: each month the sum of the 12 months ending there.
+ * Whether a series may be drawn on a log scale (`log`) is never written here: charts.mjs works it out from its data and unit.
+ */
+export const VIEWS = {
+  years: {
+    fiscal: { running_total: ['mts.receipts', 'mts.outlays', 'mts.balance'] },
+    calendar: {
+      pct: ['cpi_u_nsa', 'cpi_u', 'cpi_core', 'cpi_medical', 'pce_price', 'pce_core', 'house_prices', 'indpro', 'm2', 'consumer_credit', 'payrolls', 'federal_employees', 'job_openings', 'hourly_earnings', 'fed_assets', 'fed_treasuries', 'dollar_index'],
+      points: ['rates.total', 'rates.marketable', 'rates.bills', 'rates.notes', 'rates.bonds', 'rates.tips', 'rates.frn', 'rates.gas', 'unemployment', 'participation', 'prime_epop', 'saving_rate', 'fed_funds', 'yield_3m', 'yield_2y', 'yield_10y', 'real_yield_10y', 'spread_10y_2y', 'breakeven_10y'],
+    },
+  },
+  president: {
+    pct: ['payrolls', 'federal_employees', 'cpi_u_nsa', 'cpi_u', 'cpi_core', 'pce_price', 'pce_core', 'gdp_real', 'indpro', 'real_dpi_per_person', 'm2', 'house_prices', 'hourly_earnings'],
+    points: ['unemployment', 'participation', 'prime_epop', 'fed_funds'],
+  },
+  sum12: ['mts.receipts', 'mts.outlays', 'mts.balance'],
+};
+
+/**
+ * The first month a period covers, to compare with a month written YYYY-MM: of a month, a day or a quarter ("2009-Q1": 2009-01).
+ * A year ("2009") compares as it is. (A fiscal year's series never asks: the first rule of each view catches it.)
+ */
+const firstMonth = (period) => {
+  const q = /^(\d{4})-Q([1-4])$/.exec(period);
+  return q ? `${q[1]}-${String(q[2] * 3 - 2).padStart(2, '0')}` : period.slice(0, 7);
+};
+const CROSSES_ZERO = 'it crosses zero, so a change in percent means nothing';
+const UNCHECKED = 'not yet checked for this view';
+
+/**
+ * Why a series lacks a view (catalog `views.why`, the words of its tag "{short}: not drawn by …"): for each view, the rules in
+ * order, of the series' catalog entry; the first that applies gives the words. Each list ends in a rule that always applies.
+ */
+export const WHY = {
+  years: [
+    { when: (s) => s.frequency === 'fiscal_year' || s.frequency === 'year', words: 'one value a year has no months to follow' },
+    { when: (s) => s.frequency === 'quarter', words: 'four values a year are too few to follow' },
+    { when: (s) => s.crosses_zero, words: CROSSES_ZERO },
+    { when: (s) => s.kind === 'flow', words: 'a month\'s flow is not a level to measure a change from' },
+    { when: (s) => s.id === 'treasury_cash', words: 'the cash balance swings with tax dates and the debt limit, so a change in percent misleads' },
+    { when: () => true, words: UNCHECKED },
+  ],
+  president: [
+    { when: (s) => s.frequency === 'fiscal_year', words: 'a fiscal year\'s value is no level to change from, and a term\'s first fiscal year was budgeted under the one before' },
+    { when: (s) => s.frequency === 'day' || s.frequency === 'week', words: 'drawn by month or quarter only' },
+    { when: (s) => s.crosses_zero, words: CROSSES_ZERO },
+    { when: (s) => firstMonth(s.first) > '2008-12', words: (s) => `it starts in ${s.first.slice(0, 4)}: too few terms to compare` },
+    { when: () => true, words: UNCHECKED },
+  ],
+};
 
 // Who publishes what, as each series names it.
 const TREASURY = { publisher: 'U.S. Department of the Treasury', publisher_short: 'Treasury' };
@@ -143,7 +205,7 @@ const mts = (table) => ({ key: 'treasury', name: `Treasury's statements, Table $
 const USD = { key: 'usd', label: 'Dollars of each year', published_as: 'dollars', scale: 1, base: null, adjustment: null, decimals: 2 };
 const ALL = ['share', 'real', 'per_person'];
 
-const FISCAL_YEARS = 'Fiscal years ran July to June until 1976 and October to September from 1977; July to September 1976, the transition quarter, belongs to no fiscal year.';
+const FISCAL_YEARS = 'Fiscal years ran July to June until 1976 and October to September from 1977. July to September 1976, the transition quarter, belongs to no fiscal year.';
 const OMB_RESTATES = 'OMB restates past years to today\'s categories in each edition, so its figures before 2015 can differ from what was reported at the time.';
 
 const yearEnd = (what) => ({
@@ -248,10 +310,10 @@ const SHARE = (label) => ({ key: 'percent', label, published_as: 'percent', scal
 const THOUSANDS = (label) => ({ key: 'persons', label: `${label}, seasonally adjusted`, published_as: 'thousands of persons', scale: 1e3, base: null, adjustment: 'seasonally adjusted', decimals: 0 });
 
 /** How a decade of BLS's months is kept (see fetch.mjs): said in every BLS series' revision words. */
-const BLS_KEPT = 'Each month as BLS\'s API gave it when its decade was last downloaded: the current decade on every run, the decade before too while BLS marks a month of it preliminary, and an earlier decade once, after which it is kept as saved, so a later revision to it is not picked up.';
+const BLS_KEPT = 'Each month as BLS\'s API gave it when its decade was last downloaded. The current decade is read on every run, and the decade before while BLS marks a month of it preliminary. An earlier decade is read once and then kept as saved, so a later revision to it is not picked up.';
 const PRELIMINARY = 'BLS\'s newest months are preliminary, and marked so, until it revises them.';
 const SURVEY_HOUSEHOLDS = 'From the Current Population Survey, BLS\'s monthly survey of households';
-const POPULATION_CONTROLS = 'Each January BLS brings the survey\'s population estimates up to date without revising the months before, so the change from December to January can include that adjustment as well as the month\'s.';
+const POPULATION_CONTROLS = 'Each January BLS brings the survey\'s population estimates up to date without revising the months before. The change from December to January can then include that adjustment as well as the month\'s.';
 const SURVEY_EMPLOYERS = 'From the Current Employment Statistics survey, BLS\'s monthly survey of businesses and government agencies';
 
 /**
@@ -278,7 +340,7 @@ const PRICE_SERIES = [
     title: 'Consumer prices (CPI-U), not seasonally adjusted', short: 'CPI-U',
     kind: 'index', unit: CPI_UNIT('not seasonally adjusted'), axis: 'index:1982-1984=100', zero: false, revised: null,
     measure: 'The Consumer Price Index for All Urban Consumers, all items, U.S. city average, not seasonally adjusted, 1982–84 = 100.',
-    what: 'What a fixed basket of goods and services bought by people who live in cities costs each month, as an index on which the average of 1982 to 1984 is 100; not seasonally adjusted. OpenGov converts amounts to the dollars of one year with this series, read from BLS.',
+    what: 'What a fixed basket of goods and services bought by people who live in cities costs each month, not seasonally adjusted. It is an index on which the average of 1982 to 1984 is 100. OpenGov converts amounts to the dollars of one year with this series, read from BLS.',
     why: 'The most common measure of inflation, and the index behind "dollars of one year".',
     not_the_same_as: [{ id: 'cpi_u', title: 'Consumer prices (CPI-U), seasonally adjusted', words: 'The same index with the usual seasonal swings taken out; BLS revises that adjustment every year.' }],
   }),
@@ -288,7 +350,7 @@ const PRICE_SERIES = [
     kind: 'index', unit: CPI_UNIT('seasonally adjusted'), axis: 'index:1982-1984=100:sa', zero: false,
     revised: 'BLS revises the seasonally adjusted figures of the last five years each February.',
     measure: 'The Consumer Price Index for All Urban Consumers, all items, U.S. city average, seasonally adjusted, 1982–84 = 100.',
-    what: 'CPI-U with the usual seasonal swings in prices taken out, so that a month can be compared with the month before: what a fixed basket of goods and services bought by people who live in cities costs, as an index on which the average of 1982 to 1984 is 100.',
+    what: 'CPI-U with the usual seasonal swings in prices taken out, so that a month can be compared with the month before. It is what a fixed basket of goods and services bought by people who live in cities costs. It is an index on which the average of 1982 to 1984 is 100.',
     why: 'Inflation from one month to the next.',
     not_the_same_as: [{ id: 'cpi_u_nsa', title: 'Consumer prices (CPI-U), not seasonally adjusted', words: 'The same index before seasonal adjustment, which BLS does not revise.' }],
   }),
@@ -298,7 +360,7 @@ const PRICE_SERIES = [
     kind: 'index', unit: CPI_UNIT('seasonally adjusted'), axis: 'index:1982-1984=100:sa', zero: false,
     revised: 'BLS revises the seasonally adjusted figures of the last five years each February.',
     measure: 'The Consumer Price Index for All Urban Consumers, all items less food and energy, U.S. city average, seasonally adjusted, 1982–84 = 100.',
-    what: 'CPI-U without food and energy, whose prices swing the most, seasonally adjusted: what the rest of the basket of goods and services bought by people who live in cities costs, as an index on which the average of 1982 to 1984 is 100.',
+    what: 'CPI-U without food and energy, whose prices swing the most, seasonally adjusted. It is what the rest of the basket of goods and services bought by people who live in cities costs. It is an index on which the average of 1982 to 1984 is 100.',
     why: 'The trend of inflation without its most volatile parts.',
     not_the_same_as: [{ id: 'cpi_u', title: 'Consumer prices (CPI-U), seasonally adjusted', words: 'Every item, food and energy included.' }],
   }),
@@ -325,7 +387,7 @@ const JOB_SERIES = [
     kind: 'rate', unit: SHARE('Percent of the labor force'), axis: 'percent:of_labor_force', zero: false,
     revised: 'BLS revises the seasonally adjusted figures of the last five years each January.',
     measure: 'Unemployed people as a percentage of the civilian labor force, 16 years and over, seasonally adjusted.',
-    what: `The share of people in the labor force who want work and have none: people 16 and over without a job who looked for one in the past four weeks, as a percentage of everyone who has a job or is looking. ${SURVEY_HOUSEHOLDS}; seasonally adjusted.`,
+    what: `The share of the labor force, everyone who has a job or is looking, that wants work and has none. That is people 16 and over without a job who looked for one in the past four weeks. ${SURVEY_HOUSEHOLDS}; seasonally adjusted.`,
     why: 'The most familiar measure of hard times; when it rises, receipts fall and the deficit widens.',
     facts: [POPULATION_CONTROLS],
     not_the_same_as: [{ id: 'payrolls', title: 'Jobs on nonfarm payrolls', words: 'A count of jobs from the survey of employers, not of people from the survey of households.' }],
@@ -382,9 +444,9 @@ const JOB_SERIES = [
     kind: 'stock', unit: THOUSANDS('Job openings'), axis: 'persons:sa', zero: true,
     revised: 'BLS revises each month in the release after its first, and the whole series once a year.',
     measure: 'Job openings on the last business day of the month, all nonfarm employers, in thousands, seasonally adjusted.',
-    what: 'The number of jobs employers outside farming were trying to fill on the last business day of each month, from the Job Openings and Labor Turnover Survey; seasonally adjusted, published in thousands.',
+    what: 'The number of jobs employers outside farming were trying to fill on the last business day of each month. From the Job Openings and Labor Turnover Survey, seasonally adjusted, published in thousands.',
     why: 'How hard employers are looking for workers, beside how many people are looking for work.',
-    facts: ['A count on one day, the last business day of the month, not over the whole month: BLS gives it under the month, and its point sits at the month\'s end.', PRELIMINARY],
+    facts: ['A count on one day, the last business day of the month, not over the whole month. BLS gives it under the month, and its point sits at the month\'s end.', PRELIMINARY],
     not_the_same_as: [{ id: 'unemployment', title: 'Unemployment rate', words: 'People looking for work, from the survey of households.' }],
   }),
   blsSeries({
@@ -429,7 +491,7 @@ const DEFLATOR = beaSeries({
   title: 'GDP implicit price deflator', short: 'GDP deflator',
   kind: 'index', unit: { key: 'index', label: `Index, ${BEA_YEAR} = 100`, published_as: 'index', scale: 1, base: `${BEA_YEAR}=100`, adjustment: 'seasonally adjusted', decimals: 3 }, axis: `index:${BEA_YEAR}=100`, zero: false,
   measure: `The implicit price deflator for gross domestic product, ${BEA_YEAR} = 100, seasonally adjusted, by quarter.`,
-  what: `The prices of everything produced in the United States, as an index on which ${BEA_YEAR} is 100: GDP in current dollars divided by real GDP, times 100. It covers what businesses invest and governments buy as well as what consumers buy, and leaves out imports. Seasonally adjusted; from BEA's newest release.`,
+  what: `The prices of everything produced in the United States, as an index on which ${BEA_YEAR} is 100. It is GDP in current dollars divided by real GDP, times 100. It covers what businesses invest and governments buy as well as what consumers buy, and leaves out imports. Seasonally adjusted; from BEA's newest release.`,
   why: 'Inflation across the whole economy, not only in what consumers buy.',
   not_the_same_as: [{ id: 'cpi_u', title: 'Consumer prices (CPI-U), seasonally adjusted', words: 'What people who live in cities pay, imports included, from BLS each month.' }],
 });
@@ -441,7 +503,7 @@ const REAL_GDP = [
     title: `Real gross domestic product (chained ${BEA_YEAR} dollars)`, short: 'Real GDP',
     kind: 'flow', unit: { key: `usd_chained_${BEA_YEAR}`, label: `Chained ${BEA_YEAR} dollars a year, seasonally adjusted annual rate`, published_as: `millions of chained ${BEA_YEAR} dollars`, scale: 1e6, base: null, adjustment: 'seasonally adjusted annual rate', decimals: 0 }, axis: `usd_chained_${BEA_YEAR}:flow:quarter:saar`, zero: true,
     measure: `The economy's output in each calendar quarter with the effect of price changes taken out, in chained ${BEA_YEAR} dollars, at a seasonally adjusted annual rate.`,
-    what: `The value of everything produced in the United States in each quarter with the effect of price changes taken out, in chained ${BEA_YEAR} dollars, at a seasonally adjusted annual rate: the quarter's output at the pace of a whole year. From BEA's newest release.`,
+    what: `The value of everything produced in the United States in each quarter with the effect of price changes taken out, in chained ${BEA_YEAR} dollars. It is at a seasonally adjusted annual rate: the quarter's output at the pace of a whole year. From BEA's newest release.`,
     why: 'Whether the economy is growing once inflation is set aside.',
     facts: ['Chained dollars do not add up: in BEA\'s tables the parts of real GDP in chained dollars need not sum to it.'],
     not_the_same_as: [{ id: 'gdp.quarterly', title: 'GDP, quarterly', words: 'In the dollars of each quarter, price changes included.' }],
@@ -451,7 +513,7 @@ const REAL_GDP = [
     title: 'Real GDP growth (percent change at an annual rate)', short: 'Real GDP growth',
     kind: 'rate', unit: { key: 'percent', label: 'Percent change at an annual rate', published_as: 'percent', scale: 1, base: null, adjustment: 'seasonally adjusted annual rate', decimals: 1 }, axis: 'percent:change_saar', zero: false,
     measure: 'The percent change in real gross domestic product from the quarter before, at a seasonally adjusted annual rate.',
-    what: 'How fast real GDP, the economy\'s output with the effect of price changes taken out, changed from the quarter before, as a percentage at an annual rate: the change a whole year at that quarter\'s pace would bring. Seasonally adjusted; from BEA\'s newest release.',
+    what: 'How fast real GDP, the economy\'s output with the effect of price changes taken out, changed from the quarter before. It is a percentage at an annual rate: the change a whole year at that quarter\'s pace would bring. Seasonally adjusted; from BEA\'s newest release.',
     why: 'The headline growth figure: below zero, the economy shrank.',
     facts: ['An annual rate compounds the quarter\'s own change over four quarters; it is not the change from a year earlier.'],
     not_the_same_as: [{ id: 'gdp_real', title: 'Real gross domestic product', words: `The level whose change this is, in chained ${BEA_YEAR} dollars.` }],
@@ -483,7 +545,7 @@ const PCE_SERIES = [
     title: 'Prices of personal consumption expenditures (PCE)', short: 'PCE prices',
     kind: 'index', unit: PCE_UNIT, axis: `index:${BEA_YEAR}=100`, zero: false,
     measure: `The chain-type price index for personal consumption expenditures, ${BEA_YEAR} = 100, seasonally adjusted, by month.`,
-    what: `The prices of what people buy and what is bought for them, such as the medical care employers' insurance and Medicare pay for, as an index on which ${BEA_YEAR} is 100; seasonally adjusted. From BEA's monthly release on personal income and outlays.`,
+    what: `The prices of what people buy and what is bought for them, such as the medical care employers' insurance and Medicare pay for. It is an index on which ${BEA_YEAR} is 100, seasonally adjusted. From BEA's monthly release on personal income and outlays.`,
     why: 'The measure of inflation the Federal Reserve states its goal in.',
     not_the_same_as: [{ id: 'cpi_u', title: 'Consumer prices (CPI-U), seasonally adjusted', words: 'What people who live in cities pay themselves, from BLS\'s survey of prices: a narrower basket, weighted differently.' }],
   }),
@@ -505,7 +567,7 @@ const INCOME_SERIES = [
     title: `Real disposable income per person (chained ${BEA_YEAR} dollars)`, short: 'Real income per person',
     kind: 'flow', unit: { key: `usd_chained_${BEA_YEAR}`, label: `Chained ${BEA_YEAR} dollars a person, a year (seasonally adjusted annual rate)`, published_as: `chained ${BEA_YEAR} dollars`, scale: 1, base: null, adjustment: 'seasonally adjusted annual rate', decimals: 0 }, axis: `usd_chained_${BEA_YEAR}:flow:month:saar`, zero: true,
     measure: `Disposable personal income per person, with the effect of price changes taken out, in chained ${BEA_YEAR} dollars, at a seasonally adjusted annual rate, by month.`,
-    what: `What people have left to spend or save after taxes, per person, with the effect of price changes taken out (in chained ${BEA_YEAR} dollars), at a seasonally adjusted annual rate: the month's income at the pace of a whole year. From BEA's monthly release on personal income and outlays.`,
+    what: `What people have left to spend or save after taxes, per person, with the effect of price changes taken out (in chained ${BEA_YEAR} dollars). It is at a seasonally adjusted annual rate: the month's income at the pace of a whole year. From BEA's monthly release on personal income and outlays.`,
     why: 'Whether people\'s incomes after taxes keep up with prices.',
     facts: ['Income includes what governments pay people, such as Social Security and other benefits, so it moves with federal payments as well as with pay.'],
   }),
@@ -550,7 +612,7 @@ const FED_SERIES = [
     frequency: 'month', kind: 'rate', period_format: 'month', axis: 'percent:interest', zero: false,
     unit: { key: 'percent', label: 'Percent a year', published_as: 'percent', scale: 1, base: null, adjustment: null, decimals: 2 },
     measure: 'The effective federal funds rate, the average of its daily values over each month, in percent a year, as the Board\'s H.15 release gives it.',
-    what: 'The interest rate at which banks lend each other overnight the money they hold at the Federal Reserve, averaged over each month: the rate the Federal Reserve steers to set monetary policy. From the Board\'s H.15 release.',
+    what: 'The interest rate at which banks lend each other overnight the money they hold at the Federal Reserve, averaged over each month. It is the rate the Federal Reserve steers to set monetary policy. From the Board\'s H.15 release.',
     why: 'The Federal Reserve\'s main lever on interest rates, and so on what new government borrowing costs.',
     not_the_same_as: [{ id: 'yield_3m', title: '3-month Treasury bill yield', words: 'What it costs the Treasury to borrow for three months in the market, not what banks charge each other overnight.' }],
   }),
@@ -578,7 +640,7 @@ const FED_SERIES = [
     title: 'Federal Reserve earnings owed to the Treasury (H.4.1)', short: 'Fed: owed to Treasury',
     frequency: 'week', kind: 'stock', period_format: 'date', axis: 'usd:stock', zero: true, unit: MILLIONS(),
     measure: 'Earnings remittances due to the U.S. Treasury, a liability of the Federal Reserve Banks, each Wednesday, in millions of dollars as published.',
-    what: 'What the Federal Reserve Banks owe the Treasury from their earnings, each Wednesday. They pay the Treasury their earnings beyond their costs, dividends and capital. Below zero is a deferred asset: earnings they still need to make, after a time when earnings did not cover those, before payments to the Treasury resume. From the Board\'s weekly H.4.1 release.',
+    what: 'What the Federal Reserve Banks owe the Treasury from their earnings, each Wednesday. They pay the Treasury their earnings beyond their costs, dividends and capital. Below zero is a deferred asset. It is what earnings must make up, after a time when they did not cover those, before payments to the Treasury resume. From the Board\'s weekly H.4.1 release.',
     why: 'Why the Federal Reserve\'s payments to the Treasury, a receipt of the budget, stop or resume.',
     facts: [WEDNESDAY],
     not_the_same_as: [{ id: 'receipts.miscellaneous_receipts', title: 'Miscellaneous receipts', words: 'What the Treasury received in each fiscal year, the Federal Reserve\'s payments among it: money paid, not what is owed on a Wednesday.' }],
@@ -590,7 +652,7 @@ const FED_SERIES = [
     unit: { key: 'usd', label: 'Dollars of each year, seasonally adjusted', published_as: 'billions of dollars', scale: 1e9, base: null, adjustment: 'seasonally adjusted', decimals: 1 },
     revised: 'The Board revises recent months, and the seasonal adjustment, in later releases.',
     measure: 'The money stock M2, the average over each month, seasonally adjusted, in billions of dollars as published.',
-    what: 'The money people and businesses hold: currency, checking and savings deposits, small time deposits and retail money market funds, the average over each month, seasonally adjusted. From the Board\'s H.6 release.',
+    what: 'The money people and businesses hold: currency, checking and savings deposits, small time deposits and retail money market funds. It is the average over each month, seasonally adjusted. From the Board\'s H.6 release.',
     why: 'How much money there is to spend.',
   }),
 ];
@@ -623,7 +685,7 @@ const HOUSEHOLD_SERIES = [
     frequency: 'quarter', kind: 'rate', period_format: 'quarter', axis: 'percent:debt_service_of_income', zero: false,
     unit: { key: 'percent', label: 'Percent of disposable personal income, seasonally adjusted', published_as: 'percent', scale: 1, base: null, adjustment: 'seasonally adjusted', decimals: 2 },
     measure: 'Households\' required payments on mortgages and consumer debt in each quarter as a percentage of their disposable personal income in the quarter, seasonally adjusted, as the Board publishes it.',
-    what: 'The share of households\' income after taxes that goes to the payments due on their debts each quarter: mortgages, and consumer debt such as car loans, student loans and credit cards. Seasonally adjusted. From the Board\'s Household Debt Service Ratios release.',
+    what: 'The share of households\' income after taxes that goes to the payments due on their debts each quarter. The debts are mortgages, and consumer debt such as car loans, student loans and credit cards. Seasonally adjusted. From the Board\'s Household Debt Service Ratios release.',
     why: 'How heavily debt weighs on household budgets.',
     facts: [
       'The Board measures the payments due from credit bureau data, from 2005. Its earlier series, by another method from 1980 through 2024, is not drawn here; the Board no longer updates it.',
@@ -638,7 +700,7 @@ const HOUSEHOLD_SERIES = [
     frequency: 'quarter', kind: 'stock', period_format: 'date', axis: 'usd:stock', zero: true, unit: MILLIONS('not seasonally adjusted'),
     revised: 'The Board revises earlier quarters in each quarterly release.',
     measure: 'Net worth of households and nonprofit organizations at the end of each quarter, in millions of dollars as published.',
-    what: 'What households and nonprofit organizations own, such as homes, businesses, stocks, bonds, deposits and pension entitlements, minus what they owe, at the end of each quarter. From the Board\'s Financial Accounts of the United States (Z.1).',
+    what: 'What households and nonprofit organizations own, such as homes, businesses, stocks, bonds, deposits and pension entitlements, minus what they owe, at each quarter\'s end. From the Board\'s Financial Accounts of the United States (Z.1).',
     why: 'Household wealth, beside what the government owes.',
     facts: ['Before 1952 the Board gives one figure a year, at its end.'],
   }),
@@ -649,7 +711,7 @@ const DOLLAR = fedSeries({
   frequency: 'day', kind: 'index', period_format: 'date', axis: 'index:2006-01=100', zero: false,
   unit: { key: 'index', label: 'Index, January 2006 = 100', published_as: 'index', scale: 1, base: 'January 2006=100', adjustment: null, decimals: 4 },
   measure: 'The nominal broad dollar index, each business day, January 2006 = 100, as the Board\'s H.10 release gives it.',
-  what: 'The value of the dollar against the currencies of the United States\' main trading partners each business day, each weighted by its trade, as an index on which January 2006 is 100. Above 100, a dollar buys more of those currencies than it did then. From the Board\'s H.10 release.',
+  what: 'The value of the dollar against the currencies of the United States\' main trading partners each business day, each weighted by its trade. It is an index on which January 2006 is 100. Above 100, a dollar buys more of those currencies than it did then. From the Board\'s H.10 release.',
   why: 'A stronger dollar makes imports cheaper and exports dearer.',
   facts: ['The Board publishes H.10 weekly, with a value for each business day of the week before.', 'Days the Board gives no value for (it marks them ND: the markets were closed) are left out.'],
 });
@@ -663,13 +725,13 @@ const TREASURY_CASH = {
   code: null, fred_id: null,
   measure: 'The closing balance of the Treasury General Account, Treasury\'s account at the Federal Reserve, each business day, in millions of dollars as published.',
   frequency: 'day', kind: 'stock', unit: MILLIONS(), axis: 'usd:stock', zero: true, sign: 1, converts: [], projection: null, calc: null,
-  revision: { rule: 'not_revised', words: 'Each day as the Daily Treasury Statement gives it: the current year downloaded again on every run, the year before through January, and an earlier year once, after which it is kept as saved.' },
+  revision: { rule: 'not_revised', words: 'Each day as the Daily Treasury Statement gives it. The current year is downloaded again on every run, and the year before through January. An earlier year is downloaded once and then kept as saved.' },
   info: {
-    what: 'The money in Treasury\'s account at the Federal Reserve, the Treasury General Account, at the close of each business day, from Table I of the Daily Treasury Statement. Taxes and borrowing flow into it, and the government\'s payments out of it.',
+    what: 'The money in Treasury\'s account at the Federal Reserve, the Treasury General Account, at the close of each business day. From Table I of the Daily Treasury Statement. Taxes and borrowing flow into it, and the government\'s payments out of it.',
     why: 'The government\'s cash on hand: it runs down when the debt limit binds and is rebuilt when borrowing resumes.',
     facts: [
-      'Until 2012 Treasury also kept cash in Tax and Loan Note accounts at banks, and from 2008 to 2022 in an account for the Supplementary Financing Program; neither is counted here.',
-      'Table I named this account "Federal Reserve Account" until September 2021; from 18 April 2022 it gives the account\'s opening balance, deposits, withdrawals and closing balance.',
+      'Until 2012 Treasury also kept cash in Tax and Loan Note accounts at banks. From 2008 to 2022 it also kept some in an account for the Supplementary Financing Program. Neither is counted here.',
+      'Table I named this account "Federal Reserve Account" until September 2021. From 18 April 2022 it gives the account\'s opening balance, deposits, withdrawals and closing balance.',
     ],
     not_the_same_as: [{ id: null, title: 'FRED\'s WTREGEN', words: 'The Federal Reserve\'s H.4.1 figure for the same account: an average over the week ending each Wednesday, not each day\'s close.' }],
   },
@@ -705,10 +767,10 @@ const CENSUS_ECONOMY = [
     unit: { key: 'usd', label: 'Dollars of each month, seasonally adjusted', published_as: 'millions of dollars', scale: 1e6, base: null, adjustment: 'seasonally adjusted', decimals: 0 },
     revised: 'The Census Bureau revises the newest months in its following releases, and earlier months and its seasonal adjustment once a year.',
     measure: 'Sales of retail and food services businesses in each month, in millions of dollars as published, adjusted for seasonal variation and for holiday and trading-day differences, not for price changes.',
-    what: 'What stores, gasoline stations, online sellers, restaurants and bars sold each month, in dollars of each month: adjusted for the usual seasonal swings and for holiday and trading-day differences, but not for price changes. From the Census Bureau\'s Advance Monthly Sales for Retail and Food Services.',
+    what: 'What stores, gasoline stations, online sellers, restaurants and bars sold each month, in dollars of each month. It is adjusted for the usual seasonal swings and for holiday and trading-day differences, but not for price changes. From the Census Bureau\'s Advance Monthly Sales for Retail and Food Services.',
     why: 'A monthly reading of what consumers spend on goods and meals out, ahead of BEA\'s figures.',
     facts: [
-      'The newest month is an advance estimate from a smaller sample of businesses; the Census Bureau replaces it in the following months with estimates from its full Monthly Retail Trade Survey.',
+      'The newest month is an advance estimate from a smaller sample of businesses. The Census Bureau replaces it in the following months with estimates from its full Monthly Retail Trade Survey.',
       'Services other than food and drink, such as rent, health care and travel, are not counted.',
     ],
     not_the_same_as: [{ id: 'cpi_u', title: 'Consumer prices (CPI-U), seasonally adjusted', words: 'Prices, which these sales are not adjusted for: sales rise when prices do, even if no more is bought.' }],
@@ -720,7 +782,7 @@ const CENSUS_ECONOMY = [
     unit: { key: 'housing_units', label: 'Homes a year, seasonally adjusted annual rate', published_as: 'thousands of housing units', scale: 1e3, base: null, adjustment: 'seasonally adjusted annual rate', decimals: 0 },
     revised: 'The Census Bureau revises the newest months in its following releases, and its seasonal adjustment once a year.',
     measure: 'New privately owned housing units started in each month, in thousands as published, at a seasonally adjusted annual rate.',
-    what: 'How many new homes builders started each month, each apartment counted as a home, at a seasonally adjusted annual rate: the month\'s starts at the pace of a whole year. Homes built by governments are not counted. From the Census Bureau\'s New Residential Construction release.',
+    what: 'How many new homes builders started each month, each apartment counted as a home. It is at a seasonally adjusted annual rate: the month\'s starts at the pace of a whole year. Homes built by governments are not counted. From the Census Bureau\'s New Residential Construction release.',
     why: 'Building moves early with interest rates and the economy; it slows before downturns and picks up before recoveries.',
     facts: ['Estimated from a sample, so a month\'s change can be within its margin of error, which the Census Bureau gives in its release.'],
   }),
@@ -744,7 +806,7 @@ const CENSUS_HOUSEHOLDS = [
       why: 'How a typical household\'s income has moved, beside prices and the budget.',
       facts: [
         'Money income leaves out the taxes households pay and the benefits they receive in kind, such as food assistance and health insurance.',
-        'The Census Bureau\'s own headline compares years in the dollars of the newest year; this line gives each year in its own dollars, as the table also does.',
+        'The Census Bureau\'s own headline compares years in the dollars of the newest year. This line gives each year in its own dollars, as the table also does.',
       ],
       not_the_same_as: [{ id: 'real_dpi_per_person', title: 'Real disposable income per person', words: 'BEA\'s average, after taxes, per person, with price changes taken out; this is the Census Bureau\'s middle household, before taxes, in dollars of each year.' }],
     },
@@ -772,7 +834,7 @@ const TRADE_BALANCE = censusSeries({
   unit: { key: 'usd', label: 'Dollars of each month, seasonally adjusted', published_as: 'millions of dollars', scale: 1e6, base: null, adjustment: 'seasonally adjusted', decimals: 0 },
   revised: 'The Census Bureau and BEA revise the months before the newest in each release, and earlier years once a year.',
   measure: 'Exports minus imports of goods and services in each month, on a balance-of-payments basis, in millions of dollars as published, seasonally adjusted; below zero is a deficit.',
-  what: 'What the United States sold abroad minus what it bought from abroad each month, goods and services together, seasonally adjusted and not adjusted for price changes. Below zero, imports were larger: a trade deficit. From U.S. International Trade in Goods and Services, which the Census Bureau and BEA publish together.',
+  what: 'What the United States sold abroad minus what it bought from abroad each month, goods and services together. Seasonally adjusted, and not adjusted for price changes. Below zero, imports were larger: a trade deficit. From U.S. International Trade in Goods and Services, which the Census Bureau and BEA publish together.',
   why: 'What the country buys from abroad beyond what it sells is matched by money it takes in from abroad, the government\'s borrowing included.',
   facts: ['The Census Bureau compiles the goods, from customs records; BEA compiles the services, and adjusts the goods to a balance-of-payments basis.'],
   not_the_same_as: [{ id: 'dollar_index', title: 'Nominal broad dollar index', words: 'The value of the dollar against trading partners\' currencies, which moves what imports and exports cost.' }],
@@ -789,7 +851,7 @@ const HOUSE_PRICES = {
   frequency: 'month', kind: 'index',
   unit: { key: 'index', label: 'Index, January 1991 = 100', published_as: 'index', scale: 1, base: 'January 1991=100', adjustment: 'seasonally adjusted', decimals: 2 },
   axis: 'index:1991-01=100', zero: false, sign: 1, converts: [], projection: null, calc: null,
-  revision: { rule: 'revised_by_publisher', words: 'FHFA estimates the whole index again with each monthly release, as new sales are matched with earlier sales of the same houses, so earlier months move a little; as FHFA\'s master file gives each month when last downloaded, which is on every run.' },
+  revision: { rule: 'revised_by_publisher', words: 'FHFA estimates the whole index again with each monthly release, as new sales are matched with earlier sales of the same houses. Earlier months therefore move a little. Each month is as FHFA\'s master file gave it when last downloaded, which is on every run.' },
   info: {
     what: 'How the prices of single-family houses have moved each month, as an index on which January 1991 is 100, seasonally adjusted. Built from repeat sales of the same houses with mortgages that Fannie Mae or Freddie Mac bought or guaranteed. From the Federal Housing Finance Agency\'s FHFA House Price Index®.',
     why: 'What it costs to buy a home, and what households\' largest asset is worth.',
@@ -807,9 +869,9 @@ const HOUSE_PRICES = {
 const PAR = { ust_yields: 'Daily Treasury Par Yield Curve Rates', ust_real_yields: 'Daily Treasury Par Real Yield Curve Rates' };
 const YIELD_UNIT = { key: 'percent', label: 'Percent a year', published_as: 'percent', scale: 1, base: null, adjustment: null, decimals: 2 };
 const SPREAD_UNIT = { key: 'percentage_points', label: 'Percentage points', published_as: 'percent', scale: 1, base: null, adjustment: null, decimals: 2 };
-const YIELDS_KEPT = 'Each day as Treasury\'s file for its calendar year gave it when last downloaded: the current year\'s on every run, the year before\'s through January, and an earlier year\'s once, after which it is kept as saved, so a later correction to it would not be picked up.';
-const QUOTES = 'Treasury fits the curve each business day to indicative bid prices (quotes, not trades) of its most recently auctioned securities, which the Federal Reserve Bank of New York gathers near 3:30 p.m.';
-const MONOTONE = 'On 6 December 2021 Treasury changed how it fits the curve (to a monotone convex spline); it did not recalculate the yields before then, which remain official.';
+const YIELDS_KEPT = 'Each day as Treasury\'s file for its calendar year gave it when last downloaded. The current year\'s file is read on every run, and the year before\'s through January. An earlier year\'s is read once and then kept as saved, so a later correction to it would not be picked up.';
+const QUOTES = 'Treasury fits the curve each business day to indicative bid prices (quotes, not trades) of its most recently auctioned securities. The Federal Reserve Bank of New York gathers them near 3:30 p.m.';
+const MONOTONE = 'On 6 December 2021 Treasury changed how it fits the curve (to a monotone convex spline). It did not recalculate the yields before then, which remain official.';
 const FLOOR = 'Treasury does not let the nominal curve go below zero: a maturity that traded below zero is published as 0.00.';
 
 /**
@@ -858,8 +920,8 @@ const MARKET_SERIES = [
     why: 'What it costs the government to borrow for three months today.',
     facts: [QUOTES, FLOOR, MONOTONE],
     not_the_same_as: [
-      { id: null, title: 'FRED\'s TB3MS', words: 'The Federal Reserve\'s rate on 3-month bills in the secondary market: on a discount basis, which reads lower than a bond-equivalent yield, and averaged over each month.' },
-      { id: 'rates.bills', title: 'Average interest rate on Treasury bills', words: 'What the bills outstanding pay on average at the end of each month, at the rates they were sold at; this is the market yield on a new bill each day.' },
+      { id: null, title: 'FRED\'s TB3MS', words: 'The Federal Reserve\'s rate on 3-month bills in the secondary market, averaged over each month. It is on a discount basis, which reads lower than a bond-equivalent yield.' },
+      { id: 'rates.bills', title: 'Average interest rate on Treasury bills', words: 'What the bills outstanding pay on average at the end of each month, at the rates they were sold at. This is the market yield on a new bill each day.' },
     ],
   }),
   treasuryYield({
@@ -869,7 +931,7 @@ const MARKET_SERIES = [
     what: 'What a new 2-year Treasury note would yield if sold at its face value, each business day: Treasury\'s par yield curve read at 2 years.',
     why: 'It moves closely with where markets expect short-term interest rates to be over the next two years.',
     facts: [QUOTES, FLOOR, MONOTONE],
-    not_the_same_as: [{ id: 'rates.notes', title: 'Average interest rate on Treasury notes', words: 'What the notes outstanding pay on average at the end of each month, at the rates they were sold at; this is the market yield on a new 2-year note each day.' }],
+    not_the_same_as: [{ id: 'rates.notes', title: 'Average interest rate on Treasury notes', words: 'What the notes outstanding pay on average at the end of each month, at the rates they were sold at. This is the market yield on a new 2-year note each day.' }],
   }),
   treasuryYield({
     id: 'yield_10y', ust: 'ust_yields', code: '10 Yr', fred_id: 'DGS10',
@@ -879,7 +941,7 @@ const MARKET_SERIES = [
     why: 'The benchmark long-term rate: what it costs the government to borrow for ten years today.',
     facts: [QUOTES, FLOOR, MONOTONE],
     not_the_same_as: [
-      { id: 'rates.marketable', title: 'Average interest rate on marketable securities', words: 'What the marketable debt outstanding pays on average at the end of each month, at the rates it was sold at; this is the market yield on a new 10-year note each day.' },
+      { id: 'rates.marketable', title: 'Average interest rate on marketable securities', words: 'What the marketable debt outstanding pays on average at the end of each month, at the rates it was sold at. This is the market yield on a new 10-year note each day.' },
       { id: 'real_yield_10y', title: '10-year real yield', words: 'The yield above inflation on a 10-year Treasury Inflation-Protected Security.' },
     ],
   }),
@@ -890,9 +952,9 @@ const MARKET_SERIES = [
     what: 'What a 10-year Treasury Inflation-Protected Security (TIPS) yields above inflation, each business day: Treasury\'s par real yield curve read at 10 years. Below zero, investors accepted a return below inflation.',
     why: 'The cost of borrowing for ten years once inflation is taken out.',
     facts: [
-      'Treasury fits the curve each business day to indicative bid prices (quotes, not trades) of its most recently auctioned TIPS, which the Federal Reserve Bank of New York gathers near 3:30 p.m.',
+      'Treasury fits the curve each business day to indicative bid prices (quotes, not trades) of its most recently auctioned TIPS. The Federal Reserve Bank of New York gathers them near 3:30 p.m.',
       'Treasury began publishing this curve on 2 January 2004, with a year of earlier yields.',
-      'From 1 December 2008 Treasury fits the curve to the most recently auctioned TIPS rather than to all of them; it did not recalculate the yields of September to November 2008, which remain official.',
+      'From 1 December 2008 Treasury fits the curve to the most recently auctioned TIPS rather than to all of them. It did not recalculate the yields of September to November 2008, which remain official.',
     ],
     not_the_same_as: [{ id: 'yield_10y', title: '10-year Treasury note yield', words: 'The yield on an ordinary 10-year note, before inflation.' }],
   }),
@@ -901,7 +963,7 @@ const MARKET_SERIES = [
     title: '10-year minus 2-year Treasury yield (calculated)', short: '10-year minus 2-year',
     how: '10-year par yield minus 2-year par yield, on days both are published',
     measure: 'Treasury\'s 10-year par yield minus its 2-year par yield on each business day both are published, in percentage points.',
-    what: 'How much more a new 10-year Treasury note yields than a new 2-year note each business day, in percentage points: Treasury\'s 10-year par yield minus its 2-year, calculated by OpenGov. Below zero, the curve is inverted: borrowing for two years costs more than for ten.',
+    what: 'How much more a new 10-year Treasury note yields than a new 2-year note each business day, in percentage points. It is Treasury\'s 10-year par yield minus its 2-year, calculated by OpenGov. Below zero, the curve is inverted: borrowing for two years costs more than for ten.',
     why: 'The slope of the yield curve in one number.',
   }),
   yieldSpread({
@@ -909,7 +971,7 @@ const MARKET_SERIES = [
     title: '10-year breakeven inflation (calculated)', short: '10-year breakeven',
     how: '10-year par yield minus 10-year par real yield, on days both are published',
     measure: 'Treasury\'s 10-year par yield minus its 10-year par real yield on each business day both are published, in percentage points.',
-    what: 'Treasury\'s 10-year par yield minus its 10-year real (TIPS) par yield each business day, in percentage points, calculated by OpenGov: the inflation over ten years at which the two would pay the same. Often read as the inflation markets expect, it also moves with what investors ask for bearing inflation risk and for holding TIPS, which trade less.',
+    what: 'Treasury\'s 10-year par yield minus its 10-year real (TIPS) par yield each business day, in percentage points, calculated by OpenGov. It is the inflation over ten years at which the two would pay the same. Often read as the inflation markets expect, it also moves with what investors ask for bearing inflation risk and for holding TIPS, which trade less.',
     why: 'What markets price in for inflation over the next ten years.',
     facts: ['The two yields come from two curves Treasury fits apart, the nominal and the real.'],
     not_the_same_as: [{ id: 'cpi_u', title: 'Consumer prices (CPI-U), seasonally adjusted', words: 'Inflation as measured, month by month; this is a market price for inflation expected over ten years.' }],
@@ -974,7 +1036,7 @@ export const SERIES = [
     frequency: 'month', kind: 'flow', unit: USD, axis: 'usd:flow:month', zero: true, sign, converts: [], projection: null, calc: null,
     revision: { rule: 'as_of_year_end_statement', words: null },
     info: {
-      what: `${what} Each month is as Table 1 of the September statement for its fiscal year prints it; the months of the year in progress, as the newest statement prints them.`,
+      what: `${what} Each month is as Table 1 of its fiscal year's September statement prints it. The months of the year in progress are as the newest statement prints them.`,
       why: 'The seasons of the budget: tax months, benefit months, and how a year builds up.',
       facts: sign < 0 ? ['Table 1 prints a deficit as a number above zero; here, as everywhere in OpenGov, a deficit is below zero.'] : [],
       not_the_same_as: [{ id: year, title: year === 'receipts' ? 'Money in' : year === 'outlays' ? 'Money out' : 'Surplus or deficit', words: 'The fiscal-year total: OMB\'s Historical Tables before fiscal year 2015, Treasury\'s statements from 2015.' }],
@@ -988,9 +1050,9 @@ export const SERIES = [
     code: null, fred_id: 'FYGFDPUN',
     measure: 'Debt held by the public as the budget measures it, at the close of each fiscal year.',
     frequency: 'fiscal_year', kind: 'stock', unit: USD, axis: 'usd:stock', zero: true, sign: 1, converts: ALL, projection: 'debt_public', calc: null,
-    revision: { rule: 'as_of_year_end_statement', words: 'Each year-end as Table 6 of Treasury\'s September statement for the year gives it; before fiscal year 2015, as OMB\'s Historical Tables (the pinned edition) give it.' },
+    revision: { rule: 'as_of_year_end_statement', words: 'Each year-end as Table 6 of Treasury\'s September statement for the year gives it. Before fiscal year 2015, as OMB\'s Historical Tables (the pinned edition) give it.' },
     info: {
-      what: 'What the government owes lenders outside its own accounts, as the budget measures it: Treasury and agency securities held outside the government\'s accounts, net of unamortized premium and discount. The measure CBO and OMB use. From fiscal year 2015 Table 6, line 16 of Treasury\'s September statement; before that, OMB\'s Historical Tables, Table 7.1.',
+      what: 'What the government owes lenders outside its own accounts, as the budget measures it. It is Treasury and agency securities held outside the government\'s accounts, net of unamortized premium and discount. The measure CBO and OMB use. From fiscal year 2015 Table 6, line 16 of Treasury\'s September statement; before that, OMB\'s Historical Tables, Table 7.1.',
       why: 'The debt that matters for credit markets, and the measure CBO projects.',
       facts: [FISCAL_YEARS, OMB_RESTATES],
       not_the_same_as: [{ id: 'debt.public', title: 'Owed outside the government, at face value', words: 'Debt to the Penny\'s measure, at face value: close to this, and not the same amount.' }, { id: 'debt.total', title: 'Total debt', words: 'Also counts what the government owes its own trust funds and other accounts.' }],
@@ -1009,7 +1071,7 @@ export const SERIES = [
     frequency: 'fiscal_year', kind: 'stock', unit: USD, axis: 'usd:stock', zero: true, sign: 1, converts: ALL, projection: null, calc: null,
     revision: { rule: 'as_last_revised', words: 'As Treasury\'s Historical Debt Outstanding gives each year-end, downloaded again on every run; the newest day as Debt to the Penny gives it.' },
     info: {
-      what: 'Everything the federal government owes, including what it owes its own trust funds and other accounts, at the close of each fiscal year since 1789 and on the newest day Treasury has published. Each point sits at the date Treasury gives it.',
+      what: 'Everything the federal government owes, including what it owes its own trust funds and other accounts. It is given at the close of each fiscal year since 1789, and on the newest day Treasury has published. Each point sits at the date Treasury gives it.',
       why: 'The headline measure of what the government owes.',
       facts: ['Treasury dates the early year-ends the first day of the next fiscal year: 1 January through 1843, then 1 July through 1920.', 'Fiscal years were calendar years through 1842, January to June in 1843, July to June through 1976, and October to September since.'],
       not_the_same_as: [{ id: 'debt.public_budget', title: 'Debt held by the public (budget measure)', words: 'Leaves out what government accounts hold, and is net of premiums and discounts.' }],
@@ -1057,9 +1119,9 @@ export const SERIES = [
     measure: 'The Treasury securities the Federal Reserve held at the close of each fiscal year, calculated as a difference of two published amounts.',
     frequency: 'fiscal_year', kind: 'stock', unit: USD, axis: 'usd:stock', zero: true, sign: 1, converts: [], projection: null,
     calc: { how: 'Table OFS-2\'s "Federal Reserve and Government Accounts" at the end of September minus Debt to the Penny\'s intragovernmental holdings on the same day (the Friday before, for a weekend)', from: ['holders.fed_and_accounts', 'debt.intragov'] },
-    revision: { rule: 'revised_by_publisher', words: 'Calculated from the newest issue of the Treasury Bulletin that prints each September quarter, and from Debt to the Penny, both downloaded again on every run.' },
+    revision: { rule: 'revised_by_publisher', words: 'Calculated from the newest issue of the Treasury Bulletin that prints each September quarter, and from Debt to the Penny. Both are downloaded again on every run.' },
     info: {
-      what: 'The Treasury securities the Federal Reserve held at the close of each fiscal year: what Table OFS-2 gives for the Federal Reserve and government accounts together, minus what Debt to the Penny gives for government accounts on the same day. Calculated by OpenGov.',
+      what: 'The Treasury securities the Federal Reserve held at the close of each fiscal year. It is what Table OFS-2 gives for the Federal Reserve and government accounts together, less government accounts on the same day (Debt to the Penny). Calculated by OpenGov.',
       why: 'How much of the debt the central bank holds.',
       facts: ['OMB\'s Table 7.1 publishes the Federal Reserve\'s holdings too; OpenGov checks the two against each other within $0.1 billion.'],
       not_the_same_as: [{ id: 'holders.fed_and_accounts', title: 'Held by the Federal Reserve and government accounts', words: 'The two together, as the Bulletin prints them.' }],
@@ -1075,7 +1137,7 @@ export const SERIES = [
     frequency: 'quarter', kind: 'stock', unit: HOLDER_UNIT, axis: 'usd:stock', zero: true, sign: 1, converts: [], projection: null, calc: null,
     revision: { rule: 'revised_by_publisher', words: 'Each quarter as the newest issue of the Treasury Bulletin that prints it gives it; Treasury revises its estimates in later issues.' },
     info: {
-      what: `${what} at the end of each quarter, as Treasury estimates them in Table OFS-2 of the Treasury Bulletin, in billions of dollars to one decimal.`,
+      what: `${what} at the end of each quarter. Treasury estimates them in Table OFS-2 of the Treasury Bulletin, in billions of dollars to one decimal.`,
       why: 'Who lends to the government, and how that has shifted.',
       facts: [
         ...(['total', 'fed_and_accounts', 'privately_held', 'savings_bonds'].includes(key) ? [] : ['The newest quarter\'s private owners stay blank until the next issue of the Bulletin.']),
@@ -1095,7 +1157,7 @@ export const SERIES = [
     frequency: 'month', kind: 'rate', unit: RATE_UNIT, axis: 'percent:interest', zero: false, sign: 1, converts: [], projection: null, calc: null,
     revision: { rule: 'as_last_revised', words: 'As Treasury gives each month, the whole table downloaded again on every run.' },
     info: {
-      what: `The average interest rate on ${what} outstanding at the end of each month, as Treasury publishes it${LEAVES_OUT.includes(key) ? ': an average that leaves out Treasury Inflation-Protected Securities (TIPS) and Floating Rate Notes (FRNs)' : ''}.`,
+      what: `The average interest rate on ${what} outstanding at the end of each month. As Treasury publishes it${LEAVES_OUT.includes(key) ? ': an average that leaves out Treasury Inflation-Protected Securities (TIPS) and Floating Rate Notes (FRNs)' : ''}.`,
       why: 'What the government pays to borrow, on average, on what it already owes.',
       facts: key === 'total' ? ['Treasury\'s average for all interest-bearing debt leaves out Treasury Inflation-Protected Securities (TIPS) and Floating Rate Notes (FRN).']
         : key === 'marketable' ? ['Treasury\'s average for all marketable securities leaves out Treasury Inflation-Protected Securities (TIPS) and Floating Rate Notes (FRN), though both are marketable.']
@@ -1113,7 +1175,7 @@ export const SERIES = [
     frequency: 'fiscal_year', kind: 'stock', unit: USD, axis: 'usd:stock', zero: true, sign: 1, converts: [], projection: null, calc: null,
     revision: { rule: 'as_of_year_end_statement', words: 'Each year-end as Table 8 of Treasury\'s September statement gives it; the newest month as the newest statement gives it.' },
     info: {
-      what: `The Treasury securities the ${fund} held at the close of each fiscal year, and at the close of the newest month, from Table 8 of Treasury's statements. A fund's holdings are what it has lent to the rest of the government.`,
+      what: `The Treasury securities the ${fund} held at the close of each fiscal year, and of the newest month. From Table 8 of Treasury's statements. A fund's holdings are what it has lent to the rest of the government.`,
       why: 'How much the fund has saved up, and whether it is growing or being drawn down.',
       facts: ['The Trustees\' reports give when each fund is expected to run out; OpenGov links them and does not quote them.'],
       not_the_same_as: [{ id: 'debt.intragov', title: 'Owed to the government\'s own accounts', words: 'Every government account together, from Debt to the Penny.' }],
@@ -1137,9 +1199,9 @@ export const SERIES = [
     unit: { key: 'usd', label: 'Dollars of each year', published_as: 'millions of dollars', scale: 1e6, base: null, adjustment: null, decimals: 0 },
     axis: 'usd:flow:fiscal_year', zero: true, sign: 1, converts: [], projection: null,
     calc: { how: 'The mean of BEA\'s four quarterly figures for the fiscal year (October to September from fiscal year 1977, July to June before), each in millions of dollars at a seasonally adjusted annual rate; before fiscal year 1948, OMB\'s Table 10.1 as published', from: ['gdp.quarterly'] },
-    revision: { rule: 'revised_by_publisher', words: 'From BEA\'s newest release, which revises recent quarters in the following months and every quarter in its annual update; OMB\'s figures before 1948 from the pinned edition of its Historical Tables.' },
+    revision: { rule: 'revised_by_publisher', words: 'From BEA\'s newest release, which revises recent quarters in the following months and every quarter in its annual update. OMB\'s figures before 1948 are from the pinned edition of its Historical Tables.' },
     info: {
-      what: 'The value of everything produced in the United States in each fiscal year: the mean of BEA\'s four quarterly figures, the method CBO, OMB and Treasury use, calculated by OpenGov. Before fiscal year 1948, which BEA\'s quarters do not reach, OMB\'s figure.',
+      what: 'The value of everything produced in the United States in each fiscal year. It is the mean of BEA\'s four quarterly figures, the method CBO, OMB and Treasury use, calculated by OpenGov. Before fiscal year 1948, which BEA\'s quarters do not reach, OMB\'s figure.',
       why: 'The yardstick for the budget: what "% of GDP" divides by.',
       facts: ['A fiscal year is given only once BEA has published all four of its quarters.'],
       not_the_same_as: [{ id: 'gdp.quarterly', title: 'GDP, quarterly', words: 'BEA\'s quarters as published, at annual rates, before they are averaged.' }],
@@ -1157,7 +1219,7 @@ export const SERIES = [
     axis: 'usd:flow:quarter:saar', zero: true, sign: 1, converts: [], projection: null, calc: null,
     revision: { rule: 'revised_by_publisher', words: 'As BEA\'s newest release gives each quarter; BEA revises recent quarters in the following months and every quarter in its annual update. Earlier releases are kept.' },
     info: {
-      what: 'The value of everything produced in the United States in each quarter, in current dollars, at a seasonally adjusted annual rate: the quarter\'s output at the pace of a whole year. From BEA\'s newest release.',
+      what: 'The value of everything produced in the United States in each quarter, in current dollars. It is at a seasonally adjusted annual rate: the quarter\'s output at the pace of a whole year. From BEA\'s newest release.',
       why: 'The economy quarter by quarter.',
       facts: [],
       not_the_same_as: [
@@ -1189,9 +1251,9 @@ export const SERIES = [
     axis: 'persons', zero: true, sign: 1, converts: [], projection: null, calc: null,
     revision: { rule: 'revised_by_publisher', words: 'Each year from the newest saved file that has it; each vintage of the estimates revises the years since the last census.' },
     info: {
-      what: 'How many people lived in the United States on 1 July of each year, as the Census Bureau estimates it, each year from the newest file that has it. What "per person" divides by.',
+      what: 'How many people lived in the United States on 1 July of each year, as the Census Bureau estimates it. Each year is from the newest file that has it. What "per person" divides by.',
       why: 'The yardstick for per-person amounts.',
-      facts: ['The Census Bureau\'s national figures for 1900 to 1949 leave out Alaska and Hawaii, and those for 1940 to 1979 count the armed forces overseas as well as the resident population.'],
+      facts: ['The Census Bureau\'s national figures for 1900 to 1949 leave out Alaska and Hawaii. Those for 1940 to 1979 count the armed forces overseas as well as the resident population.'],
       not_the_same_as: [],
     },
   },

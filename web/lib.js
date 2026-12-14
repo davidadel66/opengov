@@ -30,7 +30,7 @@ export const loadBudgets = (year) => getJson(new URL(`state-budgets/${year}.json
 export const loadStates = (fy) => getJson(new URL(`states/${fy}.json`, BASE).href);
 /**
  * The path of one of the export's own files, as index.json names it under `files` (trust_funds, debt_holders,
- * interest_rates, perspective, history, request, projections), or null while that file is not there. An absent key counts as null.
+ * interest_rates, perspective, history, request, projections, charts, terms, bills), or null while that file is not there. An absent key counts as null.
  */
 export const fileOf = (index, key) => index?.files?.[key] ?? null;
 /** One of those files, or null while it is not there. */
@@ -50,6 +50,10 @@ export const loadAccounts = (index, fy) => { const p = index?.fiscal_years?.find
 export const loadDebt = () => getJson(new URL('debt.json', BASE).href);
 /** The Charts tab's catalog (charts/catalog.json, as index.json's `files.charts` names it), or null while there is none. Loaded only when the tab is first shown. */
 export const loadCatalog = (index) => loadFile(index, 'charts');
+/** Who held office (charts/terms.json, as index.json's `files.terms` names it), or null while there is none. Loaded only when the Charts tab draws the ribbons. */
+export const loadTerms = (index) => loadFile(index, 'terms');
+/** The federal bills of the current Congress (bills/federal-<congress>.json, as index.json's `files.bills` names it), or null while there is none. Loaded only when the Bills tab's federal side is first shown. */
+export const loadBills = (index) => loadFile(index, 'bills');
 /** One part of a series' file (charts/series/<id>.json, or charts/series/<id>/<decade>.json for a daily series), by the path the catalog gives. */
 export const loadSeriesPart = (path) => getJson(new URL(path, BASE).href);
 /** Forgets a part that could not be loaded, so that asking again ("Retry") asks the server again. */

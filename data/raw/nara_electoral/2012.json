@@ -1,0 +1,13 @@
+{
+ "url": "https://www.archives.gov/electoral-college/2012",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "83c55cd6ca71bc8250cfc4d8692b3d797cd7f73b6dd098e10aee3e05b27e578a",
+ "http_last_modified": "Mon, 14 Dec 2026 00:22:38 GMT",
+ "rows": [
+{"cells":["President","Barack Obama [D]"],"text":"President | Barack Obama [D]","footnotes":[]},
+{"cells":["Main Opponent","Mitt Romney [R]"],"text":"Main Opponent | Mitt Romney [R]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 332","Main Opponent: 206","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 332 | Main Opponent: 206 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Vice President","Joe Biden (332)"],"text":"Vice President | Joe Biden (332)","footnotes":[]},
+{"cells":["V.P. Opponent:","Paul Ryan (206)"],"text":"V.P. Opponent: | Paul Ryan (206)","footnotes":[]}
+ ]
+}

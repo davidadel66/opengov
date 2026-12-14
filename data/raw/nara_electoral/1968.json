@@ -1,0 +1,15 @@
+{
+ "url": "https://www.archives.gov/electoral-college/1968",
+ "retrieved": "2026-12-14T01:29:04.778Z",
+ "sha256": "6b1abc1b72fcdf918ba98e54bc8455859cf826410409c1da3c4bdad79ce8ff5a",
+ "http_last_modified": "Mon, 14 Dec 2026 00:10:51 GMT",
+ "rows": [
+{"cells":["President","Richard M. Nixon [R]"],"text":"President | Richard M. Nixon [R]","footnotes":[]},
+{"cells":["Main Opponent","Hubert H. Humphrey [D]"],"text":"Main Opponent | Hubert H. Humphrey [D]","footnotes":[]},
+{"cells":["Electoral Vote","Winner: 301","Main Opponent: 191","Total/Majority: 538/270"],"text":"Electoral Vote | Winner: 301 | Main Opponent: 191 | Total/Majority: 538/270","footnotes":[]},
+{"cells":["Votes for Others","George C. Wallace (46)"],"text":"Votes for Others | George C. Wallace (46)","footnotes":[]},
+{"cells":["Vice President","Spiro T. Agnew (301)"],"text":"Vice President | Spiro T. Agnew (301)","footnotes":[]},
+{"cells":["V.P. Opponents","Edmund Muskie (191), Curtis E. LeMay (46)"],"text":"V.P. Opponents | Edmund Muskie (191), Curtis E. LeMay (46)","footnotes":[]},
+{"cells":["Notes","American Independent Party candidate Wallace received 9,906,473 popular votes for President."],"text":"Notes | American Independent Party candidate Wallace received 9,906,473 popular votes for President.","footnotes":[]}
+ ]
+}

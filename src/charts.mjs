@@ -40,7 +40,7 @@ import { FUNDS, OWNERS, ownershipQuarters, ownershipRequest } from './debt.mjs';
 import { FIRST_TREASURY_YEAR } from './history.mjs';
 import { vintageOrder } from './perspective.mjs';
 import { monthSources, table1Blocks, H15_TENORS } from './validate.mjs';
-import { SCHEMA, CATEGORIES, PRESETS, SERIES, BLOCKED, MAX_SERIES } from './charts-catalog.mjs';
+import { SCHEMA, CATALOG_SCHEMA, CATEGORIES, DEFAULT, VIEWS, WHY, SERIES, BLOCKED, MAX_SERIES } from './charts-catalog.mjs';
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -385,8 +385,8 @@ function buildPoints({ years, debtOnly = [], history = null, perspective = null,
       points,
       in_progress: null,
       gap_facts: (gaps) => [[
-        `${s.title} prints no value in its “${def.code}” column for ${days(gaps)}.`,
-        ...[...Map.groupBy(gaps.filter((p) => h15.has(p.period)), (p) => h15.get(p.period))].map(([text, list]) => `The Federal Reserve Board's H.15 gives the yield at the same maturity as ${text} percent on ${days(list)}.`),
+        `Treasury's yield curve files print no “${def.code}” value for ${days(gaps)}.`,
+        ...[...Map.groupBy(gaps.filter((p) => h15.has(p.period)), (p) => h15.get(p.period))].map(([text, list]) => `The Federal Reserve Board's H.15 gives ${text} percent at that maturity on ${days(list)}.`),
       ].join(' ')],
     });
   }
@@ -607,6 +607,33 @@ function fileOf(def, format, points, inProgress) {
   return { file, inProgressRef };
 }
 
+const PERCENTAGES = ['percent', 'percentage_points'];
+
+/**
+ * The views a series may be drawn in (its catalog entry's `views`): Year by year and By president as the allow-list gives its id
+ * (VIEWS in charts-catalog.mjs), 12-month totals likewise, a log scale where it never reaches zero and is not a percentage, and
+ * for each view it lacks the words of the first rule in WHY that applies. hold() then checks the views against the series.
+ * @param s     the catalog entry, or as much of it as the rules read: id, frequency, kind, unit, crosses_zero, first
+ * @param list  the allow-list (VIEWS)
+ */
+export function viewsOf(s, list = VIEWS) {
+  const measureOf = (byMeasure) => Object.keys(byMeasure).find((m) => byMeasure[m].includes(s.id)) ?? null;
+  const axis = Object.keys(list.years).find((a) => measureOf(list.years[a])) ?? null;
+  const views = {
+    years: axis ? { axis, measure: measureOf(list.years[axis]) } : null,
+    president: measureOf(list.president) ? { measure: measureOf(list.president) } : null,
+    sum12: list.sum12.includes(s.id),
+    log: !s.crosses_zero && !PERCENTAGES.includes(s.unit.key),
+    why: {},
+  };
+  for (const view of ['years', 'president']) {
+    if (views[view]) continue;
+    const { words } = WHY[view].find((rule) => rule.when(s));
+    views.why[view] = typeof words === 'function' ? words(s) : words;
+  }
+  return views;
+}
+
 /**
  * One series: its catalog entry and its files ({ path, data }: one, or a daily series' one per decade), or null when it has
  * no point.
@@ -643,7 +670,7 @@ function assemble(def, built, { projections, downloaded, listed }) {
 
   const values = points.map((p) => p.value ?? null).filter((v) => v !== null);
   const crossesZero = values.some((v) => v <= 0);
-  const percent = ['percent', 'percentage_points'].includes(def.unit.key);
+  const percent = PERCENTAGES.includes(def.unit.key);
   const transforms = ['published', ...(!crossesZero && !percent && def.kind !== 'rate' ? ['index'] : []), ...(!crossesZero && !percent && def.frequency !== 'day' ? ['yoy'] : [])];
   const last = points.length - 1;
   const newestVintage = projections?.vintages?.[0] ?? null;
@@ -670,6 +697,7 @@ function assemble(def, built, { projections, downloaded, listed }) {
     publisher: one ? present[0].publisher : def.publisher, publisher_short: one ? present[0].publisher_short : def.publisher_short,
     program: def.program, compilers, code: def.code, fred_id: def.fred_id, measure: def.measure, frequency: def.frequency, kind: def.kind,
     unit: { ...def.unit, published_as, scale }, axis: def.axis, zero: def.zero, crosses_zero: crossesZero, sign: def.sign, transforms, converts: def.converts,
+    views: viewsOf({ id: def.id, frequency: def.frequency, kind: def.kind, unit: def.unit, crosses_zero: crossesZero, first: points[0].period }),
     projection, calc: def.calc, revision,
     first: points[0].period, last: points[last].period, count: points.length,
     latest: { period: points[last].period, text: points[last].text ?? null, value: points[last].value ?? null, mark: points[last].mark ?? null },
@@ -684,8 +712,14 @@ function assemble(def, built, { projections, downloaded, listed }) {
   return { entry, files: parts.map((p) => ({ path: p.path, data: p.file })) };
 }
 
-/** Throws unless a catalog entry and each of its files keep the schema's rules that do not depend on another series. */
-function hold(entry, files) {
+/** The years views there are: an axis and the measures it goes with. */
+const YEARS_VIEWS = { fiscal: ['running_total'], calendar: ['pct', 'points'] };
+
+/**
+ * Throws unless a catalog entry and each of its files keep the schema's rules that do not depend on another series, among them
+ * the views the allow-list gives it: each must suit the series' own frequency, kind, unit, transforms and revision rule.
+ */
+export function hold(entry, files) {
   const where = `Charts, ${entry.id}`;
   if (!ID_FORM.test(entry.id)) throw new Error(`${where}: an id may hold only lower-case letters, digits, ".", "_" and "-"`);
   if (entry.title.length > 60) throw new Error(`${where}: the title "${entry.title}" is longer than 60 characters`);
@@ -694,10 +728,31 @@ function hold(entry, files) {
   if (entry.kind === 'flow' && entry.axis.startsWith('usd') && !entry.axis.includes(`:flow:${entry.frequency}`)) throw new Error(`${where}: a flow's axis names its frequency, ${entry.frequency}`);
   if (entry.converts.length && !(entry.origin === 'opengov' && entry.unit.key === 'usd' && entry.frequency === 'fiscal_year')) throw new Error(`${where}: only OpenGov's own fiscal-year amounts in dollars can be converted`);
   if (!entry.publisher || !entry.measure || !entry.info.what) throw new Error(`${where}: a series needs a publisher, a measure and the words of its ⓘ`);
+  const { years, president, sum12 } = entry.views;
+  if (years && !YEARS_VIEWS[years.axis]?.includes(years.measure)) throw new Error(`${where}: Year by year has no ${years.axis} view by ${years.measure}`);
+  if (president && !['pct', 'points'].includes(president.measure)) throw new Error(`${where}: By president has no view by ${president.measure}`);
+  const fiscalTotal = years?.axis === 'fiscal' && years.measure === 'running_total';
+  if (fiscalTotal && !(entry.frequency === 'month' && entry.kind === 'flow' && entry.unit.key === 'usd' && entry.revision.rule === 'as_of_year_end_statement')) {
+    throw new Error(`${where}: a fiscal year's running total needs a monthly flow in dollars, each month as its year's September statement prints it (revision rule as_of_year_end_statement)`);
+  }
+  if (years?.axis === 'calendar' && !['month', 'week', 'day'].includes(entry.frequency)) throw new Error(`${where}: Year by year by calendar year needs a monthly, weekly or daily series, not one by ${entry.frequency}`);
+  if ([years?.measure, president?.measure].includes('pct') && !entry.transforms.includes('index')) throw new Error(`${where}: a change in percent needs a series that can be indexed (not a rate or a percentage, and never at or below zero)`);
+  if ([years?.measure, president?.measure].includes('points') && !PERCENTAGES.includes(entry.unit.key)) throw new Error(`${where}: a change in percentage points needs a unit in percent or percentage points, not ${entry.unit.key}`);
+  if (president && !['month', 'quarter'].includes(entry.frequency)) throw new Error(`${where}: By president needs a monthly or quarterly series, not one by ${entry.frequency}`);
+  if (sum12 && !fiscalTotal) throw new Error(`${where}: 12-month totals are offered only with the fiscal year's running total`);
   for (const { path, data: file } of files) {
     if (!file.sources.some((s) => s.request?.url)) throw new Error(`${where}: no source of ${path} has a request`);
     if (file.refs.some((r) => !Number.isInteger(r) || r < 0 || r >= file.sources.length)) throw new Error(`${where}: a point of ${path} names a source that is not there`);
   }
+}
+
+/**
+ * The catalog's `default`, the chart the Charts tab opens when the address names none: `chart`'s series and CBO's projection
+ * while `listed(id)` holds for each series it names, else null. Throws unless it names 1 to MAX_SERIES series, as a chart draws.
+ */
+export function defaultOf(listed, chart = DEFAULT) {
+  if (chart.series.length < 1 || chart.series.length > MAX_SERIES) throw new Error(`Charts, the default chart: ${chart.series.length} series; a chart draws 1 to ${MAX_SERIES}`);
+  return chart.series.every((id) => listed(id)) ? { series: [...chart.series], cbo: chart.cbo } : null;
 }
 
 const BLOCKED_FORM = new RegExp(BLOCKED.map((b) => (b.includes('.') ? b.replace(/\./g, '\\.') : `\\b${b}\\b`)).join('|'), 'g');
@@ -737,9 +792,8 @@ export function chartsOf(data) {
     const c = CATEGORIES.find((x) => x.key === s.category);
     if (!c || (s.group !== null && !c.groups.some((g) => g.key === s.group))) throw new Error(`Charts, ${s.id}: the category ${s.category} has no group ${s.group}`);
   }
-  const presets = PRESETS.filter((p) => p.series.every((id) => byId.has(id)));
-  for (const p of presets) if (p.series.length < 1 || p.series.length > MAX_SERIES) throw new Error(`Charts, preset ${p.id}: ${p.series.length} series; a chart draws 1 to ${MAX_SERIES}`);
-  const catalog = { schema: SCHEMA, data_changed_at: data.dataChangedAt ?? null, categories, series, presets };
+  // The chart that opens when the address names none, while every series it names is listed. There are no presets (schema 2).
+  const catalog = { schema: CATALOG_SCHEMA, data_changed_at: data.dataChangedAt ?? null, categories, series, default: defaultOf((id) => byId.has(id)) };
   const files = made.flatMap((m) => m.files);
   // Codes and addresses can be only in the catalog and in the sources; a series' values and periods are numbers and dates.
   const blocked = blockedIn({ catalog, sources: files.map((f) => f.data.sources) });
