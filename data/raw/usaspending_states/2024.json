@@ -60,9 +60,9 @@
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 444947695734.91,
+   "aggregated_amount": 444949545734.91,
    "population": 39538223,
-   "per_capita": 11253.61
+   "per_capita": 11253.66
   },
   {
    "shape_code": "CO",
@@ -137,9 +137,9 @@
   {
    "shape_code": "IL",
    "display_name": "Illinois",
-   "aggregated_amount": 127749105037.05,
+   "aggregated_amount": 127750105037.05,
    "population": 12812508,
-   "per_capita": 9970.66
+   "per_capita": 9970.73
   },
   {
    "shape_code": "IN",
@@ -172,9 +172,9 @@
   {
    "shape_code": "MA",
    "display_name": "Massachusetts",
-   "aggregated_amount": 102073315162.43,
+   "aggregated_amount": 102073815162.43,
    "population": 7029917,
-   "per_capita": 14519.85
+   "per_capita": 14519.92
   },
   {
    "shape_code": "MD",
@@ -200,9 +200,9 @@
   {
    "shape_code": "MN",
    "display_name": "Minnesota",
-   "aggregated_amount": 211583924288.04,
+   "aggregated_amount": 211584924288.04,
    "population": 5706494,
-   "per_capita": 37077.74
+   "per_capita": 37077.92
   },
   {
    "shape_code": "MO",
@@ -263,9 +263,9 @@
   {
    "shape_code": "NJ",
    "display_name": "New Jersey",
-   "aggregated_amount": 88359089434.12,
+   "aggregated_amount": 88360289434.12,
    "population": 9288994,
-   "per_capita": 9512.23
+   "per_capita": 9512.36
   },
   {
    "shape_code": "NM",
@@ -284,16 +284,16 @@
   {
    "shape_code": "NY",
    "display_name": "New York",
-   "aggregated_amount": 253190091381.67,
+   "aggregated_amount": 253191640381.67,
    "population": 20201249,
-   "per_capita": 12533.39
+   "per_capita": 12533.46
   },
   {
    "shape_code": "OH",
    "display_name": "Ohio",
-   "aggregated_amount": 116507845139.16,
+   "aggregated_amount": 116508092941.3,
    "population": 11799448,
-   "per_capita": 9874.01
+   "per_capita": 9874.03
   },
   {
    "shape_code": "OK",
@@ -354,9 +354,9 @@
   {
    "shape_code": "TX",
    "display_name": "Texas",
-   "aggregated_amount": 271603930535.04,
+   "aggregated_amount": 271606380284.04,
    "population": 29145505,
-   "per_capita": 9318.9
+   "per_capita": 9318.98
   },
   {
    "shape_code": "UT",

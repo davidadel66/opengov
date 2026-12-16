@@ -1,6 +1,6 @@
 {
  "listing_url": "https://www.govinfo.gov/bulkdata/json/BILLSTATUS/119/sconres",
- "retrieved": "2026-12-14T02:54:43.420Z",
+ "retrieved": "2026-12-16T09:51:56.982Z",
  "files": [
 {"name":"BILLSTATUS-119sconres1.xml","last_modified":"18-Jul-2026 23:27","size":8938,"sha256":"a3cdac58d7bd82e8abecc65f663c8fabf863421519137d1b83574bd114f92512","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres2.xml","last_modified":"30-Oct-2026 13:40","size":9385,"sha256":"83ee09492fd6857327718342a956d769c5ba1c49545c8e63775e616763af36aa","selected":false,"record":null},
@@ -41,7 +41,7 @@
 {"name":"BILLSTATUS-119sconres37.xml","last_modified":"03-Aug-2026 20:21","size":9024,"sha256":"a9382193a434b4e1698e6da71011a49b04356f7bb2fc65906fcd5d48a1b9e039","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres38.xml","last_modified":"02-Oct-2026 16:17","size":10551,"sha256":"332c24f44611188405757560124361df972df9bbcf724ea6480b51f108d9c2a5","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres39.xml","last_modified":"02-Oct-2026 16:16","size":10517,"sha256":"d0d972dac9f465290988ebb5ec797225dd3084c838054957e60c7e2b894588da","selected":false,"record":null},
-{"name":"BILLSTATUS-119sconres40.xml","last_modified":"11-Dec-2026 16:22","size":10352,"sha256":"9f7e579458c159fe18ded754ae30326e485971697eacf087d38e92dd1237b647","selected":false,"record":null},
+{"name":"BILLSTATUS-119sconres40.xml","last_modified":"15-Dec-2026 16:28","size":12945,"sha256":"3c632e6996f29e34e45b4b77fedfa74fea4a852220ee0ac26aac6e944e80c4cb","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres41.xml","last_modified":"14-Nov-2026 00:18","size":5209,"sha256":"befa2c8928fa78a353e5e94802ee3f73ce069f40db857a0a3068558d400365ba","selected":false,"record":null}
  ]
 }

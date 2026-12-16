@@ -3,12 +3,12 @@
  "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
  "request": {
   "url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
-  "last_modified": "Tue, 08 Dec 2026 21:15:09 GMT",
-  "zip_sha256": "bafde07391d1f2837030bc9d7a501be69851fabf94739c67b2c9b8a3e50090ee",
-  "zip_bytes": 1780695,
+  "last_modified": "Mon, 14 Dec 2026 21:15:07 GMT",
+  "zip_sha256": "779c16bcb3f552ade3dee03e82209fba3d724d6d4ae320242ca9b4e2fb5f47e8",
+  "zip_bytes": 1781598,
   "entry": "H10_data.xml",
-  "entry_bytes": 24122296,
-  "prepared": "2026-12-08T15:31:26",
+  "entry_bytes": 24132541,
+  "prepared": "2026-12-14T14:50:38",
   "series": [
    {
     "identifier": "H10/H10/JRXWTFB_N.B",
@@ -270,6 +270,11 @@
 {"series":"JRXWTFB_N.B","date":"2026-12-01","text":"124.3031"},
 {"series":"JRXWTFB_N.B","date":"2026-12-02","text":"124.4114"},
 {"series":"JRXWTFB_N.B","date":"2026-12-03","text":"124.6154"},
-{"series":"JRXWTFB_N.B","date":"2026-12-04","text":"124.5892"}
+{"series":"JRXWTFB_N.B","date":"2026-12-04","text":"124.5892"},
+{"series":"JRXWTFB_N.B","date":"2026-12-07","text":"124.5827"},
+{"series":"JRXWTFB_N.B","date":"2026-12-08","text":"124.7366"},
+{"series":"JRXWTFB_N.B","date":"2026-12-09","text":"124.5577"},
+{"series":"JRXWTFB_N.B","date":"2026-12-10","text":"125.2032"},
+{"series":"JRXWTFB_N.B","date":"2026-12-11","text":"125.1602"}
  ]
 }

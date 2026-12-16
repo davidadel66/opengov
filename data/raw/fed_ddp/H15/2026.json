@@ -3,12 +3,12 @@
  "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
  "request": {
   "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
-  "last_modified": "Fri, 11 Dec 2026 21:15:11 GMT",
-  "zip_sha256": "9b87264ff28b8093b38d69012714e0b5d5179ed9833286f41f609cfb62fe182f",
-  "zip_bytes": 4293069,
+  "last_modified": "Tue, 15 Dec 2026 21:15:06 GMT",
+  "zip_sha256": "585e7603e69fc3bfce361fbf1bae4f09fa5eb01c0a194267c530066f3a33d149",
+  "zip_bytes": 4293300,
   "entry": "H15_data.xml",
-  "entry_bytes": 70964999,
-  "prepared": "2026-12-11T16:40:03",
+  "entry_bytes": 70972531,
+  "prepared": "2026-12-15T16:40:02",
   "series": [
    {
     "identifier": "H15/H15/RIFLGFCM03_N.B",
@@ -295,6 +295,8 @@
 {"series":"RIFLGFCM03_N.B","date":"2026-12-08","text":"4.37"},
 {"series":"RIFLGFCM03_N.B","date":"2026-12-09","text":"4.38"},
 {"series":"RIFLGFCM03_N.B","date":"2026-12-10","text":"4.36"},
+{"series":"RIFLGFCM03_N.B","date":"2026-12-11","text":"4.37"},
+{"series":"RIFLGFCM03_N.B","date":"2026-12-14","text":"4.39"},
 {"series":"RIFLGFCY02_N.B","date":"2026-01-01","text":"ND"},
 {"series":"RIFLGFCY02_N.B","date":"2026-01-02","text":"3.47"},
 {"series":"RIFLGFCY02_N.B","date":"2026-01-05","text":"3.46"},
@@ -541,6 +543,8 @@
 {"series":"RIFLGFCY02_N.B","date":"2026-12-08","text":"4.83"},
 {"series":"RIFLGFCY02_N.B","date":"2026-12-09","text":"4.78"},
 {"series":"RIFLGFCY02_N.B","date":"2026-12-10","text":"4.78"},
+{"series":"RIFLGFCY02_N.B","date":"2026-12-11","text":"4.74"},
+{"series":"RIFLGFCY02_N.B","date":"2026-12-14","text":"4.72"},
 {"series":"RIFLGFCY10_N.B","date":"2026-01-01","text":"ND"},
 {"series":"RIFLGFCY10_N.B","date":"2026-01-02","text":"4.19"},
 {"series":"RIFLGFCY10_N.B","date":"2026-01-05","text":"4.17"},
@@ -786,6 +790,8 @@
 {"series":"RIFLGFCY10_N.B","date":"2026-12-07","text":"5.01"},
 {"series":"RIFLGFCY10_N.B","date":"2026-12-08","text":"5.01"},
 {"series":"RIFLGFCY10_N.B","date":"2026-12-09","text":"4.92"},
-{"series":"RIFLGFCY10_N.B","date":"2026-12-10","text":"4.93"}
+{"series":"RIFLGFCY10_N.B","date":"2026-12-10","text":"4.93"},
+{"series":"RIFLGFCY10_N.B","date":"2026-12-11","text":"4.88"},
+{"series":"RIFLGFCY10_N.B","date":"2026-12-14","text":"4.86"}
  ]
 }

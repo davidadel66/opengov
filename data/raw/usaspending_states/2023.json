@@ -102,9 +102,9 @@
   {
    "shape_code": "GA",
    "display_name": "Georgia",
-   "aggregated_amount": 92872185092.76,
+   "aggregated_amount": 92872435092.76,
    "population": 10711908,
-   "per_capita": 8669.99
+   "per_capita": 8670.02
   },
   {
    "shape_code": "GU",
@@ -347,7 +347,7 @@
   {
    "shape_code": "TN",
    "display_name": "Tennessee",
-   "aggregated_amount": 102967365154.07,
+   "aggregated_amount": 102967368151.07,
    "population": 6910840,
    "per_capita": 14899.4
   },

@@ -53,14 +53,14 @@
   {
    "shape_code": "AZ",
    "display_name": "Arizona",
-   "aggregated_amount": 112552096019.99,
+   "aggregated_amount": 112552096664.79,
    "population": 7151502,
    "per_capita": 15738.25
   },
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 485803283356.25,
+   "aggregated_amount": 485803291007.45,
    "population": 39538223,
    "per_capita": 12286.93
   },
@@ -137,7 +137,7 @@
   {
    "shape_code": "IL",
    "display_name": "Illinois",
-   "aggregated_amount": 134682339288.16,
+   "aggregated_amount": 134682339539.41,
    "population": 12812508,
    "per_capita": 10511.79
   },
@@ -172,16 +172,16 @@
   {
    "shape_code": "MA",
    "display_name": "Massachusetts",
-   "aggregated_amount": 103249985332.15,
+   "aggregated_amount": 103249816344.25,
    "population": 7029917,
-   "per_capita": 14687.23
+   "per_capita": 14687.2
   },
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 105687951486.22,
+   "aggregated_amount": 105687939236.22,
    "population": 6177224,
-   "per_capita": 17109.3
+   "per_capita": 17109.29
   },
   {
    "shape_code": "ME",
@@ -200,9 +200,9 @@
   {
    "shape_code": "MN",
    "display_name": "Minnesota",
-   "aggregated_amount": 242142883707.32,
+   "aggregated_amount": 242143321782.32,
    "population": 5706494,
-   "per_capita": 42432.86
+   "per_capita": 42432.94
   },
   {
    "shape_code": "MO",
@@ -312,7 +312,7 @@
   {
    "shape_code": "PA",
    "display_name": "Pennsylvania",
-   "aggregated_amount": 281569078247.28,
+   "aggregated_amount": 281569078278.28,
    "population": 13002700,
    "per_capita": 21654.66
   },
@@ -354,9 +354,9 @@
   {
    "shape_code": "TX",
    "display_name": "Texas",
-   "aggregated_amount": 311568066742.98,
+   "aggregated_amount": 311769473542.98,
    "population": 29145505,
-   "per_capita": 10690.09
+   "per_capita": 10697
   },
   {
    "shape_code": "UT",
@@ -368,9 +368,9 @@
   {
    "shape_code": "VA",
    "display_name": "Virginia",
-   "aggregated_amount": 214319667089.62,
+   "aggregated_amount": 214319689968.89,
    "population": 8631393,
-   "per_capita": 24830.25
+   "per_capita": 24830.26
   },
   {
    "shape_code": "VI",
