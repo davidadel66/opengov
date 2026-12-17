@@ -3,12 +3,12 @@
  "url": "https://www.federalreserve.gov/releases/g17/data/FRB_g17_xml.zip",
  "request": {
   "url": "https://www.federalreserve.gov/releases/g17/data/FRB_g17_xml.zip",
-  "last_modified": "Tue, 24 Nov 2026 17:00:22 GMT",
-  "zip_sha256": "b50f5913307d779412f8da9677ae60d991fc4a05e6734e79349f8ced1387f318",
-  "zip_bytes": 8616945,
+  "last_modified": "Wed, 16 Dec 2026 14:15:20 GMT",
+  "zip_sha256": "1e2d22d789e7751461680e48085387886f0404d6f913b704ceb41857fc65865c",
+  "zip_bytes": 8625953,
   "entry": "G17_data.xml",
-  "entry_bytes": 87184152,
-  "prepared": "2026-11-21T21:22:27",
+  "entry_bytes": 87282113,
+  "prepared": "2026-12-15T14:09:02",
   "series": [
    {
     "identifier": "G17/IP_MAJOR_INDUSTRY_GROUPS/IP.B50001.S",
@@ -1318,10 +1318,11 @@
 {"series":"IP.B50001.S","date":"2026-03-31","text":"101.1593"},
 {"series":"IP.B50001.S","date":"2026-04-30","text":"101.6393"},
 {"series":"IP.B50001.S","date":"2026-05-31","text":"101.7781"},
-{"series":"IP.B50001.S","date":"2026-06-30","text":"101.9827"},
-{"series":"IP.B50001.S","date":"2026-07-31","text":"102.2082"},
-{"series":"IP.B50001.S","date":"2026-08-31","text":"102.0644"},
-{"series":"IP.B50001.S","date":"2026-09-30","text":"102.6785"},
-{"series":"IP.B50001.S","date":"2026-10-31","text":"102.2421"}
+{"series":"IP.B50001.S","date":"2026-06-30","text":"101.9524"},
+{"series":"IP.B50001.S","date":"2026-07-31","text":"102.2517"},
+{"series":"IP.B50001.S","date":"2026-08-31","text":"102.2360"},
+{"series":"IP.B50001.S","date":"2026-09-30","text":"102.8173"},
+{"series":"IP.B50001.S","date":"2026-10-31","text":"102.4152"},
+{"series":"IP.B50001.S","date":"2026-11-30","text":"102.2902"}
  ]
 }

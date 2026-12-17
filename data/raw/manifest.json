@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-16T09:51:56.982Z",
+ "fetched_at": "2026-12-17T02:30:01.646Z",
  "latest_statement": "2026-11-30",
  "files": [
   {
@@ -11,7 +11,7 @@
    "sha256": "f6f4e1f94c17f15c6de22ae6bc51a8848d1ff2fc3b545a9b13660c20049879c9",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2015-09-30.json",
@@ -22,7 +22,7 @@
    "sha256": "7313191446310d20e5b1a3e3b1db0f2001767e2ddbc0edcd4cfbe1667fdedef8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2015-09-30.json",
@@ -33,7 +33,7 @@
    "sha256": "5924f31c828ae05d67a45bef16ddad2a80ee0b0a8c722dd749fb8830214fbbc0",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2015-09-30.json",
@@ -44,7 +44,7 @@
    "sha256": "b3688935560aeb5c36845b28b1a9b9a0731d33d32adfc3eda174db3fb6ef0825",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2015-09-30.json",
@@ -55,7 +55,7 @@
    "sha256": "3ea4c82c38064da7b5ac5f01fc6751a744a45f908f740f16f4d48da4df240b4d",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2015-09-30.json",
@@ -66,7 +66,7 @@
    "sha256": "cc42ab94199ce5dfce44558da0d55937598c900b8576f50cc9dc1db2552f9bfa",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2015-09-30.json",
@@ -77,7 +77,7 @@
    "sha256": "8b0ffbbdc38f1ec1e545d145a47a64ef586ff205289acc703e7edba8da1ed6a8",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2016-09-30.json",
@@ -88,7 +88,7 @@
    "sha256": "04f3d2fb6d8a3210bc3078dde8f6b4818c98818cdabf3446960d5f0a6245ab3b",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2016-09-30.json",
@@ -99,7 +99,7 @@
    "sha256": "7a360bb4ff77536423cb4211b6c1d1b65a6bc0f47830105432f70c608c8ef099",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2016-09-30.json",
@@ -110,7 +110,7 @@
    "sha256": "032a8fdbe453f5047d2b2fefa52c3408d85fa977b3534b92a4edf50d5a5b5b04",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2016-09-30.json",
@@ -121,7 +121,7 @@
    "sha256": "cf3ae09ca619e9eff5a072f2e30b147c265d1e9f06c03b145d9fd1b65d5f5f6f",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2016-09-30.json",
@@ -132,7 +132,7 @@
    "sha256": "29e47cdf2bb47afb1c57a51b2c05310e9413f31ca41c3fa5ed9b9b7463e04294",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2016-09-30.json",
@@ -143,7 +143,7 @@
    "sha256": "14f1b111b81eccd7ed5d8fc8f4b6b35921e9f90d0a1dd089fefd8b8754224d7c",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2016-09-30.json",
@@ -154,7 +154,7 @@
    "sha256": "4efcd35ac1328c42afe2bf029fb8985d49ff04679c10e030f54acb16265593f2",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2017-09-30.json",
@@ -165,7 +165,7 @@
    "sha256": "fdcc6326c0f525768cfcf46fa48b2b624cee99899565131e8961a488106053ce",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2017-09-30.json",
@@ -176,7 +176,7 @@
    "sha256": "8be62aacb3fbf3c178a2a9d52a2551fc91ee30a09279367dd1632ebdb6f3a660",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2017-09-30.json",
@@ -187,7 +187,7 @@
    "sha256": "3670143c91c6b517b1770ed0c79a7cca4fd235abd4bd4a6ed894f3b4759b7db9",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2017-09-30.json",
@@ -198,7 +198,7 @@
    "sha256": "c94240b1b0333a4d10fa72c486866b3f2ab328499bde1e6099af9f87ed4172a0",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2017-09-30.json",
@@ -209,7 +209,7 @@
    "sha256": "9f97645469cee606b65c315ce63faf04782f6eb7162ddcba3593c036189b7704",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2017-09-30.json",
@@ -220,7 +220,7 @@
    "sha256": "7666539f0ddfdec805b2638af6436db9d5a8c5ebc467675028e39bdca9c6fbad",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2017-09-30.json",
@@ -231,7 +231,7 @@
    "sha256": "d74cb233e9d2e8f6e06bd6bdade4b01c6f4a64d5ab3d7124f136aa2118519b6a",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2018-09-30.json",
@@ -242,7 +242,7 @@
    "sha256": "e442aaa64c51a00c7a316200cd7caffe84a645f84a73eeeac87accc0c9a1a834",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2018-09-30.json",
@@ -253,7 +253,7 @@
    "sha256": "2fdf883bbfb76931c28e4eee4f2084f191e489a9af48d8873bdedde2cb637bfb",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2018-09-30.json",
@@ -264,7 +264,7 @@
    "sha256": "d7397cfd273740d53ce9ba9f884bdd1d6a4b0c1ed63720ae559d9e3f10480beb",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2018-09-30.json",
@@ -275,7 +275,7 @@
    "sha256": "1e3672c8fb459e1a0a71b7d6ef31f12170df2ec6cbac2dbc263b7da3437788e7",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2018-09-30.json",
@@ -286,7 +286,7 @@
    "sha256": "1f9691c374fc326c6e14f1fa6dd1ff04a9210aab103fb82fdeebcbef9b2f1fb8",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2018-09-30.json",
@@ -297,7 +297,7 @@
    "sha256": "6720455ae9d88a22e814270b3fbbd1052b93cbcfcdb7b5bca219c612e1465974",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2018-09-30.json",
@@ -308,7 +308,7 @@
    "sha256": "29e9a27fd8ef42711929664471a7bc6b7e9b0b6c0be6aa162cc090acc2a6522e",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2019-09-30.json",
@@ -319,7 +319,7 @@
    "sha256": "0c130e0adf6e3eaa03c46b044db88e080992a97982c7e4e2e089da2483f09284",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2019-09-30.json",
@@ -330,7 +330,7 @@
    "sha256": "9d4ce7b638a9ed070b09b04c9ebc387139324016e96b31b398891d045120ecec",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2019-09-30.json",
@@ -341,7 +341,7 @@
    "sha256": "22eebee42fa8355984835878000c76b9735696b47bdb6f3d3a3dcd09fc82d659",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2019-09-30.json",
@@ -352,7 +352,7 @@
    "sha256": "a77edfd8ff3224699c5e622115671c41798de2a2b5f835103e4a1bfaee1a4bda",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2019-09-30.json",
@@ -363,7 +363,7 @@
    "sha256": "658de5afcac3acc621392fb964687a18a6f06a8757231eb4b03207b0a3392ac9",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2019-09-30.json",
@@ -374,7 +374,7 @@
    "sha256": "1d0263f15a7d29971b92824556a4388d457edff65eda0dab16f57e2e36b069bd",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2019-09-30.json",
@@ -385,7 +385,7 @@
    "sha256": "fcccb3a894aabc14b50f8b5b54f7713c94ce900b6edb3210c4154685414c5669",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2020-09-30.json",
@@ -396,7 +396,7 @@
    "sha256": "649cb94a271d25e329ba4c15705ce6694403a6f6c92d416b3b73fd09e09e6327",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2020-09-30.json",
@@ -407,7 +407,7 @@
    "sha256": "50815741309302f0878ed5bba93267d76442933aefc4b9e81606d707569afad8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2020-09-30.json",
@@ -418,7 +418,7 @@
    "sha256": "e9cc84cd8230c0dbf7bc800ac136007ef19883a088a0d0264e4fad30f31d3e42",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2020-09-30.json",
@@ -429,7 +429,7 @@
    "sha256": "8276c802d8d04ea93e66945bea0280c00eb9c121af3bd85f1396f332e45513e1",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2020-09-30.json",
@@ -440,7 +440,7 @@
    "sha256": "667d560069fdc9f66d826bd497e7663f7951b8ab0b61ff05d75a19ef3a725390",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2020-09-30.json",
@@ -451,7 +451,7 @@
    "sha256": "10dde78189529f16de6ce55e76a9c0f3470ad91f32202f3b2d4940c829802b6c",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2020-09-30.json",
@@ -462,7 +462,7 @@
    "sha256": "d8165a1fee31c524aa70e93c8cb30c7399d33b9a6d8be40112b931585769600a",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2021-09-30.json",
@@ -473,7 +473,7 @@
    "sha256": "3c063462d751e93a96d46f7f5b963345a04b9f666271dfa470463641c5ba0a6e",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2021-09-30.json",
@@ -484,7 +484,7 @@
    "sha256": "0a2d5e0d5d73a9ecadf8f05effc36f15a01be29c9211c91929c408ad871da89e",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2021-09-30.json",
@@ -495,7 +495,7 @@
    "sha256": "d8255b16db63866274e67abcd3116cc908eb3f2aee755db9eeb2f0bfcfedc0fd",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2021-09-30.json",
@@ -506,7 +506,7 @@
    "sha256": "71cd5b77b45758ac3912384135656ccf9ea5533c014de9efa739ab53ad45510f",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2021-09-30.json",
@@ -517,7 +517,7 @@
    "sha256": "14b5fe5b0d5ce06c04e977b2dd771c715d59fbbf9ccdaeb32c82778497379ec4",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2021-09-30.json",
@@ -528,7 +528,7 @@
    "sha256": "9c20eeaaa5521180c770ee3c2cf8dacdbd79e5469cc5edeef46e8d1c8da8c67a",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2021-09-30.json",
@@ -539,7 +539,7 @@
    "sha256": "ab44205665cb3dd19d684165d900b2a2da63701c0186023b17e4443d0f67f9fd",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2022-09-30.json",
@@ -550,7 +550,7 @@
    "sha256": "39f74ee1dd9e37fb969fadd50e11364c9bf7051268a80d0c3c9754c4652ff8d4",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2022-09-30.json",
@@ -561,7 +561,7 @@
    "sha256": "1f2a57fc886c817a750b220424c4765a0272a558d70d7eb79429a5d09c08ad70",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2022-09-30.json",
@@ -572,7 +572,7 @@
    "sha256": "66e5f45f60b8eb60e9a8b091d3473a060397de85afb3713ed730fac80baf4714",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2022-09-30.json",
@@ -583,7 +583,7 @@
    "sha256": "d2f7525620bb8562d8e58c6e01ae835b511f01dffff4b31187a58c7408732f37",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2022-09-30.json",
@@ -594,7 +594,7 @@
    "sha256": "3ad1f071e3a0ad37cd34d9686e7182ffebf21d8dac3ad23616a1f0b19e386641",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2022-09-30.json",
@@ -605,7 +605,7 @@
    "sha256": "2b56089b71f1d3fb6a99f4e91d1210a6e7b3f6aab9108c4ae69bc20fe23c2601",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2022-09-30.json",
@@ -616,7 +616,7 @@
    "sha256": "d9bc1e06447811fc94841f9ad8f471b9362a1d6405e201a292f2f45ac7895644",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2023-09-30.json",
@@ -627,7 +627,7 @@
    "sha256": "e3fb89572615adbb015547675cbefc2b653d77c72827c36d35f6df09c9b8b681",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2023-09-30.json",
@@ -638,7 +638,7 @@
    "sha256": "27fea13d486cb2d545065cec41a0a779a5dac46a4db2f13c66e658ecb94fe661",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2023-09-30.json",
@@ -649,7 +649,7 @@
    "sha256": "4c6b679119c2a1b38651fe862a47926f522afc2fa967dc95bbcf7ce0f7c034b9",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2023-09-30.json",
@@ -660,7 +660,7 @@
    "sha256": "552b4668567edf0e3cebae8eae081ad5077f5e297250d5c50f70415c22f66e29",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2023-09-30.json",
@@ -671,7 +671,7 @@
    "sha256": "56e11db7055886ed448b78952c435951758bf4f3bab4e348bc44923cd4e50b01",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2023-09-30.json",
@@ -682,7 +682,7 @@
    "sha256": "66e79aeaed75575763a078ed4b745caf4e3e81014212f52ecb69b5561c462087",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2023-09-30.json",
@@ -693,7 +693,7 @@
    "sha256": "dc444ababcfc4f89e5b7e3d72351e92456d204296c40bb87a306d9f3288b9ce8",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2024-09-30.json",
@@ -704,7 +704,7 @@
    "sha256": "bbadef965736efabe59612984f14dde5843d10db6b2d0b448dbb456e9978b20a",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2024-09-30.json",
@@ -715,7 +715,7 @@
    "sha256": "4747a608c6b2538b5b422ce603d10d474cc14831b9eb56685a688e46ae37ac25",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2024-09-30.json",
@@ -726,7 +726,7 @@
    "sha256": "7e499239274f97d020eeb7e9a299435bfef3d997bc6a5819f9698dcd3b5188c6",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2024-09-30.json",
@@ -737,7 +737,7 @@
    "sha256": "b3d1dafb7b3aa9a589c5882a617ea5fd405f117ac9155d5e725ad87f0aef2cfa",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2024-09-30.json",
@@ -748,7 +748,7 @@
    "sha256": "de87ffaaaff2ec156f497ccc22fc304132843a46bf60446f7a3a77fa9b433a00",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2024-09-30.json",
@@ -759,7 +759,7 @@
    "sha256": "31cce0972b4ceac2647cbcf600f1771974f238a457c00d6515f03f9a59773400",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2024-09-30.json",
@@ -770,7 +770,7 @@
    "sha256": "0a69ba161c4c7c95a4e09b586403a0f0329d7950c15fe3bc0a05d231f24ab20a",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2025-09-30.json",
@@ -781,7 +781,7 @@
    "sha256": "71d8541ba499672a2241cc8d2417e9d12d179ab5e1856b8d8eee804c9abd9597",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2025-09-30.json",
@@ -792,7 +792,7 @@
    "sha256": "9449fbf9c3da6e53b1a04e13bce7a53898e5ecaf8cbc03c98ab55ccbddc49fd8",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2025-09-30.json",
@@ -803,7 +803,7 @@
    "sha256": "bf017c168c6c81e5066d91d0ecd0bae9ea797204fd2c484cbb6275e1d01009eb",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2025-09-30.json",
@@ -814,7 +814,7 @@
    "sha256": "6ee55d9ba6cd39b97b4c4099ce68f0e7abff62fc4043d39b6875bf862cc8375b",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2025-09-30.json",
@@ -825,7 +825,7 @@
    "sha256": "aab0598d8b1532c152ea57575463dc63ea54033666d268e31cccdb119e643df9",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2025-09-30.json",
@@ -836,7 +836,7 @@
    "sha256": "68acac866a3528ad909dea699df50a9bbe46d3a276a70f90fbf664372c757814",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2025-09-30.json",
@@ -847,7 +847,7 @@
    "sha256": "18c7a821a49beebeb367f8759aa96bb6039010cdde4dbd8939f75a888205a28b",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2026-09-30.json",
@@ -858,7 +858,7 @@
    "sha256": "b94887b0e48f1772dc2ed74c629eef3d22abf73b8a2e5451109b7772e51560ff",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2026-09-30.json",
@@ -869,7 +869,7 @@
    "sha256": "5f4b5e653882e28a4ebd58344ba072797988808a55d94b6d10a8e60621318f38",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2026-09-30.json",
@@ -880,7 +880,7 @@
    "sha256": "84daff5d231ae04bc6a529ca5db7d9760ce8a77c8eee6b6b9742b80c813c604a",
    "changed_at": "2026-11-28T14:43:14.278Z",
    "downloaded_at": "2026-11-28T14:43:14.278Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2026-09-30.json",
@@ -891,7 +891,7 @@
    "sha256": "05a095099d2450a7089a3b821ff0a6bdb66c0f62862b8e42840986da461c0782",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2026-09-30.json",
@@ -902,7 +902,7 @@
    "sha256": "16ae7300ea1633e241a11dcf8a1c71d7370d5af3cf050fb36b0be77af7828a14",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2026-09-30.json",
@@ -913,7 +913,7 @@
    "sha256": "3c37f46a5ca9a0cde1521a2e0eda028cc632ffea6526e870b343fab61ee405e0",
    "changed_at": "2026-12-02T17:37:36.453Z",
    "downloaded_at": "2026-12-02T17:37:36.453Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2026-09-30.json",
@@ -924,7 +924,7 @@
    "sha256": "692999488e51f82b4d4620432df01e809764d670bad2e3f6a5543f3fbf6a7908",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_9/2026-11-30.json",
@@ -935,7 +935,7 @@
    "sha256": "848e5058488c5f1983dd26e83247d19f450aabf7d056af63df16333e68ed9b91",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_5/2026-11-30.json",
@@ -946,7 +946,7 @@
    "sha256": "c2d1134a6bd7844b35d24e2e36953330cd72eb805601d5f0bed92bbdfeb5159a",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_1/2026-11-30.json",
@@ -957,7 +957,7 @@
    "sha256": "eee8f79bd9406fa9e52f19d80c056c26cf4ade4aeebe7cd8c6ac38b73809b06e",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6/2026-11-30.json",
@@ -968,7 +968,7 @@
    "sha256": "f7907d7dcf8c0125fa140862b9f18eb0b8f962e26861c6a6a0de5784e0b33f23",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_6d/2026-11-30.json",
@@ -979,7 +979,7 @@
    "sha256": "3373ca155ae6075a42fd047cb8c667cbd99889e82a30661572e6074bfc75a6b3",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/mts_table_8/2026-11-30.json",
@@ -990,7 +990,7 @@
    "sha256": "0831ae83ebc307d15fbbb077f033c2eaece0e67fc50a233007a885c68b994585",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/interest_expense/2026-11-30.json",
@@ -1001,7 +1001,7 @@
    "sha256": "73d32cef8072f722a9c3186bc7d125f6d9988a6838c7ed60457de623147c7ee9",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2015.json",
@@ -1012,7 +1012,7 @@
    "sha256": "b66e1bb01e6ca9b66131236ddfe461e88efeaca3b6f1d03a475cb0c22c21aca3",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2016.json",
@@ -1023,7 +1023,7 @@
    "sha256": "71be5f997fe30d42e2a106a96ee3024afe260c369bea6fd1dce4e95f39fc6fcb",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2017.json",
@@ -1034,7 +1034,7 @@
    "sha256": "5424c01dd4a49d126c3e9b6f9ca5382ae69df2cb51bd8c04c92cb9075e988509",
    "changed_at": "2026-12-13T17:32:24.087Z",
    "downloaded_at": "2026-12-13T17:32:24.087Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2018.json",
@@ -1045,7 +1045,7 @@
    "sha256": "cf2104e7ca81c2d2125bdaa114b944b01acac35d18c44574a7d8d2300c1dd012",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2019.json",
@@ -1056,7 +1056,7 @@
    "sha256": "37d010eccd780d223e179f24cef844b3cfadafd68ab642cdd84d085a3b81146b",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2020.json",
@@ -1067,7 +1067,7 @@
    "sha256": "0e9fafa10c62bafccb76d36b038ded76820fad7dd67d40e1dffee038b800449e",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2021.json",
@@ -1078,7 +1078,7 @@
    "sha256": "36ae507ce48c37568c06c1fdca696c5201738de1ef08762492326a6f6bbe3d0e",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2022.json",
@@ -1089,7 +1089,7 @@
    "sha256": "e1c734851cd399dca79e8fa644c712ee3abe5d6147ce4ac8d894c4fef93e58df",
    "changed_at": "2026-12-16T09:51:56.982Z",
    "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2023.json",
@@ -1100,7 +1100,7 @@
    "sha256": "8e6fcaf7211d97c50ada8742e9eaedd056e1bc86372e25abd4fd20c6f5f8a20f",
    "changed_at": "2026-12-16T09:51:56.982Z",
    "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2024.json",
@@ -1111,7 +1111,7 @@
    "sha256": "246ad63cebb7a65f60b7c653755cb7cfa7ee93cbca1f403785af02fb5d1dd0de",
    "changed_at": "2026-12-16T09:51:56.982Z",
    "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2025.json",
@@ -1122,7 +1122,7 @@
    "sha256": "5461ce4fc9d60fbb5d4ad4c780772e90b63a24ef062fe638716537c6ed69f3f3",
    "changed_at": "2026-12-16T09:51:56.982Z",
    "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2026.json",
@@ -1133,7 +1133,7 @@
    "sha256": "03a69e094aab60d0a35bb6b00d1dcbe2134f1437a4454d2c22b06018cce3e3fa",
    "changed_at": "2026-12-16T09:51:56.982Z",
    "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_states/2027.json",
@@ -1144,7 +1144,7 @@
    "sha256": "14035e9d78b755d8822bc48e58ca3c3823e8c477c49606abb6b0120ae05f58b9",
    "changed_at": "2026-12-16T09:51:56.982Z",
    "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/usaspending_explorer/2017.json",
@@ -1408,7 +1408,7 @@
    "sha256": "acd1bdc0ad5c9b66a7fe8e36323a1d0bdb29858b9c54c923ed3368ac12c02295",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/census_state_finances/2023.json",
@@ -1419,7 +1419,7 @@
    "sha256": "a04cf9a630cdd02fd8186799e41ee0dd19aa40e3882beb9ffa7ed5a8fed6b4c0",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/debt_outstanding.json",
@@ -1430,7 +1430,7 @@
    "sha256": "3728b3e5331ac5df3ca40650c98fd86b182b650a180ce9a617929b9cd11b5705",
    "changed_at": "2026-11-28T14:23:19.729Z",
    "downloaded_at": "2026-11-28T14:23:19.729Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/debt_to_penny.json",
@@ -1438,10 +1438,10 @@
    "record_date": null,
    "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?fields=record_date,debt_held_public_amt,intragov_hold_amt,tot_pub_debt_out_amt,record_fiscal_year&sort=-record_date&page[size]=1",
    "rows": 1,
-   "sha256": "61c96f86fa1bd0dc18bf50f6d9d0470128e7535b917ebb0cf1c1db2e416f8c29",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "sha256": "cf8f2813590296b2a31274301ec1097cc2ccaacf1fd8914b53e79c51d17f70ea",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/debt_to_penny_fy_end.json",
@@ -1452,7 +1452,7 @@
    "sha256": "18796d42c1d4ebe983746f30f9dc564a2bf8571bcea234b1d8f15ac9c6c93128",
    "changed_at": "2026-12-02T07:02:37.603Z",
    "downloaded_at": "2026-12-02T07:02:37.603Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/avg_interest_rates.json",
@@ -1463,7 +1463,7 @@
    "sha256": "9922ecfd7d42e949ddbe8395ddb91fc87c72e197782d29b33f4ca3c4657c1a91",
    "changed_at": "2026-12-04T20:14:27.226Z",
    "downloaded_at": "2026-12-04T20:14:27.226Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/ofs2_ownership.json",
@@ -1474,7 +1474,7 @@
    "sha256": "60a3b090c5b52fd6950c1f742752b8d0fec7e5e79d93c97a01b0e536d50ae0f4",
    "changed_at": "2026-12-02T23:30:39.897Z",
    "downloaded_at": "2026-12-02T23:30:39.897Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/bea_nipa/2026-11-25.json",
@@ -1485,7 +1485,7 @@
    "sha256": "417644f82f3ce58dca33db32861c0d26ed59382899db3620f1e7bed70b3ceb74",
    "changed_at": "2026-12-04T16:09:05.726Z",
    "downloaded_at": "2026-12-04T16:09:05.726Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Wed, 25 Nov 2026 13:30:03 GMT"
   },
   {
@@ -1497,7 +1497,7 @@
    "sha256": "3c31ac44cae905d26e10dfc8ad25f2a422e1e664a2f3a96f42dd575279eac022",
    "changed_at": "2026-12-12T18:10:28.149Z",
    "downloaded_at": "2026-12-12T18:10:28.149Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Wed, 25 Nov 2026 13:30:03 GMT"
   },
   {
@@ -1707,7 +1707,7 @@
    "sha256": "5839a0f6a466aeeb7db2df8ddfe9617215bfe675694f4a81ab251f1ab11796b9",
    "changed_at": "2026-12-12T13:17:02.531Z",
    "downloaded_at": "2026-12-12T13:17:02.531Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/bls_series/2020.json",
@@ -1718,7 +1718,7 @@
    "sha256": "680a4db156e72d3270e91f0d2e1c771231bec765d054c8c3acb60af5dd834329",
    "changed_at": "2026-12-12T17:01:55.277Z",
    "downloaded_at": "2026-12-12T17:01:55.277Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/ust_yields/1990.json",
@@ -2121,11 +2121,11 @@
    "source": "ust_yields",
    "record_date": "2026",
    "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
-   "rows": 717,
-   "sha256": "eff200eb50b1b67b9c8a44f8038440f464408d5263a2f26f7a453554204146c3",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "rows": 720,
+   "sha256": "e49fa248ecfd41d6935706b0c4a0c0f285d6097553e009b4c9a8dd2dd60ceb4b",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/ust_real_yields/2003.json",
@@ -2385,11 +2385,11 @@
    "source": "ust_real_yields",
    "record_date": "2026",
    "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2026&page&_format=csv",
-   "rows": 239,
-   "sha256": "4b3d3c9e5b8cc65017c416a90103133a177895d73db726df3d5178bc71c4adbf",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "rows": 240,
+   "sha256": "77dab960786d588ac8e281d9f6365c526de6f659cdba61a49f7df6c1b2a6701b",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/bea_series_monthly/2026-11-25.json",
@@ -2400,7 +2400,7 @@
    "sha256": "c6a53bf3588d9c210dbea09589d0d6608beedc172f4f36c052e299237c81be06",
    "changed_at": "2026-12-12T22:09:45.896Z",
    "downloaded_at": "2026-12-12T22:09:45.896Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Wed, 25 Nov 2026 13:30:08 GMT"
   },
   {
@@ -2412,8 +2412,8 @@
    "sha256": "dcbe953b394ec8a859a10556cbab6084857afd946811d80a86225d951bd0cf8d",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/1990.json",
@@ -2424,8 +2424,8 @@
    "sha256": "1bb6d1bd8cc6b859996e64b882fc1910a6363e9bae2608a9b777e2d44a87cf94",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/1991.json",
@@ -2436,8 +2436,8 @@
    "sha256": "d7612700b3441ec30d082a80f4ae98d9cd802bcded5864cb7e6f5315a74f0395",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/1992.json",
@@ -2448,8 +2448,8 @@
    "sha256": "99a6374b06e9ae75c7e25fb669636d7578d9ad1b0c3cf68733916d6ed9e43495",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/1993.json",
@@ -2460,8 +2460,8 @@
    "sha256": "0d2aa6153900759d1dc901bc34371cf958de44e1f60b1480db1537a987e1cbd6",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/1994.json",
@@ -2472,8 +2472,8 @@
    "sha256": "36fbb06fbd7d306ae28008f7dd25ae28826d3e4754835edd5c304eea1dd2bb74",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/1995.json",
@@ -2484,8 +2484,8 @@
    "sha256": "e1b9cfdd71a35c0fc177e3c0e9eeb2593dcdc5603cf1811f284cc0ceb585db6a",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/1996.json",
@@ -2496,8 +2496,8 @@
    "sha256": "284f88b3c7a21ed0aacdc2c2e7d44a61f6c6f019ef31829ba3aa0c388df540f0",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/1997.json",
@@ -2508,8 +2508,8 @@
    "sha256": "77f8db04ffd791fad3d3d0d766ca72e54e494b541d27b7dcd9c41330b4c3079b",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/1998.json",
@@ -2520,8 +2520,8 @@
    "sha256": "8bbcf18a0bba84404429e0ba7e3fe031314152b9f78cea249894be34793c5444",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/1999.json",
@@ -2532,8 +2532,8 @@
    "sha256": "0639dd0382b1de4a3339038dcc03f425e36e1f0166a316f0f25eb0bb4538acde",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2000.json",
@@ -2544,8 +2544,8 @@
    "sha256": "33805150d194a70ae20335c395ddc176422520b4d84d215bec48bef7c596ed25",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2001.json",
@@ -2556,8 +2556,8 @@
    "sha256": "130bfb050d8342223fc4a497e9fd17f5cb1e5dbc4dd5ca00da639e1b4418ba42",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2002.json",
@@ -2568,8 +2568,8 @@
    "sha256": "779155af7fc7cc09a7c3a350b7231813500ed2d5bd6f550f49352219eea58c9a",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2003.json",
@@ -2580,8 +2580,8 @@
    "sha256": "6f1a2c928816e329bc0664f8e0e01f81719617abc9f03e38d6fda2f08dcf8807",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2004.json",
@@ -2592,8 +2592,8 @@
    "sha256": "9f847e0aa87fe0f45073bf74e83f659ecccea46d3cc4f2465757ff7b943c1213",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2005.json",
@@ -2604,8 +2604,8 @@
    "sha256": "4f496200bbe7aa9b53ffab1a27d4b93ce1c85f27742172f9bfc7e79ab7b86fb0",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2006.json",
@@ -2616,8 +2616,8 @@
    "sha256": "6d413fa272835626bbfdb9cf13e0963258bb67b5c22f5ce6703136796d511969",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2007.json",
@@ -2628,8 +2628,8 @@
    "sha256": "491a984caf6d90f759f8a7a813b1d9d423afedd590eaef2b965cb27a91e3a1fa",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2008.json",
@@ -2640,8 +2640,8 @@
    "sha256": "f11b831f9d3261680a4be39894f12b2c5112274ab11992cddb5a39824d9c4224",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2009.json",
@@ -2652,8 +2652,8 @@
    "sha256": "2cafc72794cdf81cfd34793006b33b5833172df271bc04f5132da485ed29179d",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2010.json",
@@ -2664,8 +2664,8 @@
    "sha256": "e47064bf1d840495f6bc53c23d1ca0785fc9a4edec7f1cbb87badc8702a0868f",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2011.json",
@@ -2676,8 +2676,8 @@
    "sha256": "fd5717567ec9a1770d3fb430be0f8c7f5daf19c76c4a8a098c0b4bade04a0f32",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2012.json",
@@ -2688,8 +2688,8 @@
    "sha256": "96f476a484159d14c2482179a1e393ce39fc55e6a1bbe34ee50a17414bf0c8ec",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2013.json",
@@ -2700,8 +2700,8 @@
    "sha256": "712fcdc5f07371c368e481fd64960e24f10f9864e0d2a0b3778d5e1c2ddd9ed9",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2014.json",
@@ -2712,8 +2712,8 @@
    "sha256": "82cf265f5def277d89fcb569c272cce2d59ea7ff11268ddd5e66b7637eda2d4d",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2015.json",
@@ -2724,8 +2724,8 @@
    "sha256": "c181fdb543ff3e7e9788b9d42412164cfbd83d59978edb18b9b305913bba3f59",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2016.json",
@@ -2736,8 +2736,8 @@
    "sha256": "8354d1364bbcc9382ebc092ac21e9dcab8d02356d71262cf102f452b68045a4d",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2017.json",
@@ -2748,8 +2748,8 @@
    "sha256": "4b758da7d8a355930726c135245d9833f29b71860012a6e1071f0dd01bea02b4",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2018.json",
@@ -2760,8 +2760,8 @@
    "sha256": "d24136c4126c70524bbd5a1cd0c31390c437b841af50b1cfbd549a8e4a2a5692",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2019.json",
@@ -2772,8 +2772,8 @@
    "sha256": "a4b210f10a56b169cb5c33bfc21b2de2d77e2ff11da7310601ebb22d739b7d96",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2020.json",
@@ -2784,8 +2784,8 @@
    "sha256": "4f196d3c389d758ac1b00686e8c1e70a45dcd435fb5889b154267e3748f5e280",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2021.json",
@@ -2796,8 +2796,8 @@
    "sha256": "b4e41fc194b81486db357782acc1786bb233dfd5c5eb64c6d729012d3b03711d",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2022.json",
@@ -2808,8 +2808,8 @@
    "sha256": "29dcc1f11ae4f7d54e3fc2d5b519428838aee72922bd230fcf6bff1b84e1138e",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2023.json",
@@ -2820,8 +2820,8 @@
    "sha256": "84b9ed32c61403496907195d774b832ccf7e66bdd83e1a71bc0f0297092c178d",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2024.json",
@@ -2832,8 +2832,8 @@
    "sha256": "a03e1e990cbe981b617939e9285232a45d22488a19314e860f114e0fc61b6469",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2025.json",
@@ -2844,20 +2844,20 @@
    "sha256": "4d8b0efb417b35a80b0bd4489f4e262a72c37585e8a2b9917b6c557e10783af5",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H15/2026.json",
    "source": "fed_ddp",
    "record_date": "H15/2026",
    "url": "https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip",
-   "rows": 744,
-   "sha256": "3eafa5cfbeeeebdb74b561f5ccbb95d40ba5ba78021321c75cf35719152b2e3f",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 15 Dec 2026 21:15:06 GMT"
+   "rows": 747,
+   "sha256": "090c7e0a67fcd325ebbd12bec25169feaad170b8c1260e6150004ae485195667",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 21:15:16 GMT"
   },
   {
    "path": "data/raw/fed_ddp/H41.json",
@@ -2868,7 +2868,7 @@
    "sha256": "e6795ee6a1c749740e0d60331717beaae350a23c1012bf2b40e59a5751842c1e",
    "changed_at": "2026-12-12T22:09:45.896Z",
    "downloaded_at": "2026-12-12T22:09:45.896Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Thu, 10 Dec 2026 21:30:11 GMT"
   },
   {
@@ -2880,7 +2880,7 @@
    "sha256": "14c8a6e46be53ab95266bb5a4abfd16cdfdbdc69ee8ea29d3ce3f8681d492bbf",
    "changed_at": "2026-12-12T22:09:45.896Z",
    "downloaded_at": "2026-12-12T22:09:45.896Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Tue, 24 Nov 2026 18:00:07 GMT"
   },
   {
@@ -2888,12 +2888,12 @@
    "source": "fed_ddp",
    "record_date": "G17",
    "url": "https://www.federalreserve.gov/releases/g17/data/FRB_g17_xml.zip",
-   "rows": 1294,
-   "sha256": "3228da101bcd2ab413303f6fe1bf85f0555eebf104893f1a99398fcd6751b7aa",
-   "changed_at": "2026-12-12T22:09:45.896Z",
-   "downloaded_at": "2026-12-12T22:09:45.896Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Tue, 24 Nov 2026 17:00:22 GMT"
+   "rows": 1295,
+   "sha256": "baf89e1a04bb0decdaa763524ac916f30eed5d3bf50edbfc22070383478adb12",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 14:15:20 GMT"
   },
   {
    "path": "data/raw/fed_ddp/G19.json",
@@ -2904,7 +2904,7 @@
    "sha256": "8ab575a97e00523d970370fec7e041a48101f5ae531c6a343db28649744151a3",
    "changed_at": "2026-12-12T22:09:45.896Z",
    "downloaded_at": "2026-12-12T22:09:45.896Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 07 Dec 2026 20:00:09 GMT"
   },
   {
@@ -2916,7 +2916,7 @@
    "sha256": "9ca3352d7fefc755cc6388f912cee835255c5947cde6b772f30759e49f69c6d0",
    "changed_at": "2026-12-12T22:09:45.896Z",
    "downloaded_at": "2026-12-12T22:09:45.896Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Thu, 10 Dec 2026 17:00:08 GMT"
   },
   {
@@ -2928,7 +2928,7 @@
    "sha256": "74c3c09470553758d3987bdd115caa4513d30e004ae0c5206795fc8fdaba1533",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -2940,7 +2940,7 @@
    "sha256": "8f86cd6afaaf4b1a1d98bee138b7141ebab5e7314eb167790c6f593f466441d2",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -2952,7 +2952,7 @@
    "sha256": "25e1366f0b77f7563408aa488889b62ef7a1e06036d59c7d1643e7011074cbfa",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -2964,7 +2964,7 @@
    "sha256": "492463717a1068e122558ef9a23701146398e1fd5b7e757211c1ed298a03389f",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -2976,7 +2976,7 @@
    "sha256": "b0c588052e8e1c3b67da6f7a60e8591be5b42a567e8d336700665b7b4650c63b",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -2988,7 +2988,7 @@
    "sha256": "cfbef4b3c63f7a55b38d919bb46e2925b3de4cc7ea2a4ceff7a481c2b09f6453",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3000,7 +3000,7 @@
    "sha256": "ecbee2c075e688250697513b20f2fbf0e7be7e757300f75ab96360ead76dcaf1",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3012,7 +3012,7 @@
    "sha256": "dfd7acf7be6b6712fb3a247e90a007c6725df60ab7b20802cb99c3b0ec3da03d",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3024,7 +3024,7 @@
    "sha256": "e86ca88a405e0ddd470503451d9a0c9689beaac81f5c0e4081353928facbfe71",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3036,7 +3036,7 @@
    "sha256": "149c98b50bd1a19b89708c1f60b27eedf93eb1e24b2a0856a38422ec575f577c",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3048,7 +3048,7 @@
    "sha256": "3df39d61c26d155280d35fe968ab87e78bdc3d7ba110eb062dcc5a1a523dc72d",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3060,7 +3060,7 @@
    "sha256": "56ff3f15258a2a4ee644b2a65e15dce43518c058a1d23b9eddeb86877cbf3462",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3072,7 +3072,7 @@
    "sha256": "01eb0bf3b9f086afca64ca3819449dd8e5794bb850f8ce682f3f419a6c47458b",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3084,7 +3084,7 @@
    "sha256": "1238323f7b0091b11a63273c7b54cff05cbe82be4c080a5ab4be56167d50c88d",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3096,7 +3096,7 @@
    "sha256": "4bcfed506aac434754e60e5762336edad1bb05dab6e568df474f535cfd9c69b7",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3108,7 +3108,7 @@
    "sha256": "2250500823325c23337da192aa6890c62522d960b3b225c448991b813132c120",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3120,7 +3120,7 @@
    "sha256": "f900fc50d9cbfe1b23306e1af29a4d8ebaa205cdd754c41805ace8e109a73e7c",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3132,7 +3132,7 @@
    "sha256": "5b9d57bfff0c1c495c6f35cb54e02cc653af9b5eeaf31cce5464bf9be71aba4c",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3144,7 +3144,7 @@
    "sha256": "579ff1c11b1a6d5d622f7a15966e69228566b9b64fb85e993ef4beda49b99250",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3156,7 +3156,7 @@
    "sha256": "60cae04e29ecae6d6c7a557c171b8d9f77f491de93886fb22454c690f62cf6e2",
    "changed_at": "2026-12-13T01:31:32.949Z",
    "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3168,7 +3168,7 @@
    "sha256": "9ead927014953004435c78654ff8b9d869f179bb5ca84cb9bf78e83ad9efb031",
    "changed_at": "2026-12-16T09:51:56.982Z",
    "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
    "http_last_modified": "Mon, 14 Dec 2026 21:15:07 GMT"
   },
   {
@@ -3176,12 +3176,12 @@
    "source": "fed_ddp",
    "record_date": "DSR",
    "url": "https://www.federalreserve.gov/releases/dsr/data/FRB_dsr_xml.zip",
-   "rows": 86,
-   "sha256": "00b3032ce70c8b473ceff7d4faa37d7871fbd7d0f0b1257b50255e4438b50a22",
-   "changed_at": "2026-12-13T01:31:32.949Z",
-   "downloaded_at": "2026-12-13T01:31:32.949Z",
-   "checked_at": "2026-12-16T09:51:56.982Z",
-   "http_last_modified": "Fri, 13 Nov 2026 01:54:24 GMT"
+   "rows": 87,
+   "sha256": "16cbee1d7f00d96804fb6ead3381bd830923be916243541bd833aef9fad8e1cb",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z",
+   "http_last_modified": "Wed, 16 Dec 2026 20:15:13 GMT"
   },
   {
    "path": "data/raw/dts_cash/2005.json",
@@ -3419,22 +3419,22 @@
    "source": "dts_cash",
    "record_date": "2026",
    "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?fields=record_date,account_type,open_today_bal,close_today_bal,src_line_nbr&filter=record_date:gte:2026-01-01,record_date:lte:2026-12-31&sort=record_date,src_line_nbr",
-   "rows": 956,
-   "sha256": "5e7707c9186397fd6830405933273c354ff1df1a1554ec2cb4998f6b3a036f19",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "rows": 960,
+   "sha256": "f0cbdb2424d00099c364bdd5204fbe355878c59c9fb44dc54fa71818d33abf28",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/census_indicators/MARTS.json",
    "source": "census_indicators",
    "record_date": "MARTS",
    "url": "https://www.census.gov/econ_getzippedfile/?programCode=MARTS",
-   "rows": 418,
-   "sha256": "342eb8acdd69fd0912b56b2109848a39a6297955d4e019eb400a28543afb3667",
-   "changed_at": "2026-12-12T23:40:51.614Z",
-   "downloaded_at": "2026-12-12T23:40:51.614Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "rows": 419,
+   "sha256": "eda5a571c7826558fcf9c19a19a00ea7e82eb2fb289f2b3e999e36da3934f3a7",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/census_indicators/RESCONST.json",
@@ -3445,7 +3445,7 @@
    "sha256": "51df33229a8adef2ba9727d4cf3d8c02544d3f0be408b6ae14dee29b813aaaac",
    "changed_at": "2026-12-12T23:40:51.614Z",
    "downloaded_at": "2026-12-12T23:40:51.614Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/census_indicators/HV.json",
@@ -3456,7 +3456,7 @@
    "sha256": "1d9b69c1b6555b040dac1ba854d483ee359b44eca2dcdf3d3a3ed09cb71130bb",
    "changed_at": "2026-12-12T23:40:51.614Z",
    "downloaded_at": "2026-12-12T23:40:51.614Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/census_indicators/FTD.json",
@@ -3467,7 +3467,7 @@
    "sha256": "5ce70dec71b81a45623e677e5e435ba73279d8f5286b78fdbb07cbef4b0db313",
    "changed_at": "2026-12-12T23:40:51.614Z",
    "downloaded_at": "2026-12-12T23:40:51.614Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/census_income.json",
@@ -3478,7 +3478,7 @@
    "sha256": "105b0288ffe4bcf2a5fe8070cd0aea3fbae9e13efb514c076059498ecaf8660a",
    "changed_at": "2026-12-12T23:40:51.614Z",
    "downloaded_at": "2026-12-12T23:40:51.614Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/fhfa_hpi.json",
@@ -3489,7 +3489,7 @@
    "sha256": "0f300fff6c9f3f2cb63f3be4f3ee4aa77e2c28df7798054fee3d77589b2ad5e7",
    "changed_at": "2026-12-12T23:40:51.614Z",
    "downloaded_at": "2026-12-12T23:40:51.614Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/census_population/1900-1999.json",
@@ -3533,7 +3533,7 @@
    "sha256": "c081c2fae243ce5a93905ea4f7c9effb63ae6adcf6664060f18ea9b910f43f96",
    "changed_at": "2026-12-04T16:09:05.726Z",
    "downloaded_at": "2026-12-04T16:09:05.726Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/omb_historical_tables/2027-1.1.json",
@@ -4024,22 +4024,22 @@
    "source": "govinfo_billstatus",
    "record_date": "119-hr",
    "url": "https://www.govinfo.gov/bulkdata/json/BILLSTATUS/119/hr",
-   "rows": 11414,
-   "sha256": "86ba95785bb658b0796c47e8c43ac96ba567fe9a7edae37affe529717fc5c6ac",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "rows": 11460,
+   "sha256": "0a31e35b724dbf976c65b0ebd1b57a1fec7fb2bc89572765ec16785df8184f9a",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/govinfo_billstatus/119-s.json",
    "source": "govinfo_billstatus",
    "record_date": "119-s",
    "url": "https://www.govinfo.gov/bulkdata/json/BILLSTATUS/119/s",
-   "rows": 5947,
-   "sha256": "28fbfdf5a3552c931973169310d26a37f201620b54c3adfcd856777927782a63",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "rows": 5970,
+   "sha256": "c370957f12c901338ed7f27996d4897e39f2e0ca5f68a86aee9a03f3c5a8bc69",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/govinfo_billstatus/119-hjres.json",
@@ -4047,10 +4047,10 @@
    "record_date": "119-hjres",
    "url": "https://www.govinfo.gov/bulkdata/json/BILLSTATUS/119/hjres",
    "rows": 231,
-   "sha256": "818e1bce04fde1fa5092b7607f2bda3a7f2cd4c6d751ac1656565fe02d2e9a02",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "sha256": "fabfd647063145a254c4d796d2db86e2f529a01a73b1439a01664bdbaf95ed1e",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/govinfo_billstatus/119-sjres.json",
@@ -4061,7 +4061,7 @@
    "sha256": "0e406925b1201ed4720900a8240b0369dec999c87a935d319137e8bd94420fe9",
    "changed_at": "2026-12-14T02:54:43.420Z",
    "downloaded_at": "2026-12-14T02:54:43.420Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/govinfo_billstatus/119-hconres.json",
@@ -4069,10 +4069,10 @@
    "record_date": "119-hconres",
    "url": "https://www.govinfo.gov/bulkdata/json/BILLSTATUS/119/hconres",
    "rows": 129,
-   "sha256": "7cbbec3ba64699343f6b958e0e8e2e27fd77ba303b03fa500908b940a12a53e6",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "sha256": "8b66a651b8396f8d85ed180e5c3923b4d5da4f0663bc5f07116db51689c32d57",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/govinfo_billstatus/119-sconres.json",
@@ -4083,18 +4083,18 @@
    "sha256": "f61819b916654b89748b99ccd294c5d3ad1c9ac91ccb06c4aa05ed66052bd119",
    "changed_at": "2026-12-16T09:51:56.982Z",
    "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/govinfo_billstatus/119-hres.json",
    "source": "govinfo_billstatus",
    "record_date": "119-hres",
    "url": "https://www.govinfo.gov/bulkdata/json/BILLSTATUS/119/hres",
-   "rows": 1700,
-   "sha256": "60facce327b451337e0f3ff716bd822e34c180361db4f80c4b223d704167835c",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "rows": 1702,
+   "sha256": "a97d37ddf2716283de3dff4580cfd46fffd20f864556c1010c15856f8bb9692a",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   },
   {
    "path": "data/raw/govinfo_billstatus/119-sres.json",
@@ -4102,12 +4102,12 @@
    "record_date": "119-sres",
    "url": "https://www.govinfo.gov/bulkdata/json/BILLSTATUS/119/sres",
    "rows": 1001,
-   "sha256": "2b383b9ba4873bca93f403d10247c055ed814fa8cc2384ea6c616c80e6522da5",
-   "changed_at": "2026-12-16T09:51:56.982Z",
-   "downloaded_at": "2026-12-16T09:51:56.982Z",
-   "checked_at": "2026-12-16T09:51:56.982Z"
+   "sha256": "d36ee45f30d32ccd427510b8af73de81dcfc32c50b97c6300f58fb4ba36d82d1",
+   "changed_at": "2026-12-17T02:30:01.646Z",
+   "downloaded_at": "2026-12-17T02:30:01.646Z",
+   "checked_at": "2026-12-17T02:30:01.646Z"
   }
  ],
  "problems": [],
- "recipient_lists_tried_through": "2023/800/4730/20"
+ "recipient_lists_tried_through": "2020/050/6018/20"
 }

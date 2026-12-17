@@ -3,11 +3,11 @@
  "url": "https://www.census.gov/econ_getzippedfile/?programCode=MARTS",
  "request": {
   "url": "https://www.census.gov/econ_getzippedfile/?programCode=MARTS",
-  "zip_sha256": "e0b6b1aa78bab903822ba3a9099ae57401200b8dbf1d0406b2382b20f01509aa",
-  "zip_bytes": 238294,
+  "zip_sha256": "2eb3f45e1e7466d64be7ebb183a1564e7cdbba147fae1846a35bfb139de6373a",
+  "zip_bytes": 238855,
   "entry": "MARTS-mf.csv",
-  "entry_bytes": 1204559,
-  "updated": "Tuesday, 17-Nov-26 07:30:44 EST",
+  "entry_bytes": 1207963,
+  "updated": "Wednesday, 16-Dec-26 07:30:39 EST",
   "series": [
    {
     "identifier": "MARTS/44X72/SM/US/SA",
@@ -435,8 +435,8 @@
 {"series":"44X72/SM/US/SA","period":"Jul-2025","text":"698280"},
 {"series":"44X72/SM/US/SA","period":"Aug-2025","text":"700407"},
 {"series":"44X72/SM/US/SA","period":"Sep-2025","text":"700614"},
-{"series":"44X72/SM/US/SA","period":"Oct-2025","text":"700427"},
-{"series":"44X72/SM/US/SA","period":"Nov-2025","text":"705453"},
+{"series":"44X72/SM/US/SA","period":"Oct-2025","text":"700408"},
+{"series":"44X72/SM/US/SA","period":"Nov-2025","text":"704706"},
 {"series":"44X72/SM/US/SA","period":"Dec-2025","text":"706264"},
 {"series":"44X72/SM/US/SA","period":"Jan-2026","text":"701860"},
 {"series":"44X72/SM/US/SA","period":"Feb-2026","text":"707959"},
@@ -446,7 +446,8 @@
 {"series":"44X72/SM/US/SA","period":"Jun-2026","text":"732898"},
 {"series":"44X72/SM/US/SA","period":"Jul-2026","text":"729915"},
 {"series":"44X72/SM/US/SA","period":"Aug-2026","text":"740502"},
-{"series":"44X72/SM/US/SA","period":"Sep-2026","text":"746637"},
-{"series":"44X72/SM/US/SA","period":"Oct-2026","text":"748220"}
+{"series":"44X72/SM/US/SA","period":"Sep-2026","text":"746553"},
+{"series":"44X72/SM/US/SA","period":"Oct-2026","text":"748693"},
+{"series":"44X72/SM/US/SA","period":"Nov-2026","text":"748738"}
  ]
 }
