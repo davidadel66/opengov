@@ -3,11 +3,11 @@
  "url": "https://www.census.gov/econ_getzippedfile/?programCode=RESCONST",
  "request": {
   "url": "https://www.census.gov/econ_getzippedfile/?programCode=RESCONST",
-  "zip_sha256": "15b8989774409bc105130a5b634e2e7fac999281888461af932ee5d8738afa58",
-  "zip_bytes": 361062,
+  "zip_sha256": "09f7e5f72d441f717acf0d7e8bd36c979e1e2416e51a6dd9c1a8aaaf0f696c27",
+  "zip_bytes": 361525,
   "entry": "RESCONST-mf.csv",
-  "entry_bytes": 1744177,
-  "updated": "Wednesday, 25-Nov-26 08:00:00 EST",
+  "entry_bytes": 1747475,
+  "updated": "Thursday, 17-Dec-26 07:38:03 EST",
   "series": [
    {
     "identifier": "RESCONST/ASTARTS/TOTAL/US/SA",
@@ -842,7 +842,8 @@
 {"series":"ASTARTS/TOTAL/US/SA","period":"Jun-2026","text":"1439"},
 {"series":"ASTARTS/TOTAL/US/SA","period":"Jul-2026","text":"1369"},
 {"series":"ASTARTS/TOTAL/US/SA","period":"Aug-2026","text":"1280"},
-{"series":"ASTARTS/TOTAL/US/SA","period":"Sep-2026","text":"1191"},
-{"series":"ASTARTS/TOTAL/US/SA","period":"Oct-2026","text":"1309"}
+{"series":"ASTARTS/TOTAL/US/SA","period":"Sep-2026","text":"1197"},
+{"series":"ASTARTS/TOTAL/US/SA","period":"Oct-2026","text":"1282"},
+{"series":"ASTARTS/TOTAL/US/SA","period":"Nov-2026","text":"1191"}
  ]
 }

@@ -3,8 +3,8 @@
  "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
  "request": {
   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
-  "csv_sha256": "4ff4e601c7ae7d3af4a3b1bc13527f5bc49d7c196abc6fa938b807394a58342b",
-  "csv_bytes": 19550,
+  "csv_sha256": "1de732657c48120e54627120736766f852f1ac9ad010a2832dbf082efe4c5121",
+  "csv_bytes": 19712,
   "columns": [
    "Date",
    "1 Mo",
@@ -3629,6 +3629,36 @@
    "date": "2026-12-16",
    "tenor": "10 Yr",
    "text": "4.90"
+  },
+  {
+   "date": "2026-12-17",
+   "tenor": "3 Mo",
+   "text": "4.40"
+  },
+  {
+   "date": "2026-12-17",
+   "tenor": "2 Yr",
+   "text": "4.81"
+  },
+  {
+   "date": "2026-12-17",
+   "tenor": "10 Yr",
+   "text": "4.99"
+  },
+  {
+   "date": "2026-12-18",
+   "tenor": "3 Mo",
+   "text": "4.42"
+  },
+  {
+   "date": "2026-12-18",
+   "tenor": "2 Yr",
+   "text": "4.81"
+  },
+  {
+   "date": "2026-12-18",
+   "tenor": "10 Yr",
+   "text": "4.98"
   }
  ]
 }
