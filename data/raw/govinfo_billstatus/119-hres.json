@@ -1,6 +1,6 @@
 {
  "listing_url": "https://www.govinfo.gov/bulkdata/json/BILLSTATUS/119/hres",
- "retrieved": "2026-12-19T01:21:18.463Z",
+ "retrieved": "2026-12-20T01:01:36.616Z",
  "files": [
 {"name":"BILLSTATUS-119hres1.xml","last_modified":"29-Sep-2026 16:15","size":9785,"sha256":"38756174fc6b5d810cf1f377f9151b108b58f17bd9c005047ddffebab2488a32","selected":false,"record":null},
 {"name":"BILLSTATUS-119hres2.xml","last_modified":"29-Sep-2026 16:15","size":6858,"sha256":"2f8a7e7a0477d83cb9ed6ba8c5c5d39cf56238bf0b9d9f3e9b1296c22d291f9c","selected":false,"record":null},
@@ -1420,7 +1420,7 @@
 {"name":"BILLSTATUS-119hres1416.xml","last_modified":"07-Aug-2026 20:21","size":5605,"sha256":"e6a65040b6b4fcfe187430cceca05fe52c54420f6205df192ea4c9634cbc4de1","selected":false,"record":null},
 {"name":"BILLSTATUS-119hres1417.xml","last_modified":"10-Jul-2026 22:32","size":11566,"sha256":"1fa3e5f56cd5f49d4eff80b866fa0a0c182c7df82cf99c06889968dad7325da4","selected":false,"record":null},
 {"name":"BILLSTATUS-119hres1418.xml","last_modified":"11-Nov-2026 03:20","size":8616,"sha256":"4d3a530217dc82ec5a916d22285bc468e177886062ae07fc52f6044ff8e15c4a","selected":false,"record":null},
-{"name":"BILLSTATUS-119hres1419.xml","last_modified":"15-Jul-2026 01:23","size":6864,"sha256":"2e43f60ed25ed88f92c3399d3e6ba955e8458d3afdc891a7c687f466d6b5e16d","selected":false,"record":null},
+{"name":"BILLSTATUS-119hres1419.xml","last_modified":"19-Dec-2026 01:45","size":7672,"sha256":"e1843f908d6c3e9668b77fb6789c557bb26a8058b11b9c0061de053f030e8922","selected":false,"record":null},
 {"name":"BILLSTATUS-119hres1420.xml","last_modified":"14-Sep-2026 16:17","size":8667,"sha256":"f88698d7ec093fd035b4d1eb45c695cc6f4d9ab0a1f0340e8251c92ae12ce26f","selected":false,"record":null},
 {"name":"BILLSTATUS-119hres1421.xml","last_modified":"17-Jul-2026 20:20","size":5250,"sha256":"9c528b940f75da373097cc0abbfdb23e979c2462da1e401c4de78a7389bb457b","selected":false,"record":null},
 {"name":"BILLSTATUS-119hres1422.xml","last_modified":"17-Jul-2026 17:31","size":11401,"sha256":"46a267c9521e828c2f3756a0ec0ce1b7af56230135155a3406558e086b99956a","selected":false,"record":null},

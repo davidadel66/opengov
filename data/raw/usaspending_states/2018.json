@@ -179,9 +179,9 @@
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 71995853773.49,
+   "aggregated_amount": 71996765145.19,
    "population": 6177224,
-   "per_capita": 11655.05
+   "per_capita": 11655.2
   },
   {
    "shape_code": "ME",
@@ -368,9 +368,9 @@
   {
    "shape_code": "VA",
    "display_name": "Virginia",
-   "aggregated_amount": 108965782538.96,
+   "aggregated_amount": 108966900778.96,
    "population": 8631393,
-   "per_capita": 12624.36
+   "per_capita": 12624.49
   },
   {
    "shape_code": "VI",

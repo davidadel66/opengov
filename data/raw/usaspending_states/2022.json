@@ -60,7 +60,7 @@
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 425279656188.72,
+   "aggregated_amount": 425279761495.04,
    "population": 39538223,
    "per_capita": 10756.17
   },
@@ -81,9 +81,9 @@
   {
    "shape_code": "DC",
    "display_name": "District Of Columbia",
-   "aggregated_amount": 51275629829.33,
+   "aggregated_amount": 51275889829.33,
    "population": 689545,
-   "per_capita": 74361.54
+   "per_capita": 74361.92
   },
   {
    "shape_code": "DE",
@@ -165,23 +165,23 @@
   {
    "shape_code": "LA",
    "display_name": "Louisiana",
-   "aggregated_amount": 53996616405.95,
+   "aggregated_amount": 53996586405.95,
    "population": 4657757,
-   "per_capita": 11592.84
+   "per_capita": 11592.83
   },
   {
    "shape_code": "MA",
    "display_name": "Massachusetts",
-   "aggregated_amount": 89023337646.13,
+   "aggregated_amount": 89023338141.13,
    "population": 7029917,
    "per_capita": 12663.5
   },
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 94934894770.54,
+   "aggregated_amount": 94935629199.34,
    "population": 6177224,
-   "per_capita": 15368.54
+   "per_capita": 15368.66
   },
   {
    "shape_code": "ME",
@@ -235,9 +235,9 @@
   {
    "shape_code": "NC",
    "display_name": "North Carolina",
-   "aggregated_amount": 98686254558.31,
+   "aggregated_amount": 98686660490.68,
    "population": 10439388,
-   "per_capita": 9453.26
+   "per_capita": 9453.3
   },
   {
    "shape_code": "ND",
@@ -312,7 +312,7 @@
   {
    "shape_code": "PA",
    "display_name": "Pennsylvania",
-   "aggregated_amount": 231253046936.28,
+   "aggregated_amount": 231253038721.69,
    "population": 13002700,
    "per_capita": 17785
   },

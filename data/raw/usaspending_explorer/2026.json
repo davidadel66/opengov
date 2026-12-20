@@ -19501,18 +19501,18 @@
    "budget_function": "650",
    "federal_account": "4618",
    "object_class": "20",
-   "id": "None",
-   "name": "Blank Recipient",
-   "amount": 64322768.96
+   "id": "0341544e-23d8-fe98-3d76-1cdbc8b37e2f",
+   "name": "VERIZON BUSINESS NETWORK SERVICES LLC",
+   "amount": 63687625.93
   },
   {
    "level": "recipient",
    "budget_function": "650",
    "federal_account": "4618",
    "object_class": "20",
-   "id": "0341544e-23d8-fe98-3d76-1cdbc8b37e2f",
-   "name": "VERIZON BUSINESS NETWORK SERVICES LLC",
-   "amount": 63687625.93
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 63208663.02
   },
   {
    "level": "recipient",
@@ -20049,7 +20049,7 @@
    "object_class": "30",
    "name": "All recipients",
    "amount": 599173363.73,
-   "recipient_count": 428,
+   "recipient_count": 429,
    "recipients_kept": 15
   },
   {
@@ -20151,18 +20151,18 @@
    "budget_function": "050",
    "federal_account": "4501",
    "object_class": "20",
-   "id": "b3a6a03c-35eb-fded-06c3-af2ec32dfd4b",
-   "name": "CCI PRIME CONTRACTORS, LLC",
-   "amount": 42334987.13
+   "id": "89bcff2a-2813-19f6-92a5-47dd33313207",
+   "name": "SERCO INC",
+   "amount": 42319359.36
   },
   {
    "level": "recipient",
    "budget_function": "050",
    "federal_account": "4501",
    "object_class": "20",
-   "id": "89bcff2a-2813-19f6-92a5-47dd33313207",
-   "name": "SERCO INC",
-   "amount": 42319359.36
+   "id": "b3a6a03c-35eb-fded-06c3-af2ec32dfd4b",
+   "name": "CCI PRIME CONTRACTORS, LLC",
+   "amount": 41784321.11
   },
   {
    "level": "recipient",
@@ -20252,7 +20252,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1299068354.21,
-   "recipient_count": 2770,
+   "recipient_count": 2769,
    "recipients_kept": 15
   },
   {
@@ -20552,7 +20552,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1522522707.43,
-   "recipient_count": 2698,
+   "recipient_count": 2694,
    "recipients_kept": 15
   },
   {
@@ -20716,7 +20716,7 @@
    "object_class": "30",
    "name": "All recipients",
    "amount": 637210721.97,
-   "recipient_count": 1123,
+   "recipient_count": 1119,
    "recipients_kept": 15
   },
   {
@@ -20861,7 +20861,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 819028468.28,
-   "recipient_count": 1297,
+   "recipient_count": 1298,
    "recipients_kept": 15
   },
   {
@@ -21025,7 +21025,7 @@
    "object_class": "30",
    "name": "All recipients",
    "amount": 1925716472.88,
-   "recipient_count": 248,
+   "recipient_count": 247,
    "recipients_kept": 15
   },
   {
@@ -21170,7 +21170,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 253571791.53,
-   "recipient_count": 296,
+   "recipient_count": 297,
    "recipients_kept": 15
   },
   {
@@ -21532,8 +21532,8 @@
    "budget_function": "050",
    "federal_account": "5988",
    "object_class": "30",
-   "id": "c78c330d-48dc-80ec-0dcf-3076b010cf1b",
-   "name": "VAE, INC.",
+   "id": "None",
+   "name": "Blank Recipient",
    "amount": 7741165.14
   },
   {
@@ -21925,7 +21925,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 964587757.17,
-   "recipient_count": 1683,
+   "recipient_count": 1684,
    "recipients_kept": 15
   },
   {
@@ -22466,9 +22466,9 @@
    "budget_function": "550",
    "federal_account": "5452",
    "object_class": "40",
-   "id": "44c05f0e-2559-a608-5a78-7cedb80b5c53",
-   "name": "NORTH CAROLINA DEPARTMENT OF HEALTH & HUMAN SERVICES",
-   "amount": 1371436575.47
+   "id": "6e4362a8-7dd7-8d86-d2ff-8faa5eefe0aa",
+   "name": "REDACTED DUE TO PII",
+   "amount": 1262630485
   },
   {
    "level": "recipient",
@@ -24038,7 +24038,7 @@
    "federal_account": "3556",
    "object_class": "40",
    "id": "81274811-1e86-eb46-e402-9dcca3998d0a",
-   "name": "OHIO DEPARTMENT OF EDUCATION",
+   "name": "OHIO DEPARTMENT OF EDUCATION AND WORKFORCE",
    "amount": 2693303237.9
   },
   {
@@ -26204,7 +26204,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 4862688.72,
-   "recipient_count": 26,
+   "recipient_count": 27,
    "recipients_kept": 15
   },
   {
@@ -31507,7 +31507,7 @@
    "federal_account": "5901",
    "object_class": "40",
    "id": "81274811-1e86-eb46-e402-9dcca3998d0a",
-   "name": "OHIO DEPARTMENT OF EDUCATION",
+   "name": "OHIO DEPARTMENT OF EDUCATION AND WORKFORCE",
    "amount": 662218542.36
   },
   {
@@ -31643,7 +31643,7 @@
    "federal_account": "5891",
    "object_class": "40",
    "id": "81274811-1e86-eb46-e402-9dcca3998d0a",
-   "name": "OHIO DEPARTMENT OF EDUCATION",
+   "name": "OHIO DEPARTMENT OF EDUCATION AND WORKFORCE",
    "amount": 540887656.09
   },
   {
@@ -31745,6 +31745,15 @@
    "id": "2ca7f9f3-35a8-b5ed-aea1-ac07942a45ee",
    "name": "LOS ANGELES COUNTY OFFICE OF EDUCATION",
    "amount": 198714917.29
+  },
+  {
+   "level": "recipient",
+   "budget_function": "500",
+   "federal_account": "5551",
+   "object_class": "40",
+   "id": "None",
+   "name": "Blank Recipient",
+   "amount": 102223271.76
   },
   {
    "level": "recipient",
@@ -31864,22 +31873,13 @@
    "amount": 56346972.76
   },
   {
-   "level": "recipient",
-   "budget_function": "500",
-   "federal_account": "5551",
-   "object_class": "40",
-   "id": "00230f3e-6cf7-b7f7-9fac-ba369f24d582",
-   "name": "COMMUNITY ACTION PARTNERSHIP OF SAN LUIS OBISPO COUNTY, INC.",
-   "amount": 55540355.48
-  },
-  {
    "level": "recipient_summary",
    "budget_function": "500",
    "federal_account": "5551",
    "object_class": "40",
    "name": "All recipients",
    "amount": 13765888433.79,
-   "recipient_count": 2719,
+   "recipient_count": 2680,
    "recipients_kept": 15
   },
   {
@@ -32063,7 +32063,7 @@
    "object_class": "40",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 425023072
+   "amount": 376553683
   },
   {
    "level": "recipient",
@@ -32189,7 +32189,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 7202403233.63,
-   "recipient_count": 987,
+   "recipient_count": 1019,
    "recipients_kept": 15
   },
   {
@@ -32406,7 +32406,7 @@
    "federal_account": "5903",
    "object_class": "40",
    "id": "81274811-1e86-eb46-e402-9dcca3998d0a",
-   "name": "OHIO DEPARTMENT OF EDUCATION",
+   "name": "OHIO DEPARTMENT OF EDUCATION AND WORKFORCE",
    "amount": 186037399
   },
   {
@@ -32806,7 +32806,7 @@
    "object_class": "40",
    "id": "bbaea497-1a7f-161c-51d7-d8f3c2deccbc",
    "name": "LABOR AND WORKFORCE DEVELOPMENT, NEW JERSEY DEPARTMENT OF",
-   "amount": 160761563.69
+   "amount": 161206926.69
   },
   {
    "level": "recipient",
@@ -33978,7 +33978,7 @@
    "object_class": "20",
    "id": "4ecd73d6-0aca-6e41-9314-cce07d0d8bcc",
    "name": "PACIFIC RIDGELINE FORESTRY LLC",
-   "amount": 99874172.33
+   "amount": 99681730.33
   },
   {
    "level": "recipient",
@@ -34032,7 +34032,7 @@
    "object_class": "20",
    "id": "46bea397-b503-e01d-0f30-84a2c1f5c88a",
    "name": "GRAYBACK FORESTRY, INC.",
-   "amount": 65586467.53
+   "amount": 65499048.48
   },
   {
    "level": "recipient",
@@ -34068,7 +34068,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 6618154162.1,
-   "recipient_count": 3597,
+   "recipient_count": 3592,
    "recipients_kept": 15
   },
   {
@@ -34851,27 +34851,18 @@
    "budget_function": "300",
    "federal_account": "3460",
    "object_class": "20",
+   "id": "408d2ff2-b307-55cc-8425-5cd918b49351",
+   "name": "NATIONAL EXPERIENCED WORKFORCE SOLUTIONS, INC",
+   "amount": 103466296.71
+  },
+  {
+   "level": "recipient",
+   "budget_function": "300",
+   "federal_account": "3460",
+   "object_class": "20",
    "id": "1ea8a9a4-3726-3491-9040-66950bb67606",
    "name": "PALANTIR TECHNOLOGIES INC.",
    "amount": 68691987
-  },
-  {
-   "level": "recipient",
-   "budget_function": "300",
-   "federal_account": "3460",
-   "object_class": "20",
-   "id": "408d2ff2-b307-55cc-8425-5cd918b49351",
-   "name": "NATIONAL EXPERIENCED WORKFORCE SOLUTIONS, INC",
-   "amount": 58467014.71
-  },
-  {
-   "level": "recipient",
-   "budget_function": "300",
-   "federal_account": "3460",
-   "object_class": "20",
-   "id": "None",
-   "name": "Blank Recipient",
-   "amount": 54449407.33
   },
   {
    "level": "recipient",
@@ -34890,6 +34881,15 @@
    "id": "46cb8905-1bd2-8bec-db7b-64908aafc908",
    "name": "ATTAINX SHR LLC",
    "amount": 13392747.82
+  },
+  {
+   "level": "recipient",
+   "budget_function": "300",
+   "federal_account": "3460",
+   "object_class": "20",
+   "id": "da20edf0-db27-636c-afb8-6b9a14e05e64",
+   "name": "PHEASANTS FOREVER, INC.",
+   "amount": 12089322.58
   },
   {
    "level": "recipient",
@@ -34917,6 +34917,15 @@
    "id": "76d0d468-e5ca-338c-cde3-463300341120",
    "name": "WOLFTEK MISSION GROUP, LLC",
    "amount": 7977859
+  },
+  {
+   "level": "recipient",
+   "budget_function": "300",
+   "federal_account": "3460",
+   "object_class": "20",
+   "id": "9c4a0d43-9df8-b86b-963f-b2f40322dc5b",
+   "name": "CWI WORKS, INC",
+   "amount": 5831289.62
   },
   {
    "level": "recipient",
@@ -34968,18 +34977,9 @@
    "budget_function": "300",
    "federal_account": "3460",
    "object_class": "20",
-   "id": "d6ec5140-a451-76e0-de2c-051a29840f99",
-   "name": "AERIAL SERVICES, INC.",
-   "amount": 2855001.84
-  },
-  {
-   "level": "recipient",
-   "budget_function": "300",
-   "federal_account": "3460",
-   "object_class": "20",
-   "id": "417983d2-32f4-56ed-785b-23d20f1bcf68",
-   "name": "HEXAGON US FEDERAL, INC",
-   "amount": 2304763
+   "id": "f4c98aa6-d977-f0bf-9a0f-43d4df01359a",
+   "name": "THE NATURE CONSERVANCY",
+   "amount": 2884835.57
   },
   {
    "level": "recipient_summary",
@@ -34988,7 +34988,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 314698006.03,
-   "recipient_count": 609,
+   "recipient_count": 630,
    "recipients_kept": 15
   },
   {
@@ -34997,7 +34997,7 @@
    "federal_account": "3752",
    "object_class": "20",
    "id": "569ffaf6-f5fa-34b8-1831-b027fe03d743",
-   "name": "THE CHIPPEWA CREE TRIBE OF THE ROCKY BOY RESERVATION",
+   "name": "CHIPPEWA CREE TRIBE OF THE ROCKY BOY'S RESERVATION",
    "amount": 20790000
   },
   {
@@ -36252,7 +36252,7 @@
    "object_class": "40",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 3345462120
+   "amount": 3212310984
   },
   {
    "level": "recipient",
@@ -36387,7 +36387,7 @@
    "object_class": "40",
    "name": "All recipients",
    "amount": 9818192811.18,
-   "recipient_count": 1196,
+   "recipient_count": 1244,
    "recipients_kept": 15
   },
   {
@@ -37614,7 +37614,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 21807070.15
+   "amount": 21819402.12
   },
   {
    "level": "recipient",
@@ -38662,8 +38662,7 @@
    "name": "All recipients",
    "amount": 8951305722.73,
    "recipient_count": 23,
-   "recipients_kept": 15,
-   "downloaded_at": "2026-11-28T21:23:40.662Z"
+   "recipients_kept": 15
   },
   {
    "level": "recipient",
@@ -38681,7 +38680,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 99013912.28
+   "amount": 99002031.23
   },
   {
    "level": "recipient",
@@ -40067,7 +40066,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 1059176885.24
+   "amount": 1059168902.34
   },
   {
    "level": "recipient",
@@ -40937,7 +40936,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 842637851.52
+   "amount": 842504164.41
   },
   {
    "level": "recipient",
@@ -41000,7 +40999,7 @@
    "object_class": "20",
    "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
    "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 33195049.73
+   "amount": 33282084.47
   },
   {
    "level": "recipient",
@@ -41072,7 +41071,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 1852150825.39,
-   "recipient_count": 1041,
+   "recipient_count": 1042,
    "recipients_kept": 15
   },
   {
@@ -41227,7 +41226,7 @@
    "object_class": "30",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 32720152.6
+   "amount": 32699580.01
   },
   {
    "level": "recipient",
@@ -41263,7 +41262,7 @@
    "object_class": "30",
    "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
    "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 9101338.79
+   "amount": 9121911.38
   },
   {
    "level": "recipient",
@@ -42187,7 +42186,7 @@
    "federal_account": "7964",
    "object_class": "40",
    "id": "0327c27a-560e-492d-8380-ac1a4e17294f",
-   "name": "FÉDÉRATION INTERNATIONALE DES SOCIÉTÉS DE LA CROIX-ROUGE ET DU CROISSANT ROUGE",
+   "name": "INTERNATIONAL FEDERATION OF RED CROSS AND RED CRESCENT SOCIETIES",
    "amount": 82800000
   },
   {
@@ -42615,7 +42614,7 @@
    "object_class": "20",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 159959179.78
+   "amount": 159881296.76
   },
   {
    "level": "recipient",
@@ -42642,7 +42641,7 @@
    "object_class": "20",
    "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
    "name": "MISCELLANEOUS FOREIGN AWARDEES",
-   "amount": 35982728.66
+   "amount": 35996377.75
   },
   {
    "level": "recipient",
@@ -42750,7 +42749,7 @@
    "object_class": "20",
    "name": "All recipients",
    "amount": 710755107.6,
-   "recipient_count": 1071,
+   "recipient_count": 1073,
    "recipients_kept": 15
   },
   {
@@ -42760,7 +42759,7 @@
    "object_class": "30",
    "id": "None",
    "name": "Blank Recipient",
-   "amount": 673564738.34
+   "amount": 672316577.34
   },
   {
    "level": "recipient",
@@ -42857,6 +42856,15 @@
    "budget_function": "150",
    "federal_account": "4231",
    "object_class": "30",
+   "id": "c5572d87-5256-331c-aa6d-986fe0ed8958",
+   "name": "ENCON DESBUILD JV 3 LLC",
+   "amount": 3876403.12
+  },
+  {
+   "level": "recipient",
+   "budget_function": "150",
+   "federal_account": "4231",
+   "object_class": "30",
    "id": "4001d71d-2984-54f3-2288-c319e40acc9f",
    "name": "ARKEL INTERNATIONAL, L.L.C.",
    "amount": 3753611.14
@@ -42875,15 +42883,6 @@
    "budget_function": "150",
    "federal_account": "4231",
    "object_class": "30",
-   "id": "c5572d87-5256-331c-aa6d-986fe0ed8958",
-   "name": "ENCON DESBUILD JV 3 LLC",
-   "amount": 2651342.12
-  },
-  {
-   "level": "recipient",
-   "budget_function": "150",
-   "federal_account": "4231",
-   "object_class": "30",
    "id": "ef67c4ac-d2a3-7968-a7f4-e9048d0dfddb",
    "name": "MISCELLANEOUS FOREIGN AWARDEES",
    "amount": 2211689.53
@@ -42895,7 +42894,7 @@
    "object_class": "30",
    "name": "All recipients",
    "amount": 783583784.81,
-   "recipient_count": 137,
+   "recipient_count": 138,
    "recipients_kept": 15
   },
   {
@@ -43112,7 +43111,7 @@
    "federal_account": "4252",
    "object_class": "40",
    "id": "0327c27a-560e-492d-8380-ac1a4e17294f",
-   "name": "FÉDÉRATION INTERNATIONALE DES SOCIÉTÉS DE LA CROIX-ROUGE ET DU CROISSANT ROUGE",
+   "name": "INTERNATIONAL FEDERATION OF RED CROSS AND RED CRESCENT SOCIETIES",
    "amount": 3521447
   },
   {
@@ -43465,9 +43464,9 @@
    "budget_function": "150",
    "federal_account": "4250",
    "object_class": "40",
-   "id": "None",
-   "name": "Blank Recipient",
-   "amount": 28483210
+   "id": "d6e4f432-2b90-32ab-eee7-34c4a2505248",
+   "name": "WORLD TRADE ORGANIZATION",
+   "amount": 27878807.59
   },
   {
    "level": "recipient",
@@ -43542,23 +43541,14 @@
    "amount": -77834.39
   },
   {
-   "level": "recipient",
-   "budget_function": "150",
-   "federal_account": "4250",
-   "object_class": "40",
-   "id": "d6e4f432-2b90-32ab-eee7-34c4a2505248",
-   "name": "WORLD TRADE ORGANIZATION",
-   "amount": -604402.41
-  },
-  {
    "level": "recipient_summary",
    "budget_function": "150",
    "federal_account": "4250",
    "object_class": "40",
    "name": "All recipients",
    "amount": 1432673294.17,
-   "recipient_count": 15,
-   "recipients_kept": 15
+   "recipient_count": 14,
+   "recipients_kept": 14
   },
   {
    "level": "recipient_summary",
@@ -46727,7 +46717,7 @@
    "object_class": "30",
    "id": "dbceb126-f729-60e7-d55a-ba235f519653",
    "name": "THUNDERCAT TECHNOLOGY, LLC",
-   "amount": 11895639.32
+   "amount": 11862431.92
   },
   {
    "level": "recipient",

@@ -1,13 +1,13 @@
 {
  "listing_url": "https://www.govinfo.gov/bulkdata/json/BILLSTATUS/119/sconres",
- "retrieved": "2026-12-19T01:21:18.463Z",
+ "retrieved": "2026-12-20T01:01:36.616Z",
  "files": [
 {"name":"BILLSTATUS-119sconres1.xml","last_modified":"18-Jul-2026 23:27","size":8938,"sha256":"a3cdac58d7bd82e8abecc65f663c8fabf863421519137d1b83574bd114f92512","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres2.xml","last_modified":"30-Oct-2026 13:40","size":9385,"sha256":"83ee09492fd6857327718342a956d769c5ba1c49545c8e63775e616763af36aa","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres3.xml","last_modified":"19-Jul-2026 00:15","size":9555,"sha256":"fc65ea5e0a00b3de28da57e9bdeeb65f2a00edb393168529296b8d970a851228","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres4.xml","last_modified":"07-Oct-2025 12:45","size":9305,"sha256":"bb5117f557591e4e34867443dd2dc2c80413c4426f86754d1157017d1f137501","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres5.xml","last_modified":"01-Jul-2025 12:30","size":6664,"sha256":"965b72a5499ddc2ee6bf633fa5c1f4e24d803a419b0d0e98d7c8ef0d018fe424","selected":false,"record":null},
-{"name":"BILLSTATUS-119sconres6.xml","last_modified":"18-Dec-2026 17:19","size":21674,"sha256":"8809a814c7cda5e9ab657f55bf120c777a81ffdfd1a3b3b8217e0d3b2ac6ac3c","selected":false,"record":null},
+{"name":"BILLSTATUS-119sconres6.xml","last_modified":"19-Dec-2026 17:31","size":21674,"sha256":"fb36938ea59e8c6a97761e9a0f6fd1cc02febbcf7c8ceeee86f097dbf0e9b475","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres7.xml","last_modified":"19-Jul-2026 01:56","size":2594051,"sha256":"4eaef0814d789f49392149a9241d0d66b59d4560ac6d291352c0209c4e7ab71c","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres8.xml","last_modified":"18-Dec-2026 08:22","size":16475,"sha256":"6bf90dcb3dad3f891ae7021de3fc3539218e8a690052a78449a0dc579bc05de2","selected":false,"record":null},
 {"name":"BILLSTATUS-119sconres9.xml","last_modified":"16-Mar-2026 16:21","size":11679,"sha256":"327518a55c0ad390f52f8d37fb0f387fa36baf593a20396e74999035c2be04b1","selected":false,"record":null},

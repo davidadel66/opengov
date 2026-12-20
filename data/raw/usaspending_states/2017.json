@@ -81,9 +81,9 @@
   {
    "shape_code": "DC",
    "display_name": "District Of Columbia",
-   "aggregated_amount": 33644214691.12,
+   "aggregated_amount": 33644313372.67,
    "population": 689545,
-   "per_capita": 48791.91
+   "per_capita": 48792.05
   },
   {
    "shape_code": "DE",
@@ -179,9 +179,9 @@
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 68392336636.55,
+   "aggregated_amount": 68396710514.55,
    "population": 6177224,
-   "per_capita": 11071.69
+   "per_capita": 11072.4
   },
   {
    "shape_code": "ME",
@@ -368,9 +368,9 @@
   {
    "shape_code": "VA",
    "display_name": "Virginia",
-   "aggregated_amount": 100307104301.04,
+   "aggregated_amount": 100308338916.31,
    "population": 8631393,
-   "per_capita": 11621.2
+   "per_capita": 11621.34
   },
   {
    "shape_code": "VI",

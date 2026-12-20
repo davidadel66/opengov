@@ -158,9 +158,9 @@
   {
    "shape_code": "KY",
    "display_name": "Kentucky",
-   "aggregated_amount": 125107265315.55,
+   "aggregated_amount": 125107580894.55,
    "population": 4505836,
-   "per_capita": 27765.61
+   "per_capita": 27765.68
   },
   {
    "shape_code": "LA",
@@ -179,9 +179,9 @@
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 103332201330.22,
+   "aggregated_amount": 103333227534.22,
    "population": 6177224,
-   "per_capita": 16727.93
+   "per_capita": 16728.1
   },
   {
    "shape_code": "ME",
@@ -242,9 +242,9 @@
   {
    "shape_code": "ND",
    "display_name": "North Dakota",
-   "aggregated_amount": 91516780654.29,
+   "aggregated_amount": 91516768103.29,
    "population": 779094,
-   "per_capita": 117465.65
+   "per_capita": 117465.63
   },
   {
    "shape_code": "NE",
