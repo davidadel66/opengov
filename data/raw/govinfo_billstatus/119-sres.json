@@ -1,6 +1,6 @@
 {
  "listing_url": "https://www.govinfo.gov/bulkdata/json/BILLSTATUS/119/sres",
- "retrieved": "2026-12-20T01:01:36.616Z",
+ "retrieved": "2026-12-21T01:17:59.131Z",
  "files": [
 {"name":"BILLSTATUS-119sres1.xml","last_modified":"16-May-2025 15:41","size":5366,"sha256":"a5d118be2b2d81dcb0cc3ad2ee549e5c6b1941db925a3c9202afacadc5ed0a13","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres2.xml","last_modified":"23-Jan-2025 19:06","size":5519,"sha256":"ee64a01abf26a0cb7da644fd4e30b545070ffb73743dd7abe0896a64af9e2288","selected":false,"record":null},
@@ -764,7 +764,7 @@
 {"name":"BILLSTATUS-119sres760.xml","last_modified":"24-Aug-2026 22:23","size":7091,"sha256":"d7520e7436ec1a33ecf5bd7f2d43f61560cce512f8437212b7c33306fcbe5a66","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres761.xml","last_modified":"10-Aug-2026 13:06","size":9324,"sha256":"37dd3a39fd027dec947cf23478bfbce9d6b50150a392cc63f46cf4ed86dfdb65","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres762.xml","last_modified":"26-Jun-2026 18:32","size":6297,"sha256":"7bbcd12bf9548211d0fdf0a3a5caef681d53c2dcde4d30b490004471c4f4cc22","selected":false,"record":null},
-{"name":"BILLSTATUS-119sres763.xml","last_modified":"18-Aug-2026 00:17","size":8300,"sha256":"19b976bb345a3dfa8e7bbf4ca64a5c0684b13ae44a2f92b3e239f949e1b1e09f","selected":false,"record":null},
+{"name":"BILLSTATUS-119sres763.xml","last_modified":"20-Dec-2026 15:46","size":19677,"sha256":"a593843a82cc85a8f24f6134ae5fe636ef85edd19f16c2bbb0f149050009db27","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres764.xml","last_modified":"19-Dec-2026 01:42","size":12986,"sha256":"2df2831c29e9fba0bdbacf1309594f0c35633a7fdd4bdf06f7f60a777e2f888f","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres765.xml","last_modified":"01-Jul-2026 22:17","size":5148,"sha256":"f61424cdca520fdd29a5f3acf17025808ff474abc60903e40033b78f9196ee1d","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres766.xml","last_modified":"18-Jun-2026 16:13","size":14284,"sha256":"984c7c73707d960b7941b52a1c0c3b2b4851dfd6c38a4c5991ec90ec58419a9d","selected":false,"record":null},
@@ -978,7 +978,7 @@
 {"name":"BILLSTATUS-119sres974.xml","last_modified":"03-Dec-2026 08:13","size":7938,"sha256":"e51b5fdd4ecb199e6312a3ecb6b74e897a470e28a78fcfc7606b07218cd003cc","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres975.xml","last_modified":"04-Dec-2026 20:15","size":5088,"sha256":"351ed229537783f0f9b49a8393c47cfe0763d56fa0759d4c5b0c2840de8e8964","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres976.xml","last_modified":"10-Dec-2026 20:49","size":5693,"sha256":"ce3d6e3add3787bceb084393232919067401c79e6ed227661da95f4a32af94d5","selected":false,"record":null},
-{"name":"BILLSTATUS-119sres977.xml","last_modified":"10-Dec-2026 19:20","size":10058,"sha256":"aeae8c8aaa585d44692300746a44634381cef3403dbeaaa2f911599ba32b5035","selected":false,"record":null},
+{"name":"BILLSTATUS-119sres977.xml","last_modified":"20-Dec-2026 15:17","size":11827,"sha256":"5952d37ed0e53a01593f901b1590a3e34e6926bc1b9c50bb21b2ede0eb00c227","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres978.xml","last_modified":"16-Dec-2026 22:38","size":6218,"sha256":"633b054811d79dd1abdb282fd2c0e63bbc0464cd56250c8b9fb336af60656e7f","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres979.xml","last_modified":"17-Dec-2026 16:50","size":12984,"sha256":"d18c2bb31d1f2f093018cdbe1933d1b70246402fc1d5cf89f2fec6e43c4ab9f5","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres980.xml","last_modified":"16-Dec-2026 23:05","size":5988,"sha256":"6c0330781474320ae4b205ba9a95223294422e087c90d0da7d02e4e12ef7d247","selected":false,"record":null},
@@ -1003,7 +1003,10 @@
 {"name":"BILLSTATUS-119sres999.xml","last_modified":"17-Dec-2026 00:03","size":5573,"sha256":"1c041f35ee74056c1cd90965ad7155adf802d25e138f9514da6dad80ebfbd968","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres1000.xml","last_modified":"17-Dec-2026 20:29","size":4458,"sha256":"78370a2b0a1a4ef8a3e446d8d03993c00801139054d5d7c1041976c9b136d0b1","selected":false,"record":null},
 {"name":"BILLSTATUS-119sres1001.xml","last_modified":"17-Dec-2026 20:29","size":4459,"sha256":"8076f5e8c02447b42a97267abaf5232802ebe7f04c84441e5ef9379969ae36a5","selected":false,"record":null},
-{"name":"BILLSTATUS-119sres1002.xml","last_modified":"17-Dec-2026 12:40","size":4898,"sha256":"8726be91f75d3294cc8db4cc896dcf4aef8dac5cca3b0ac0e7d7089ab09304d1","selected":false,"record":null},
-{"name":"BILLSTATUS-119sres1003.xml","last_modified":"18-Dec-2026 17:58","size":4688,"sha256":"c315b32ed656ab4181f1adc2aaa673083df34f2b9a64bce470790097bda9a454","selected":false,"record":null}
+{"name":"BILLSTATUS-119sres1002.xml","last_modified":"20-Dec-2026 14:48","size":5353,"sha256":"b03d890a7d5b12d02c544e272333f06382e28d26521f90e8e8b0cc00b2867189","selected":false,"record":null},
+{"name":"BILLSTATUS-119sres1003.xml","last_modified":"20-Dec-2026 14:49","size":5143,"sha256":"76c4876758d5a074799f3186e7c6b53e87c44d138a60698a118cbb0271fbd146","selected":false,"record":null},
+{"name":"BILLSTATUS-119sres1004.xml","last_modified":"20-Dec-2026 11:17","size":8336,"sha256":"3da83b7bc1e2a7bd61b71afc06d108496cc9e1a3549f1087b70ab96f96deceb0","selected":false,"record":null},
+{"name":"BILLSTATUS-119sres1005.xml","last_modified":"20-Dec-2026 11:06","size":4202,"sha256":"fc5745f21397dfdaa93b42a0686c2e4c4f4fd8343284ca8ee45556261dfbbfde","selected":false,"record":null},
+{"name":"BILLSTATUS-119sres1006.xml","last_modified":"20-Dec-2026 11:10","size":4386,"sha256":"ffdf91f13e856cfbeecfef989ad5a445c57554fd129e64209642aee1b62b1cc3","selected":false,"record":null}
  ]
 }

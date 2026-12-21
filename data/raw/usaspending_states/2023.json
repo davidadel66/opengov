@@ -60,7 +60,7 @@
   {
    "shape_code": "CA",
    "display_name": "California",
-   "aggregated_amount": 424172872733.28,
+   "aggregated_amount": 424172831414.23,
    "population": 39538223,
    "per_capita": 10728.17
   },
@@ -95,16 +95,16 @@
   {
    "shape_code": "FL",
    "display_name": "Florida",
-   "aggregated_amount": 277421010586.06,
+   "aggregated_amount": 277487528019.76,
    "population": 21538187,
-   "per_capita": 12880.43
+   "per_capita": 12883.51
   },
   {
    "shape_code": "GA",
    "display_name": "Georgia",
-   "aggregated_amount": 92875414271.76,
+   "aggregated_amount": 92875369552.57,
    "population": 10711908,
-   "per_capita": 8670.3
+   "per_capita": 8670.29
   },
   {
    "shape_code": "GU",
@@ -116,7 +116,7 @@
   {
    "shape_code": "HI",
    "display_name": "Hawaii",
-   "aggregated_amount": 18853095906.66,
+   "aggregated_amount": 18853094214.66,
    "population": 1455271,
    "per_capita": 12955.04
   },
@@ -193,7 +193,7 @@
   {
    "shape_code": "MI",
    "display_name": "Michigan",
-   "aggregated_amount": 112753128492.39,
+   "aggregated_amount": 112753104044.39,
    "population": 10077331,
    "per_capita": 11188.79
   },
@@ -319,7 +319,7 @@
   {
    "shape_code": "PR",
    "display_name": "Puerto Rico",
-   "aggregated_amount": 39640051437.53,
+   "aggregated_amount": 39640051436.53,
    "population": 3285874,
    "per_capita": 12063.78
   },
@@ -361,16 +361,16 @@
   {
    "shape_code": "UT",
    "display_name": "Utah",
-   "aggregated_amount": 27015419409.13,
+   "aggregated_amount": 27014631878.13,
    "population": 3271616,
-   "per_capita": 8257.52
+   "per_capita": 8257.27
   },
   {
    "shape_code": "VA",
    "display_name": "Virginia",
-   "aggregated_amount": 183756229897.36,
+   "aggregated_amount": 183757306027.18,
    "population": 8631393,
-   "per_capita": 21289.29
+   "per_capita": 21289.41
   },
   {
    "shape_code": "VI",
