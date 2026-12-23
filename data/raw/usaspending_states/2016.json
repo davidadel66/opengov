@@ -67,9 +67,9 @@
   {
    "shape_code": "CO",
    "display_name": "Colorado",
-   "aggregated_amount": 39944806258.88,
+   "aggregated_amount": 39944840277.83,
    "population": 5773714,
-   "per_capita": 6918.39
+   "per_capita": 6918.4
   },
   {
    "shape_code": "CT",
@@ -158,9 +158,9 @@
   {
    "shape_code": "KY",
    "display_name": "Kentucky",
-   "aggregated_amount": 90336720051.51,
+   "aggregated_amount": 90337476612.91,
    "population": 4505836,
-   "per_capita": 20048.83
+   "per_capita": 20048.99
   },
   {
    "shape_code": "LA",

@@ -81,9 +81,9 @@
   {
    "shape_code": "DC",
    "display_name": "District Of Columbia",
-   "aggregated_amount": 34302215774.45,
+   "aggregated_amount": 34302200226.45,
    "population": 689545,
-   "per_capita": 49746.16
+   "per_capita": 49746.14
   },
   {
    "shape_code": "DE",
@@ -382,9 +382,9 @@
   {
    "shape_code": "VT",
    "display_name": "Vermont",
-   "aggregated_amount": 5630835162.36,
+   "aggregated_amount": 5630749577.36,
    "population": 643077,
-   "per_capita": 8756.08
+   "per_capita": 8755.95
   },
   {
    "shape_code": "WA",

@@ -81,9 +81,9 @@
   {
    "shape_code": "DC",
    "display_name": "District Of Columbia",
-   "aggregated_amount": 34494350495.83,
+   "aggregated_amount": 34498849969.83,
    "population": 689545,
-   "per_capita": 50024.8
+   "per_capita": 50031.32
   },
   {
    "shape_code": "DE",
@@ -95,9 +95,9 @@
   {
    "shape_code": "FL",
    "display_name": "Florida",
-   "aggregated_amount": 202909815670.65,
+   "aggregated_amount": 202910101555.16,
    "population": 21538187,
-   "per_capita": 9420.93
+   "per_capita": 9420.95
   },
   {
    "shape_code": "GA",
@@ -228,9 +228,9 @@
   {
    "shape_code": "MT",
    "display_name": "Montana",
-   "aggregated_amount": 9778656951.98,
+   "aggregated_amount": 9777696631.36,
    "population": 1084225,
-   "per_capita": 9019.03
+   "per_capita": 9018.14
   },
   {
    "shape_code": "NC",

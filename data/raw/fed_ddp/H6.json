@@ -3,12 +3,12 @@
  "url": "https://www.federalreserve.gov/releases/h6/data/FRB_h6_xml.zip",
  "request": {
   "url": "https://www.federalreserve.gov/releases/h6/data/FRB_h6_xml.zip",
-  "last_modified": "Tue, 24 Nov 2026 18:00:07 GMT",
-  "zip_sha256": "0b1e368efe6e1deb53814aafce0cd887d61811ad688cb14d275f7f4b1c799bdc",
-  "zip_bytes": 1446995,
+  "last_modified": "Tue, 22 Dec 2026 18:00:14 GMT",
+  "zip_sha256": "6ec7304300f16d42c5c40581cc4662db944e6a76095954f559e8ca676bde049b",
+  "zip_bytes": 1447466,
   "entry": "H6_data.xml",
-  "entry_bytes": 16814516,
-  "prepared": "2026-11-17T19:36:43",
+  "entry_bytes": 16820394,
+  "prepared": "2026-12-14T20:05:25",
   "series": [
    {
     "identifier": "H6/H6_M2/M2.M",
@@ -837,11 +837,12 @@
 {"series":"M2.M","date":"2026-02-28","text":"22572.3"},
 {"series":"M2.M","date":"2026-03-31","text":"22613.9"},
 {"series":"M2.M","date":"2026-04-30","text":"22728.0"},
-{"series":"M2.M","date":"2026-05-31","text":"22980.8"},
+{"series":"M2.M","date":"2026-05-31","text":"22980.7"},
 {"series":"M2.M","date":"2026-06-30","text":"23077.6"},
 {"series":"M2.M","date":"2026-07-31","text":"23177.3"},
 {"series":"M2.M","date":"2026-08-31","text":"23300.8"},
 {"series":"M2.M","date":"2026-09-30","text":"23414.3"},
-{"series":"M2.M","date":"2026-10-31","text":"23532.8"}
+{"series":"M2.M","date":"2026-10-31","text":"23532.1"},
+{"series":"M2.M","date":"2026-11-30","text":"23623.4"}
  ]
 }

@@ -81,9 +81,9 @@
   {
    "shape_code": "DC",
    "display_name": "District Of Columbia",
-   "aggregated_amount": 43510841024.2,
+   "aggregated_amount": 43519841024.2,
    "population": 689545,
-   "per_capita": 63100.8
+   "per_capita": 63113.85
   },
   {
    "shape_code": "DE",
@@ -123,7 +123,7 @@
   {
    "shape_code": "IA",
    "display_name": "Iowa",
-   "aggregated_amount": 36005026818.76,
+   "aggregated_amount": 36005030533.96,
    "population": 3190369,
    "per_capita": 11285.54
   },
@@ -256,7 +256,7 @@
   {
    "shape_code": "NH",
    "display_name": "New Hampshire",
-   "aggregated_amount": 16381222464.15,
+   "aggregated_amount": 16381222464.05,
    "population": 1377529,
    "per_capita": 11891.74
   },
@@ -284,7 +284,7 @@
   {
    "shape_code": "NY",
    "display_name": "New York",
-   "aggregated_amount": 263738802607.76,
+   "aggregated_amount": 263738737453.86,
    "population": 20201249,
    "per_capita": 13055.57
   },
@@ -333,7 +333,7 @@
   {
    "shape_code": "SC",
    "display_name": "South Carolina",
-   "aggregated_amount": 133949164147.61,
+   "aggregated_amount": 133949163464.61,
    "population": 5118425,
    "per_capita": 26170
   },

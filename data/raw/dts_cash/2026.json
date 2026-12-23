@@ -977,6 +977,14 @@
 {"record_date":"2026-12-17","account_type":"Treasury General Account (TGA) Opening Balance","open_today_bal":"924399","close_today_bal":"null","src_line_nbr":"1"},
 {"record_date":"2026-12-17","account_type":"Total TGA Deposits (Table II)","open_today_bal":"303895","close_today_bal":"null","src_line_nbr":"2"},
 {"record_date":"2026-12-17","account_type":"Total TGA Withdrawals (Table II) (-)","open_today_bal":"325364","close_today_bal":"null","src_line_nbr":"3"},
-{"record_date":"2026-12-17","account_type":"Treasury General Account (TGA) Closing Balance","open_today_bal":"902930","close_today_bal":"null","src_line_nbr":"4"}
+{"record_date":"2026-12-17","account_type":"Treasury General Account (TGA) Closing Balance","open_today_bal":"902930","close_today_bal":"null","src_line_nbr":"4"},
+{"record_date":"2026-12-18","account_type":"Treasury General Account (TGA) Opening Balance","open_today_bal":"902930","close_today_bal":"null","src_line_nbr":"1"},
+{"record_date":"2026-12-18","account_type":"Total TGA Deposits (Table II)","open_today_bal":"22877","close_today_bal":"null","src_line_nbr":"2"},
+{"record_date":"2026-12-18","account_type":"Total TGA Withdrawals (Table II) (-)","open_today_bal":"24077","close_today_bal":"null","src_line_nbr":"3"},
+{"record_date":"2026-12-18","account_type":"Treasury General Account (TGA) Closing Balance","open_today_bal":"901730","close_today_bal":"null","src_line_nbr":"4"},
+{"record_date":"2026-12-21","account_type":"Treasury General Account (TGA) Opening Balance","open_today_bal":"901730","close_today_bal":"null","src_line_nbr":"1"},
+{"record_date":"2026-12-21","account_type":"Total TGA Deposits (Table II)","open_today_bal":"45083","close_today_bal":"null","src_line_nbr":"2"},
+{"record_date":"2026-12-21","account_type":"Total TGA Withdrawals (Table II) (-)","open_today_bal":"30606","close_today_bal":"null","src_line_nbr":"3"},
+{"record_date":"2026-12-21","account_type":"Treasury General Account (TGA) Closing Balance","open_today_bal":"916207","close_today_bal":"null","src_line_nbr":"4"}
  ]
 }

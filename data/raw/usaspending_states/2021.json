@@ -102,9 +102,9 @@
   {
    "shape_code": "GA",
    "display_name": "Georgia",
-   "aggregated_amount": 115504022500.25,
+   "aggregated_amount": 115504114340.25,
    "population": 10711908,
-   "per_capita": 10782.77
+   "per_capita": 10782.78
   },
   {
    "shape_code": "GU",
@@ -123,9 +123,9 @@
   {
    "shape_code": "IA",
    "display_name": "Iowa",
-   "aggregated_amount": 37868970914.02,
+   "aggregated_amount": 37868945453.72,
    "population": 3190369,
-   "per_capita": 11869.78
+   "per_capita": 11869.77
   },
   {
    "shape_code": "ID",
@@ -144,7 +144,7 @@
   {
    "shape_code": "IN",
    "display_name": "Indiana",
-   "aggregated_amount": 177282488269.97,
+   "aggregated_amount": 177282503975.17,
    "population": 6785528,
    "per_capita": 26126.56
   },
@@ -179,16 +179,16 @@
   {
    "shape_code": "MD",
    "display_name": "Maryland",
-   "aggregated_amount": 104854351358.14,
+   "aggregated_amount": 104854393035.34,
    "population": 6177224,
    "per_capita": 16974.35
   },
   {
    "shape_code": "ME",
    "display_name": "Maine",
-   "aggregated_amount": 20557517274.49,
+   "aggregated_amount": 20557377061.49,
    "population": 1362359,
-   "per_capita": 15089.65
+   "per_capita": 15089.54
   },
   {
    "shape_code": "MI",
@@ -200,14 +200,14 @@
   {
    "shape_code": "MN",
    "display_name": "Minnesota",
-   "aggregated_amount": 182658310460.27,
+   "aggregated_amount": 182658277856.03,
    "population": 5706494,
-   "per_capita": 32008.85
+   "per_capita": 32008.84
   },
   {
    "shape_code": "MO",
    "display_name": "Missouri",
-   "aggregated_amount": 85979270705.82,
+   "aggregated_amount": 85979269750.32,
    "population": 6154913,
    "per_capita": 13969.21
   },
@@ -263,9 +263,9 @@
   {
    "shape_code": "NJ",
    "display_name": "New Jersey",
-   "aggregated_amount": 106766723610.12,
+   "aggregated_amount": 106765824550.12,
    "population": 9288994,
-   "per_capita": 11493.9
+   "per_capita": 11493.8
   },
   {
    "shape_code": "NM",
@@ -284,7 +284,7 @@
   {
    "shape_code": "NY",
    "display_name": "New York",
-   "aggregated_amount": 301360514440.57,
+   "aggregated_amount": 301360508849.57,
    "population": 20201249,
    "per_capita": 14917.91
   },
